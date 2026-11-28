@@ -3495,7 +3495,7 @@ function imFootPaint() {   // Xed 28 Nov: under the photo: its caption, its reac
 }
 $('imReact').onclick = () => { if (!imShown) return; tap(); if (!$('imRxRow').children.length) $('imRxRow').innerHTML = REACTS.map(e => `<button type="button" role="menuitem" aria-label="React ${e}">${e}</button>`).join(''); $('imRxRow').hidden = !$('imRxRow').hidden; imFootPaint(); };
 $('imRxRow').onclick = ev => { const b = ev.target.closest('button'), c = imShown && msgById(imShown.id); if (!b || !c) return; react(c, b.textContent); $('imRxRow').hidden = true; imFootPaint(); };
-$('imReply').onclick = () => { const c = imShown && msgById(imShown.id); if (!c) return; tap(); imCloseView(); openChat(); setReply(c); $('text').focus(); };
+$('imReply').onclick = () => { const c = imShown && msgById(imShown.id); if (!c) return; tap(); imCloseView(); openChat(); setReply(c); typeNow('photo'); };
 function imCloseView() {
   if (!imShown) return false;
   const s = imShown; imShown = null;
@@ -4079,7 +4079,7 @@ dpPaint();
 // ---- search every message kept on this phone (Xed 13 Nov); tap a result to jump to it in the chat
 let findAll = null, findT = 0;
 const findNote = t => { $('findBody').innerHTML = `<p class="findNote">${esc(t)}</p>`; };
-function findOpen() { $('findSheet').hidden = false; $('findQ').value = ''; findAll = null; findNote('Type a word to search every message kept on this phone.'); tap(); setTimeout(() => $('findQ').focus(), 60); }
+function findOpen() { $('findSheet').hidden = false; $('findQ').value = ''; findAll = null; findNote('Type a word to search every message kept on this phone.'); tap(); $('findQ').focus(); }
 const closeFind = () => { if ($('findSheet').hidden) return false; $('findSheet').hidden = true; $('findQ').blur(); return true; };
 async function findRun() {
   const q = $('findQ').value.trim().toLowerCase();
@@ -4524,11 +4524,11 @@ function bubbleMenu(b) {
   row.className = 'rxRow'; row.setAttribute('aria-label', 'React');
   for (const e of REACTS) { const x = document.createElement('button'); x.type = 'button'; x.textContent = e; x.setAttribute('aria-label', 'React ' + e); if (c.rx && c.rx.me === e) x.className = 'on'; x.onclick = ev => { ev.stopPropagation(); closeMsgMenu(); selEnd(); react(c, e); }; row.appendChild(x); }
   const items = [
-    ['Reply', () => { openChat(); setReply(c); $('text').focus(); }],
+    ['Reply', () => { openChat(); setReply(c); typeNow('menu'); }],
     [on ? 'Unpin' : 'Pin', () => setPin({ id: c.id, x: c.text.slice(0, 200), w: c.who }, !on)],
     ...(c.im && c.im.vo ? [] : [['Send again', () => resendMsg(c)]]),
     ...(c.vn || c.im || c.gif ? [] : [['Copy', () => { if (navigator.clipboard) navigator.clipboard.writeText(c.text).then(() => notify('Copied.')).catch(() => {}); }]]),
-    ...(canEdit(c) ? [['Edit', () => { openChat(); setEdit(c); $('text').focus(); }]] : []),
+    ...(canEdit(c) ? [['Edit', () => { openChat(); setEdit(c); typeNow('edit'); }]] : []),
     ['Delete', () => { delFor = [c.id]; showDel(); }],
   ].map(([l, f]) => [l, () => { selEnd(); f(); }]);   // any action on the one message ends select mode
   if (!b.classList.contains('imT')) items.splice(-1, 0, ['Select', () => { if (!sel) selStart(c.id); }]);   // one photo of an album: no Select (the album is ticked as one)   // Select keeps it, ticked, for more
@@ -4590,7 +4590,7 @@ const swipeReply = (() => {
     requestAnimationFrame(step);
   };
   return (box, o) => {   // o: sel (the bubbles), id (a bubble's message id), skip (no swipe now), start (it became a swipe), reply (the message)
-    let sw = null, quietUntil = 0, raf = 0;
+    let sw = null, quietUntil = 0, raf = 0, retypeUntil = 0;
     const paint = () => {
       raf = 0; if (!sw || !sw.on) return;
       const t = sw.t; move(sw.el, sw.dir, t);
@@ -4637,13 +4637,14 @@ const swipeReply = (() => {
       if (go && flick) tap();
       settle(s.el, s.dir, s.t, Math.max(-4000, Math.min(4000, s.armed ? v * .3 : v)));
       const c = go ? msgById(s.id) : null;
-      if (c) o.reply(c);
+      if (c) { o.reply(c); retypeUntil = Date.now() + 600; }
     };
     box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
+    box.addEventListener('touchend', () => { if (Date.now() < retypeUntil && o.retype) { retypeUntil = 0; o.retype(); } }, { passive: true });
     box.addEventListener('click', ev => { if (Date.now() < quietUntil) { ev.stopPropagation(); ev.preventDefault(); } }, true);
   };
 })();
-swipeReply($('msgs'), { sel: '.bubble', id: (el, ev) => { const t = ev && ev.target.closest('.imAlb .imT[data-id]'); return t ? t.dataset.id : el.dataset.id; }, skip: () => sel, reply: c => { openChat(); setReply(c); $('text').focus(); } });
+swipeReply($('msgs'), { sel: '.bubble', id: (el, ev) => { const t = ev && ev.target.closest('.imAlb .imT[data-id]'); return t ? t.dataset.id : el.dataset.id; }, skip: () => sel, reply: c => { openChat(); setReply(c); typeNow('swipe'); }, retype: () => { if (document.activeElement !== $('text')) $('text').focus({ preventScroll: true }); } });
 holdToOpen($('pinBar'), () => $('pinBar'), bar => {
   const p = pinList()[pinAt]; if (!p) return;
   openMsgMenu(bar, [['Go to message', () => jumpTo(p.id)], ['Unpin', () => setPin(p, false)]]);
@@ -7099,7 +7100,7 @@ $('shortcutBtn').onclick = async () => {
   const say = 'Shortcut copied. Set it up once: bookmark any page, edit that bookmark, name it love, and paste this as its address. To use it: on the video page, type love in the address bar and tap the bookmark. Then paste here.';
   try { await navigator.clipboard.writeText(SHORTCUT); notify(say, 20000); } catch { prompt('Copy this, then see the steps', SHORTCUT); notify(say, 20000); }
 };
-$('linkBtn').onclick = () => { tap(); const f = $('linkForm'); f.hidden = !f.hidden; };
+$('linkBtn').onclick = () => { tap(); const f = $('linkForm'); f.hidden = !f.hidden; if (!f.hidden) $('linkText').focus(); };   // Xed 28 Nov: ready to paste
 $('linkForm').onsubmit = async ev => {
   ev.preventDefault();
   const text = $('linkText').value.trim(); let L = readLink(text), link = text, got = null;
@@ -7458,7 +7459,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261128-213005';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261128-214618';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -9316,6 +9317,14 @@ let fullH = innerHeight;
 addEventListener('resize', () => { fullH = Math.max(fullH, innerHeight); });
 matchMedia('(orientation: portrait)').addEventListener('change', () => { fullH = 0; });   // turned the phone: learn the new full height
 const keyboardUp = () => Math.min(innerHeight, window.visualViewport ? visualViewport.height : innerHeight) < fullH - 120;
+// Xed 28 Nov: a reply opens the keyboard by itself, as if the box was tapped (it needed a second tap). Called right in the
+// tap or swipe itself, as phones only open a keyboard then. A box still selected with its keyboard put away (Android Back,
+// or after sending) is let go first: selecting it again would do nothing.
+function typeNow(from, el = $('text')) {
+  if (document.activeElement === el && !keyboardUp()) el.blur();
+  el.focus({ preventScroll: true });
+  if (matchMedia('(pointer: coarse)').matches) setTimeout(() => { if (document.activeElement === el && !keyboardUp()) logEv('kb_miss', { from }); }, 1500);
+}
 // If the keyboard still does not come up on a tap, the connection report says so (to find any cause left).
 $('text').addEventListener('focus', () => setTimeout(() => { if (document.activeElement === $('text') && !keyboardUp()) logLink('message box tapped, keyboard did not open'); }, 1200));
 // The whole rounded box counts, not just the line of text inside it.
@@ -9475,7 +9484,7 @@ $('msgs').onclick = ev => {   // one tap on a message answers it; a double tap a
   chatTapAt = now;
   chatTapT = setTimeout(() => {
     const c = b && msgById(b.dataset.id);
-    if (c) { tap(); openChat(); setReply(c); $('text').focus(); return; }
+    if (c) { tap(); openChat(); setReply(c); typeNow('tap'); return; }
     openChat();
   }, chatIsOpen() ? 260 : 360);   // Xed 27 Nov: small: longer than the gap between taps, so three taps never open it on the way
 };
@@ -9791,9 +9800,9 @@ function fkReply(c) {   // answering a real message from the office chat: the ba
   bar.hidden = !c;
   if (c) { bar.querySelector('b').textContent = c.who === 'me' ? 'You' : fk.name; bar.querySelector('span').textContent = fkMask(c.id, c.who, c.text); }
   const m = $('fake').querySelector('.msgs'); if (m && m.dataset.h) { const h = +m.dataset.h - (c ? bar.offsetHeight + 6 : 0); m.style.height = m.style.maxHeight = h + 'px'; }   // the chat gives the bar its room
-  if (c) { fkToEnd = true; fkDraw(); $('fake').querySelector('.compose input').focus(); }
+  if (c) { fkToEnd = true; fkDraw(); typeNow('office', $('fake').querySelector('.compose input')); }
 }
-swipeReply($('fake'), { sel: '.bubble[data-rid]', id: el => el.dataset.rid, skip: () => fkDuress(), start: () => { clearTimeout(fkHoldT); if (fkPeekId) { fkPeekId = null; fkPeekPaint(); } }, reply: c => fkReply(c) });
+swipeReply($('fake'), { sel: '.bubble[data-rid]', id: el => el.dataset.rid, skip: () => fkDuress(), start: () => { clearTimeout(fkHoldT); if (fkPeekId) { fkPeekId = null; fkPeekPaint(); } }, reply: c => fkReply(c), retype: () => { const i = $('fake').querySelector('.compose input'); if (i && document.activeElement !== i) i.focus({ preventScroll: true }); } });
 let fkMini = false, fkMiniT = 0;
 function hideSet(on, mini) {
   try { on ? sessionStorage.setItem('closer:fkOpen', '1') : sessionStorage.removeItem('closer:fkOpen'); } catch {}   // hidden in this open of the app: a refresh keeps it
