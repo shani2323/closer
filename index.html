@@ -326,16 +326,16 @@
   .hideBtn { display: grid; place-items: center; width: 34px; min-width: 34px; height: 34px; min-height: 34px; padding: 0; border-radius: 50%; color: var(--label); } .hideBtn svg { width: 18px; height: 18px; } .hideBtn:active { transform: scale(.92); transition: transform 100ms ease-out; }
   .fake { position: fixed; inset: 0; z-index: 60; overflow: hidden; padding: max(12px, env(safe-area-inset-top)) 16px 0; animation: fkIn 180ms ease-out;   /* Xed 14 Nov: the same look as the real app */
     background: #020407; }   /* Xed 28 Nov: no wallpaper; the edges of the screen glow instead (below) */
-  .fake.mini .dock::before { background: rgba(4, 12, 22, .66); }   /* the small office chat: blue-grey glass */
+  .fake.mini .dock::before { background: rgba(10, 14, 20, .84); -webkit-mask-image: none; mask-image: none; border-radius: 18px 18px 0 0; box-shadow: 0 -0.5px 0 rgba(255, 255, 255, .10); }   /* the small office chat: one solid glass sheet, no see-through gap above the name (Xed 28 Nov) */
   .fake:not(.mini) .dock::before { background: transparent; }   /* Xed 28 Nov: the big office chat: plain, the glow shows through */
   .fake:not(.mini)::before, .fake:not(.mini)::after { content: ''; position: fixed; pointer-events: none; z-index: -1; }   /* under the chat, over the black */
-  .fake:not(.mini)::after { inset: 0; box-shadow: inset 0 0 18px rgba(10, 132, 255, .60), inset 0 0 60px rgba(10, 132, 255, .32), inset 0 0 130px rgba(48, 176, 199, .18); }   /* Xed 28 Nov: every side glows a little */
-  .fake:not(.mini)::before { inset: -40px; filter: blur(18px); animation: fkGlow 10s ease-in-out infinite alternate;   /* soft blurred lights along the edges, like bokeh */
-    background: radial-gradient(circle at 2% 14%, rgba(10, 132, 255, 0.88) 0 33px, transparent 100px), radial-gradient(circle at 99% 34%, rgba(48, 176, 199, 0.72) 0 28px, transparent 92px),
-      radial-gradient(circle at 1% 64%, rgba(100, 210, 255, 0.61) 0 23px, transparent 80px), radial-gradient(circle at 98% 82%, rgba(10, 132, 255, 0.80) 0 36px, transparent 105px),
-      radial-gradient(circle at 36% 99%, rgba(48, 176, 199, 0.64) 0 28px, transparent 92px), radial-gradient(circle at 72% 1%, rgba(100, 210, 255, 0.54) 0 26px, transparent 85px),
-      radial-gradient(circle at 18% 2%, rgba(48, 176, 199, 0.48) 0 18px, transparent 67px), radial-gradient(circle at 84% 99%, rgba(100, 210, 255, 0.51) 0 20px, transparent 72px); }
-  @keyframes fkGlow { from { opacity: .8; transform: translate(0, 0); } to { opacity: 1; transform: translate(6px, -10px); } }
+  .fake:not(.mini)::after { inset: 0; box-shadow: inset 0 0 14px rgba(10, 132, 255, .16), inset 0 0 46px rgba(48, 176, 199, .07); }   /* Xed 28 Nov: every side glows, softly and evenly */
+  .fake:not(.mini)::before { inset: -36px; filter: blur(22px); opacity: .55; animation: fkGlow 12s ease-in-out infinite alternate;   /* soft lights, the same on all four sides */
+    background: radial-gradient(circle at 0 0, rgba(10, 132, 255, .5) 0 20px, transparent 64px), radial-gradient(circle at 100% 0, rgba(10, 132, 255, .5) 0 20px, transparent 64px),
+      radial-gradient(circle at 0 100%, rgba(10, 132, 255, .5) 0 20px, transparent 64px), radial-gradient(circle at 100% 100%, rgba(10, 132, 255, .5) 0 20px, transparent 64px),
+      radial-gradient(circle at 50% 0, rgba(48, 176, 199, .4) 0 16px, transparent 56px), radial-gradient(circle at 50% 100%, rgba(48, 176, 199, .4) 0 16px, transparent 56px),
+      radial-gradient(circle at 0 50%, rgba(48, 176, 199, .4) 0 16px, transparent 56px), radial-gradient(circle at 100% 50%, rgba(48, 176, 199, .4) 0 16px, transparent 56px); }
+  @keyframes fkGlow { from { opacity: .4; } to { opacity: .6; } }   /* only breathes; nothing drifts, so it stays even */
   .fake .fkIn { max-width: 480px; margin: 0 auto; }
   .fake .topbar { position: relative; }
   .fake:not(.mini) .topbar { background: transparent; }
@@ -571,9 +571,32 @@
   .imOnce.spent { color: rgba(233, 237, 239, .6); }
   .onceIc { flex: none; width: 22px; height: 22px; border: 2px dashed currentColor; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700; }
   .bubble.photo .vnFoot { margin: 0 4px 2px; }
-  .imView { position: fixed; inset: 0; z-index: 40; background: #000; display: flex; flex-direction: column; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+  .imView { position: fixed; inset: 0; z-index: 40; background: #000; display: flex; flex-direction: column; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none;
+    overscroll-behavior: none; touch-action: none; animation: imIn 160ms ease-out; }   /* Xed 28 Nov: one solid screen; nothing behind it moves */
+  @keyframes imIn { from { opacity: 0; } }
+  .imView.out { opacity: 0; transition: opacity 140ms ease-in; pointer-events: none; }
+  body.imOn { overflow: hidden; }
+  .imPill { width: 44px; height: 44px; flex: none; display: grid; place-items: center; padding: 0; border: 0; border-radius: 22px; background: rgba(44, 44, 46, .72); color: #fff; -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); transition: transform .1s ease-out; }
+  .imPill:active { transform: scale(.9); }
+  .imPill svg { width: 22px; height: 22px; }
+  .imHead { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; line-height: 1.2; }
+  .imHead b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; font-weight: 600; letter-spacing: -.02em; }
+  .imHead small { color: rgba(235, 235, 245, .6); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .imBar { display: flex; align-items: center; gap: 4px; height: 52px; padding: 0 6px 0 18px; margin-top: 6px; border-radius: 26px; background: rgba(44, 44, 46, .78); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+  .imReplyBox { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: none; color: rgba(235, 235, 245, .6); font: inherit; font-size: 17px; text-align: left; }
+  .imQ { width: 42px; height: 42px; flex: none; display: grid; place-items: center; padding: 0; border: 0; border-radius: 21px; background: none; color: #fff; font-size: 24px; transition: transform .1s ease-out; }
+  .imQ:active, .imQ.on { transform: scale(1.18); }
+  .imQ.on { background: rgba(255, 255, 255, .16); }
+  .imQ svg { width: 26px; height: 26px; }
+  .imStrip { display: flex; gap: 3px; height: 50px; margin: 10px -12px 0; padding: 0 12px; overflow-x: auto; scrollbar-width: none; touch-action: pan-x; overscroll-behavior: contain; }
+  .imStrip::-webkit-scrollbar { display: none; }
+  .imStrip:empty { display: none; }
+  .imStrip img { flex: none; width: 36px; height: 50px; object-fit: cover; border-radius: 3px; opacity: .55; transition: width .2s ease, opacity .2s ease; }
+  .imStrip img.on { width: 50px; opacity: 1; }
+  .imCapV { touch-action: pan-y; }
+  @media (prefers-reduced-motion: reduce) { .imView { animation: none; } .imStrip img { transition: none; } }
   .imView[hidden] { display: none; }
-  .imTop { display: flex; align-items: center; gap: 10px; padding: calc(8px + env(safe-area-inset-top)) 12px 8px; color: #fff; font-size: 16px; }
+  .imTop { display: flex; align-items: center; gap: 10px; padding: calc(8px + env(safe-area-inset-top)) 12px 8px; color: #fff; font-size: 16px; text-align: center; }
   .imTop button { width: 42px; height: 42px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .12); color: #fff; font-size: 20px; }
   .imStage { flex: 1; min-height: 0; display: grid; place-items: center; overflow: hidden; touch-action: none; }
   .imStage img { max-width: 100%; max-height: 100%; object-fit: contain; pointer-events: none; transform-origin: center; -webkit-touch-callout: none; }
@@ -584,7 +607,8 @@
   #imGo { width: 52px; height: 52px; }
   body.hiding #toast.fkOk { z-index: 61; }   /* Xed 26 Nov: an office-worded note shows over the office chat */
   body.hiding #theirDot { display: none !important; }
-  body.hiding #stop, .fake .stop { display: none !important; }   /* Xed 28 Nov: no red Stop in the office chat (it gives it away) */
+  body.hiding #stop, .fake .stop { display: none !important; }
+  body.hiding #meBtn, .fake .me { display: none !important; }   /* review 28 Nov: no settings from the office chat (a new passcode could be set there without the old one) */   /* Xed 28 Nov: no red Stop in the office chat (it gives it away) */
   body.duress .fake .tabs, body.duress .tabs, body.duress .fake .me, body.duress #meBtn, body.duress .fake .statBtn, body.duress #statBtn { display: none !important; }   /* Xed 28 Nov: opened with the fake passcode: a plain work chat, no tabs that lead nowhere, no settings, no stats */
   .fake [data-fk=show], body.hiding #hideBtn { display: none !important; }
   #hideBtn { display: none !important; }   /* Xed 27 Nov: gone: three taps on the chat, or two on the app name, do it */
@@ -628,6 +652,7 @@
   .imCapV { margin: 0 4px 8px; max-height: 30vh; overflow-y: auto; font-size: 16px; line-height: 1.35; white-space: pre-wrap; overflow-wrap: anywhere; }
   .imActs { display: flex; align-items: center; gap: 10px; }
   .imActs .imRxNow { flex: 1; font-size: 18px; letter-spacing: 2px; }
+  .imActs:has(.imRxNow:empty) { display: none; }
   .imActs button { display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border: 0; border-radius: 20px; background: rgba(255, 255, 255, .14); color: #fff; font: inherit; font-size: 15px; font-weight: 600; transition: transform .1s ease-out, background-color .15s; }
   .imActs button:active { transform: scale(.94); background: rgba(255, 255, 255, .24); }
   .imActs svg { width: 20px; height: 20px; }
@@ -1628,7 +1653,7 @@
   <div class="infoAct" id="infoAct" hidden><div class="ctxLift" id="ctxLift"></div><div class="ctxMenu" id="ctxMenu" role="menu"><button type="button" role="menuitem" id="infoAgain"><span>Send again</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5l6 6-6 6"/><path d="M20 11H10a6 6 0 0 0-6 6v2"/></svg></button><button type="button" role="menuitem" id="infoShow"><span>Show in chat</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/></svg></button><button type="button" role="menuitem" id="infoCopy"><span>Copy link</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></div></div>
 </div>
 <div class="dpCrop" id="dpCrop" hidden role="dialog" aria-modal="true" aria-label="Move and scale your photo"><div class="dpCropStage" id="dpCropStage"><img id="dpCropImg" alt="" draggable="false"><div class="dpCropRing" id="dpCropRing"></div></div><div class="dpCropTop"><b>Move and Scale</b></div><div class="dpCropBar"><button type="button" id="dpCropNo">Cancel</button><button type="button" id="dpCropYes">Choose</button></div></div>
-<div class="imView" id="imView" hidden><div class="imTop"><button type="button" id="imX" aria-label="Close the photo">✕</button><span id="imWho"></span></div><div class="imStage" id="imStage"><img id="imBig" alt="Photo" draggable="false"></div><div class="imFoot" id="imFoot"><p class="imCapV" id="imCapV" hidden></p><div class="imActs"><span class="imRxNow" id="imRxNow" aria-label="Reactions"></span></div></div></div>
+<div class="imView" id="imView" hidden role="dialog" aria-label="Photo"><div class="imTop"><button type="button" id="imX" class="imPill" aria-label="Back to the chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="imHead"><b id="imWho"></b><small id="imWhen"></small></div><button type="button" id="imMore" class="imPill" aria-label="More"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18.5" cy="12" r="1.9"/></svg></button></div><div class="imStage" id="imStage"><img id="imBig" alt="Photo" draggable="false"></div><div class="imFoot" id="imFoot"><p class="imCapV" id="imCapV" hidden></p><div class="imActs"><span class="imRxNow" id="imRxNow" aria-label="Reactions"></span></div><div class="imBar"><button type="button" id="imReplyBox" class="imReplyBox">Reply…</button><button type="button" class="imQ" data-e="❤️" aria-label="React ❤️">❤️</button><button type="button" class="imQ" data-e="😘" aria-label="React 😘">😘</button><button type="button" id="imRxMore" class="imQ" aria-label="More reactions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12.5A8.5 8.5 0 1 1 12 3.5"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><path d="M9 9.5h.01M15 9.5h.01"/><path d="M19 2.5v5M16.5 5h5"/></svg></button></div><div class="imStrip" id="imStrip"></div></div></div>
 <div class="imView" id="imPrev" hidden><div class="imTop"><button type="button" id="imPrevX" aria-label="Do not send">✕</button><span>Send a photo</span><button type="button" class="imTool" id="imUndo" aria-label="Undo" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button type="button" class="imTool" id="imCrop" aria-pressed="false" aria-label="Crop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg></button><button type="button" class="imTool" id="imPen" aria-pressed="false" aria-label="Draw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></button></div><div class="imPens" id="imPens" hidden role="group" aria-label="Pen colour"></div><div class="imStage"><canvas id="imCv" aria-label="The photo to send"></canvas><div class="imGrid" id="imGrid" hidden></div></div>
   <div class="imCapRow" id="imCapRow"><input class="imCapIn" id="imCapIn" type="text" maxlength="500" autocomplete="off" enterkeyhint="send" placeholder="Add a caption…" aria-label="Caption"></div>
   <div class="imSend"><button type="button" class="onceBtn" id="imOnceBtn" aria-label="View once">1</button><span id="imOnceTxt"></span><button type="button" class="icon send" id="imGo" aria-label="Send the photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></div>
@@ -1877,6 +1902,7 @@ let call = null, callT = 0; const callDone = new Set(); let callLog = store.get(
 let ghostAt = isRemote ? +store.get('ghostAt', 0) || 0 : 0;   // his phone: when ghost mode was turned on (0 = off)
 let ghost = store.get('ghost:' + room, null) || { g: 0, at: 0 };   // her phone: his ghost time (g, his clock) and the same moment on this phone's clock (at)
 const ghostHeld = new Set(store.get('ghostHeld:' + room, []) || []);   // his phone: voice notes and photos played during ghost mode; they turn blue once seen after it
+let typingEndTs = 0;   // the other phone's clock: its last stop or message
 let listenGate = true, partnerListening = false, typingUntil = 0, typingSent = 0, typingRec = false, typingPh = false;   // sound stays muted until headphones are confirmed
 let vidGate = true, vidAsk = false;   // video sound follows the same rule: muted until this phone confirms headphones
 let seenTogether = null, seenTrio = null;   // last mode shown, to notice when it changes
@@ -2605,7 +2631,7 @@ if (!isRemote && kept('lead')) lead = kept('lead');
 }
 steady(() => { if (!isRemote) store.set('heard:' + room, { at: Date.now(), lastTs, lastSeenTs, heardLead, partnerStopTs, herStops, n: { vib: state.vib.heardN, suc: state.suc.heardN } }); }, 1000);
 function restoreOwn() {   // after a refresh: what this phone had open, unless the partner already said otherwise
-  const g = kept('game'), p = kept('panel'), gv = kept('gameV') || 0, pv = kept('panelV') || 0;
+  const g = kept('game') || store.get('game:' + room, null), p = kept('panel'), gv = kept('gameV') || +store.get('gameV:' + room, 0) || 0, pv = kept('panelV') || 0;   // review 28 Nov: the game also outlives closing the app
   if (g && gv > gameV) gotGame({ game: g, v: gv });
   if (p && pv > panelV) { panelV = pv; openPanel(p, true, true); }
 }
@@ -2851,14 +2877,15 @@ async function archOlder(n) {   // the next n older messages from this phone's d
 }
 let olderBusy = false;
 async function showOlder() {   // scrolled to the top: draw 60 more, from the database when needed
-  if (olderBusy || !chatReading()) return;
+  if (olderBusy || !chatReading() || Date.now() < jumpUntil) return;
   olderBusy = true;
   try {
     const all = chatAll(), shown = viewMap.size;   // review 28 Nov: messages drawn, not bubbles: an album is one bubble for many, and it stopped the loading for good
-    if (shown >= all.length) { if (olderDone || !(await archOlder(100))) { olderDone = true; return; } }
+    if (shown >= all.length) { if (olderDone || !(await archOlder(200))) { olderDone = true; return; } }
     const box = $('msgs'), h = box.scrollHeight, t = box.scrollTop;
-    chatShow = shown + 60; viewTop = null; keepShow = true; renderChat();
+    chatShow = shown + 80; viewTop = null; keepShow = true; renderChat();
     box.scrollTop = box.scrollHeight - h + t;
+    if (!olderDone && chatAll().length - viewMap.size < 160) setTimeout(() => { if (olderDone || olderBusy) return; olderBusy = true; archOlder(200).then(n => { if (!n) olderDone = true; }).finally(() => { olderBusy = false; const m = $('msgs'); if (m.scrollTop < Math.max(400, m.clientHeight * 1.5)) showOlder(); }); }, 0);   // the next batch is read from the phone now, so the next scroll draws at once
   } finally { olderBusy = false; }
 }
 let fullSaid = false;
@@ -2943,7 +2970,7 @@ function cleanRe(r) {
 function gotChat(m) {
   if (typeof m.text !== 'string' || typeof m.id !== 'string') return;
   if (cleared.has(m.id)) { send({ t: 'ack', id: m.id }); return; }   // cleared: just stop the resending
-  typingUntil = 0;
+  typingUntil = 0; if (+m.at > typingEndTs) typingEndTs = +m.at;   // review 28 Nov: a slower relay's typing copy sent before this message does not bring "typing…" back
   logEv('msg_in', { id: m.id, lagMs: Number.isFinite(m.at) ? Date.now() - m.at : null, dup: chat.some(c => c.id === m.id) || cleared.has(m.id) });
   if (archIds.has(m.id) && !chat.some(c => c.id === m.id)) {   // already kept on this phone, just no longer among the newest 200: confirm it, never add it again
     archTx('readonly', st => st.get(m.id)).then(o => { if (!o) return; if (o.vn || o.im) { if (vnHave.has(m.id) || o.pl) send({ t: 'ack', id: m.id, vn: true, pl: !!o.pl }); } else send({ t: 'ack', id: m.id }); }).catch(() => {});
@@ -3234,7 +3261,7 @@ const vnWaveOf = l => {
   return s;
 };
 function vnStop(sendIt) {
-  if (!sendIt) typingStop();   // thrown away: "recording audio…" goes at once (a sent note clears it when it arrives)
+  typingStop();   // any end (thrown away, too short, never started, sent): "recording audio…" goes at once
   const r = vnRec; if (!r) return;
   vnRec = null; clearInterval(r.timer);
   document.body.classList.remove('rec', 'recLocked', 'recPaused', 'recHold'); $('recBar').hidden = true; $('recLock').hidden = true;
@@ -3490,30 +3517,66 @@ async function imOpen(id) {
   if (c.im.vo && c.who === 'me') { notify('A view-once photo cannot be opened by the one who sent it.'); return; }
   if (imSpentNow(c)) { notify('This view-once photo was already opened.'); return; }
   imList = c.im.vo ? [id] : chatAll().filter(x => x.im && !x.im.vo).map(x => x.id);   // Xed 26 Nov: swipe through every photo in the chat (28 Nov: older ones too; an old photo opened as another one)
+  $('imStrip').dataset.shown = '';
   if (!(await imShowAt(Math.max(0, imList.indexOf(id))))) return;
-  $('imView').hidden = false; tap();
+  $('imView').classList.remove('out'); $('imView').hidden = false; document.body.classList.add('imOn'); tap();
+}
+const imReady = new Map();   // Xed 28 Nov: id -> picture address, for the photo on screen and its neighbours, so a swipe shows the next one at once
+async function imPic(id) {
+  if (imReady.has(id)) return imReady.get(id);
+  const v = await vnLoad(id); if (!v || !v.b) return null;
+  if (imReady.has(id)) return imReady.get(id);
+  const u = URL.createObjectURL(v.b); imReady.set(id, u); return u;
+}
+function imKeepNear() {   // the one shown and two on each side stay ready; the rest are let go
+  const near = new Set(imList.slice(Math.max(0, imIdx - 2), imIdx + 3));
+  for (const [id, u] of imReady) if (!near.has(id)) { URL.revokeObjectURL(u); imReady.delete(id); }
+  for (const id of near) if (!imReady.has(id)) { const c = msgById(id); if (c && c.im && !c.im.vo && vnHave.has(id)) imPic(id).then(u => { if (u) { const im = new Image(); im.src = u; } }); }
+}
+const imWhen = t => { const d = new Date(+t || Date.now()); return `${d.toLocaleDateString('en-GB', { timeZone: PK })}, ${d.toLocaleTimeString('en-US', { timeZone: PK, hour: 'numeric', minute: '2-digit', hour12: true })}`; };
+function imStripPaint() {   // the small photos along the bottom, like WhatsApp: the one shown is bigger
+  const st = $('imStrip');
+  if (imList.length < 2) { st.replaceChildren(); return; }
+  if (st.dataset.k !== imList.join(',')) {
+    st.dataset.k = imList.join(',');
+    st.innerHTML = imList.map((id, i) => { const c = msgById(id), t = c && c.im && c.im.t && /^[A-Za-z0-9+/=]+$/.test(c.im.t) ? c.im.t : ''; return `<img data-i="${i}" alt="" loading="lazy" draggable="false"${t ? ` src="data:image/jpeg;base64,${t}"` : ''}>`; }).join('');
+  }
+  for (const [i, id] of imList.entries()) { const im = st.children[i], u = imReady.get(id) || imUrls.get(id); if (im && !im.getAttribute('src') && u) im.src = u;   // no small preview: the picture itself, once it is at hand
+  }
+  st.querySelectorAll('img.on').forEach(x => x.classList.remove('on'));
+  const on = st.children[imIdx]; if (on) { on.classList.add('on'); st.scrollTo({ left: on.offsetLeft - st.clientWidth / 2 + 25, behavior: st.dataset.shown ? 'smooth' : 'instant' }); }
+  st.dataset.shown = '1';
 }
 async function imShowAt(i) {
   const id = imList[i], c = id && msgById(id); if (!c) return false;
-  const v = await vnLoad(id);
-  if (!v || !v.b) { vnWant(id); notify('This photo is still on its way.'); return false; }
-  if (imShown) URL.revokeObjectURL(imShown.url);
-  imIdx = i; imShown = { id, vo: c.im.vo, url: URL.createObjectURL(v.b) };
-  imZoom(1, 0, 0); $('imBig').src = imShown.url;
-  $('imWho').textContent = (c.who === 'me' ? 'You' : who()) + (c.im.vo ? ' · view once' : imList.length > 1 ? ` · ${i + 1} of ${imList.length}` : '');
-  imFootPaint();
-  if (c.who === 'them' && !c.pl) { c.pl = true; keepMsg(c); renderChat(); send({ t: 'ack', id, vn: true, pl: true }); }   // opened: his ticks turn blue; a view-once photo can never open again
+  const u = await imPic(id);
+  if (!u) { vnWant(id); notify('This photo is still on its way.'); return false; }
+  imIdx = i; imShown = { id, vo: c.im.vo, url: u };
+  imZoom(1, 0, 0); $('imBig').src = u;
+  $('imWho').textContent = (c.who === 'me' ? 'You' : who()) + (c.im.vo ? ' · view once' : '');
+  $('imWhen').textContent = imWhen(c.at);
+  imFootPaint(); imStripPaint(); imKeepNear();
+  if (c.who === 'them' && !c.pl) { c.pl = true; keepMsg(c); setTimeout(renderChat, 400); send({ t: 'ack', id, vn: true, pl: true }); }   // opened: his ticks turn blue; a view-once photo can never open again (the chat behind is redrawn after the photo is up)
   return true;
 }
 function imFootPaint() {   // Xed 28 Nov: under the photo: its caption, its reactions, React and Reply
   const c = imShown && msgById(imShown.id); if (!c) return;
   $('imCapV').hidden = !(c.im && c.im.c); $('imCapV').textContent = (c.im && c.im.c) || '';
   $('imRxNow').textContent = c.rx ? [c.rx.them, c.rx.me].filter(Boolean).join(' ') : '';
+  $('imFoot').querySelectorAll('.imQ[data-e]').forEach(b => b.classList.toggle('on', !!(c.rx && c.rx.me === b.dataset.e)));
 }
-function imCloseView() {
+$('imReplyBox').onclick = () => { const c = imShown && msgById(imShown.id); if (!c) return; tap(); imCloseView(); openChat(); setReply(c); typeNow('photo'); };   // Xed 28 Nov: Reply… answers this photo, the keyboard opens
+$('imFoot').querySelectorAll('.imQ[data-e]').forEach(b => b.onclick = () => { const c = imShown && msgById(imShown.id); if (c) react(c, b.dataset.e); });
+$('imRxMore').onclick = () => { if (!imShown) return; const r = $('imRxMore').getBoundingClientRect(); holdMenu(imShown.id, r.left + r.width / 2, r.top - 8); };
+$('imMore').onclick = () => { if (!imShown) return; const r = $('imMore').getBoundingClientRect(); holdMenu(imShown.id, r.left + r.width / 2, r.bottom + 8); };
+$('imStrip').onclick = ev => { const t = ev.target.closest('img[data-i]'); if (t && +t.dataset.i !== imIdx) { tap(); imShowAt(+t.dataset.i); } };
+let imOutT = 0;
+function imCloseView() {   // Xed 28 Nov: Back answers at once: a short fade, the chat is already there underneath
   if (!imShown) return false;
-  const s = imShown; imShown = null;
-  $('imView').hidden = true; $('imBig').removeAttribute('src'); URL.revokeObjectURL(s.url);
+  const s = imShown; imShown = null; document.body.classList.remove('imOn');
+  const v = $('imView'); clearTimeout(imOutT);
+  const done = () => { v.hidden = true; v.classList.remove('out'); $('imBig').removeAttribute('src'); for (const u of imReady.values()) URL.revokeObjectURL(u); imReady.clear(); };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) done(); else { v.classList.add('out'); imOutT = setTimeout(done, 150); }
   if (s.vo) imSpent(s.id);
   return true;
 }
@@ -3636,7 +3699,7 @@ function imPrevFit() {   // iPhone: the keyboard covers the bottom of the screen
 }
 if (window.visualViewport) { visualViewport.addEventListener('resize', imPrevFit); visualViewport.addEventListener('scroll', imPrevFit); }
 $('imOnceBtn').onclick = () => { tap(); imOnce = !imOnce; store.set('imOnce', imOnce); imOnceShow(); };
-function imCancel() { if (!imPrep) return false; imPrep = imEd = imDrag = imMany = null; imCaps = []; imCapAt = 0; $('imCapIn').value = ''; $('imCapIn').blur(); $('imPrev').hidden = true; $('imPrev').style.bottom = ''; $('imPrev').classList.remove('multi'); $('imGrid').hidden = true; $('imGrid').replaceChildren(); imEdTools(); return true; }
+function imCancel() { if (!imPrep) return false; typingStop(); imPrep = imEd = imDrag = imMany = null; imCaps = []; imCapAt = 0; $('imCapIn').value = ''; $('imCapIn').blur(); $('imPrev').hidden = true; $('imPrev').style.bottom = ''; $('imPrev').classList.remove('multi'); $('imGrid').hidden = true; $('imGrid').replaceChildren(); imEdTools(); return true; }
 let imMany = null, imManyVo = new Set();
 async function imMulti(files) {   // Xed 26 Nov: up to 50 at once: a grid to look at, one tap sends them all (in order, made small one by one)
   imPrep = imMany = files; imManyVo = new Set(); imCaps = []; imCapAt = 0; imEd = null; imEdTools();
@@ -3657,7 +3720,7 @@ $('imGrid').onclick = ev => {   // Xed 26 Nov: the "1" on a photo makes only tha
   tap(); const i = +b.dataset.i, on = !imManyVo.has(i); on ? imManyVo.add(i) : imManyVo.delete(i); b.setAttribute('aria-pressed', on); imManyTxt(); imCapAt = i; imCapShow();
 };
 $('imPrevX').onclick = () => { tap(); imCancel(); };
-steady(() => { if (imPrep && !$('imPrev').hidden && Date.now() - typingSent > 2000) { typingSent = Date.now(); send({ t: 'typing', ph: true }); } }, 1000);   // choosing a photo to send: the other phone sees "sending a photo"
+steady(() => { if (imPrep && !$('imPrev').hidden) typingPing('ph'); }, 1000);   // choosing a photo to send: the other phone sees "sending a photo"
 $('imGo').onclick = async () => {
   if (imMany) { const fs = imMany, vo = imManyVo, caps = imCaps; imCancel(); for (const [i, f] of fs.entries()) { const b = await imPick(f); if (!b) continue; let p; try { p = await imSquash(b); } finally { b.close && b.close(); } if (p) await sendPhoto(p, vo.has(i), caps[i]); } return; }   // only the ones marked are view once
   if (!imEd || $('imGo').disabled) return; $('imGo').disabled = true; try { const cap = imCaps[0] || ''; const p = await imSquash(imEdOut()); imCancel(); if (p) sendPhoto(p, imOnce, cap); } finally { $('imGo').disabled = false; } };
@@ -4530,9 +4593,12 @@ function jumpTo(id, gone = 'That message is no longer in the chat, but it stays 
   if (!el) { const all = chatAll(), j = all.findIndex(c => c.id === id); if (j >= 0) { chatShow = all.length - j + 10; viewTop = null; keepShow = true; renderChat(); el = find(); } }
   if (!el) { notify(gone); return; }
   const br = box.getBoundingClientRect(), er = el.getBoundingClientRect();
-  box.scrollTo({ top: box.scrollTop + er.top - br.top - (br.height - er.height) / 2, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  const to = box.scrollTop + er.top - br.top - (br.height - er.height) / 2;
+  box.scrollTo({ top: to, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches || Math.abs(to - box.scrollTop) > box.clientHeight * 3 ? 'auto' : 'smooth' });   // far away: straight there (a long glide took 1.7 s)
   el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  jumpUntil = Date.now() + 1200;   // while the chat glides there, no older messages are added above (they moved the target)
 }
+let jumpUntil = 0;
 const MENU_IC = {   // the small picture at the right of each menu row
   Reply: '<path d="M10 6l-6 6 6 6"/><path d="M4 12h10a6 6 0 0 1 6 6v1"/>', Pin: '<path d="M15 3l6 6-2.500 1.200-3.900 3.900.700 4.400-1.600 1.600-3.800-3.800L5 21.200"/><path d="M9.900 16.300 3.800 20"/>', Unpin: '<path d="M15 3l6 6-2.500 1.200-3.900 3.900.700 4.400-1.600 1.600-3.800-3.800L5 21.200"/><path d="M4 4l16 16"/>',
   Select: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/>',
@@ -4708,7 +4774,7 @@ async function showCode() {
   newAsk = null; $('newText').style.whiteSpace = 'pre-line';
   newShow('End-to-end encrypted', c ? `Messages, drawings, videos and toy commands are locked with a key that only your two phones hold. The relay servers in between see only scrambled data.\n\nTo be sure nobody is in the middle, compare these numbers with ${who()}'s phone. If they match, you are safe.\n\n${c}` : `Your phones are not linked yet. The security code appears once they are.`, '', 'Done', () => {}, () => { newClose(); $('newText').style.whiteSpace = ''; });
 }
-function fitDock() { document.body.style.setProperty('--dock', $('dock').offsetHeight + 'px'); if (chatTab) chatTabRoom(); }
+function fitDock() { const fd = hiding && fkMini ? $('fake').querySelector('.dock') : null; document.body.style.setProperty('--dock', Math.max($('dock').offsetHeight, fd ? fd.offsetHeight : 0) + 'px'); if (chatTab) chatTabRoom(); }   // Xed 28 Nov: the small office chat is taller; the page leaves room for it, so Drop, Roll and the rest are never stuck under it
 
 // ---- touch pad: a finger drives Leo and Max live; lift it and they stop
 const PAD_DARES = [   // {S} her, {X} him, {A} Leo, {B} Max; she stays lying or sitting
@@ -5848,6 +5914,13 @@ function lSpot(l) {   // a random empty ring square for a rocket or the skull: n
   const free = [...Array(LN).keys()].filter(a => !LSAFE.has(a) && !busy.has(a)), b = rand(2);
   return free[((b[0] << 8) | b[1]) % free.length];
 }
+let ludoWinAt = 0;
+steady(() => {   // review 28 Nov: a finished game nobody moved on from (the winner's phone closed in the 5 s after winning): this phone starts the next one and deals the dare
+  if (!ludo.win) { ludoWinAt = 0; return; }
+  if (!ludoWinAt) { ludoWinAt = Date.now(); return; }
+  if (Date.now() - ludoWinAt < 15000 || lAim || document.hidden) return;
+  const loser = other(ludo.win); ludoWinAt = 0; NEWG.ludo.reset(); loserDare(loser);
+}, 2000);
 function ludoWinsKept() {   // every Ludo win ever, kept on this phone too so a reset game never loses it
   const w = store.get('ludoWins:' + room) || {}, n = x => Number.isInteger(x) && x >= 0 ? x : 0;
   return { host: n(w.host), remote: n(w.remote) };
@@ -6018,6 +6091,7 @@ function ludoCommit(l, act) { l = cleanLudo(l); const v = nextV(ludoV); applyLud
 function gotLudo(m) {
   if (!(m.v > ludoV)) return;
   const l = cleanLudo(m.l); if (!l) return;
+  if (lAim) { clearTimeout(lAim.timer); lAim = null; aimDrag = null; }   // review 28 Nov: the board changed over there (a new game): the waiting catch would bring the old game back
   const rs0 = +store.get('resetAt:' + room) || 0;
   if (l.rs < rs0) { ludoV = Math.max(ludoV, m.v); ludoCommit({ ...ludo, rs: rs0, wins: ludoWinsKept() }, null); return; }   // a game from before this phone's Reset: the Reset wins and is sent again
   const a = m.act || {}, act = a.k === 'roll' && Number.isInteger(a.d) && a.d >= 1 && a.d <= 6 ? { k: 'roll', d: a.d, gate: a.gate === true, s: Number.isInteger(a.s) ? a.s & 255 : 0, tv: Array.isArray(a.tv) && a.tv.length === 2 && a.tv.every(Number.isFinite) ? a.tv.map(v => Math.max(-8, Math.min(8, v))) : null, p: Array.isArray(a.p) && a.p.length === 2 && a.p.every(n => Number.isFinite(n) && n >= 0 && n <= 1) ? a.p.slice() : null, r: ['host', 'remote'].includes(a.r) ? a.r : null }
@@ -6870,7 +6944,7 @@ function turnFx(title, line) {   // the other phone must feel that it is now the
   if (line) { const s = document.createElement('small'); s.textContent = line; n.appendChild(s); }
   document.body.appendChild(n); setTimeout(() => n.remove(), 3700);
 }
-function setGame(g, fromPartner) { if (g.k && !(game.k === g.k && game.i === g.i && game.turn === g.turn)) played('game'); game = { ...g, score: g.score || game.score }; store.set('gameScore:' + room, game.score); keep('game', game); renderGame(); g = game; if (!fromPartner) { gameV = nextV(gameV); keep('gameV', gameV); send({ t: 'game', game: g, v: gameV }); } }
+function setGame(g, fromPartner) { if (g.k && !(game.k === g.k && game.i === g.i && game.turn === g.turn)) played('game'); game = { ...g, score: g.score || game.score }; store.set('gameScore:' + room, game.score); keep('game', game); store.set('game:' + room, game); renderGame(); g = game; if (!fromPartner) { gameV = nextV(gameV); keep('gameV', gameV), store.set('gameV:' + room, gameV); send({ t: 'game', game: g, v: gameV }); } }
 let resultTimer = 0;
 function showResult(loser, what) {   // shown on both phones: the loser sees their punishment coming, the winner sees the reward coming
   const lost = loser === myRole, el = $('result'), fill = $('resFill');
@@ -6907,7 +6981,7 @@ function gotGame(m) {
   const list = g.k ? deck(g.turn, g.k) : null;
   if (g.k !== null && !(list && Number.isInteger(g.i) && g.i >= 0 && g.i < list.length)) return;
   if (!(m.v > gameV)) return;
-  gameV = m.v; keep('gameV', gameV);
+  gameV = m.v; keep('gameV', gameV), store.set('gameV:' + room, gameV);
   if (g.k) { used(g.turn, g.k).add(g.i); saveUsed(); }   // the partner's card is used up here too
   const did = ['done', 'skip', 'skipdare', 'pensent', 'pennot', 'penalty', 'fodone', 'fook', 'folie'].includes(g.did) ? g.did : null, kind = g.kind === 'truth' ? 'truth' : 'dare', pen = !g.k && g.pen && ['sweet', 'spicy'].includes(g.pen.l) && Number.isInteger(g.pen.i) && g.pen.i >= 0 ? { l: g.pen.l, i: g.pen.i, sent: !!g.pen.sent } : undefined, over = g.over && cleanScore({ host: { t: g.over.host }, remote: { t: g.over.remote } });
   setGame({ turn: g.turn, k: g.k, i: g.k ? g.i : -1, score: cleanScore(g.score) || game.score, pen, fo: g.fo === true && g.k === 'dare' || undefined, chk: g.chk === true && g.k === 'dare' || undefined, hold: cleanHold(g.hold), over: over ? { host: over.host.t, remote: over.remote.t } : undefined }, true);
@@ -7499,7 +7573,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261128-230424';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261128-234714';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -7546,6 +7620,7 @@ async function updForce(report) {   // download the newest copy now (the bar fol
     if (!v) throw 0;
     if (v === APP_V) { report({ p: 1, msg: 'Already the newest', done: true }); return; }
     say(.94, 'Installing…'); await shellHas(v);
+    if (report.recheck && updBusy()) { report({ p: null, msg: updBusy(), done: true }); return; }   // review 28 Nov: something started during the download: no restart (it waits for the next one)
     say(1, 'Restarting…'); logLink(`update ${v} by the Update button`, 'update', { v, why: 'button' });
     setTimeout(() => updApply(v, 'button'), 450);
   } catch { report({ p: null, msg: 'Failed: tap to retry', fail: true }); }
@@ -7559,13 +7634,14 @@ $('updThem').querySelector('.updBtn').onclick = () => {
   updTheirsSt = { p: .02, msg: 'Asking…' }; updPaint(); send({ t: 'updNow' });
   clearTimeout(updTheirsSt.t); updTheirsSt.t = setTimeout(() => { if (updTheirsSt && updTheirsSt.msg === 'Asking…') { updTheirsSt = null; updPaint(); } }, 15000);
 };
+const updBusy = () => call ? 'In a call' : toyBusy() ? 'Toy in use' : vnBusy() ? 'Recording' : editing || replyTo || (document.activeElement === $('text') && $('text').value.trim()) ? 'Typing' : [...document.querySelectorAll('video')].some(x => !x.paused) ? 'Watching' : '';   // a restart now would lose what she is doing
 function gotUpdNow() {   // the other phone asked this one to update now
-  const busy = call ? 'In a call' : toyBusy() ? 'Toy in use' : vnBusy() ? 'Recording' : editing || replyTo || (document.activeElement === $('text') && $('text').value.trim()) ? 'Typing' : [...document.querySelectorAll('video')].some(x => !x.paused) ? 'Watching' : '';   // review 28 Nov: the same care as the update by itself: a restart now would lose what she is doing
+  const busy = updBusy();   // review 28 Nov: the same care as the update by itself: a restart now would lose what she is doing
   if (busy) { send({ t: 'updProg', msg: busy, p: null, done: true }); return; }
   let last = 0;
   const rep = st => { updMine = st.fail || st.done ? null : st; updPaint(); if (Date.now() - last > 250 || st.p === 1 || st.fail || st.done) { last = Date.now(); send({ t: 'updProg', p: st.p, msg: st.msg, done: !!st.done, fail: !!st.fail }); } };
   if (!hiding) { $('updCard').hidden = false; updPaint(); }
-  updForce(rep);
+  rep.recheck = true; updForce(rep);
 }
 function gotUpdProg(m) {
   const p = typeof m.p === 'number' ? Math.max(0, Math.min(1, m.p)) : null, msg = typeof m.msg === 'string' ? m.msg.slice(0, 30) : '';
@@ -7992,7 +8068,7 @@ function common(m) {   // messages both phones handle the same way
   if (m.t === 'ack') gotAck(m);
   if (m.t === 'react') gotReact(m);
   if (m.t === 'seen') gotSeen(m);
-  if (m.t === 'typing') { typingUntil = m.stop ? 0 : Date.now() + 6000;   // Xed 28 Nov: it blinked off and on while typing or recording long (3.5 s with a signal every 2 s)
+  if (m.t === 'typing' && !(+m.ts <= typingEndTs)) { if (m.stop) typingEndTs = +m.ts || 0; typingUntil = m.stop ? 0 : Date.now() + 6000;   // review 28 Nov: a copy sent before her last stop or message (a slower relay) is ignored   // Xed 28 Nov: it blinked off and on while typing or recording long (3.5 s with a signal every 2 s)
     typingRec = m.rec === true; typingPh = m.ph === true; render(); if (window.lockPoke) lockPoke(); }
   if (m.t === 'vget') gotVget(m);
   if (m.t === 'toyst') gotToySt(m);
@@ -8713,6 +8789,7 @@ async function callLoudSet(on) {
 function callBoost() {
   const c = call, a = $('callAudio'), st = a.srcObject;
   if (callLoud) { try { callLoud.disconnect(); } catch {} callLoud = null; }
+  if (hiding) { a.muted = true; a.dataset.hideMuted = '1'; return; }   // review 28 Nov: under the office chat the call stays silent, even when it is answered there
   if (!c || !c.loud || c.routed || !st) { a.muted = false; return; }   // the real loudspeaker needs no extra volume
   try {
     callAc = callAc || new (window.AudioContext || window.webkitAudioContext)(); callAc.resume().catch(() => {});
@@ -8735,6 +8812,7 @@ function callPocket() {   // Xed 26 Nov: no proximity sensor on a website, so th
 }
 function callPocketOff() { if (!callPocketOn) return; callPocketOn = false; try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch {} if (call) { callMini = true; callShow(); } }
 addEventListener('lockopen', callPocketOff); addEventListener('lockfake', callPocketOff);
+addEventListener('lockfake', () => { stopAll('Everything stopped'); if (call) callStop(call.dir === 'in' && call.st === 'ring' ? 'no' : 'end'); });   // review 28 Nov: the fake passcode stops every toy at once (Stop is not on that screen)
 function callRec(c, r, s) {   // every call goes into the chat on this phone: who called, how it ended, how long
   if (callLog.some(x => x.id === c.id)) return;
   callLog.push({ id: c.id, at: c.at || Date.now(), d: c.dir, r, s: s || 0 }); if (callLog.length > 300) callLog.splice(0, callLog.length - 300);
@@ -8858,11 +8936,13 @@ addEventListener('pagehide', () => { if (call) callStop(call.dir === 'in' && cal
 // (the helper and Google see only sealed bytes). Google keeps it until her phone takes it, like WhatsApp; her phone shows "New message"
 // and keeps the message, so it is already there when Loveline opens.
 const carrying = new Set();   // on its way inside an alert right now
+const alertWait = new Map();   // message id -> [failures, not before]: 15 s, 30 s, 1 min ... up to 5 min (review 28 Nov)
 function carry(leaving) {
   if (!partnerPush || !partnerKeys || !partnerBox || !pairKey) return;
+  if (navigator.onLine === false) return;   // no internet: nothing to try
   const here = partnerOnline() && !partnerBgAt, now = Date.now(), push = partnerPush, keys = partnerKeys;
   const go = chat.filter(c => {   // not yet arrived: at once if her app is away, else after 6 s; arrived in her sleeping app a moment ago: so she gets the alert
-    if (c.who !== 'me' || c.cr || carrying.has(c.id) || now - c.at > 86400000) return false;
+    if (c.who !== 'me' || c.cr || carrying.has(c.id) || now - c.at > 86400000 || now < (alertWait.get(c.id) || [0, 0])[1]) return false;
     const st = c.st || 0, age = now - c.at;
     return st < 2 ? !here || leaving || age >= 6000 : st === 2 && !here && age < 60000;
   });
@@ -8878,7 +8958,7 @@ function carry(leaving) {
       logLink(`message sent inside an alert${back ? ' (asks for delivered)' : ''}: Google said ${a.status}`, 'alert_m', { id: c.id, status: a.status, back: !!back, size: box.length, ms: Date.now() - t0, ageMs: t0 - c.at });
       if (c.cr > 0) return;
       if ((a.status === 404 || a.status === 410) && partnerPush === push) { store.set('deadPush:' + room, push); partnerPush = null; store.set('partnerPush:' + room, null); send({ t: 'pushdead' }); render(); showAlerts(); }   // their phone's alert address no longer exists
-    }).catch(() => { carrying.delete(c.id); logLink('message alert could not reach the helper, tries again', 'alert_m_fail', { id: c.id, ms: Date.now() - t0 }); });   // no internet just now (or the app was frozen mid-way): tried again at the next look
+    }).catch(() => { carrying.delete(c.id); const n = ((alertWait.get(c.id) || [0])[0] || 0) + 1; alertWait.set(c.id, [n, Date.now() + Math.min(300000, 15000 * 2 ** (n - 1))]); logLink('message alert could not reach the helper, tries again', 'alert_m_fail', { id: c.id, ms: Date.now() - t0 }); });   // no internet just now (or the app was frozen mid-way): tried again at the next look
   });
 }
 async function drainBox() {   // messages that came inside alerts while this app slept, kept by the background helper
@@ -9050,7 +9130,7 @@ function twinSay() {   // the line in the name screen: linked or not, and when t
     : twinLive() ? 'Linked and open now. Both phones show the same chat.' : `Linked. Same chat on both phones${twinAt ? `; last in touch ${ago(twinAt)}` : ''}.`;
   $('twinDot').classList.toggle('on', twinLive());
 }
-function twinHi() { if (twinKey && online && !document.hidden) { twinHiAt = Date.now(); twinSend({ t: 'hi', cs: twinAll(), old: lastClear ? 0 : twinOldest() }); } }
+function twinHi() { if (twinKey && online && !document.hidden) { twinHiAt = Date.now(); twinSend({ t: 'hi', cs: twinAll(), old: lastClear || !archReady ? 0 : twinOldest() }); } }
 setInterval(twinHi, 10000);
 document.addEventListener('visibilitychange', () => { if (document.hidden) twinBoxOut(true); else { twinHi(); twinBoxIn(); } });
 const twinItem = c => ({ id: c.id, w: c.who, x: c.text, at: c.at, st: c.st || 0, ...(c.ed ? { ed: c.ed } : {}), ...(c.pl && !twinVo(c) ? { pl: 1 } : {}), ...(c.lp ? { lp: c.lp } : {}), ...(c.re ? { re: { ...reOut(c.re), w: c.re.w === 'me' ? 'them' : 'me' } } : {}), ...(c.vn ? { vn: c.vn } : {}), ...(c.im ? { im: c.im } : {}), ...(c.gif ? { gif: c.gif } : {}), ...(c.rx ? { rx: c.rx, rxAt: c.rxAt || {} } : {}) });   // re goes turned round: cleanRe turns it back
@@ -9110,6 +9190,7 @@ async function twinOldOut(their) {
   for (let i = 0; i < list.length; i += 20) await twinSend({ t: 'old', items: list.slice(i, i + 20) });
 }
 async function twinOldIn(items) {
+  if (!archReady) return;   // review 28 Nov: before this phone's own store is read it cannot tell what it keeps; they come again later
   const clearAt = (lastClear && +lastClear.at) || 0, have = new Set(chat.map(c => c.id)), put = [];
   for (const it of (Array.isArray(items) ? items : []).slice(0, 20)) if (twinOk(it) && !have.has(it.id) && !archIds.has(it.id) && (+it.at || 0) > clearAt) put.push(twinNc(it));
   if (!put.length) return;
@@ -9240,6 +9321,7 @@ async function boxFiles() {   // a photo or voice note that cannot come from the
 steady(() => { boxFiles(); if (!document.hidden && Date.now() - boxInAt > 60000) boxIn(); }, 5000);
 
 async function sendBuzz() {
+  if (fkDuress()) return;   // review 28 Nov: the fake passcode sends nothing real
   const now = Date.now();
   if (now - buzzAt < 3000) return;
   buzzAt = now; tap();
@@ -9369,7 +9451,7 @@ function typeNow(from, el = $('text')) {
   if (matchMedia('(pointer: coarse)').matches) setTimeout(() => { if (document.activeElement === el && !keyboardUp()) logEv('kb_miss', { from }); }, 1500);
 }
 // If the keyboard still does not come up on a tap, the connection report says so (to find any cause left).
-$('text').addEventListener('focus', () => setTimeout(() => { if (document.activeElement === $('text') && !keyboardUp()) logLink('message box tapped, keyboard did not open'); }, 1200));
+$('text').addEventListener('focus', () => setTimeout(() => { if (document.activeElement === $('text') && !keyboardUp()) logLink('message box tapped, keyboard did not open', 'kb_tap', { ih: innerHeight, vv: window.visualViewport ? Math.round(visualViewport.height) : null, full: fullH }); }, 1200));
 // The whole rounded box counts, not just the line of text inside it.
 $('compose').addEventListener('click', ev => { if (!ev.target.closest('button, input')) $('text').focus(); });
 $('dock').addEventListener('click', ev => { const bar = document.querySelector('#dock .bar'); if (!ev.target.closest('button, input, .msgs, .quick, .replyBar, .pinBar, .chatTop, .recBar, .recLock') && ev.clientY >= bar.getBoundingClientRect().top - 4) $('text').focus(); });   // the space just around and under the box opens typing too
@@ -9401,7 +9483,7 @@ if (window.visualViewport) {   // Xed 27 Nov: every phone (iPhone, and Android b
 const sendTyped = () => { if (editing) { sendEdit($('text').value); return; } sendChat($('text').value); $('text').value = ''; $('sendBtn').disabled = true; };
 $('text').addEventListener('keydown', ev => { if ((ev.key === 'Enter' || ev.keyCode === 13) && !ev.shiftKey) { ev.preventDefault(); sendTyped(); } });   // the keyboard's Enter sends
 $('msgs').addEventListener('scroll', toEndState, { passive: true });
-$('msgs').addEventListener('scroll', () => { if ($('msgs').scrollTop < 80) showOlder(); }, { passive: true });
+$('msgs').addEventListener('scroll', () => { if (Date.now() < jumpUntil) { jumpUntil = Date.now() + 300; return; } const m = $('msgs'); if (m.scrollTop < Math.max(400, m.clientHeight * 1.5)) showOlder(); }, { passive: true });   // Xed 28 Nov: older messages are drawn well before the top is reached
 $('toEnd').onclick = () => {
   if (backTo) { const id = backTo; backTo = null; tap(); jumpTo(id, 'That message is no longer in the chat.'); setTimeout(toEndState, 600); return; }   // first back to the reply you came from
   tap(); newBelow = 0; const box = $('msgs'); box.scrollTo({ top: box.scrollHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); backToTyping(); };
@@ -9756,7 +9838,7 @@ function fkTopFill(dock) {   // the banner of the office chat: the colleague's n
 function fkForm(dock) {   // the message box of the office chat: what is typed goes to the real chat
   for (const x of [...dock.querySelector('.msgs').children]) if (!x.classList.contains('e2e')) x.remove();   // nothing of the real chat comes along (call rows included)
   const form = dock.querySelector('.compose'), input = form.querySelector('input');
-  input.value = ''; input.oninput = () => { form.classList.toggle('typed', !!input.value.trim()); if (!fkDuress()) { if (input.value) typingPing(); else typingStop(); } }; form.querySelectorAll('[disabled]').forEach(x => x.disabled = false);   // Xed 28 Nov: typing in the office chat shows on the other phone too
+  input.value = ''; input.oninput = () => { form.classList.toggle('typed', !!input.value.trim()); if (!fkDuress()) { if (input.value) typingPing(); else typingStop(); } }; input.addEventListener('blur', () => typingStop()); form.querySelectorAll('[disabled]').forEach(x => x.disabled = false);   // Xed 28 Nov: typing in the office chat shows on the other phone too
   form.querySelector('.mic').onclick = () => form.requestSubmit();
   for (const b of form.querySelectorAll('.send')) b.addEventListener('pointerdown', ev => ev.preventDefault());   // Xed 26 Nov: Send never takes the focus, so the keyboard stays exactly as it is (no down-and-up)
   const rb = document.createElement('div'); rb.className = 'replyBar fkReBar'; rb.hidden = true;
@@ -9856,6 +9938,8 @@ function fkReply(c) {   // answering a real message from the office chat: the ba
 swipeReply($('fake'), { sel: '.bubble[data-rid]', id: el => el.dataset.rid, skip: () => fkDuress(), start: () => { clearTimeout(fkHoldT); if (fkPeekId) { fkPeekId = null; fkPeekPaint(); } }, reply: c => fkReply(c), retype: () => { const i = $('fake').querySelector('.compose input'); if (i && document.activeElement !== i) i.focus({ preventScroll: true }); } });
 let fkMini = false, fkMiniT = 0;
 function hideSet(on, mini) {
+  if (on && call && call.dir === 'in' && call.st === 'ring') callStop('no');   // review 28 Nov: a call ringing under the office chat is declined (its screen stayed on top, dead)
+  if (on && call && !call.muted) { call.hidMute = true; callMuteSet(true); }   // every way into the office chat turns the microphone off (the call stays on, as before)
   try { on ? sessionStorage.setItem('closer:fkOpen', '1') : sessionStorage.removeItem('closer:fkOpen'); } catch {}   // hidden in this open of the app: a refresh keeps it
   if (on && ['play', 'game'].includes(panel)) mini = false;   // Xed 26 Nov: Play and Truth or Dare are not part of the disguise: the big office chat covers them, and the other phone stays where it is
   if (on) gifShut();   // Xed 18 Nov: the hide (office chat) button closes the GIF screen too
@@ -9876,7 +9960,7 @@ function hideSet(on, mini) {
     if (on && !el.muted) { el.muted = true; el.dataset.hideMuted = '1'; }
     else if (!on && el.dataset.hideMuted) { el.muted = false; delete el.dataset.hideMuted; }
   }
-  if (!on) { renderChat(); render(); if (call && call.hidMute) { call.hidMute = false; callMuteSet(false); } }   // back from the office chat: the microphone comes back on
+  if (!on) { renderChat(); render(); if (call && call.hidMute) { call.hidMute = false; callMuteSet(false); } if (call) callBoost(); }   // back from the office chat: the microphone comes back on
   fkNames();
 }
 function fkNames() { document.body.classList.toggle('duress', hiding && fkDuress()); $('topbar').querySelector('h1').textContent = hiding ? fkApp() : 'Loveline'; if (panel === 'draw') redraw(); render(); dpPaint(); if (call) callShow(); for (const f of [renderTower, renderLudo, renderGame, renderPins, renderVids, showAlerts]) try { f(); } catch {}
