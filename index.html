@@ -7499,7 +7499,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261128-224353';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261128-230424';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -9756,7 +9756,7 @@ function fkTopFill(dock) {   // the banner of the office chat: the colleague's n
 function fkForm(dock) {   // the message box of the office chat: what is typed goes to the real chat
   for (const x of [...dock.querySelector('.msgs').children]) if (!x.classList.contains('e2e')) x.remove();   // nothing of the real chat comes along (call rows included)
   const form = dock.querySelector('.compose'), input = form.querySelector('input');
-  input.value = ''; input.oninput = () => { form.classList.toggle('typed', !!input.value.trim()); if (!fkDuress()) { if (input.value) typingPing(); else typingStop(); } };   // Xed 28 Nov: typing in the office chat shows on the other phone too form.querySelectorAll('[disabled]').forEach(x => x.disabled = false);
+  input.value = ''; input.oninput = () => { form.classList.toggle('typed', !!input.value.trim()); if (!fkDuress()) { if (input.value) typingPing(); else typingStop(); } }; form.querySelectorAll('[disabled]').forEach(x => x.disabled = false);   // Xed 28 Nov: typing in the office chat shows on the other phone too
   form.querySelector('.mic').onclick = () => form.requestSubmit();
   for (const b of form.querySelectorAll('.send')) b.addEventListener('pointerdown', ev => ev.preventDefault());   // Xed 26 Nov: Send never takes the focus, so the keyboard stays exactly as it is (no down-and-up)
   const rb = document.createElement('div'); rb.className = 'replyBar fkReBar'; rb.hidden = true;
@@ -9765,7 +9765,7 @@ function fkForm(dock) {   // the message box of the office chat: what is typed g
   form.onsubmit = ev => {   // Xed 26 Nov: sent for real (as an answer when one was picked); here it shows in disguise like the rest
     ev.preventDefault(); const x = input.value.trim().slice(0, 500); if (!x || !fk) return;
     if (fkDuress()) { input.value = ''; form.classList.remove('typed'); fk.list.push({ w: 'm', x, at: Date.now() }); fkToEnd = true; fkDraw(); return; }   // fake passcode: it looks sent, but stays on this phone and goes nowhere
-    if (fkRe) replyTo = { id: fkRe.id, x: fkRe.text.slice(0, 100), w: fkRe.who };
+    replyTo = fkRe ? { id: fkRe.id, x: fkRe.text.slice(0, 100), w: fkRe.who } : null;   // review 28 Nov: a reply picked earlier in the real chat never rides along
     input.value = ''; form.classList.remove('typed'); fkReply(null); fkToEnd = true; sendChat(x);
   };
 }
