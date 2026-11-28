@@ -329,16 +329,17 @@
   .fake.mini .dock::before { background: rgba(10, 14, 20, .84); -webkit-mask-image: none; mask-image: none; border-radius: 18px 18px 0 0; box-shadow: 0 -0.5px 0 rgba(255, 255, 255, .10); }   /* the small office chat: one solid glass sheet, no see-through gap above the name (Xed 28 Nov) */
   .fake:not(.mini) .dock::before { background: transparent; }   /* Xed 28 Nov: the big office chat: plain, the glow shows through */
   .fake:not(.mini)::before, .fake:not(.mini)::after { content: ''; position: fixed; pointer-events: none; z-index: -1; }   /* under the chat, over the black */
-  .fake:not(.mini)::after { inset: 0; box-shadow: inset 0 0 14px rgba(10, 132, 255, .16), inset 0 0 46px rgba(48, 176, 199, .07); }   /* Xed 28 Nov: every side glows, softly and evenly */
-  .fake:not(.mini)::before { inset: -36px; filter: blur(22px); opacity: .55; animation: fkGlow 12s ease-in-out infinite alternate;   /* soft lights, the same on all four sides */
+  .fake:not(.mini)::after { inset: 0; box-shadow: inset 0 0 12px rgba(10, 132, 255, .10), inset 0 0 40px rgba(48, 176, 199, .04); }   /* Xed 28 Nov: every side glows, softly and evenly */
+  .fake:not(.mini)::before { inset: -36px; filter: blur(24px); opacity: .32; animation: fkGlow 12s ease-in-out infinite alternate;   /* soft lights, the same on all four sides */
     background: radial-gradient(circle at 0 0, rgba(10, 132, 255, .5) 0 20px, transparent 64px), radial-gradient(circle at 100% 0, rgba(10, 132, 255, .5) 0 20px, transparent 64px),
       radial-gradient(circle at 0 100%, rgba(10, 132, 255, .5) 0 20px, transparent 64px), radial-gradient(circle at 100% 100%, rgba(10, 132, 255, .5) 0 20px, transparent 64px),
       radial-gradient(circle at 50% 0, rgba(48, 176, 199, .4) 0 16px, transparent 56px), radial-gradient(circle at 50% 100%, rgba(48, 176, 199, .4) 0 16px, transparent 56px),
       radial-gradient(circle at 0 50%, rgba(48, 176, 199, .4) 0 16px, transparent 56px), radial-gradient(circle at 100% 50%, rgba(48, 176, 199, .4) 0 16px, transparent 56px); }
-  @keyframes fkGlow { from { opacity: .4; } to { opacity: .6; } }   /* only breathes; nothing drifts, so it stays even */
+  @keyframes fkGlow { from { opacity: .22; } to { opacity: .34; } }   /* only breathes; nothing drifts, so it stays even */
   .fake .fkIn { max-width: 480px; margin: 0 auto; }
   .fake .topbar { position: relative; }
   .fake:not(.mini) .topbar { background: transparent; }
+  .fake .topbar h1 { min-height: 32px; display: flex; align-items: center; }   /* Xed 29 Nov: the same height as the real top row (its buttons are hidden here), so the tabs sit exactly where they do in the real app */
   .fake .msgs { -webkit-mask-image: linear-gradient(transparent 0 8px, #000 16px); mask-image: linear-gradient(transparent 0 8px, #000 16px); }   /* Xed 28 Nov: the bubble scrolled under the banner is cut cleanly, no slice of it peeking out */   /* Xed 28 Nov: the glow runs along the top too */
   .fake .dock { position: absolute; }
   .fake .compose .send:not(.mic) { display: none; } .fake .compose.typed .send:not(.mic) { display: grid; } .fake .compose.typed .mic { display: none; }
@@ -598,7 +599,9 @@
   .imView[hidden] { display: none; }
   .imTop { display: flex; align-items: center; gap: 10px; padding: calc(8px + env(safe-area-inset-top)) 12px 8px; color: #fff; font-size: 16px; text-align: center; }
   .imTop button { width: 42px; height: 42px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .12); color: #fff; font-size: 20px; }
-  .imStage { flex: 1; min-height: 0; display: grid; place-items: center; overflow: hidden; touch-action: none; }
+  .imStage { flex: 1; min-height: 0; display: grid; place-items: center; overflow: hidden; touch-action: none; position: relative; }
+  .imSide { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; max-height: none; object-fit: contain; will-change: transform; }   /* Xed 29 Nov: the photos either side, waiting just off screen */
+  .imSide:not([src]) { visibility: hidden; }
   .imStage img { max-width: 100%; max-height: 100%; object-fit: contain; pointer-events: none; transform-origin: center; -webkit-touch-callout: none; }
   .imSend { display: flex; align-items: center; gap: 12px; padding: 12px 16px calc(14px + env(safe-area-inset-bottom)); color: #fff; }
   .onceBtn { width: 40px; height: 40px; border: 2px dashed rgba(255, 255, 255, .7); border-radius: 50%; background: none; color: #fff; font-weight: 700; font-size: 15px; }
@@ -636,6 +639,14 @@
   .imGO:active { transform: scale(.88); }
   .imGO[aria-pressed=true] { border-style: solid; border-color: var(--blue); background: var(--blue); }   /* this one photo is view once; the rest stay normal */
   #imPrev.multi #imCv, #imPrev.multi .imTool, #imPrev.multi #imOnceBtn, #imPrev.multi .imPens { display: none; }
+  #imPrev.multiEd #imOnceBtn { display: none; }
+  #imPrev.multiEd .imTop > span { flex: 1; min-width: 0; visibility: hidden; }   /* the tools and Done need the room; "Photo 2 of 5" shows at the bottom */
+  #imEdDone { flex: none; }   /* one of several, open big: its view once is set on its tile */
+  #imEdDone { order: 9; height: 32px; padding: 0 14px; border: 0; border-radius: 16px; background: var(--blue); color: #fff; font-size: 15px; font-weight: 600; }
+  #imEdDone:active { opacity: .7; }
+  .imGX { position: absolute; top: 5px; right: 5px; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .55); color: #fff; font-size: 13px; line-height: 26px; }
+  .imGX::after { content: ''; position: absolute; inset: -8px; }   /* a bigger target than it looks */
+  .imGX:active { transform: scale(.88); }
   .imAlb { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; width: min(64vw, 260px); border-radius: 8px; overflow: hidden; }
   .imAlb .imT { position: relative; aspect-ratio: 1; overflow: hidden; background: rgba(255, 255, 255, .06); cursor: pointer; }
   .imAlb .imT img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -1029,11 +1040,12 @@
   .lock { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: radial-gradient(120% 80% at 50% 0%, #2a1636 0%, #000 70%); color: #fff; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
   .lockPad { display: grid; justify-items: center; width: min(320px, 100%); padding: 0 16px; }
   .lockPad svg { width: 22px; height: 22px; opacity: .9; }
-  @media (min-height: 701px) { .lockNote:not(:empty) + .lockPad { padding-top: 96px; } }   /* Xed 12 Nov: notices showing: the lock icon moves below them, never touching */
+  .lockPad { position: absolute; left: 50%; bottom: max(28px, calc(env(safe-area-inset-bottom) + 16px)); transform: translateX(-50%); }   /* Xed 29 Nov: the pad stays put; notices at the top never push it */
   .lockTitle { margin: 14px 0 18px; font-size: 20px; font-weight: 500; letter-spacing: -.01em; }
-  .lockDots { display: flex; gap: 22px; height: 14px; }
-  .lockDots i { width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid #fff; transition: background-color .12s; }
-  .lockDots i.on { background: #fff; }
+  .lockDots { display: flex; justify-content: center; height: 14px; align-items: center; }   /* Xed 29 Nov: no dots: one line that flickers on every key, so nobody can count the digits */
+  .lockDots i { width: 44px; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .28); }
+  .lockDots i.tick { animation: ltick .22s ease-out; }
+  @keyframes ltick { 0% { background: rgba(255, 255, 255, .85); } }
   .lockDots.shake { animation: lshake .42s cubic-bezier(.36, .07, .19, .97); }
   @keyframes lshake { 20%, 60% { transform: translateX(-12px); } 40%, 80% { transform: translateX(12px); } }
   /* Xed 12 Nov: on the passcode screen, small glass notices like a phone's lock screen: the other one is online, messages wait. No names, no words from the chat */
@@ -1106,7 +1118,8 @@
   .bubble.mine.sel::after { right: auto; left: -7px; }
   @keyframes selIn { from { transform: scale(.3); opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { .selBar { transform: none; opacity: 0; transition: opacity 150ms, visibility 0s 150ms; } body.selecting .selBar { transform: none; opacity: 1; transition: opacity 150ms; } .bubble.sel::after { animation: none; } body.selecting #msgs .bubble:active { transform: none; filter: brightness(1.25); } }
-  .bubble.flash { animation: bflash 1.4s ease-out; }
+  .bubble.flash, .imT.flash { animation: bflash 1.4s ease-out; }
+  .imT.flash { box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .9); }   /* the replied photo inside an album */
   @keyframes bflash { 0%, 35% { filter: brightness(1.7); } }
   .pinMark { width: 11px; height: 11px; margin-right: 3px; vertical-align: -1px; opacity: .65; }
   .pinBar { display: none; align-items: center; gap: 10px; margin: 0 2px 4px; padding: 4px 10px 4px 8px; border-radius: 12px; background: var(--fill); cursor: pointer; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
@@ -1290,7 +1303,7 @@
   <div class="lockPad" id="lockPad">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg>
     <p class="lockTitle" id="lockTitle" role="status">Enter passcode</p>
-    <div class="lockDots" id="lockDots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="lockDots" id="lockDots" aria-hidden="true"><i></i></div>
     <p class="lockHint" id="lockHint"></p>
     <div class="lockKeys" id="lockKeys"><button data-d="1">1</button><button data-d="2">2</button><button data-d="3">3</button><button data-d="4">4</button><button data-d="5">5</button><button data-d="6">6</button><button data-d="7">7</button><button data-d="8">8</button><button data-d="9">9</button><button class="word" id="lockCancel">Cancel</button><button data-d="0">0</button><button class="word" id="lockDel">Delete</button></div>
   </div>
@@ -1324,9 +1337,9 @@
   const FKEY = 'closer:lockfake', savedFake = () => { try { const v = JSON.parse(localStorage.getItem(FKEY)); return v && v.h && v.s ? v : null; } catch { return null; } };   // Xed 14 Nov: a second code that opens the fake office chat
   const isFake = async code => { const f = savedFake(); return !!f && await hash(code, f.s) === f.h; };
   const TITLES = { fake1: 'Choose a fake passcode', fake2: 'Enter it again', set1: 'Choose a 4-digit passcode', set2: 'Enter it again', change: 'Choose a new 4-digit passcode', enter: 'Enter passcode' };
-  function dots() { [...$l('lockDots').children].forEach((d, i) => d.classList.toggle('on', i < typed.length)); }
+  function dots() { const i = $l('lockDots').firstElementChild; if (!i || !typed.length) return; i.classList.remove('tick'); void i.offsetWidth; i.classList.add('tick'); }   // Xed 29 Nov: a flicker per key, never a count
   function show(m, hint) {
-    mode = m; typed = ''; dots();
+    mode = m; typed = '';
     $l('lock').classList.remove('cover'); $l('lock').hidden = false; $l('calc').hidden = m !== 'calc'; $l('lockPad').hidden = m === 'calc'; behind(true);
     if (m === 'calc') { document.title = 'Calculator'; ss('lockDecoy', '1'); calcReset(); }
     else { document.title = title; $l('lockTitle').textContent = TITLES[m]; $l('lockHint').textContent = hint || (m === 'set1' ? 'You will need it every time Loveline opens.' : m === 'fake1' ? 'Typed instead of your passcode, it opens an office chat.' : ''); }
@@ -1653,8 +1666,8 @@
   <div class="infoAct" id="infoAct" hidden><div class="ctxLift" id="ctxLift"></div><div class="ctxMenu" id="ctxMenu" role="menu"><button type="button" role="menuitem" id="infoAgain"><span>Send again</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5l6 6-6 6"/><path d="M20 11H10a6 6 0 0 0-6 6v2"/></svg></button><button type="button" role="menuitem" id="infoShow"><span>Show in chat</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/></svg></button><button type="button" role="menuitem" id="infoCopy"><span>Copy link</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></div></div>
 </div>
 <div class="dpCrop" id="dpCrop" hidden role="dialog" aria-modal="true" aria-label="Move and scale your photo"><div class="dpCropStage" id="dpCropStage"><img id="dpCropImg" alt="" draggable="false"><div class="dpCropRing" id="dpCropRing"></div></div><div class="dpCropTop"><b>Move and Scale</b></div><div class="dpCropBar"><button type="button" id="dpCropNo">Cancel</button><button type="button" id="dpCropYes">Choose</button></div></div>
-<div class="imView" id="imView" hidden role="dialog" aria-label="Photo"><div class="imTop"><button type="button" id="imX" class="imPill" aria-label="Back to the chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="imHead"><b id="imWho"></b><small id="imWhen"></small></div><button type="button" id="imMore" class="imPill" aria-label="More"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18.5" cy="12" r="1.9"/></svg></button></div><div class="imStage" id="imStage"><img id="imBig" alt="Photo" draggable="false"></div><div class="imFoot" id="imFoot"><p class="imCapV" id="imCapV" hidden></p><div class="imActs"><span class="imRxNow" id="imRxNow" aria-label="Reactions"></span></div><div class="imBar"><button type="button" id="imReplyBox" class="imReplyBox">Reply…</button><button type="button" class="imQ" data-e="❤️" aria-label="React ❤️">❤️</button><button type="button" class="imQ" data-e="😘" aria-label="React 😘">😘</button><button type="button" id="imRxMore" class="imQ" aria-label="More reactions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12.5A8.5 8.5 0 1 1 12 3.5"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><path d="M9 9.5h.01M15 9.5h.01"/><path d="M19 2.5v5M16.5 5h5"/></svg></button></div><div class="imStrip" id="imStrip"></div></div></div>
-<div class="imView" id="imPrev" hidden><div class="imTop"><button type="button" id="imPrevX" aria-label="Do not send">✕</button><span>Send a photo</span><button type="button" class="imTool" id="imUndo" aria-label="Undo" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button type="button" class="imTool" id="imCrop" aria-pressed="false" aria-label="Crop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg></button><button type="button" class="imTool" id="imPen" aria-pressed="false" aria-label="Draw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></button></div><div class="imPens" id="imPens" hidden role="group" aria-label="Pen colour"></div><div class="imStage"><canvas id="imCv" aria-label="The photo to send"></canvas><div class="imGrid" id="imGrid" hidden></div></div>
+<div class="imView" id="imView" hidden role="dialog" aria-label="Photo"><div class="imTop"><button type="button" id="imX" class="imPill" aria-label="Back to the chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="imHead"><b id="imWho"></b><small id="imWhen"></small></div><button type="button" id="imMore" class="imPill" aria-label="More"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18.5" cy="12" r="1.9"/></svg></button></div><div class="imStage" id="imStage"><img id="imBig" alt="Photo" draggable="false"><img id="imSideL" class="imSide" alt="" draggable="false"><img id="imSideR" class="imSide" alt="" draggable="false"></div><div class="imFoot" id="imFoot"><p class="imCapV" id="imCapV" hidden></p><div class="imActs"><span class="imRxNow" id="imRxNow" aria-label="Reactions"></span></div><div class="imBar"><button type="button" id="imReplyBox" class="imReplyBox">Reply…</button><button type="button" class="imQ" data-e="❤️" aria-label="React ❤️">❤️</button><button type="button" class="imQ" data-e="😘" aria-label="React 😘">😘</button><button type="button" id="imRxMore" class="imQ" aria-label="More reactions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12.5A8.5 8.5 0 1 1 12 3.5"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><path d="M9 9.5h.01M15 9.5h.01"/><path d="M19 2.5v5M16.5 5h5"/></svg></button></div><div class="imStrip" id="imStrip"></div></div></div>
+<div class="imView" id="imPrev" hidden><div class="imTop"><button type="button" id="imPrevX" aria-label="Do not send">✕</button><span>Send a photo</span><button type="button" id="imEdDone" hidden>Done</button><button type="button" class="imTool" id="imUndo" aria-label="Undo" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button type="button" class="imTool" id="imCrop" aria-pressed="false" aria-label="Crop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg></button><button type="button" class="imTool" id="imPen" aria-pressed="false" aria-label="Draw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></button></div><div class="imPens" id="imPens" hidden role="group" aria-label="Pen colour"></div><div class="imStage"><canvas id="imCv" aria-label="The photo to send"></canvas><div class="imGrid" id="imGrid" hidden></div></div>
   <div class="imCapRow" id="imCapRow"><input class="imCapIn" id="imCapIn" type="text" maxlength="500" autocomplete="off" enterkeyhint="send" placeholder="Add a caption…" aria-label="Caption"></div>
   <div class="imSend"><button type="button" class="onceBtn" id="imOnceBtn" aria-label="View once">1</button><span id="imOnceTxt"></span><button type="button" class="icon send" id="imGo" aria-label="Send the photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></div>
 <div class="splash" id="splash" aria-hidden="true"><b>1+1=1</b><span id="splashSide"></span></div>
@@ -3461,9 +3474,9 @@ const imDragEnd = ev => {
 };
 $('imCv').addEventListener('pointerup', imDragEnd); $('imCv').addEventListener('pointercancel', imDragEnd);
 addEventListener('resize', () => { if (imEd && !$('imPrev').hidden) imEdPaint(); });
-function imEdOut() {   // the finished photo: the cropped part with the drawing, at full editing size
-  const c = imEd.crop, cv = document.createElement('canvas'); cv.width = Math.max(1, c.w); cv.height = Math.max(1, c.h);
-  const g = cv.getContext('2d'); g.translate(-c.x, -c.y); g.drawImage(imEd.src, 0, 0); imStrokes(g, imEd.strokes); return cv;
+function imEdOut(e = imEd) {   // the finished photo: the cropped part with the drawing, at full editing size
+  const c = e.crop, cv = document.createElement('canvas'); cv.width = Math.max(1, c.w); cv.height = Math.max(1, c.h);
+  const g = cv.getContext('2d'); g.translate(-c.x, -c.y); g.drawImage(e.src, 0, 0); imStrokes(g, e.strokes); return cv;
 }
 async function sendPhoto(p, vo, cap) {
   cap = !vo && typeof cap === 'string' ? cap.trim().slice(0, 500) : '';
@@ -3555,9 +3568,22 @@ async function imShowAt(i) {
   imZoom(1, 0, 0); $('imBig').src = u;
   $('imWho').textContent = (c.who === 'me' ? 'You' : who()) + (c.im.vo ? ' · view once' : '');
   $('imWhen').textContent = imWhen(c.at);
-  imFootPaint(); imStripPaint(); imKeepNear();
+  imFootPaint(); imStripPaint(); imKeepNear(); imSidesFill();
   if (c.who === 'them' && !c.pl) { c.pl = true; keepMsg(c); setTimeout(renderChat, 400); send({ t: 'ack', id, vn: true, pl: true }); }   // opened: his ticks turn blue; a view-once photo can never open again (the chat behind is redrawn after the photo is up)
   return true;
+}
+const IM_GAP = 16;   // the black gap between two photos while paging
+function imSides(dx, t) { const w = $('imStage').clientWidth + IM_GAP; for (const [id, k] of [['imSideL', -1], ['imSideR', 1]]) { const e = $(id); e.style.transition = t || 'none'; e.style.transform = `translateX(${dx + k * w}px)`; } }
+function imSidesFill() {   // the previous and next photo, ready beside the one shown (a view-once photo is never shown early)
+  for (const [el, j] of [[$('imSideL'), imIdx - 1], [$('imSideR'), imIdx + 1]]) {
+    const id = imList[j], c = id && msgById(id); el.dataset.id = id || '';
+    if (!c || !c.im || c.im.vo) { el.removeAttribute('src'); continue; }
+    const u = imReady.get(id);
+    if (u) { el.src = u; continue; }
+    if (c.im.t && /^[A-Za-z0-9+/=]+$/.test(c.im.t)) el.src = 'data:image/jpeg;base64,' + c.im.t; else el.removeAttribute('src');
+    if (vnHave.has(id)) imPic(id).then(x => { if (x && el.dataset.id === id) el.src = x; });
+  }
+  imSides(0);
 }
 function imFootPaint() {   // Xed 28 Nov: under the photo: its caption, its reactions, React and Reply
   const c = imShown && msgById(imShown.id); if (!c) return;
@@ -3575,7 +3601,7 @@ function imCloseView() {   // Xed 28 Nov: Back answers at once: a short fade, th
   if (!imShown) return false;
   const s = imShown; imShown = null; document.body.classList.remove('imOn');
   const v = $('imView'); clearTimeout(imOutT);
-  const done = () => { v.hidden = true; v.classList.remove('out'); $('imBig').removeAttribute('src'); for (const u of imReady.values()) URL.revokeObjectURL(u); imReady.clear(); };
+  const done = () => { v.hidden = true; v.classList.remove('out'); $('imBig').removeAttribute('src'); $('imSideL').removeAttribute('src'); $('imSideR').removeAttribute('src'); for (const u of imReady.values()) URL.revokeObjectURL(u); imReady.clear(); };
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) done(); else { v.classList.add('out'); imOutT = setTimeout(done, 150); }
   if (s.vo) imSpent(s.id);
   return true;
@@ -3624,7 +3650,7 @@ imStageEl.addEventListener('pointermove', ev => {
     if (imG.sw) {   // Xed 26 Nov: sideways: the next or the previous photo; past the first or last it only gives a little
       const edge = (dx > 0 && imIdx === 0) || (dx < 0 && imIdx === imList.length - 1), img = $('imBig');
       imG.vx = (ev.clientX - (imG.lx == null ? ev.clientX : imG.lx)) / Math.max(1, ev.timeStamp - (imG.lt || ev.timeStamp)); imG.lx = ev.clientX; imG.lt = ev.timeStamp; imG.x1 = dx; imG.edge = edge;
-      img.style.transition = 'none'; img.style.transform = `translateX(${edge ? dx * .25 : dx}px)`; return;
+      const d = edge ? dx * .25 : dx; img.style.transition = 'none'; img.style.transform = `translateX(${d}px)`; imSides(d); return;
     }
     if (!imG.pull) return;
     const y = dy, img = $('imBig');
@@ -3637,15 +3663,22 @@ for (const e of ['pointerup', 'pointercancel']) imStageEl.addEventListener(e, ev
   imPtr.delete(ev.pointerId);
   if (imG && imG.sw && !imPtr.size) {
     const dx = imG.x1 || 0, dir = dx < 0 ? 1 : -1, img = $('imBig'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const go = e === 'pointerup' && !imG.edge && (Math.abs(dx) > innerWidth * .2 || Math.abs(imG.vx || 0) > .5); imG = null; imTapAt = 0;
-    if (!go) { img.style.transition = 'transform 280ms cubic-bezier(.32, .72, 0, 1)'; img.style.transform = 'translate(0px, 0px) scale(1)'; setTimeout(imPullEnd, 280); return; }
-    img.style.transition = calm ? 'opacity 120ms' : 'transform 170ms cubic-bezier(.4, 0, 1, 1)'; if (calm) img.style.opacity = '0'; else img.style.transform = `translateX(${-dir * innerWidth}px)`;   // it leaves the way the finger went
-    setTimeout(async () => {
-      img.style.transition = 'none'; const ok = await imShowAt(imIdx + dir);
-      img.style.transform = ok && !calm ? `translateX(${dir * innerWidth * .3}px)` : 'translate(0px, 0px) scale(1)'; img.getBoundingClientRect();   // the next one comes in from the other side
-      img.style.transition = calm ? 'opacity 160ms' : 'transform 300ms cubic-bezier(.32, .72, 0, 1)'; img.style.transform = 'translate(0px, 0px) scale(1)'; img.style.opacity = '';
-      setTimeout(imPullEnd, 300);
-    }, calm ? 120 : 170);
+    const go = e === 'pointerup' && !imG.edge && (Math.abs(dx) > innerWidth * .2 || (Math.abs(imG.vx || 0) > .35 && Math.sign(imG.vx) === Math.sign(dx))), imG_vx = imG.vx || 0; imG = null; imTapAt = 0;
+    const back = 'transform 300ms cubic-bezier(.25, 1, .5, 1)';
+    if (!go) { img.style.transition = back; img.style.transform = 'translate(0px, 0px) scale(1)'; imSides(0, back); setTimeout(imPullEnd, 300); return; }
+    if (calm) {
+      img.style.transition = 'opacity 120ms'; img.style.opacity = '0'; imSides(0);
+      setTimeout(async () => { img.style.transition = 'none'; img.style.transform = 'translate(0px, 0px) scale(1)'; await imShowAt(imIdx + dir); img.style.transition = 'opacity 160ms'; img.style.opacity = ''; setTimeout(imPullEnd, 160); }, 120);
+      return;
+    }
+    const w = $('imStage').clientWidth + IM_GAP, left = Math.max(0, w - Math.abs(dx)), v = Math.abs(imG_vx), ms = Math.round(Math.max(150, Math.min(320, left / Math.max(v, 1.4))));   // Xed 29 Nov: it carries on at the finger's speed, like a real photo app
+    const t = `transform ${ms}ms cubic-bezier(.2, .75, .3, 1)`, side = $(dir > 0 ? 'imSideR' : 'imSideL');
+    img.style.transition = t; img.style.transform = `translateX(${-dir * w}px)`; imSides(-dir * w, t);
+    setTimeout(() => {
+      if (side.getAttribute('src')) img.src = side.src;   // the photo that slid in becomes the photo shown: nothing blinks
+      img.style.transition = 'none'; img.style.transform = 'translate(0px, 0px) scale(1)'; imSides(0); imPullEnd();
+      imShowAt(imIdx + dir);
+    }, ms);
     return;
   }
   if (imG && imG.pull && !imPtr.size) {
@@ -3690,6 +3723,7 @@ function imCapShow() {
 $('imCapIn').addEventListener('input', () => { imCaps[imCapAt] = $('imCapIn').value; if (imMany) { const t = $('imGrid').querySelectorAll('.imGT')[imCapAt]; if (t) t.querySelector('i').textContent = $('imCapIn').value; } });
 $('imCapIn').addEventListener('keydown', ev => {
   if (ev.key !== 'Enter') return; ev.preventDefault();
+  if (imEdAt >= 0) { const n = imEdAt + 1; if (n < imMany.length) { imEdManyEnd(true, true); imCapAt = n; imCapShow(); imEdMany(n); } else { $('imCapIn').blur(); imEdManyEnd(true); } return; }   // one photo open big: Next opens the following one; on the last, Done
   if (imMany && imCapAt < imMany.length - 1) { imCapAt++; imCapShow(); const t = $('imGrid').querySelectorAll('.imGT')[imCapAt]; if (t) t.scrollIntoView({ block: 'nearest' }); return; }
   $('imGo').click();
 });
@@ -3699,16 +3733,17 @@ function imPrevFit() {   // iPhone: the keyboard covers the bottom of the screen
 }
 if (window.visualViewport) { visualViewport.addEventListener('resize', imPrevFit); visualViewport.addEventListener('scroll', imPrevFit); }
 $('imOnceBtn').onclick = () => { tap(); imOnce = !imOnce; store.set('imOnce', imOnce); imOnceShow(); };
-function imCancel() { if (!imPrep) return false; typingStop(); imPrep = imEd = imDrag = imMany = null; imCaps = []; imCapAt = 0; $('imCapIn').value = ''; $('imCapIn').blur(); $('imPrev').hidden = true; $('imPrev').style.bottom = ''; $('imPrev').classList.remove('multi'); $('imGrid').hidden = true; $('imGrid').replaceChildren(); imEdTools(); return true; }
-let imMany = null, imManyVo = new Set();
+function imCancel() { if (!imPrep) return false; typingStop(); imPrep = imEd = imDrag = imMany = null; imCaps = []; imCapAt = 0; imEdits = []; imEdAt = -1; $('imEdDone').hidden = true; $('imPrev').classList.remove('multiEd'); $('imCapIn').value = ''; $('imCapIn').blur(); $('imPrev').hidden = true; $('imPrev').style.bottom = ''; $('imPrev').classList.remove('multi'); $('imGrid').hidden = true; $('imGrid').replaceChildren(); imEdTools(); return true; }
+let imMany = null, imManyVo = new Set(), imEdits = [], imEdAt = -1;   // imEdits: the photos changed (crop, drawing), by place; imEdAt: the one open big, -1 = the grid
 async function imMulti(files) {   // Xed 26 Nov: up to 50 at once: a grid to look at, one tap sends them all (in order, made small one by one)
   imPrep = imMany = files; imManyVo = new Set(); imCaps = []; imCapAt = 0; imEd = null; imEdTools();
   $('imPrev').classList.add('multi'); $('imGrid').hidden = false; $('imGrid').replaceChildren(); $('imOnceTxt').textContent = `${files.length} photos`; $('imPrev').hidden = false;
-  $('imGrid').innerHTML = files.map((f, i) => `<div class="imGT" data-i="${i}"><canvas></canvas><i></i><button type="button" class="imGO" data-i="${i}" aria-pressed="false" aria-label="View once">1</button></div>`).join('');
+  $('imGrid').innerHTML = files.map((f, i) => `<div class="imGT" data-i="${i}"><canvas></canvas><i></i><button type="button" class="imGO" data-i="${i}" aria-pressed="false" aria-label="View once">1</button><button type="button" class="imGX" aria-label="Take this photo out">✕</button></div>`).join('');
+  $('imGrid').querySelectorAll('.imGT').forEach((t, i) => { t._f = files[i]; });
   imCapShow();
-  const tiles = $('imGrid').querySelectorAll('canvas');
+  const tiles = [...$('imGrid').querySelectorAll('canvas')], set = imMany;
   for (const [i, f] of files.entries()) {   // small previews, one at a time, so 50 big photos never fill the phone's memory
-    if (imMany !== files) return;
+    if (!imMany || imPrep !== imMany || (set !== imMany && !imMany.includes(f))) { if (!imMany) return; continue; }   // a photo taken out: skip it; all cancelled: stop
     let bm; try { bm = await createImageBitmap(f, { imageOrientation: 'from-image', resizeWidth: 240, resizeQuality: 'medium' }); } catch { continue; }
     const c = tiles[i]; c.width = bm.width; c.height = bm.height; c.getContext('2d').drawImage(bm, 0, 0); bm.close && bm.close();
   }
@@ -3716,16 +3751,51 @@ async function imMulti(files) {   // Xed 26 Nov: up to 50 at once: a grid to loo
 const imManyTxt = () => { $('imOnceTxt').textContent = `${imMany.length} photos` + (imManyVo.size ? ` · ${imManyVo.size} view once` : ''); };
 $('imGrid').onclick = ev => {   // Xed 26 Nov: the "1" on a photo makes only that one view once
   const b = ev.target.closest('.imGO'); if (!imMany) return;
-  if (!b) { const t = ev.target.closest('.imGT'); if (t) { tap(); imCapAt = +t.dataset.i; imCapShow(); } return; }   // a tap on a photo: its caption
+  const x = ev.target.closest('.imGX'); if (x) { tap(); imManyDrop(+x.closest('.imGT').dataset.i); return; }
+  if (!b) { const t = ev.target.closest('.imGT'); if (t) { tap(); imEdMany(+t.dataset.i); } return; }   // Xed 29 Nov: a tap on a photo opens it big: crop, draw, its caption
   tap(); const i = +b.dataset.i, on = !imManyVo.has(i); on ? imManyVo.add(i) : imManyVo.delete(i); b.setAttribute('aria-pressed', on); imManyTxt(); imCapAt = i; imCapShow();
 };
-$('imPrevX').onclick = () => { tap(); imCancel(); };
+async function imEdMany(i) {   // one of several, open big in the editor
+  const f = imMany && imMany[i]; if (!f || imEdAt >= 0) return;
+  if (imEdits[i]) imEd = imEdits[i];
+  else { const bmp = await imPick(f); if (!bmp || !imMany || imMany[i] !== f) return; try { imEdOpen(bmp); } finally { bmp.close && bmp.close(); } }
+  imEd.save = { crop: { ...imEd.crop }, n: imEd.strokes.length, hist: imEd.hist.slice() };   // ✕ puts it back as it was
+  imEdAt = i; imCapAt = i; imEd.mode = '';
+  $('imPrev').classList.remove('multi'); $('imPrev').classList.add('multiEd'); $('imGrid').hidden = true; $('imEdDone').hidden = false;
+  $('imOnceTxt').textContent = `Photo ${i + 1} of ${imMany.length}`; imEdTools(); imCapShow(); imEdPaint();
+}
+function imEdManyEnd(keep, stay) {   // back to the grid: Done keeps the changes, ✕ or Back drops them
+  if (imEdAt < 0 || !imEd) return false;
+  const i = imEdAt, e = imEd; imEdAt = -1; e.mode = '';
+  if (keep) {
+    if (e.strokes.length || e.crop.x || e.crop.y || e.crop.w !== e.src.width || e.crop.h !== e.src.height) {
+      imEdits[i] = e; const t = $('imGrid').querySelectorAll('.imGT canvas')[i], o = imEdOut(e), k = 240 / Math.max(o.width, o.height);
+      if (t) { t.width = Math.max(1, Math.round(o.width * k)); t.height = Math.max(1, Math.round(o.height * k)); t.getContext('2d').drawImage(o, 0, 0, t.width, t.height); }
+    } else imEdits[i] = null;
+  } else if (e.save) { e.crop = e.save.crop; e.strokes.length = e.save.n; e.hist = e.save.hist; }
+  delete e.save; imEd = imDrag = null;
+  if (stay) return true;   // going straight on to the next photo: no flash of the grid
+  $('imPrev').classList.add('multi'); $('imPrev').classList.remove('multiEd'); $('imGrid').hidden = false; $('imEdDone').hidden = true;
+  imManyTxt(); imEdTools(); imCapShow(); return true;
+}
+function imManyDrop(i) {   // ✕ on a tile: that photo is not sent
+  if (!imMany || !imMany[i]) return;
+  imMany = imMany.filter((_, j) => j !== i); imPrep = imMany; imCaps.splice(i, 1); imEdits.splice(i, 1);
+  imManyVo = new Set([...imManyVo].filter(j => j !== i).map(j => j > i ? j - 1 : j));
+  const ts = $('imGrid').querySelectorAll('.imGT'); if (ts[i]) ts[i].remove();
+  $('imGrid').querySelectorAll('.imGT').forEach((t, j) => { t.dataset.i = j; t.querySelector('.imGO').dataset.i = j; });
+  if (!imMany.length) { imCancel(); return; }
+  if (imCapAt > i || imCapAt >= imMany.length) imCapAt = Math.max(0, imCapAt - 1);
+  imManyTxt(); imCapShow();
+}
+$('imEdDone').onclick = () => { tap(); imEdManyEnd(true); };
+$('imPrevX').onclick = () => { tap(); imEdManyEnd(false) || imCancel(); };
 steady(() => { if (imPrep && !$('imPrev').hidden) typingPing('ph'); }, 1000);   // choosing a photo to send: the other phone sees "sending a photo"
 $('imGo').onclick = async () => {
-  if (imMany) { const fs = imMany, vo = imManyVo, caps = imCaps; imCancel(); for (const [i, f] of fs.entries()) { const b = await imPick(f); if (!b) continue; let p; try { p = await imSquash(b); } finally { b.close && b.close(); } if (p) await sendPhoto(p, vo.has(i), caps[i]); } return; }   // only the ones marked are view once
+  if (imMany) { imEdManyEnd(true); const fs = imMany, vo = imManyVo, caps = imCaps, eds = imEdits; imCancel(); for (const [i, f] of fs.entries()) { let p; if (eds[i]) p = await imSquash(imEdOut(eds[i])); else { const b = await imPick(f); if (!b) continue; try { p = await imSquash(b); } finally { b.close && b.close(); } } if (p) await sendPhoto(p, vo.has(i), caps[i]); } return; }   // Xed 29 Nov: a photo that was cropped or drawn on goes as changed   // only the ones marked are view once
   if (!imEd || $('imGo').disabled) return; $('imGo').disabled = true; try { const cap = imCaps[0] || ''; const p = await imSquash(imEdOut()); imCancel(); if (p) sendPhoto(p, imOnce, cap); } finally { $('imGo').disabled = false; } };
-const imBack = () => imCloseView() || imCancel();   // the phone's Back button closes the photo first
-document.addEventListener('visibilitychange', () => { if (document.hidden) imBack(); });   // leaving the screen closes the photo (a view-once photo counts as seen)
+const imBack = () => imCloseView() || imEdManyEnd(false) || imCancel();   // the phone's Back button closes the photo first (one of several open big: back to the grid)
+document.addEventListener('visibilitychange', () => { if (document.hidden) imCloseView() || imCancel(); });   // leaving the screen closes the photo (a view-once photo counts as seen)
 // ---- our stats (Xed 13 Nov): fun romantic numbers about the two of you, counted from the chat on this phone only. Every
 // message is counted once, when it first lands in this phone's chat; the totals keep growing even after old messages
 // leave the chat (it keeps the newest 200). Nothing here is ever sent anywhere.
@@ -4586,11 +4656,16 @@ function renderPins() {
   }
   fitDock();
 }
-function jumpTo(id, gone = 'That message is no longer in the chat, but it stays pinned.') {   // scroll the chat to a message and make it glow for a moment
+async function jumpTo(id, gone = 'That message is no longer in the chat, but it stays pinned.') {   // scroll the chat to a message and make it glow for a moment
   const box = $('msgs'), find = () => { const q = CSS.escape(id), e = box.querySelector(`.bubble[data-id="${q}"], .imT[data-id="${q}"]`); if (e) return e;   // review 28 Nov: a photo inside an album: its tile, or its album
-    for (const [f, ids] of imAlb.first) if (ids.includes(id)) return box.querySelector(`.bubble[data-id="${CSS.escape(f)}"]`); return null; };
+    for (const [f, ids] of imAlb.first) if (ids.includes(id)) return box.querySelector(`.imT[data-id="${CSS.escape(ids[Math.min(3, ids.indexOf(id))])}"]`) || box.querySelector(`.bubble[data-id="${CSS.escape(f)}"]`); return null; };   // Xed 29 Nov: past the fourth tile: the "+N" tile that holds it lights up
   let el = find();
-  if (!el) { const all = chatAll(), j = all.findIndex(c => c.id === id); if (j >= 0) { chatShow = all.length - j + 10; viewTop = null; keepShow = true; renderChat(); el = find(); } }
+  const draw = () => { const all = chatAll(), j = all.findIndex(c => c.id === id); if (j >= 0) { chatShow = all.length - j + 10; viewTop = null; keepShow = true; renderChat(); el = find(); } return j >= 0; };
+  if (!el && !draw()) {   // Xed 29 Nov: older than what is loaded: read further back on this phone until it is found
+    while (olderBusy) await new Promise(r => setTimeout(r, 50));
+    olderBusy = true;   // one reader at a time
+    try { for (let k = 0; k < 40 && !olderDone; k++) { const n = await archOlder(400); if (!n) { olderDone = true; break; } if (chatAll().some(c => c.id === id)) { draw(); break; } } } finally { olderBusy = false; }
+  }
   if (!el) { notify(gone); return; }
   const br = box.getBoundingClientRect(), er = el.getBoundingClientRect();
   const to = box.scrollTop + er.top - br.top - (br.height - er.height) / 2;
@@ -7573,7 +7648,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261128-234714';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261129-002849';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -9825,7 +9900,7 @@ function fkFit(now) {
   const box = $('fake'); if (!now && (box.hidden || fkMini)) return;
   const top = box.querySelector('.topbar'), dock = box.querySelector('.dock'), msgs = dock && dock.querySelector('.msgs'), rb = box.querySelector('.fkReBar');
   if (!top || !msgs || (!now && rb && !rb.hidden)) return;
-  const h = Math.max(160, Math.round(box.getBoundingClientRect().bottom - top.getBoundingClientRect().bottom - (dock.getBoundingClientRect().height - msgs.getBoundingClientRect().height) - 12));
+  const h = Math.max(160, Math.round(box.getBoundingClientRect().bottom - top.getBoundingClientRect().bottom - (dock.getBoundingClientRect().height - msgs.getBoundingClientRect().height) + 4));   // Xed 29 Nov: the banner sits just under the tabs, as in the real chat (it left a 16 px gap)
   if (+msgs.dataset.h === h && msgs.style.height === h + 'px') return;
   msgs.style.maxHeight = msgs.style.height = h + 'px'; msgs.dataset.h = h;
 }
