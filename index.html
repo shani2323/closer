@@ -604,6 +604,34 @@
   .imAlb .imT { position: relative; aspect-ratio: 1; overflow: hidden; background: rgba(255, 255, 255, .06); cursor: pointer; }
   .imAlb .imT img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .imAlb .imT:active img { opacity: .8; }
+  .imAlb .imT.held img { filter: brightness(1.25); }   /* Xed 28 Nov: one photo of an album held: its own menu */
+  .imAlb .tRx { position: absolute; left: 4px; bottom: 4px; z-index: 1; padding: 0 4px; border-radius: 9px; background: rgba(0, 0, 0, .55); font-size: 13px; line-height: 18px; font-style: normal; pointer-events: none; }
+  .imCapT { max-width: 250px; padding: 5px 7px 3px; font-size: 16px; line-height: 1.3; white-space: pre-wrap; overflow-wrap: anywhere; }   /* Xed 28 Nov: a caption under the photo */
+  .quote.qp { display: flex; align-items: center; gap: 8px; }
+  .quote.qp .qT { flex: 1; min-width: 0; }
+  .qIm { flex: none; width: 38px; height: 38px; border-radius: 5px; object-fit: cover; }
+  .qIm[hidden] { display: none; }
+  .imFoot { padding: 6px 12px calc(10px + env(safe-area-inset-bottom)); color: #fff; }   /* Xed 28 Nov: the photo viewer can answer and react, like the chat */
+  .imFoot[hidden], .imFoot [hidden] { display: none; }
+  .imCapV { margin: 0 4px 8px; max-height: 30vh; overflow-y: auto; font-size: 16px; line-height: 1.35; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .imActs { display: flex; align-items: center; gap: 10px; }
+  .imActs .imRxNow { flex: 1; font-size: 18px; letter-spacing: 2px; }
+  .imActs button { display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border: 0; border-radius: 20px; background: rgba(255, 255, 255, .14); color: #fff; font: inherit; font-size: 15px; font-weight: 600; transition: transform .1s ease-out, background-color .15s; }
+  .imActs button:active { transform: scale(.94); background: rgba(255, 255, 255, .24); }
+  .imActs svg { width: 20px; height: 20px; }
+  .imRxRow { display: flex; gap: 2px; overflow-x: auto; margin: 0 0 8px; padding: 4px 6px; border-radius: 24px; background: rgba(44, 44, 46, .97); scrollbar-width: none; animation: menuIn 260ms cubic-bezier(.2, .9, .3, 1.1); transform-origin: 20% 100%; }
+  .imRxRow button { flex: none; width: 42px; height: 42px; border: 0; border-radius: 50%; background: none; font-size: 26px; transition: transform .1s ease-out; }
+  .imRxRow button:active { transform: scale(1.25); }
+  .imRxRow button.on { background: rgba(255, 255, 255, .2); }
+  .imCapRow { padding: 0 12px; }
+  .imCapRow[hidden] { display: none; }
+  .imCapIn { width: 100%; height: 42px; padding: 0 14px; border: 0; border-radius: 21px; background: rgba(255, 255, 255, .14); color: #fff; font: inherit; font-size: 16px; outline: none; }
+  .imCapIn::placeholder { color: rgba(255, 255, 255, .55); }
+  .imCapIn:disabled { opacity: .5; }
+  .imGT.cur canvas { outline: 3px solid var(--blue); outline-offset: -3px; }   /* the photo the caption is for */
+  .imGT i { position: absolute; left: 4px; right: 38px; bottom: 6px; overflow: hidden; padding: 1px 5px; border-radius: 6px; background: rgba(0, 0, 0, .55); color: #fff; font-size: 11px; font-style: normal; line-height: 16px; white-space: nowrap; text-overflow: ellipsis; pointer-events: none; }
+  .imGT i:empty { display: none; }
+  @media (prefers-reduced-motion: reduce) { .imRxRow { animation: none; } }
   .imAlb b { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0, 0, 0, .5); color: #fff; font-size: 26px; font-weight: 600; letter-spacing: -.01em; pointer-events: none; }
   /* Xed 26 Nov: crop and draw before sending, like WhatsApp. Tools are the same 42 px circles as the close button; the one in use turns white. */
   .imTop span { flex: 1; }
@@ -1533,7 +1561,7 @@
   <div class="typing" id="typing" hidden></div>
   <div class="quick glass" id="quick" hidden></div>
   <div class="gifPanel glass" id="gifPanel" hidden><div class="gifHead"><input id="gifQ" type="search" placeholder="Search GIFs and memes" autocomplete="off" enterkeyhint="search" aria-label="Search GIFs"><div id="gifSrc" role="tablist"><button type="button" data-src="gif" class="on">GIFs</button><button type="button" data-src="adult">18+</button></div></div><div class="gifChips" id="gifChips"></div><div class="gifGrid" id="gifGrid"></div><p id="gifNote" hidden></p></div>
-  <div class="replyBar" id="replyBar" hidden><div><b id="replyWho"></b><span id="replyText"></span></div><button type="button" class="replyPin" id="replyPin">Pin</button><button type="button" id="replyX" aria-label="Cancel the reply">✕</button></div>
+  <div class="replyBar" id="replyBar" hidden><div><b id="replyWho"></b><span id="replyText"></span></div><img class="qIm" id="replyIm" alt="" hidden><button type="button" class="replyPin" id="replyPin">Pin</button><button type="button" id="replyX" aria-label="Cancel the reply">✕</button></div>
   <div class="replyBar" id="editBar" hidden><div><b>Edit message</b><span id="editText"></span></div><button type="button" id="editX" aria-label="Cancel the edit">✕</button></div>
   <div class="bar">
     <form class="compose glass" id="compose" autocomplete="off">
@@ -1586,8 +1614,9 @@
   <div class="infoAct" id="infoAct" hidden><div class="ctxLift" id="ctxLift"></div><div class="ctxMenu" id="ctxMenu" role="menu"><button type="button" role="menuitem" id="infoAgain"><span>Send again</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5l6 6-6 6"/><path d="M20 11H10a6 6 0 0 0-6 6v2"/></svg></button><button type="button" role="menuitem" id="infoShow"><span>Show in chat</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/></svg></button><button type="button" role="menuitem" id="infoCopy"><span>Copy link</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></div></div>
 </div>
 <div class="dpCrop" id="dpCrop" hidden role="dialog" aria-modal="true" aria-label="Move and scale your photo"><div class="dpCropStage" id="dpCropStage"><img id="dpCropImg" alt="" draggable="false"><div class="dpCropRing" id="dpCropRing"></div></div><div class="dpCropTop"><b>Move and Scale</b></div><div class="dpCropBar"><button type="button" id="dpCropNo">Cancel</button><button type="button" id="dpCropYes">Choose</button></div></div>
-<div class="imView" id="imView" hidden><div class="imTop"><button type="button" id="imX" aria-label="Close the photo">✕</button><span id="imWho"></span></div><div class="imStage" id="imStage"><img id="imBig" alt="Photo" draggable="false"></div></div>
+<div class="imView" id="imView" hidden><div class="imTop"><button type="button" id="imX" aria-label="Close the photo">✕</button><span id="imWho"></span></div><div class="imStage" id="imStage"><img id="imBig" alt="Photo" draggable="false"></div><div class="imFoot" id="imFoot"><p class="imCapV" id="imCapV" hidden></p><div class="imRxRow" id="imRxRow" role="menu" aria-label="React" hidden></div><div class="imActs"><span class="imRxNow" id="imRxNow" aria-label="Reactions"></span><button type="button" id="imReact" aria-label="React to this photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><path d="M9 9.5h.01M15 9.5h.01"/></svg>React</button><button type="button" id="imReply" aria-label="Reply to this photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6l-6 6 6 6"/><path d="M4 12h10a6 6 0 0 1 6 6v1"/></svg>Reply</button></div></div></div>
 <div class="imView" id="imPrev" hidden><div class="imTop"><button type="button" id="imPrevX" aria-label="Do not send">✕</button><span>Send a photo</span><button type="button" class="imTool" id="imUndo" aria-label="Undo" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button type="button" class="imTool" id="imCrop" aria-pressed="false" aria-label="Crop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg></button><button type="button" class="imTool" id="imPen" aria-pressed="false" aria-label="Draw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></button></div><div class="imPens" id="imPens" hidden role="group" aria-label="Pen colour"></div><div class="imStage"><canvas id="imCv" aria-label="The photo to send"></canvas><div class="imGrid" id="imGrid" hidden></div></div>
+  <div class="imCapRow" id="imCapRow"><input class="imCapIn" id="imCapIn" type="text" maxlength="500" autocomplete="off" enterkeyhint="send" placeholder="Add a caption…" aria-label="Caption"></div>
   <div class="imSend"><button type="button" class="onceBtn" id="imOnceBtn" aria-label="View once">1</button><span id="imOnceTxt"></span><button type="button" class="icon send" id="imGo" aria-label="Send the photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></div>
 <div class="splash" id="splash" aria-hidden="true"><b>1+1=1</b><span id="splashSide"></span></div>
 
@@ -2737,10 +2766,11 @@ const archDb = new Promise((res, rej) => { try { const r = indexedDB.open('close
 archDb.catch(() => {});
 const archTx = (mode, fn) => archDb.then(db => new Promise((res, rej) => { const t = db.transaction('m', mode), q = fn(t.objectStore('m')); t.oncomplete = () => res(q && q.result); t.onerror = t.onabort = () => rej(t.error); }));
 const archSeen = new Map(), archMedia = new Set(), archIds = new Set();   // archIds: every message id kept on this phone   // what was written last per message; media of kept messages (never deleted by the clean-up)
+let archOld = Infinity;   // Xed 28 Nov: the oldest message kept on this phone (this side's other phone fills in older ones)
 let archReady = false, archT = 0, older = [], olderDone = false, chatShow = 80, viewTop = null, keepShow = false;
 function archPut(list) {   // straight away: messages leaving the live 200 (a fast burst must not lose any)
   const put = list.filter(c => { const j = JSON.stringify(c); if (archSeen.get(c.id) === j) return false; archSeen.set(c.id, j); return true; });
-  for (const c of put) archIds.add(c.id);
+  for (const c of put) { archIds.add(c.id); if (+c.at < archOld) archOld = +c.at; }
   if (put.length) archTx('readwrite', st => { for (const c of put) st.put(c); }).catch(() => {   // the phone could not store them: they go back into the live chat instead of being lost
     archBad = true; for (const c of put) { archSeen.delete(c.id); archIds.delete(c.id); }
     const have = new Set(chat.map(c => c.id)); chat = [...put.filter(c => !have.has(c.id)), ...chat].sort((a, b) => a.at - b.at); older = older.filter(c => !put.includes(c));
@@ -2757,7 +2787,7 @@ function archSave() {
   }, 400);
 }
 archTx('readonly', st => st.getAll()).then(all => {
-  for (const c of all || []) { archIds.add(c.id); if ((c.vn || c.im) && !(c.im && c.im.vo && (c.pl || c.st >= 3))) archMedia.add(c.id); }
+  for (const c of all || []) { archIds.add(c.id); if (+c.at < archOld) archOld = +c.at; if ((c.vn || c.im) && !(c.im && c.im.vo && (c.pl || c.st >= 3))) archMedia.add(c.id); }
   archReady = true; vnGc();   // only after a good read: a failed one leaves every stored photo and voice note alone
 }).catch(() => {});
 if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => p || navigator.storage.persist()).catch(() => {});   // asks Chrome never to clear it by itself
@@ -2773,6 +2803,7 @@ async function moveDbs(from, to) {   // copies this phone's two stores to the ne
   await copy('closer-voice:', 'v', db => db.createObjectStore('v'), false).catch(() => {});
 }
 const chatAll = () => older.length ? [...older, ...chat] : chat;
+const chatReading = () => chatIsOpen() || (!$('dock').hidden && !!$('msgs').offsetParent && $('msgs').clientHeight > 40);   // Xed 28 Nov: the small chat in a section can be scrolled back too
 function chatView() {   // the part of the chat that is drawn: the newest 80, or from the oldest one scrolled to
   const all = chatAll(); let i = Math.max(0, all.length - chatShow);
   if (viewTop) { const j = all.findIndex(c => c.id === viewTop); if (j >= 0 && j < i) i = j; }
@@ -2806,7 +2837,7 @@ async function archOlder(n) {   // the next n older messages from this phone's d
 }
 let olderBusy = false;
 async function showOlder() {   // scrolled to the top: draw 60 more, from the database when needed
-  if (olderBusy || !chatIsOpen()) return;
+  if (olderBusy || !chatReading()) return;
   olderBusy = true;
   try {
     const all = chatAll(), shown = $('msgs').querySelectorAll('.bubble').length;
@@ -2834,8 +2865,9 @@ const emojiOnly = t => t.length <= 16 && /^(\p{Extended_Pictographic}|\p{Emoji_M
 let replyTo = null;   // the message being answered, shown above the box until sent or cancelled
 function setReply(c) {
   if (c && editing) setEdit(null);
-  replyTo = c ? { id: c.id, x: c.text.slice(0, 100), w: c.who } : null;
+  replyTo = c ? { id: c.id, x: (c.im && c.im.c ? '📷 ' + c.im.c : c.text).slice(0, 100), w: c.who } : null;
   $('replyBar').hidden = !replyTo;
+  const rim = c && c.im && !c.im.vo ? (imUrls.get(c.id) || (c.im.t ? `data:image/jpeg;base64,${c.im.t}` : '')) : ''; $('replyIm').hidden = !rim; if (rim) $('replyIm').src = rim; else $('replyIm').removeAttribute('src');   // Xed 28 Nov: which photo
   if (replyTo) { $('replyWho').textContent = c.who === 'me' ? 'You' : who(); $('replyText').textContent = replyTo.x; $('replyPin').textContent = pins[c.id] && pins[c.id].on ? 'Unpin' : 'Pin'; }
   fitDock();
 }
@@ -2960,10 +2992,18 @@ function gotSeen(m) {   // rd: read up to that time (16 Nov); without it, an old
   if (changed) { saveChat(); renderChat(); }
 }
 const msgOf = c => ({ t: 'msg', id: c.id, text: c.text, at: c.at, re: c.re, ...(c.lp ? { lp: c.lp } : {}), ...(c.vn ? { vn: c.vn } : {}), ...(c.im ? { im: c.im } : {}), ...(c.gif ? { gif: c.gif } : {}) });
-function resendChat() {
-  if (!partnerOnline()) return;
-  for (const c of chat) if (c.who === 'me' && ((c.st || 0) < 2 || ((c.vn || c.im) && c.st < 3)) && Date.now() - c.at < 86400000) send(msgOf(c));
-  for (const c of chat) if (c.rxAt && c.rxAt.me && Date.now() - c.rxAt.me < 86400000) send({ t: 'react', id: c.id, e: (c.rx && c.rx.me) || '', at: c.rxAt.me });   // reactions made while the other phone was away
+const resentAt = new Map();
+let resendWasOn = false;
+function resendChat(all) {   // all: the other phone just came (back): everything waiting goes now
+  const on = partnerOnline(); if (on && !resendWasOn) all = true; resendWasOn = on;
+  if (!on) return;
+  const now = Date.now();
+  for (const c of chat) if (c.who === 'me' && ((c.st || 0) < 2 || ((c.vn || c.im) && c.st < 3)) && now - c.at < 86400000) {
+    const gap = !(c.vn || c.im) ? 0 : (c.st || 0) >= 2 ? 120000 : 20000;   // Xed 28 Nov: a photo or voice note goes again every 20 s until it arrives, then every 2 min until opened (it was every 3 s)
+    if (gap && !all && now - Math.max(resentAt.get(c.id) || 0, c.at) < gap) continue;
+    resentAt.set(c.id, now); send(msgOf(c));
+  }
+  for (const c of chat) if (c.rxAt && c.rxAt.me && now - c.rxAt.me < (all ? 86400000 : 15000)) send({ t: 'react', id: c.id, e: (c.rx && c.rx.me) || '', at: c.rxAt.me });   // reactions: again for 15 s, and all of the day's when the other phone comes back
 }
 // ---- voice notes (Xed 13 Nov), like WhatsApp: hold the mic to record, let go to send, slide left to cancel, slide up for
 // hands-free. The sound is kept on both phones (like videos); the chat message carries only its length and waveform. The
@@ -3001,11 +3041,11 @@ async function sendVoice(blob, d, w, m) {
   send({ t: 'msg', id, text: c.text, at: c.at, re: c.re, vn }).then(ok => { if (ok && c.st < 1) { c.st = 1; saveChat(); renderChat(); } });
 }
 // fetching: ask for up to 8 missing pieces at a time; each answer asks for the next ones, a silence of 4 s asks again
-function vnWant(id) {
-  if (!vnReady || vnHave.has(id) || vnGone.has(id) || vnPend.has(id)) return;
-  const c = chat.find(x => x.id === id && (x.vn || x.im)); if (!c || imSpentNow(c) || (c.im && c.im.vo && c.who === 'me')) return;
+function vnWant(id, c) {
+  if (!vnReady || vnHave.has(id) || vnGone.has(id) || vnPend.has(id) || vnPend.size >= 3) return;   // Xed 28 Nov: three at a time; 50 at once filled a slow line and none arrived
+  c = c || msgById(id); if (!c || !(c.vn || c.im) || imSpentNow(c) || (c.im && c.im.vo && c.who === 'me')) return;   // an older message too, once it is on screen
   const md = c.vn || c.im;
-  vnPend.set(id, { s: md.s, n: Math.ceil(md.s / VN_PART), got: [], have: 0, ask: 0, tries: 0, batch: new Set() });
+  vnPend.set(id, { c, s: md.s, n: Math.ceil(md.s / VN_PART), got: [], have: 0, ask: 0, tries: 0, batch: new Set() });
   vnAsk(id);
 }
 function vnAsk(id) {
@@ -3018,9 +3058,9 @@ function vnAsk(id) {
 steady(() => {
   if (!vnReady || !(partnerOnline() || twinLive())) return;
   for (const [id, at] of vnGone) if (Date.now() - at > 60000) vnGone.delete(id);
-  for (const c of chat) if ((c.vn || c.im) && !vnHave.has(c.id) && !vnPend.has(c.id) && !vnGone.has(c.id)) vnWant(c.id);
+  for (const c of [...[...viewMap.values()].reverse(), ...[...chat].reverse()]) { if (vnPend.size >= 3) break; if ((c.vn || c.im) && !vnHave.has(c.id) && !vnPend.has(c.id) && !vnGone.has(c.id)) vnWant(c.id, c); }   // the ones on screen first, newest first
   for (const [id, p] of vnPend) if (Date.now() - p.ask > 4000) {
-    if (p.tries >= 12) { vnPend.delete(id); vnGone.set(id, Date.now()); renderChat(); continue; }   // neither phone has it any more (asked for a minute while both were open)
+    if (p.tries >= 12) { vnPend.delete(id); vnGone.set(id, Date.now()); logEv('media_wait', { id, got: p.have, of: p.n }); renderChat(); continue; }   // neither phone has it any more (asked for a minute while both were open)
     vnAsk(id);
   }
 }, 2000);
@@ -3044,7 +3084,7 @@ async function gotVpart(m) {
   p.got[m.i] = b; p.have++; p.tries = 0; p.batch.delete(m.i);
   if (p.have < p.n) { if (!p.batch.size) vnAsk(m.id); return; }
   vnPend.delete(m.id);
-  const c = chat.find(x => x.id === m.id && (x.vn || x.im)); if (!c || imSpentNow(c)) return;
+  const c = p.c; if (!c || imSpentNow(c)) return;
   const mt = (c.vn || c.im).m, blob = new Blob(p.got, { type: mt });
   if (!(await vnTx('readwrite', s => { s.put({ b: blob, m: mt }, m.id); }).then(() => true, () => false))) { vnGone.set(m.id, Date.now()); renderChat(); return; }   // not stored: not confirmed; asked for again in a minute
   vnHave.add(m.id); renderChat(); boxDel(m.id, true);   // a copy may also wait in the mailbox: no longer needed
@@ -3270,7 +3310,8 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) retu
 // press offers no save. View once (on by default): it opens one time on the other phone, then is deleted from both phones.
 function cleanIm(v) {
   if (!v || !Number.isFinite(v.s) || v.s <= 0 || v.s > 2e6 || !Number.isInteger(v.w) || !Number.isInteger(v.h) || v.w < 1 || v.h < 1 || v.w > 8000 || v.h > 8000 || v.m !== 'image/jpeg' || typeof v.t !== 'string' || !/^[A-Za-z0-9+/=]{0,4000}$/.test(v.t)) return null;
-  return { s: Math.floor(v.s), w: v.w, h: v.h, m: v.m, t: v.vo === true ? '' : v.t, vo: v.vo === true };
+  const cap = v.vo !== true && typeof v.c === 'string' ? v.c.trim().slice(0, 500) : '';   // Xed 28 Nov: a caption (never on a view-once photo)
+  return { s: Math.floor(v.s), w: v.w, h: v.h, m: v.m, t: v.vo === true ? '' : v.t, vo: v.vo === true, ...(cap ? { c: cap } : {}) };
 }
 const imText = vo => vo ? '📷 Photo (view once)' : '📷 Photo';
 const imUrls = new Map();   // photo -> its picture for the chat, made once
@@ -3379,8 +3420,9 @@ function imEdOut() {   // the finished photo: the cropped part with the drawing,
   const c = imEd.crop, cv = document.createElement('canvas'); cv.width = Math.max(1, c.w); cv.height = Math.max(1, c.h);
   const g = cv.getContext('2d'); g.translate(-c.x, -c.y); g.drawImage(imEd.src, 0, 0); imStrokes(g, imEd.strokes); return cv;
 }
-async function sendPhoto(p, vo) {
-  const id = b64url(rand(8)), im = { s: p.blob.size, w: p.w, h: p.h, m: 'image/jpeg', t: vo ? '' : p.t, vo };
+async function sendPhoto(p, vo, cap) {
+  cap = !vo && typeof cap === 'string' ? cap.trim().slice(0, 500) : '';
+  const id = b64url(rand(8)), im = { s: p.blob.size, w: p.w, h: p.h, m: 'image/jpeg', t: vo ? '' : p.t, vo, ...(cap ? { c: cap } : {}) };
   if (!(await vnTx('readwrite', s => { s.put({ b: p.blob, m: im.m }, id); }).then(() => true, () => false))) { notify('This phone could not save the photo, so it was not sent. Its storage may be full.', 8000); return; }
   vnHave.add(id);
   const c = { id, who: 'me', text: imText(vo), at: Date.now(), st: 0, im, re: reOut(replyTo) };
@@ -3399,21 +3441,23 @@ function imHtml(c, meta) {
   const al = imAlb.first.get(c.id); if (al) return imAlbHtml(al, meta);
   const gone = vnReady && !has && vnGone.has(c.id), ratio = Math.max(.5, Math.min(2, c.im.w / c.im.h));
   const pic = c.im.t ? `data:image/jpeg;base64,${c.im.t}` : '';
-  return `<div class="imBox" style="aspect-ratio:${ratio.toFixed(3)}"><img class="imPic${has ? '' : ' blur'}" data-im="${esc(c.id)}" alt="Photo"${pic ? ` src="${pic}"` : ''} draggable="false">${has ? '' : gone ? '<span class="imGone">Waiting for the other phone</span>' : `<span class="imWait">${VN_WAIT}</span>`}${meta}</div>`;
+  const cap = c.im.c ? `<div class="imCapT">${linky(c.im.c)}${meta}</div>` : '';
+  return `<div class="imBox" style="aspect-ratio:${ratio.toFixed(3)}"><img class="imPic${has ? '' : ' blur'}" data-im="${esc(c.id)}" alt="Photo"${pic ? ` src="${pic}"` : ''} draggable="false">${has ? '' : gone ? '<span class="imGone">Waiting for the other phone</span>' : `<span class="imWait">${VN_WAIT}</span>`}${cap ? '' : meta}</div>${cap}`;
 }
 let imAlb = { first: new Map(), skip: new Set() }, imList = [], imIdx = 0;
 function imAlbums(view) {   // 5 or more photos in a row from one side, each within 2 minutes of the one before: one album, like WhatsApp
   const first = new Map(), skip = new Set(); let run = [];
   const end = () => { if (run.length >= 5) { first.set(run[0].id, run.map(c => c.id)); run.slice(1).forEach(c => skip.add(c.id)); } run = []; };
   for (const c of view) {
-    const ok = c.im && !c.im.vo && !c.re;
+    const ok = c.im && !c.im.vo && !c.re && !c.im.c;
     if (ok && run.length && run[0].who === c.who && c.at - run[run.length - 1].at < 120000) run.push(c); else { end(); if (ok) run = [c]; }
   }
   end(); return { first, skip };
 }
 function imAlbHtml(ids, meta) {   // four tiles; the fourth says how many more
-  const tiles = ids.slice(0, 4).map((id, i) => { const x = msgById(id), has = vnHave.has(id), pic = x && x.im.t ? `data:image/jpeg;base64,${x.im.t}` : '';
-    return `<span class="imT"><img class="imPic${has ? '' : ' blur'}" data-im="${esc(id)}" alt="Photo"${pic ? ` src="${pic}"` : ''} draggable="false">${i === 3 && ids.length > 4 ? `<b>+${ids.length - 3}</b>` : ''}</span>`; }).join('');
+  const rxOf = list => [...new Set(list.flatMap(id => { const x = msgById(id); return x && x.rx ? [x.rx.them, x.rx.me].filter(Boolean) : []; }))].slice(0, 3).map(esc).join('');   // Xed 28 Nov: each photo's own reactions
+  const tiles = ids.slice(0, 4).map((id, i) => { const x = msgById(id), has = vnHave.has(id), pic = x && x.im.t ? `data:image/jpeg;base64,${x.im.t}` : '', more = i === 3 && ids.length > 4, r = rxOf(more ? ids.slice(3) : [id]);
+    return `<span class="imT" data-id="${esc(id)}">${r ? `<i class="tRx">${r}</i>` : ''}<img class="imPic${has ? '' : ' blur'}" data-im="${esc(id)}" alt="Photo"${pic ? ` src="${pic}"` : ''} draggable="false">${i === 3 && ids.length > 4 ? `<b>+${ids.length - 3}</b>` : ''}</span>`; }).join('');
   return `<div class="imAlb" aria-label="${ids.length} photos">${tiles}</div><div class="vnFoot">${meta}</div>`;
 }
 function imPaint() {   // the real photo replaces the small blurred preview once it is on this phone
@@ -3427,7 +3471,7 @@ async function imOpen(id) {
   const c = msgById(id); if (!c || !c.im) return;
   if (c.im.vo && c.who === 'me') { notify('A view-once photo cannot be opened by the one who sent it.'); return; }
   if (imSpentNow(c)) { notify('This view-once photo was already opened.'); return; }
-  imList = c.im.vo ? [id] : chat.filter(x => x.im && !x.im.vo).map(x => x.id);   // Xed 26 Nov: swipe through every photo in the chat
+  imList = c.im.vo ? [id] : chatAll().filter(x => x.im && !x.im.vo).map(x => x.id);   // Xed 26 Nov: swipe through every photo in the chat (28 Nov: older ones too; an old photo opened as another one)
   if (!(await imShowAt(Math.max(0, imList.indexOf(id))))) return;
   $('imView').hidden = false; tap();
 }
@@ -3439,9 +3483,19 @@ async function imShowAt(i) {
   imIdx = i; imShown = { id, vo: c.im.vo, url: URL.createObjectURL(v.b) };
   imZoom(1, 0, 0); $('imBig').src = imShown.url;
   $('imWho').textContent = (c.who === 'me' ? 'You' : who()) + (c.im.vo ? ' · view once' : imList.length > 1 ? ` · ${i + 1} of ${imList.length}` : '');
+  $('imRxRow').hidden = true; imFootPaint();
   if (c.who === 'them' && !c.pl) { c.pl = true; keepMsg(c); renderChat(); send({ t: 'ack', id, vn: true, pl: true }); }   // opened: his ticks turn blue; a view-once photo can never open again
   return true;
 }
+function imFootPaint() {   // Xed 28 Nov: under the photo: its caption, its reactions, React and Reply
+  const c = imShown && msgById(imShown.id); if (!c) return;
+  $('imCapV').hidden = !(c.im && c.im.c); $('imCapV').textContent = (c.im && c.im.c) || '';
+  $('imRxNow').textContent = c.rx ? [c.rx.them, c.rx.me].filter(Boolean).join(' ') : '';
+  $('imRxRow').querySelectorAll('button').forEach(b => b.classList.toggle('on', !!(c.rx && c.rx.me === b.textContent)));
+}
+$('imReact').onclick = () => { if (!imShown) return; tap(); if (!$('imRxRow').children.length) $('imRxRow').innerHTML = REACTS.map(e => `<button type="button" role="menuitem" aria-label="React ${e}">${e}</button>`).join(''); $('imRxRow').hidden = !$('imRxRow').hidden; imFootPaint(); };
+$('imRxRow').onclick = ev => { const b = ev.target.closest('button'), c = imShown && msgById(imShown.id); if (!b || !c) return; react(c, b.textContent); $('imRxRow').hidden = true; imFootPaint(); };
+$('imReply').onclick = () => { const c = imShown && msgById(imShown.id); if (!c) return; tap(); imCloseView(); openChat(); setReply(c); $('text').focus(); };
 function imCloseView() {
   if (!imShown) return false;
   const s = imShown; imShown = null;
@@ -3529,16 +3583,37 @@ async function imFilesIn(inp) {
   const f = fs[0]; if (!f) return;
   const bmp = await imPick(f); if (!bmp) return;
   try { imEdOpen(bmp); } finally { bmp.close && bmp.close(); }
-  imPrep = imEd; imOnceShow(); imEdTools(); $('imPrev').hidden = false; imEdPaint();
+  imPrep = imEd; imCaps = []; imCapAt = 0; imOnceShow(); imEdTools(); $('imPrev').hidden = false; imEdPaint();
 }
-function imOnceShow() { $('imOnceBtn').classList.toggle('on', imOnce); $('imOnceBtn').setAttribute('aria-pressed', imOnce); $('imOnceTxt').textContent = imOnce ? 'View once: on' : 'View once: off'; }
+function imOnceShow() { $('imOnceBtn').classList.toggle('on', imOnce); $('imOnceBtn').setAttribute('aria-pressed', imOnce); $('imOnceTxt').textContent = imOnce ? 'View once: on' : 'View once: off'; imCapShow(); }
+// Xed 28 Nov: a caption on a photo, even on each of 50: tap a photo in the grid to write its words; Next goes to the following one
+let imCaps = [], imCapAt = 0;
+function imCapShow() {
+  const inp = $('imCapIn'), vo = imMany ? imManyVo.has(imCapAt) : imOnce;
+  inp.disabled = vo; inp.enterKeyHint = imMany && imCapAt < imMany.length - 1 ? 'next' : 'send';
+  inp.value = vo ? '' : imCaps[imCapAt] || '';
+  inp.placeholder = vo ? 'View once photos have no caption' : imMany ? `Caption for photo ${imCapAt + 1} of ${imMany.length}` : 'Add a caption…';
+  if (imMany) $('imGrid').querySelectorAll('.imGT').forEach((t, i) => { t.classList.toggle('cur', i === imCapAt); t.querySelector('i').textContent = imManyVo.has(i) ? '' : imCaps[i] || ''; });
+}
+$('imCapIn').addEventListener('input', () => { imCaps[imCapAt] = $('imCapIn').value; if (imMany) { const t = $('imGrid').querySelectorAll('.imGT')[imCapAt]; if (t) t.querySelector('i').textContent = $('imCapIn').value; } });
+$('imCapIn').addEventListener('keydown', ev => {
+  if (ev.key !== 'Enter') return; ev.preventDefault();
+  if (imMany && imCapAt < imMany.length - 1) { imCapAt++; imCapShow(); const t = $('imGrid').querySelectorAll('.imGT')[imCapAt]; if (t) t.scrollIntoView({ block: 'nearest' }); return; }
+  $('imGo').click();
+});
+function imPrevFit() {   // iPhone: the keyboard covers the bottom of the screen; the send screen ends above it
+  const vv = window.visualViewport, el = $('imPrev'); if (!vv || el.hidden) { el.style.bottom = ''; return; }
+  const gap = Math.max(0, innerHeight - vv.height - vv.offsetTop); el.style.bottom = gap > 40 ? gap + 'px' : '';
+}
+if (window.visualViewport) { visualViewport.addEventListener('resize', imPrevFit); visualViewport.addEventListener('scroll', imPrevFit); }
 $('imOnceBtn').onclick = () => { tap(); imOnce = !imOnce; store.set('imOnce', imOnce); imOnceShow(); };
-function imCancel() { if (!imPrep) return false; imPrep = imEd = imDrag = imMany = null; $('imPrev').hidden = true; $('imPrev').classList.remove('multi'); $('imGrid').hidden = true; $('imGrid').replaceChildren(); imEdTools(); return true; }
+function imCancel() { if (!imPrep) return false; imPrep = imEd = imDrag = imMany = null; imCaps = []; imCapAt = 0; $('imCapIn').value = ''; $('imCapIn').blur(); $('imPrev').hidden = true; $('imPrev').style.bottom = ''; $('imPrev').classList.remove('multi'); $('imGrid').hidden = true; $('imGrid').replaceChildren(); imEdTools(); return true; }
 let imMany = null, imManyVo = new Set();
 async function imMulti(files) {   // Xed 26 Nov: up to 50 at once: a grid to look at, one tap sends them all (in order, made small one by one)
-  imPrep = imMany = files; imManyVo = new Set(); imEd = null; imEdTools();
+  imPrep = imMany = files; imManyVo = new Set(); imCaps = []; imCapAt = 0; imEd = null; imEdTools();
   $('imPrev').classList.add('multi'); $('imGrid').hidden = false; $('imGrid').replaceChildren(); $('imOnceTxt').textContent = `${files.length} photos`; $('imPrev').hidden = false;
-  $('imGrid').innerHTML = files.map((f, i) => `<div class="imGT"><canvas></canvas><button type="button" class="imGO" data-i="${i}" aria-pressed="false" aria-label="View once">1</button></div>`).join('');
+  $('imGrid').innerHTML = files.map((f, i) => `<div class="imGT" data-i="${i}"><canvas></canvas><i></i><button type="button" class="imGO" data-i="${i}" aria-pressed="false" aria-label="View once">1</button></div>`).join('');
+  imCapShow();
   const tiles = $('imGrid').querySelectorAll('canvas');
   for (const [i, f] of files.entries()) {   // small previews, one at a time, so 50 big photos never fill the phone's memory
     if (imMany !== files) return;
@@ -3548,14 +3623,15 @@ async function imMulti(files) {   // Xed 26 Nov: up to 50 at once: a grid to loo
 }
 const imManyTxt = () => { $('imOnceTxt').textContent = `${imMany.length} photos` + (imManyVo.size ? ` · ${imManyVo.size} view once` : ''); };
 $('imGrid').onclick = ev => {   // Xed 26 Nov: the "1" on a photo makes only that one view once
-  const b = ev.target.closest('.imGO'); if (!b || !imMany) return;
-  tap(); const i = +b.dataset.i, on = !imManyVo.has(i); on ? imManyVo.add(i) : imManyVo.delete(i); b.setAttribute('aria-pressed', on); imManyTxt();
+  const b = ev.target.closest('.imGO'); if (!imMany) return;
+  if (!b) { const t = ev.target.closest('.imGT'); if (t) { tap(); imCapAt = +t.dataset.i; imCapShow(); } return; }   // a tap on a photo: its caption
+  tap(); const i = +b.dataset.i, on = !imManyVo.has(i); on ? imManyVo.add(i) : imManyVo.delete(i); b.setAttribute('aria-pressed', on); imManyTxt(); imCapAt = i; imCapShow();
 };
 $('imPrevX').onclick = () => { tap(); imCancel(); };
 steady(() => { if (imPrep && !$('imPrev').hidden && Date.now() - typingSent > 2000) { typingSent = Date.now(); send({ t: 'typing', ph: true }); } }, 1000);   // choosing a photo to send: the other phone sees "sending a photo"
 $('imGo').onclick = async () => {
-  if (imMany) { const fs = imMany, vo = imManyVo; imCancel(); for (const [i, f] of fs.entries()) { const b = await imPick(f); if (!b) continue; let p; try { p = await imSquash(b); } finally { b.close && b.close(); } if (p) await sendPhoto(p, vo.has(i)); } return; }   // only the ones marked are view once
-  if (!imEd || $('imGo').disabled) return; $('imGo').disabled = true; try { const p = await imSquash(imEdOut()); imCancel(); if (p) sendPhoto(p, imOnce); } finally { $('imGo').disabled = false; } };
+  if (imMany) { const fs = imMany, vo = imManyVo, caps = imCaps; imCancel(); for (const [i, f] of fs.entries()) { const b = await imPick(f); if (!b) continue; let p; try { p = await imSquash(b); } finally { b.close && b.close(); } if (p) await sendPhoto(p, vo.has(i), caps[i]); } return; }   // only the ones marked are view once
+  if (!imEd || $('imGo').disabled) return; $('imGo').disabled = true; try { const cap = imCaps[0] || ''; const p = await imSquash(imEdOut()); imCancel(); if (p) sendPhoto(p, imOnce, cap); } finally { $('imGo').disabled = false; } };
 const imBack = () => imCloseView() || imCancel();   // the phone's Back button closes the photo first
 document.addEventListener('visibilitychange', () => { if (document.hidden) imBack(); });   // leaving the screen closes the photo (a view-once photo counts as seen)
 // ---- our stats (Xed 13 Nov): fun romantic numbers about the two of you, counted from the chat on this phone only. Every
@@ -4010,11 +4086,12 @@ async function findRun() {
   if (q.length < 2) { findNote('Type a word to search every message kept on this phone.'); return; }
   if (!findAll) { const m = new Map(); for (const c of [...(await archTx('readonly', st => st.getAll()).catch(() => []) || []), ...chat]) if (c && c.id && typeof c.text === 'string' && !cleared.has(c.id)) m.set(c.id, c); findAll = [...m.values()].sort((a, b) => b.at - a.at); }
   if ($('findQ').value.trim().toLowerCase() !== q) return;
-  const hits = findAll.filter(c => c.text.toLowerCase().includes(q));
+  const words = c => c.im && c.im.c ? c.text + ' ' + c.im.c : c.text;   // Xed 28 Nov: captions are found too
+  const hits = findAll.filter(c => words(c).toLowerCase().includes(q));
   if (!hits.length) { findNote(`No messages with "${$('findQ').value.trim()}".`); return; }
   const day = t => new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: PK }) + ', ' + new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: PK });
   const mark = t => { const i = t.toLowerCase().indexOf(q), from = Math.max(0, i - 40), x = (from ? '…' : '') + t.slice(from); const j = x.toLowerCase().indexOf(q); return esc(x.slice(0, j)) + '<mark>' + esc(x.slice(j, j + q.length)) + '</mark>' + esc(x.slice(j + q.length)); };
-  $('findBody').innerHTML = `<p class="findNote" style="margin:8px 4px 10px;text-align:left">${hits.length === 1 ? '1 message' : hits.length + ' messages'}</p>` + hits.slice(0, 200).map(c => `<button type="button" class="findHit" data-id="${esc(c.id)}"><small>${c.who === 'me' ? 'You' : esc(who())} · ${esc(day(c.at))}</small><span>${mark(c.text)}</span></button>`).join('');
+  $('findBody').innerHTML = `<p class="findNote" style="margin:8px 4px 10px;text-align:left">${hits.length === 1 ? '1 message' : hits.length + ' messages'}</p>` + hits.slice(0, 200).map(c => `<button type="button" class="findHit" data-id="${esc(c.id)}"><small>${c.who === 'me' ? 'You' : esc(who())} · ${esc(day(c.at))}</small><span>${mark(words(c))}</span></button>`).join('');
 }
 async function chatJump(id) {   // load older messages from the database until it is there, then scroll to it and make it glow
   for (let i = 0; i < 100 && !chatAll().some(c => c.id === id); i++) if (!(await archOlder(200))) break;
@@ -4263,7 +4340,8 @@ async function gotReact(m) {
   c.rx = c.rx || {}; c.rxAt = c.rxAt || {};
   if (m.e) c.rx.them = m.e; else delete c.rx.them;
   c.rxAt.them = m.at; keepMsg(c); renderChat();
-  if (m.e) { tap(); miniBurst(m.e, $('msgs').querySelector(`.bubble[data-id="${CSS.escape(c.id)}"]`)); }
+  if (m.e) { tap(); miniBurst(m.e, $('msgs').querySelector(`.bubble[data-id="${CSS.escape(c.id)}"], .imT[data-id="${CSS.escape(c.id)}"]`)); }
+  if (imShown && imShown.id === c.id) imFootPaint();
 }
 let toEndNext = false, newBelow = 0, backTo = null, backAt = 0;   // backTo: the reply you tapped a quote on; the arrow returns there first   // toEndNext: the next draw goes to the newest message (this phone just sent one)
 function toEndState() {   // the down arrow shows once you are well above the newest message
@@ -4315,7 +4393,8 @@ function renderChat() {
   const time = pkTime;   // 10:15 PM, never 22:15 (Xed 12 Nov)
   const ticks = st => st >= 3 ? ''   // Xed 26 Nov: read = no ticks; their tiny photo sits under the newest one they read
     : `<span class="tick st${st}">${st >= 2 ? '✓✓' : st === 1 ? '✓' : '…'}</span>`;
-  const quote = r => r ? `<span class="quote" data-re="${esc(r.id)}"><b>${r.w === 'me' ? 'You' : esc(who())}</b><span>${r.x ? esc(r.x) : 'Message'}</span></span>` : '';
+  const quote = r => { if (!r) return ''; const o = msgById(r.id), im = o && o.im && !o.im.vo ? (imUrls.get(o.id) || (o.im.t ? `data:image/jpeg;base64,${o.im.t}` : '')) : '';   // Xed 28 Nov: a reply to a photo shows that photo
+    return `<span class="quote${im ? ' qp' : ''}" data-re="${esc(r.id)}"><span class="qT"><b>${r.w === 'me' ? 'You' : esc(who())}</b><span>${r.x ? esc(r.x) : 'Message'}</span></span>${im ? `<img class="qIm" src="${im}" alt="">` : ''}</span>`; };
   const rxs = c => { const l = [c.rx && c.rx.them, c.rx && c.rx.me].filter(Boolean); return !l.length ? '' : `<span class="rx" role="button" aria-label="Reactions">${l[1] && l[0] === l[1] ? esc(l[0]) + '<small>2</small>' : l.map(esc).join('')}</span>`; };
   const view = chatView(), faces = new Set(), seenId = (view.findLast(x => x.who === 'me' && (x.st || 0) >= 3) || {}).id;
   for (let i = 0, last = { me: -9, them: -9 }; i < view.length; i++) {   // Xed 14 Nov: a face where a run of messages starts; in quick back-and-forth only every 6th bubble, so the chat never fills with faces
@@ -4324,7 +4403,7 @@ function renderChat() {
   }
   const seenEl = () => `<span class="seen${seenId !== seenWas ? ' new' : ''}" aria-label="Seen by ${esc(who())}">${partnerDp ? `<img src="${partnerDp}" alt="">` : esc(who().trim().charAt(0).toUpperCase() || '?')}</span>`;
   const face = c => faces.has(c.id) ? `<span class="dp bdp"><img src="${c.who === 'me' ? myDp : partnerDp}" alt=""></span>` : '';
-  const box = $('msgs'), keep = box.scrollTop, toEnd = toEndNext || !$('dock').classList.contains('open') || box.scrollHeight - box.scrollTop - box.clientHeight < 80;   // reading older messages: stay where you are
+  const box = $('msgs'), keep = box.scrollTop, toEnd = toEndNext || !chatReading() || box.scrollHeight - box.scrollTop - box.clientHeight < 80;   // reading older messages: stay where you are
   toEndNext = false;
   if (toEnd && !keepShow) {   // back at the newest: let go of what was loaded for reading old messages
     chatShow = 80; viewTop = null;
@@ -4336,7 +4415,7 @@ function renderChat() {
   for (const c of view) lpWant(c);
   const tpEl = $('typing'); tpEl.remove();   // the typing bubble lives right under the last message
   imAlb = imAlbums(view);   // Xed 26 Nov: photo albums
-  box.innerHTML = '<button type="button" class="e2e" id="e2eNote">🔒 Messages are end-to-end encrypted. Only you two can read them. Tap to see your security code.</button>' + callMix(view, c => { if (imAlb.skip.has(c.id)) return ''; const r = rxs(c); return `<div class="bubble ${c.who === 'me' ? 'mine' : ''} ${!c.vn && !c.im && !c.gif && emojiOnly(c.text) && !c.re ? 'big' : ''} ${c.vn ? 'voice' : c.im ? 'photo' : c.gif ? 'gifb' : ''} ${r ? 'rxd' : ''} ${faces.has(c.id) ? 'dpd' : ''} ${c.id === seenId ? 'seenOn' : ''}" data-id="${esc(c.id)}">${face(c)}${quote(c.re)}${c.vn || c.im || c.gif ? (c.vn ? vnHtml : c.im ? imHtml : gifHtml)(c, `<span class="meta">${pins[c.id] && pins[c.id].on ? PIN_SVG : ''}${time(c.at)}${c.who === 'me' ? ticks(c.st || 0) : ''}</span>`) : `${lpHtml(c)}${linky(c.text)}<span class="meta">${pins[c.id] && pins[c.id].on ? PIN_SVG : ''}${c.ed ? '<i class="ed">Edited</i>' : ''}${time(c.at)}${c.who === 'me' ? ticks(c.st || 0) : ''}</span>`}${r}${c.id === seenId ? seenEl() : ''}</div>`; });
+  box.innerHTML = '<button type="button" class="e2e" id="e2eNote">🔒 Messages are end-to-end encrypted. Only you two can read them. Tap to see your security code.</button>' + callMix(view, c => { if (imAlb.skip.has(c.id)) return ''; const r = imAlb.first.has(c.id) ? '' : rxs(c); return `<div class="bubble ${c.who === 'me' ? 'mine' : ''} ${!c.vn && !c.im && !c.gif && emojiOnly(c.text) && !c.re ? 'big' : ''} ${c.vn ? 'voice' : c.im ? 'photo' : c.gif ? 'gifb' : ''} ${r ? 'rxd' : ''} ${faces.has(c.id) ? 'dpd' : ''} ${c.id === seenId ? 'seenOn' : ''}" data-id="${esc(c.id)}">${face(c)}${quote(c.re)}${c.vn || c.im || c.gif ? (c.vn ? vnHtml : c.im ? imHtml : gifHtml)(c, `<span class="meta">${pins[c.id] && pins[c.id].on ? PIN_SVG : ''}${time(c.at)}${c.who === 'me' ? ticks(c.st || 0) : ''}</span>`) : `${lpHtml(c)}${linky(c.text)}<span class="meta">${pins[c.id] && pins[c.id].on ? PIN_SVG : ''}${c.ed ? '<i class="ed">Edited</i>' : ''}${time(c.at)}${c.who === 'me' ? ticks(c.st || 0) : ''}</span>`}${r}${c.id === seenId ? seenEl() : ''}</div>`; });
   box.appendChild(tpEl);
   box.scrollTop = toEnd ? box.scrollHeight : keep;
   seenWas = seenId;
@@ -4445,14 +4524,14 @@ function bubbleMenu(b) {
   row.className = 'rxRow'; row.setAttribute('aria-label', 'React');
   for (const e of REACTS) { const x = document.createElement('button'); x.type = 'button'; x.textContent = e; x.setAttribute('aria-label', 'React ' + e); if (c.rx && c.rx.me === e) x.className = 'on'; x.onclick = ev => { ev.stopPropagation(); closeMsgMenu(); selEnd(); react(c, e); }; row.appendChild(x); }
   const items = [
-    ['Reply', () => { openChat(); setReply(c); backToTyping(); }],
+    ['Reply', () => { openChat(); setReply(c); $('text').focus(); }],
     [on ? 'Unpin' : 'Pin', () => setPin({ id: c.id, x: c.text.slice(0, 200), w: c.who }, !on)],
     ...(c.im && c.im.vo ? [] : [['Send again', () => resendMsg(c)]]),
     ...(c.vn || c.im || c.gif ? [] : [['Copy', () => { if (navigator.clipboard) navigator.clipboard.writeText(c.text).then(() => notify('Copied.')).catch(() => {}); }]]),
-    ...(canEdit(c) ? [['Edit', () => { openChat(); setEdit(c); backToTyping(); }]] : []),
+    ...(canEdit(c) ? [['Edit', () => { openChat(); setEdit(c); $('text').focus(); }]] : []),
     ['Delete', () => { delFor = [c.id]; showDel(); }],
   ].map(([l, f]) => [l, () => { selEnd(); f(); }]);   // any action on the one message ends select mode
-  items.splice(-1, 0, ['Select', () => { if (!sel) selStart(c.id); }]);   // Select keeps it, ticked, for more
+  if (!b.classList.contains('imT')) items.splice(-1, 0, ['Select', () => { if (!sel) selStart(c.id); }]);   // one photo of an album: no Select (the album is ticked as one)   // Select keeps it, ticked, for more
   openMsgMenu(b, items, row);
 }
 function selPaint() {   // the ticks, the count and the bar
@@ -4475,7 +4554,8 @@ function holdToOpen(el, pick, open) {   // press and hold about half a second, w
   for (const e of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(e, () => { clearTimeout(pressT); pressAt = null; });
   el.addEventListener('contextmenu', ev => { const t = pick(ev); if (!t) return; ev.preventDefault(); clearTimeout(pressT); pressAt = null; if (Date.now() - menuAt > 700) open(t); });   // Android's own long press opens Loveline's menu, never Chrome's
 }
-holdToOpen($('msgs'), ev => ev.target.closest('.bubble'), b => {   // Xed 22 Nov: holding a message also ticks it, like WhatsApp; in select mode holding just ticks
+holdToOpen($('msgs'), ev => ev.target.closest('.imAlb .imT[data-id]') || ev.target.closest('.bubble'), b => {   // Xed 22 Nov: holding a message also ticks it, like WhatsApp; in select mode holding just ticks
+  if (b.classList.contains('imT')) { if (sel) { menuAt = Date.now(); tap(); selToggle(b.dataset.id); } else bubbleMenu(b); return; }   // Xed 28 Nov: one photo of an album: its own Reply, reactions and the rest
   if (sel) { if (b.dataset.id) { menuAt = Date.now(); tap(); selToggle(b.dataset.id); } return; }
   if (b.dataset.id && msgById(b.dataset.id)) selStart(b.dataset.id);
   bubbleMenu(b);
@@ -4527,7 +4607,7 @@ const swipeReply = (() => {
       const el = ev.target.closest(o.sel); if (!el || !o.id(el) || ev.target.closest('.vnWave')) return;   // the voice wave is dragged to seek
       const run = homing.get(el), t0 = run ? Math.max(0, run.x) : 0; if (run) { run.stop = true; homing.delete(el); }
       const r = el.getBoundingClientRect(), dir = el.classList.contains('mine') ? -1 : 1;
-      sw = { el, id: o.id(el), dir, pid: ev.pointerId, sx: ev.clientX, sy: ev.clientY, on: false, armed: false, t0, t: t0, raw: t0, hist: [], x0: r.left - t0 * dir, x1: r.right - t0 * dir, y0: r.top + Math.min(r.height, 80) / 2 };
+      sw = { el, id: o.id(el, ev), dir, pid: ev.pointerId, sx: ev.clientX, sy: ev.clientY, on: false, armed: false, t0, t: t0, raw: t0, hist: [], x0: r.left - t0 * dir, x1: r.right - t0 * dir, y0: r.top + Math.min(r.height, 80) / 2 };
       if (t0) { begin(ev); if (o.start) setTimeout(o.start, 0); }   // caught on its way home: it stays under the finger from where it is (start again after the office chat's own press handler, so its hold-to-peek never fires mid-swipe)
     });
     box.addEventListener('pointermove', ev => {
@@ -4563,7 +4643,7 @@ const swipeReply = (() => {
     box.addEventListener('click', ev => { if (Date.now() < quietUntil) { ev.stopPropagation(); ev.preventDefault(); } }, true);
   };
 })();
-swipeReply($('msgs'), { sel: '.bubble', id: el => el.dataset.id, skip: () => sel, reply: c => { openChat(); setReply(c); $('text').focus(); } });
+swipeReply($('msgs'), { sel: '.bubble', id: (el, ev) => { const t = ev && ev.target.closest('.imAlb .imT[data-id]'); return t ? t.dataset.id : el.dataset.id; }, skip: () => sel, reply: c => { openChat(); setReply(c); $('text').focus(); } });
 holdToOpen($('pinBar'), () => $('pinBar'), bar => {
   const p = pinList()[pinAt]; if (!p) return;
   openMsgMenu(bar, [['Go to message', () => jumpTo(p.id)], ['Unpin', () => setPin(p, false)]]);
@@ -7378,7 +7458,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261128-014957';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261128-213005';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -7799,7 +7879,7 @@ function takeHost(m) {   // this phone now talks to that page; its clock is the 
   const other = !hostPair || hostPair.id !== m.from;
   hostPair = { id: m.from, pub: pubOnly(m.pub) }; store.set('hostPair:' + room, hostPair);
   if (other) { for (const k in lastTs) delete lastTs[k]; lastSeenTs = 0; logLink(`now with her page, ${eggCount(m)} eggs on it`); }
-  return derive(hostPair.pub).then(k => { pairKey = k; blocked = false; send({ t: 'name', name: myName }); resendChat(); render(); if (window.lockJoined) window.lockJoined(); });   // his name, locked with the pair key
+  return derive(hostPair.pub).then(k => { pairKey = k; blocked = false; send({ t: 'name', name: myName }); resendChat(true); render(); if (window.lockJoined) window.lockJoined(); });   // his name, locked with the pair key
 }
 function newHost(m) {   // her page has a key this phone has not seen: only he can say yes, so nobody else with the link can pull him away
   if (refused.has(m.from) || (asking && asking.from === m.from)) return;
@@ -8014,7 +8094,7 @@ async function letIn(m) {
     notify('Paired with your partner\'s phone.');
   }
   await send({ t: 'welcome', to: m.from, pub: keys.pub, eggs: Object.values(state).filter(e => e.connected).length }, true);   // her name follows at once in the locked state message
-  publishState(); resendChat(); render();
+  publishState(); resendChat(true); render();
 }
 // A wiped or new phone gets back in with no tap, only when it uses the same passcode as this phone (Xed 11 Nov). The two phones
 // prove the passcode to each other the same way as in finding (see speke): it never travels, and someone who holds only the link
@@ -8322,7 +8402,7 @@ async function snapshot(why) {   // the whole state of this phone at one moment:
       links: [...tries.values()].map(c => ({ d: eggTag(c), up: !!c.up, tr: !!c.trying, as: c.asked || 0, n: c.ups || 0, upS: c.upAt && c.up ? Math.round((Date.now() - c.upAt) / 1000) : null })),
       push: { me: !!myPush, keys: !!myKeys, box: myBox, p: !!partnerPush, pkeys: !!partnerKeys, pbox: partnerBox, perm: window.Notification ? Notification.permission : 'none' }, sw: !!(navigator.serviceWorker && navigator.serviceWorker.controller),
       net: { t: cn.effectiveType, rtt: cn.rtt, dl: cn.downlink, sd: cn.saveData }, bat: bt ? { l: Math.round(bt.level * 100), ch: bt.charging } : null, mem: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1e6) : null,
-      chat: chat.length, unread: chat.filter(c => c.who === 'me' && (c.st || 0) < 2).length, carry: carrying.size, tz: new Date().getTimezoneOffset() });
+      chat: chat.length, kept: archIds.size, media: vnHave.size, fetching: vnPend.size, unread: chat.filter(c => c.who === 'me' && (c.st || 0) < 2).length, carry: carrying.size, tz: new Date().getTimezoneOffset() });
   } catch (e) { logEv('err', { m: 'snapshot ' + String(e.message).slice(0, 100) }); }
 }
 let partnerWas = null;
@@ -8926,7 +9006,7 @@ function twinSay() {   // the line in the name screen: linked or not, and when t
     : twinLive() ? 'Linked and open now. Both phones show the same chat.' : `Linked. Same chat on both phones${twinAt ? `; last in touch ${ago(twinAt)}` : ''}.`;
   $('twinDot').classList.toggle('on', twinLive());
 }
-function twinHi() { if (twinKey && online && !document.hidden) { twinHiAt = Date.now(); twinSend({ t: 'hi', cs: twinAll() }); } }
+function twinHi() { if (twinKey && online && !document.hidden) { twinHiAt = Date.now(); twinSend({ t: 'hi', cs: twinAll(), old: lastClear ? 0 : twinOldest() }); } }
 setInterval(twinHi, 10000);
 document.addEventListener('visibilitychange', () => { if (document.hidden) twinBoxOut(true); else { twinHi(); twinBoxIn(); } });
 const twinItem = c => ({ id: c.id, w: c.who, x: c.text, at: c.at, st: c.st || 0, ...(c.ed ? { ed: c.ed } : {}), ...(c.pl && !twinVo(c) ? { pl: 1 } : {}), ...(c.lp ? { lp: c.lp } : {}), ...(c.re ? { re: { ...reOut(c.re), w: c.re.w === 'me' ? 'them' : 'me' } } : {}), ...(c.vn ? { vn: c.vn } : {}), ...(c.im ? { im: c.im } : {}), ...(c.gif ? { gif: c.gif } : {}), ...(c.rx ? { rx: c.rx, rxAt: c.rxAt || {} } : {}) });   // re goes turned round: cleanRe turns it back
@@ -8946,7 +9026,7 @@ function twinTake(items) {   // what the other phone has: new messages slot in b
   let n = 0, ch = false;
   const clearAt = (lastClear && +lastClear.at) || 0;
   for (const it of (Array.isArray(items) ? items : []).slice(0, 200)) {
-    if (!it || typeof it.id !== 'string' || !/^[\w-]{1,24}$/.test(it.id) || typeof it.x !== 'string' || !['me', 'them'].includes(it.w) || cleared.has(it.id) || delAll.has(it.id)) continue;
+    if (!twinOk(it)) continue;
     const c = chat.find(x => x.id === it.id), st = Math.min(3, Math.max(0, +it.st || 0) | 0), rxAt = it.rxAt && typeof it.rxAt === 'object' ? it.rxAt : {};
     if (c) {
       let cc = false;
@@ -8959,13 +9039,40 @@ function twinTake(items) {   // what the other phone has: new messages slot in b
       continue;
     }
     if (archIds.has(it.id) || (+it.at || 0) <= clearAt) continue;   // already kept among the older ones, or from before Clear chat on this phone
-    const re = cleanRe(it.re), vn = cleanVn(it.vn), im = !vn && cleanIm(it.im), gif = !vn && !im && cleanGif(it.gif), rx = twinRx(it.rx);
-    const nc = { id: it.id, who: it.w, text: vn ? vnText(vn.d) : im ? imText(im.vo) : gif ? gifText(gif.x) : it.x.slice(0, 500), at: +it.at || Date.now(), st, ...(+it.ed > 0 && !vn && !im && !gif ? { ed: +it.ed } : {}), ...(!vn && !im && !gif && lpFor(it.x, it.lp) ? { lp: lpFor(it.x, it.lp) } : {}), ...(re ? { re } : {}), ...(vn ? { vn } : {}), ...(im ? { im } : {}), ...(gif ? { gif } : {}), ...((im && im.vo) || it.pl ? { pl: true } : {}), ...(Object.keys(rx).length ? { rx, rxAt: { me: +rxAt.me || 0, them: +rxAt.them || 0 } } : {}) };   // a view-once photo opens only on the phone it reached first
+    const nc = twinNc(it);
     const at = chat.findIndex(o => o.at > nc.at); at < 0 ? chat.push(nc) : chat.splice(at, 0, nc);
     twinSigs.set(nc.id, twinSig(nc)); twinGive(nc, twinMark(nc)); n++; ch = true;
   }
   if (ch) { saveChat(); renderChat(); }
   return n;
+}
+const twinOk = it => !!it && typeof it.id === 'string' && /^[\w-]{1,24}$/.test(it.id) && typeof it.x === 'string' && ['me', 'them'].includes(it.w) && !cleared.has(it.id) && !delAll.has(it.id);
+function twinNc(it) {   // a message as this side's other phone has it, made safe
+    const st = Math.min(3, Math.max(0, +it.st || 0) | 0), rxAt = it.rxAt && typeof it.rxAt === 'object' ? it.rxAt : {};
+    const re = cleanRe(it.re), vn = cleanVn(it.vn), im = !vn && cleanIm(it.im), gif = !vn && !im && cleanGif(it.gif), rx = twinRx(it.rx);
+    return { id: it.id, who: it.w, text: vn ? vnText(vn.d) : im ? imText(im.vo) : gif ? gifText(gif.x) : it.x.slice(0, 500), at: +it.at || Date.now(), st, ...(+it.ed > 0 && !vn && !im && !gif ? { ed: +it.ed } : {}), ...(!vn && !im && !gif && lpFor(it.x, it.lp) ? { lp: lpFor(it.x, it.lp) } : {}), ...(re ? { re } : {}), ...(vn ? { vn } : {}), ...(im ? { im } : {}), ...(gif ? { gif } : {}), ...((im && im.vo) || it.pl ? { pl: true } : {}), ...(Object.keys(rx).length ? { rx, rxAt: { me: +rxAt.me || 0, them: +rxAt.them || 0 } } : {}) };   // a view-once photo opens only on the phone it reached first
+}
+// Xed 28 Nov: a phone linked later had only the newest 200 messages; now the older ones come from the other phone too,
+// 200 every 10 s while both are open, straight into the kept messages (pictures and voice come when they are scrolled to)
+const twinOldest = () => { const o = Math.min(archOld, chat.length ? +chat[0].at || Infinity : Infinity); return Number.isFinite(o) ? o : Date.now(); };
+let twinOldAt = 0, twinOldN = 0, twinOldT = 0, twinOldLast = 0, twinOldSame = 0;
+async function twinOldOut(their) {
+  if (!archReady || !Number.isFinite(their) || Date.now() - twinOldAt < 8000 || !(twinOldest() < their - 1)) return;
+  if (their === twinOldLast) { if (++twinOldSame > 2) return; } else { twinOldLast = their; twinOldSame = 0; }   // what it was given did not move it back (it cleared those): stop
+  twinOldAt = Date.now();
+  const got = [];
+  await archTx('readonly', st => { const q = st.index('at').openCursor(IDBKeyRange.upperBound(their, true), 'prev'); q.onsuccess = () => { const c = q.result; if (!c || got.length >= 200) return; got.push(c.value); c.continue(); }; }).catch(() => {});
+  const list = [...got, ...chat.filter(c => c.at < their)].filter(c => c && !cleared.has(c.id) && !delAll.has(c.id)).sort((a, b) => a.at - b.at).slice(-200).map(twinItem);
+  for (let i = 0; i < list.length; i += 20) await twinSend({ t: 'old', items: list.slice(i, i + 20) });
+}
+async function twinOldIn(items) {
+  const clearAt = (lastClear && +lastClear.at) || 0, have = new Set(chat.map(c => c.id)), put = [];
+  for (const it of (Array.isArray(items) ? items : []).slice(0, 20)) if (twinOk(it) && !have.has(it.id) && !archIds.has(it.id) && (+it.at || 0) > clearAt) put.push(twinNc(it));
+  if (!put.length) return;
+  for (const c of put) { archSeen.set(c.id, JSON.stringify(c)); archIds.add(c.id); if ((c.vn || c.im) && !imSpentNow(c)) archMedia.add(c.id); if (c.at < archOld) archOld = c.at; }
+  await archTx('readwrite', st => { for (const c of put) st.put(c); }).catch(() => { for (const c of put) { archIds.delete(c.id); archSeen.delete(c.id); } });
+  olderDone = false; findAll = null;
+  twinOldN += put.length; clearTimeout(twinOldT); twinOldT = setTimeout(() => { logLink(`${twinOldN} older messages from this side's other phone`); twinOldN = 0; }, 3000);
 }
 function twinAskIds() { if (Date.now() - twinIdsAt > 8000) { twinIdsAt = Date.now(); twinSend({ t: 'ids', ids: twinIds() }); } }
 function twinDel(list) { const ids = (Array.isArray(list) ? list : []).filter(x => typeof x === 'string' && /^[\w-]{1,24}$/.test(x) && !delAll.has(x)).slice(0, 300); if (ids.length) { dropMsgs(ids); delGone(ids); } }   // deleted for both: here too
@@ -8975,7 +9082,7 @@ async function gotTwin(txt) {
   const m = await unseal(txt, twinKey);
   if (!m || typeof m.from !== 'string' || m.from === phoneId || !(Math.abs(Date.now() - (+m.ts || 0)) < 600000)) return;   // a note played back much later is ignored
   const back = !twinLive(); twinSeen = Date.now(); if (Date.now() - twinAt > 60000) store.set('twinAt:' + room, Date.now()); twinAt = Date.now(); if (back && !$('nameSheet').hidden) twinSay();
-  if (m.t === 'hi') { const mine = twinAll(); if (typeof m.cs === 'string' && m.cs !== mine && m.cs + '|' + mine !== twinCalm) twinAskIds(); if (back || Date.now() - twinHiAt > 9000) twinHi(); return; }
+  if (m.t === 'hi') { const mine = twinAll(); if (typeof m.cs === 'string' && m.cs !== mine && m.cs + '|' + mine !== twinCalm) twinAskIds(); if (back || Date.now() - twinHiAt > 9000) twinHi(); twinOldOut(+m.old); return; }
   if (m.t === 'ids' && Array.isArray(m.ids)) {   // send back what the other phone is missing, and ask for what this one is missing
     const have = new Map(m.ids.filter(x => typeof x === 'string' && x.length < 40).slice(0, 1200).map(x => { const i = x.lastIndexOf(':'); return [x.slice(0, i), x.slice(i + 1)]; }));
     const gone = [...have.keys()].filter(id => delAll.has(id)).slice(0, 300); if (gone.length) twinSend({ t: 'del', ids: gone });
@@ -8987,6 +9094,7 @@ async function gotTwin(txt) {
     return;
   }
   if (m.t === 'calm' && typeof m.cs === 'string') { twinCalm = m.cs + '|' + twinAll(); return; }
+  if (m.t === 'old') { twinOldIn(m.items); return; }
   if (m.t === 'items') {
     const n = twinTake(m.items); if (n) logLink(`${n} message${n > 1 ? 's' : ''} from this side's other phone`);
     const got = (Array.isArray(m.items) ? m.items : []).map(it => it && chat.find(c => c.id === it.id)).filter(Boolean).map(c => c.id + ':' + twinMark(c));
@@ -9367,7 +9475,7 @@ $('msgs').onclick = ev => {   // one tap on a message answers it; a double tap a
   chatTapAt = now;
   chatTapT = setTimeout(() => {
     const c = b && msgById(b.dataset.id);
-    if (c) { tap(); openChat(); setReply(c); backToTyping(); return; }
+    if (c) { tap(); openChat(); setReply(c); $('text').focus(); return; }
     openChat();
   }, chatIsOpen() ? 260 : 360);   // Xed 27 Nov: small: longer than the gap between taps, so three taps never open it on the way
 };
