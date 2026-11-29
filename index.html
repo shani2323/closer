@@ -1049,6 +1049,8 @@
   .sw { flex: 0 1 26px; min-width: 20px; height: auto; aspect-ratio: 1; }   /* 17 Nov: one more swatch; on a narrow phone they shrink a little instead of pushing the tools off */
   .swAny { display: block; background: conic-gradient(#ff453a, #ffd60a, #30d158, #64d2ff, #0a84ff, #bf5af2, #ff453a); }
   .swAny input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; padding: 0; cursor: pointer; }
+  @media (max-width: 560px) { #brushes { overflow-x: auto; scrollbar-width: none; justify-content: flex-start; } #brushes::-webkit-scrollbar { display: none; } #brushes button { flex: none; width: 38px; height: 38px; aspect-ratio: auto; } }   /* Xed 29 Nov: 4 new brushes: the row swipes */
+  .brushes .ourE, .emojiRow .ourE { width: 26px; height: 26px; vertical-align: middle; }
   .emojiRow[hidden] { display: none; }
   .emojiRow { justify-content: flex-start; overflow-x: auto; }   /* 17 Nov: 10 brushes now, so every phone squeezes them into view; the sticker row swipes instead */
   .emojiRow button { flex: none; width: 40px; height: 40px; aspect-ratio: auto; font-size: 22px; }
@@ -1543,6 +1545,11 @@
     <div class="calcKeys" id="calcKeys"><button class="fn" data-c="C">AC</button><button class="fn" data-c="neg">±</button><button class="fn" data-c="%">%</button><button class="op" data-c="/">÷</button><button data-c="7">7</button><button data-c="8">8</button><button data-c="9">9</button><button class="op" data-c="*">×</button><button data-c="4">4</button><button data-c="5">5</button><button data-c="6">6</button><button class="op" data-c="-">−</button><button data-c="1">1</button><button data-c="2">2</button><button data-c="3">3</button><button class="op" data-c="+">+</button><button class="zero" data-c="0">0</button><button data-c=".">.</button><button class="op" data-c="=">=</button></div>
   </div>
 </div>
+<script>
+// Xed 29 Nov: the app runs on our servers' clock, not the phone's: a changed phone clock moves no bonus hour, hot time, goal day or message time.
+var srvOff = 0; const realNow = Date.now.bind(Date); Date.now = () => realNow() + srvOff;
+try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if (o && Number.isFinite(o.off) && Math.abs(o.off) < 30 * 864e5) srvOff = o.off; } catch {}   // the last known difference, until the servers answer again
+</script>
 <script>
 // The lock: a 4-digit passcode, chosen on first open, asked on every open and after 10 s away. A wrong code opens a working
 // calculator; typing the code and then = on it opens Loveline. The app keeps running underneath, so toys and calls carry on.
@@ -2334,7 +2341,7 @@ function tpHead() {   // Xed 29 Nov: the header no longer repeats the typing bub
 }
 const tzThere = () => {   // Xed 29 Nov: her clock time when her phone is set to another time zone (is she asleep?); nothing when the clocks agree
   if (!partnerTz) return '';
-  try { const o = { hour: 'numeric', minute: '2-digit', hour12: true }, now = new Date(), a = new Intl.DateTimeFormat('en-US', { ...o, timeZone: partnerTz }).format(now); return a === new Intl.DateTimeFormat('en-US', o).format(now) ? '' : ` · ${a} there`; } catch { return ''; }
+  try { const o = { hour: 'numeric', minute: '2-digit', hour12: true }, now = new Date(Date.now()), a = new Intl.DateTimeFormat('en-US', { ...o, timeZone: partnerTz }).format(now); return a === new Intl.DateTimeFormat('en-US', o).format(now) ? '' : ` · ${a} there`; } catch { return ''; }
 };
 function renderSeen() {   // the chat header: her name, and online or when she was last here
   $('chatName').textContent = who(); if ($('chatDp') && !partnerDp) $('chatDp').textContent = who().trim().charAt(0).toUpperCase();
@@ -4460,7 +4467,7 @@ function eventsHtml() {
 }
 var shopTab = null;   // until you pick a tab: a special day's own gifts when one is near, else the deals
 function shopCats() {   // the shop changes with the season, and 3 deals a day at 30% off
-  const mo = +new Intl.DateTimeFormat('en-US', { month: 'numeric', timeZone: PK }).format(new Date()), se = SEASONS.find(x => x.m.includes(mo)) || SEASONS[0];
+  const mo = +new Intl.DateTimeFormat('en-US', { month: 'numeric', timeZone: PK }).format(new Date(Date.now())), se = SEASONS.find(x => x.m.includes(mo)) || SEASONS[0];
   const cats = SHOP_BASE.filter(c => c.id !== 'deliver' || myRoleNow() === 'remote').map(c => c.id === 'season' ? { id: 'season', ic: se.ic, name: se.name, items: [...(SEASON_EXTRA[mo] || []), ...se.items] } : c).map(c => ({ ...c, items: c.items.map(([ic, name, p, mys]) => ({ ic, name, p, mys })) }));
   const have = coins().me, reach = Math.max(1000, have + 7 * paceOf()), pool = cats.flatMap(c => c.items).filter(x => x.p <= reach), deals = dayPick(pool.length >= 3 ? pool : cats.flatMap(c => c.items).filter(x => x.p <= 1000), 3, 'deals').map(x => ({ ...x, was: x.p, p: Math.round(x.p * .7) }));
   const ev = eventShop(); return [...(ev ? [ev] : []), { id: 'deal', ic: '🏷️', name: 'Deals', items: deals }, ...cats];
@@ -4747,7 +4754,8 @@ function goalCheck(force) {   // new levels, wins, hot times, bonuses and gifts:
   if (sig === gSig && !force) return; const quiet = !gSig; gSig = sig; stSync();
   const L = loveLed(), U = who(); let ch = false;
   const put = (id, a, t) => {   // one coin event, once; each of you can earn at most DAY_CAP a day
-    if (L.ev[id]) return false; t = t || now; const e = earnedOn(L, stDay(t)), mo = earnedMonth(L, stDay(t)), cap = (v, got, gm) => v > 0 && !isRefund(id) ? Math.max(0, Math.min(v, DAY_CAP - got, MONTH_CAP - gm)) : v;
+    if (L.ev[id]) { if (!(L.nw && L.nw[id])) return false; delete L.nw[id]; ch = true; return true; }   // learned from the servers first: kept as it is, still announced here
+    t = t || now; const e = earnedOn(L, stDay(t)), mo = earnedMonth(L, stDay(t)), cap = (v, got, gm) => v > 0 && !isRefund(id) ? Math.max(0, Math.min(v, DAY_CAP - got, MONTH_CAP - gm)) : v;
     L.ev[id] = [cap(a[0], e.me, mo.me), cap(a[1], e.them, mo.them), t]; ch = true; return true; };
   const say = (seenId, o) => { if (L.seen[seenId]) return; L.seen[seenId] = 1; ch = true; showToast(o); };
   for (const day of [yday, today]) {
@@ -4758,7 +4766,7 @@ function goalCheck(force) {   // new levels, wins, hot times, bonuses and gifts:
     }
     if (stats.days[day] === 3 && put('d:' + day, [TOG_COIN, TOG_COIN], Math.min(now, dayStart(day) + 864e5 - 1)) && !quiet && day === today) showToast({ left: '<span class="gtEm">🫶</span>', title: 'Together today', sub: `You both wrote today · +${TOG_COIN} 💗 each`, badge: '+' + TOG_COIN, col: '#ff9f0a', jump: 'Level', spark: '💗' });
   }
-  const yd = earnedOn(L, yday); if (yd.me !== yd.them && put('w:' + yday, yd.me > yd.them ? [DAY_WIN, 0] : [0, DAY_WIN], dayStart(today) - 1) && !quiet) showToast({ left: '<span class="gtEm">👑</span>', title: yd.me > yd.them ? 'You were yesterday’s champion' : `${U} was yesterday’s champion`, sub: `${Math.max(yd.me, yd.them)} vs ${Math.min(yd.me, yd.them)} 💗 · +${DAY_WIN} 💗`, badge: '🥇', col: '#ffd60a', jump: 'Level', spark: '👑' });
+  const yd = earnedOn(L, yday); if ((ledOk || performance.now() > 120000) && yd.me !== yd.them && put('w:' + yday, yd.me > yd.them ? [DAY_WIN, 0] : [0, DAY_WIN], dayStart(today) - 1) && !quiet) showToast({ left: '<span class="gtEm">👑</span>', title: yd.me > yd.them ? 'You were yesterday’s champion' : `${U} was yesterday’s champion`, sub: `${Math.max(yd.me, yd.them)} vs ${Math.min(yd.me, yd.them)} 💗 · +${DAY_WIN} 💗`, badge: '🥇', col: '#ffd60a', jump: 'Level', spark: '👑' });
   const sk = stStreaks().cur; if (sk >= 7 && sk % 7 === 0 && put(`sk:${today}:${sk}`, [STREAK_COIN, STREAK_COIN]) && !quiet) showToast({ left: '<span class="gtEm">🔥</span>', title: `${sk}-day streak!`, sub: `+${STREAK_COIN} 💗 each`, badge: '+' + STREAK_COIN, col: '#ff9f0a', jump: 'Streak', spark: '🔥' });
   for (let w = 0; w < 8; w++) { const c = challenge(now - w * CH_W);
     if (c.win && put('c:' + c.idx, c.win === 'me' ? [CH_COIN, 0] : [0, CH_COIN], c.winAt) && !quiet && !w) showToast({ left: '<span class="gtEm">🏆</span>', title: c.win === 'me' ? 'You won the challenge!' : `${U} won the challenge`, sub: c.win === 'me' ? `${U} owes you ${c.prize}` : `You owe ${U} ${c.prize}`, badge: '+' + CH_COIN, col: '#bf5af2', jump: 'Challenge', spark: '💗' }); }
@@ -4782,12 +4790,13 @@ function goalCheck(force) {   // new levels, wins, hot times, bonuses and gifts:
     if (gs.over === 'host' || gs.over === 'remote') { const w = gs.over === 'host' ? 'remote' : 'host';
       if (put(`tw:${today}:${gs.v}`, sideOf(w, TOWER_COIN)) && !quiet) showToast({ left: '<span class="gtEm">🏗️</span>', title: w === me ? 'You won Tower!' : `${U} won Tower`, sub: `+${TOWER_COIN} 💗 for the winner`, badge: '+' + TOWER_COIN, col: '#0a84ff', jump: 'Level', spark: '🏗️' }); }
     const td = gb.tod || (gb.tod = {});
-    for (const r of ['host', 'remote']) { const v = gs.tod[r]; if (td[r] == null || v < td[r]) { td[r] = v; ch = true; continue; } if (v > td[r]) { put(`td:${r}:${today}:${v}`, sideOf(r, (v - td[r]) * TOD_COIN)); td[r] = v; ch = true; } }
+    for (const r of ['host', 'remote']) { const v = gs.tod[r]; if (td[r] == null || v < td[r]) { td[r] = v; ch = true; continue; } if (v > td[r]) { for (let i = td[r] + 1; i <= v; i++) put(`td:${r}:${today}:${i}`, sideOf(r, TOD_COIN)); td[r] = v; ch = true; } }
   }
   for (const e of eventsOn(now)) if (put('ev:' + evKey(e, now), [EV_COIN, EV_COIN])) say('ev' + evKey(e, now), { left: `<span class="gtEm">${e.ic}</span>`, title: evHi(e, now), sub: `+${EV_COIN} 💗 each · special gifts are in the shop`, badge: e.ic, col: '#ff2d92', jump: 'Events', spark: e.ic });
   const bd = L.bd || (L.bd = {}), first = !L.bdInit; if (first) { L.bdInit = 1; ch = true; }   // badges already earned before this version stay quiet
   for (const side of [0, 1]) { const v = badgeVals(L, side); for (const b of BADGES) { const t = badgeTier(b, v[b.id]), k = b.id + ':' + side; if (t > (bd[k] || 0)) { bd[k] = t; ch = true;
     if (!quiet && !first) showToast({ left: `<span class="gtEm">${b.ic}</span>`, title: side ? `${U} earned a badge` : 'New badge!', sub: `${b.name} · ${TIER[t - 1][0]}`, badge: TIER[t - 1][1], col: TIER[t - 1][2], jump: 'Badges', spark: b.ic }); } } }
+  if (ch) ledSoon();
   if (ch) { const k = Object.keys(L.seen); if (k.length > 300) for (const x of k.slice(0, k.length - 200)) delete L.seen[x]; store.set('love:' + room, L); }
   renderRings();
 }
@@ -5588,74 +5597,147 @@ const OURS = [
   { k: 'sob', b: '😭', n: 'crying', u: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3CradialGradient id=%22f%22 cx=%22.38%22 cy=%22.3%22 r=%22.8%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffe98a%22/%3E%3Cstop offset=%22.65%22 stop-color=%22%23ffc53d%22/%3E%3Cstop offset=%221%22 stop-color=%22%23f29a0c%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx=%2232%22 cy=%2233%22 r=%2227%22 fill=%22url(%23f)%22/%3E%3Cellipse cx=%2221%22 cy=%2216%22 rx=%229%22 ry=%224.5%22 fill=%22%23fff%22 opacity=%22.38%22 transform=%22rotate(-28 21 16)%22/%3E%3Cpath d=%22M16 27q5 3 10 0M38 27q5 3 10 0%22 fill=%22none%22 stroke=%22%233b2412%22 stroke-width=%223.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 /%3E%3Cpath d=%22M14 18l10 4M50 18l-10 4%22 fill=%22none%22 stroke=%22%233b2412%22 stroke-width=%222.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 /%3E%3Cpath d=%22M22 47q10-10 20 0z%22 fill=%22%235a1e0e%22/%3E%3Cpath d=%22M18 29h6v22q-3 5-6 0zM40 29h6v22q-3 5-6 0z%22 fill=%22%235ac8fa%22 opacity=%22.9%22/%3E%3C/svg%3E' },
   { k: 'wait', b: '😳', n: 'wait what', u: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3CradialGradient id=%22f%22 cx=%22.38%22 cy=%22.3%22 r=%22.8%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffe98a%22/%3E%3Cstop offset=%22.65%22 stop-color=%22%23ffc53d%22/%3E%3Cstop offset=%221%22 stop-color=%22%23f29a0c%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx=%2232%22 cy=%2233%22 r=%2227%22 fill=%22url(%23f)%22/%3E%3Cellipse cx=%2221%22 cy=%2216%22 rx=%229%22 ry=%224.5%22 fill=%22%23fff%22 opacity=%22.38%22 transform=%22rotate(-28 21 16)%22/%3E%3Ccircle cx=%2221%22 cy=%2229%22 r=%228%22 fill=%22%23fff%22/%3E%3Ccircle cx=%2243%22 cy=%2229%22 r=%228%22 fill=%22%23fff%22/%3E%3Ccircle cx=%2221%22 cy=%2229%22 r=%223.6%22 fill=%22%233b2412%22/%3E%3Ccircle cx=%2243%22 cy=%2229%22 r=%223.6%22 fill=%22%233b2412%22/%3E%3Cpath d=%22M13 17q6-4 12-1M39 16q6-3 12 1%22 fill=%22none%22 stroke=%22%233b2412%22 stroke-width=%222.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 /%3E%3Cellipse cx=%2232%22 cy=%2246%22 rx=%223.6%22 ry=%224%22 fill=%22%235a1e0e%22/%3E%3Cellipse cx=%2215%22 cy=%2240%22 rx=%225%22 ry=%223%22 fill=%22%23ff5c7a%22 opacity=%22.6%22/%3E%3Cellipse cx=%2249%22 cy=%2240%22 rx=%225%22 ry=%223%22 fill=%22%23ff5c7a%22 opacity=%22.6%22/%3E%3Cg font-family=%22Arial,Helvetica,sans-serif%22 font-weight=%22900%22 fill=%22%23ff375f%22%3E%3Ctext x=%2251%22 y=%2215%22 font-size=%2216%22%3E%3F%3C/text%3E%3Ctext x=%224%22 y=%2214%22 font-size=%2213%22%3E%21%3C/text%3E%3C/g%3E%3C/svg%3E' },
 ];
-// Xed 30 Nov: our own face for every feeling, drawn from parts in the style of our first faces (warm yellow, soft shine, dark-brown lines).
-// Each one stands in for the normal emoji (b, and the look-alikes in a), so a face typed on the phone keyboard shows as ours too.
+// Xed 29 Nov: our own face for every feeling, now with depth like real emojis (a lit round face, soft shade underneath, glossy
+// eyes, a real mouth), plus the feelings of an Indian/Pakistani couple: nakhre, sharmana, gussa, manana, roothna, ignore, flirt, uff.
+// Each one stands in for the normal emoji (b, and the look-alikes in a), so a face typed on the phone keyboard shows as ours too;
+// the new desi ones (nb) only come from our own panel, so they never take over a keyboard emoji.
 const OWN_FACES = (() => {
-  const I = '#3b2412', st = (d, w) => `<path d="${d}" fill="none" stroke="${I}" stroke-width="${w || 3}" stroke-linecap="round" stroke-linejoin="round"/>`;
-  const heart = (x, y, sc, c) => `<path transform="translate(${x} ${y}) scale(${sc})" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z" fill="${c || '#ff2d55'}"/>`;
-  const drop = (x, y, s) => `<path transform="translate(${x} ${y}) scale(${s || 1})" d="M0 -6C3 -1 4 1 4 3a4 4 0 0 1-8 0c0-2 1-4 4-9z" fill="#5ac8fa" stroke="#2b8fd6" stroke-width=".8"/>`;
-  const star = (x, y, r) => { let d = ''; for (let i = 0; i < 10; i++) { const a = Math.PI / 5 * i - Math.PI / 2, q = i % 2 ? r * .45 : r; d += (i ? 'L' : 'M') + (x + Math.cos(a) * q).toFixed(1) + ' ' + (y + Math.sin(a) * q).toFixed(1); } return `<path d="${d}z" fill="#ff9f0a" stroke="#c45a00" stroke-width="1"/>`; };
+  const I = '#4a2a10', st = (d, w, c) => `<path d="${d}" fill="none" stroke="${c || I}" stroke-width="${w || 3.2}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const HP = 'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z';
+  const heart = (x, y, sc) => `<g transform="translate(${x} ${y}) scale(${sc})"><path d="${HP}" fill="url(#hg)"/><ellipse cx="8" cy="7.5" rx="3" ry="2" fill="#fff" opacity=".55" transform="rotate(-30 8 7.5)"/></g>`;
+  const drop = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s || 1})"><path d="M0 -7C3.4 -1.5 4.6 1 4.6 3.4a4.6 4.6 0 0 1-9.2 0c0-2.4 1.2-4.9 4.6-10.4z" fill="url(#wg)"/><ellipse cx="-1.6" cy="2.4" rx="1.1" ry="1.8" fill="#fff" opacity=".8"/></g>`;
+  const star = (x, y, r) => { let d = ''; for (let i = 0; i < 10; i++) { const a = Math.PI / 5 * i - Math.PI / 2, q = i % 2 ? r * .45 : r; d += (i ? 'L' : 'M') + (x + Math.cos(a) * q).toFixed(1) + ' ' + (y + Math.sin(a) * q).toFixed(1); } return `<path d="${d}z" fill="url(#sg)" stroke="#d26a00" stroke-width=".8"/>`; };
+  const skin = 'fill="url(#kg)" stroke="#c98200" stroke-width="1.1"';   // hands: the same warm yellow, lit from the top
+  const eye = (x, y, rx, ry) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#eg)"/><ellipse cx="${x + rx * .35}" cy="${y - ry * .42}" rx="${rx * .42}" ry="${ry * .3}" fill="#fff" opacity=".95"/>`;
   const E = {   // eyes
-    dot: `<ellipse cx="22" cy="26" rx="3.4" ry="4.6" fill="${I}"/><ellipse cx="42" cy="26" rx="3.4" ry="4.6" fill="${I}"/><circle cx="23.2" cy="24.2" r="1.2" fill="#fff"/><circle cx="43.2" cy="24.2" r="1.2" fill="#fff"/>`,
-    happy: st('M16 28q6-7 12 0') + st('M36 28q6-7 12 0'),
-    closed: st('M16 25q6 6 12 0') + st('M36 25q6 6 12 0'),
+    dot: eye(22, 26, 3.6, 5) + eye(42, 26, 3.6, 5),
+    happy: st('M15.5 28q6.5-8 13 0') + st('M35.5 28q6.5-8 13 0'),
+    closed: st('M15.5 25q6.5 6.5 13 0') + st('M35.5 25q6.5 6.5 13 0'),
+    lash: st('M15.5 26q6.5 6 13 0') + st('M35.5 26q6.5 6 13 0') + st('M16 27l-2 2.4M19.5 29.3l-1.2 2.6M38 29.3l-1 2.6M47.5 27l2 2.4', 1.8),   // closed with lashes (her sharmana, nakhre)
     line: st('M16 27h11') + st('M37 27h11'),
     down: st('M16 26q6 4 11 2') + st('M37 28q5 2 11-2'),
-    squint: st('M16 22l8 4-8 4') + st('M48 22l-8 4 8 4'),
-    wink: `<ellipse cx="22" cy="26" rx="3.4" ry="4.6" fill="${I}"/><circle cx="23.2" cy="24.2" r="1.2" fill="#fff"/>` + st('M36 27q6-6 12 0'),
-    wide: `<circle cx="22" cy="26" r="7" fill="#fff" stroke="${I}" stroke-width="1.6"/><circle cx="42" cy="26" r="7" fill="#fff" stroke="${I}" stroke-width="1.6"/><circle cx="22" cy="27" r="3.2" fill="${I}"/><circle cx="42" cy="27" r="3.2" fill="${I}"/>`,
-    plead: `<circle cx="22" cy="28" r="7.5" fill="${I}"/><circle cx="42" cy="28" r="7.5" fill="${I}"/><circle cx="24.5" cy="25" r="3.2" fill="#fff"/><circle cx="44.5" cy="25" r="3.2" fill="#fff"/><circle cx="20" cy="31" r="1.4" fill="#fff"/><circle cx="40" cy="31" r="1.4" fill="#fff"/>`,
-    heart: heart(12, 15, .62) + heart(32, 15, .62),
-    star: star(22, 26, 8) + star(42, 26, 8),
-    roll: `<circle cx="22" cy="27" r="7" fill="#fff" stroke="${I}" stroke-width="1.6"/><circle cx="42" cy="27" r="7" fill="#fff" stroke="${I}" stroke-width="1.6"/><circle cx="22" cy="22.5" r="3" fill="${I}"/><circle cx="42" cy="22.5" r="3" fill="${I}"/>`,
-    side: `<path d="M15 26h14v3a7 4 0 0 1-14 0z" fill="#fff" stroke="${I}" stroke-width="1.6"/><path d="M35 26h14v3a7 4 0 0 1-14 0z" fill="#fff" stroke="${I}" stroke-width="1.6"/><circle cx="26" cy="28.5" r="2.6" fill="${I}"/><circle cx="46" cy="28.5" r="2.6" fill="${I}"/>` + st('M14 25h16', 2.6) + st('M34 25h16', 2.6),
-    shades: `<path d="M10 22h44v3c0 6-3 10-9 10s-8-4-10-8h-6c-2 4-4 8-10 8s-9-4-9-10z" fill="#1c1c1e"/><path d="M14 25l6-1M40 25l6-1" stroke="#fff" stroke-width="1.6" opacity=".5"/>`,
-    xx: st('M17 22l9 9M26 22l-9 9', 2.8) + st('M38 22l9 9M47 22l-9 9', 2.8),
-    woozy: `<ellipse cx="22" cy="27" rx="3.4" ry="4.6" fill="${I}"/>` + st('M37 25q5 4 10 0'),
+    lookdown: eye(22, 29, 3.2, 3.4) + eye(42, 29, 3.2, 3.4) + st('M16 25.5q6-2.5 12 0', 2.4) + st('M36 25.5q6-2.5 12 0', 2.4),
+    squint: st('M15.5 21.5l9 4.5-9 4.5') + st('M48.5 21.5l-9 4.5 9 4.5'),
+    wink: eye(22, 26, 3.6, 5) + st('M35.5 27q6.5-6.5 13 0'),
+    lidded: `<path d="M15 27a7 6 0 0 0 14 0z" fill="url(#eg)"/><path d="M35 27a7 6 0 0 0 14 0z" fill="url(#eg)"/>` + st('M14 26.5h16', 2.8) + st('M34 26.5h16', 2.8) + '<circle cx="25" cy="29" r="1.2" fill="#fff"/><circle cx="45" cy="29" r="1.2" fill="#fff"/>',
+    wide: `<circle cx="22" cy="26" r="7.4" fill="url(#wh)" stroke="${I}" stroke-width="1.5"/><circle cx="42" cy="26" r="7.4" fill="url(#wh)" stroke="${I}" stroke-width="1.5"/>` + eye(22, 27, 3.3, 3.3) + eye(42, 27, 3.3, 3.3),
+    plead: `<circle cx="22" cy="28" r="8" fill="url(#eg)"/><circle cx="42" cy="28" r="8" fill="url(#eg)"/><circle cx="24.8" cy="24.8" r="3.4" fill="#fff"/><circle cx="44.8" cy="24.8" r="3.4" fill="#fff"/><circle cx="19.6" cy="31.4" r="1.5" fill="#fff"/><circle cx="39.6" cy="31.4" r="1.5" fill="#fff"/><path d="M14.5 32a8 8 0 0 0 15 0" fill="none" stroke="#7fd0ff" stroke-width="1.6" opacity=".9"/><path d="M34.5 32a8 8 0 0 0 15 0" fill="none" stroke="#7fd0ff" stroke-width="1.6" opacity=".9"/>`,
+    heart: heart(11.5, 14.5, .66) + heart(31.5, 14.5, .66),
+    star: star(22, 26, 8.4) + star(42, 26, 8.4),
+    roll: `<circle cx="22" cy="27" r="7.2" fill="url(#wh)" stroke="${I}" stroke-width="1.5"/><circle cx="42" cy="27" r="7.2" fill="url(#wh)" stroke="${I}" stroke-width="1.5"/>` + eye(22, 22.6, 3, 3) + eye(42, 22.6, 3, 3),
+    side: `<path d="M15 26h14v3a7 4.2 0 0 1-14 0z" fill="url(#wh)" stroke="${I}" stroke-width="1.5"/><path d="M35 26h14v3a7 4.2 0 0 1-14 0z" fill="url(#wh)" stroke="${I}" stroke-width="1.5"/>` + eye(26, 28.6, 2.7, 2.7) + eye(46, 28.6, 2.7, 2.7) + st('M14 25h16', 2.8) + st('M34 25h16', 2.8),
+    sideL: `<path d="M15 26h14v3a7 4.2 0 0 1-14 0z" fill="url(#wh)" stroke="${I}" stroke-width="1.5"/><path d="M35 26h14v3a7 4.2 0 0 1-14 0z" fill="url(#wh)" stroke="${I}" stroke-width="1.5"/>` + eye(18, 28.6, 2.7, 2.7) + eye(38, 28.6, 2.7, 2.7) + st('M14 25h16', 2.8) + st('M34 25h16', 2.8),
+    shades: `<path d="M9 21h46v3.5c0 6.5-3.4 10.5-9.6 10.5s-8.4-4-10.4-8.2h-6c-2 4.2-4.2 8.2-10.4 8.2S9 31 9 24.5z" fill="url(#gl)"/><path d="M13 25l7-1.4M39 25l7-1.4" stroke="#fff" stroke-width="1.8" opacity=".55" stroke-linecap="round"/>`,
+    xx: st('M17 22l9 9M26 22l-9 9', 3) + st('M38 22l9 9M47 22l-9 9', 3),
+    woozy: eye(22, 27, 3.6, 5) + st('M37 25q5 4 10 0'),
     peek: st('M37 26q5-5 10 0'),
   };
   const B = {   // brows
-    sad: st('M15 18l9-4', 2.6) + st('M49 18l-9-4', 2.6), angry: st('M15 15l10 5', 3) + st('M49 15l-10 5', 3), up: st('M16 15q5-4 10-1', 2.4) + st('M38 14q5-3 10 1', 2.4), one: st('M38 14q5-4 11 0', 2.6),
+    sad: st('M15 18l9-4', 2.8) + st('M49 18l-9-4', 2.8), angry: st('M14.5 14.5l11 5.5', 3.4) + st('M49.5 14.5l-11 5.5', 3.4), up: st('M16 15q5-4 10-1', 2.6) + st('M38 14q5-3 10 1', 2.6), one: st('M38 13.5q5-4.5 11 0', 2.8),
+    high: st('M15.5 16q6-5 12-1', 2.6) + st('M36.5 13q6-6 12 0', 2.8),
   };
-  const M = {   // mouths
-    smile: st('M22 39q10 9 20 0'), small: st('M27 41q5 3 10 0', 2.8), flat: st('M24 43h16'), frown: st('M23 46q9-8 18 0'), sfrown: st('M27 44q5-3 10 0', 2.6),
-    grin: `<path d="M18 37h28q-1 15-14 15T18 37z" fill="#5a1e0e"/><path d="M19.5 38h25q-.3 3-1 5h-23q-.7-2-1-5z" fill="#fff"/>`,
-    laugh: `<path d="M15 35h34q-2 20-17 20T15 35z" fill="#5a1e0e"/><path d="M16 36h32q-.3 3-1.2 5H17.2Q16.3 39 16 36z" fill="#fff"/><path d="M22 50q10-8 20 0q-10 6-20 0z" fill="#ff6b81"/>`,
-    open: `<path d="M20 38q12 16 24 0z" fill="#5a1e0e"/><path d="M25 46q7-4 14 0q-7 5-14 0z" fill="#ff6b81"/>`,
-    o: `<ellipse cx="32" cy="44" rx="5" ry="6.5" fill="#5a1e0e"/>`, bigo: `<ellipse cx="32" cy="45" rx="7" ry="9" fill="#5a1e0e"/>`,
-    kiss: st('M30 37q6 2.5 0 5q6 2.5 0 5', 2.8),
-    tongue: st('M22 38q10 8 20 0') + `<path d="M28 41h10v4a5 5 0 0 1-10 0z" fill="#ff6b81" stroke="#d6435f" stroke-width="1"/>`,
-    yum: st('M22 38q10 8 20 0') + `<path d="M34 40q6-1 7 5-2 5-6 3-3-2-1-8z" fill="#ff6b81"/>`,
-    smirk: st('M25 43q9 2 15-5'), wavy: st('M20 44q3-3 6 0t6 0 6 0 6 0', 2.6), teeth: `<rect x="18" y="38" width="28" height="11" rx="5" fill="#fff" stroke="${I}" stroke-width="2"/><path d="M18 43.5h28M25 38v11M32 38v11M39 38v11" stroke="${I}" stroke-width="1.4"/>`,
-    sob: `<path d="M20 45q12-14 24 0q-12 6-24 0z" fill="#5a1e0e"/>`, none: '', yawn: `<ellipse cx="32" cy="45" rx="6" ry="8" fill="#5a1e0e"/>`,
-    curse: `<rect x="17" y="38" width="30" height="11" rx="3" fill="#1c1c1e"/><text x="32" y="47" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="9" fill="#fff">#@%!</text>`,
+  const M = {   // mouths: a dark inside, a pink tongue, white teeth with a little shade
+    smile: st('M21.5 39q10.5 10 21 0'), small: st('M27 41q5 3.4 10 0', 3), flat: st('M24 43h16'), frown: st('M23 46.5q9-8.5 18 0'), sfrown: st('M27 44q5-3.4 10 0', 2.8),
+    grin: `<path d="M17.5 37h29q-1 16-14.5 16T17.5 37z" fill="url(#mg)"/><path d="M19 38h26q-.3 3.2-1 5.2H20q-.7-2-1-5.2z" fill="url(#tg)"/><path d="M24 50q8-6 16 0q-8 4-16 0z" fill="url(#ng)"/>`,
+    laugh: `<path d="M14.5 34.5h35q-2 21-17.5 21T14.5 34.5z" fill="url(#mg)"/><path d="M15.5 35.5h33q-.3 3.4-1.3 5.6H16.8q-1-2.2-1.3-5.6z" fill="url(#tg)"/><path d="M21.5 50.5q10.5-9 21 0q-10.5 6.5-21 0z" fill="url(#ng)"/>`,
+    open: `<path d="M19.5 38q12.5 18 25 0z" fill="url(#mg)"/><path d="M25 46.5q7-4.4 14 0q-7 5.4-14 0z" fill="url(#ng)"/>`,
+    o: `<ellipse cx="32" cy="44" rx="5.2" ry="6.8" fill="url(#mg)"/>`, bigo: `<ellipse cx="32" cy="45" rx="7.4" ry="9.4" fill="url(#mg)"/><ellipse cx="32" cy="50.5" rx="4.4" ry="2.6" fill="url(#ng)"/>`,
+    kiss: st('M29.5 37q6.5 2.6 0 5.2q6.5 2.6 0 5.2', 3),
+    lips: `<path d="M23 43q4.5-5 9-2q4.5-3 9 2q-4.5 6-9 6t-9-6z" fill="url(#lg)"/><path d="M23 43q9 2 18 0" stroke="#8a0018" stroke-width="1.2" fill="none"/><ellipse cx="28.5" cy="41.4" rx="2" ry=".9" fill="#fff" opacity=".6"/>`,
+    pout: `<ellipse cx="34" cy="45" rx="4.6" ry="3.6" fill="url(#lg)"/><ellipse cx="32.6" cy="43.8" rx="1.4" ry=".8" fill="#fff" opacity=".55"/>`,
+    tongue: st('M21.5 38q10.5 8.5 21 0') + `<path d="M27.5 41h11v4.4a5.5 5.5 0 0 1-11 0z" fill="url(#ng)"/><path d="M33 42v5" stroke="#c23652" stroke-width="1" opacity=".6"/>`,
+    yum: st('M21.5 38q10.5 8.5 21 0') + `<path d="M34 40q6.4-1 7.4 5.4-2 5.4-6.4 3.2-3.2-2.2-1-8.6z" fill="url(#ng)"/>`,
+    lick: st('M21 41q11 6 22 0', 3) + `<path d="M36 40.5q5-5 9-2 1 4-3 5.5-4 1.5-6-3.5z" fill="url(#ng)"/>`,
+    bite: st('M22 40q10 8 20 0', 3) + `<path d="M26.5 40.5h11v2.6a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2z" fill="url(#tg)" stroke="${I}" stroke-width="1"/><path d="M30.2 40.5v4.4M33.8 40.5v4.4" stroke="#b8b8c0" stroke-width=".8"/>`,
+    grit: `<rect x="20" y="40" width="24" height="9" rx="4" fill="url(#tg)" stroke="${I}" stroke-width="2"/><path d="M20 44.5h24M26 40v9M32 40v9M38 40v9" stroke="#9a9aa2" stroke-width="1.2"/>`,
+    smirk: st('M25 43q9 2 15-5'), wavy: st('M20 44q3-3 6 0t6 0 6 0 6 0', 2.8), teeth: `<rect x="17.5" y="37.5" width="29" height="11.5" rx="5.5" fill="url(#tg)" stroke="${I}" stroke-width="2"/><path d="M17.5 43.2h29M24.8 37.5v11.5M32 37.5v11.5M39.2 37.5v11.5" stroke="#9a9aa2" stroke-width="1.3"/>`,
+    sob: `<path d="M19.5 45q12.5-15 25 0q-12.5 6.5-25 0z" fill="url(#mg)"/>`, none: '', yawn: `<ellipse cx="32" cy="45" rx="6.2" ry="8.4" fill="url(#mg)"/>`,
+    curse: `<rect x="16.5" y="37.5" width="31" height="12" rx="3.5" fill="#1c1c1e"/><text x="32" y="47" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="9" fill="#fff">#@%!</text>`,
   };
   const X = {   // extras
-    blush: '<ellipse cx="15" cy="35" rx="5" ry="3" fill="#ff5c7a" opacity=".45"/><ellipse cx="49" cy="35" rx="5" ry="3" fill="#ff5c7a" opacity=".45"/>',
-    tears: drop(10, 33, 1.1) + drop(54, 33, 1.1), tear: drop(45, 36, .9), sweat: drop(52, 12, 1.1),
-    sob: '<path d="M18 30v22M46 30v22" stroke="#5ac8fa" stroke-width="5" stroke-linecap="round" opacity=".9"/>',
-    hearts: heart(46, 2, .5) + heart(2, 8, .4) + heart(48, 40, .4), kissheart: heart(40, 34, .45), halo: '<ellipse cx="32" cy="5" rx="13" ry="3.6" fill="none" stroke="#ffd60a" stroke-width="2.6"/>',
-    horns: '<path d="M10 14l-4-12 14 7zM54 14l4-12-14 7z" fill="#8e44ad"/>', steam: '<path d="M8 44q-4-2-2-6q-4-2-1-6M56 44q4-2 2-6q4-2 1-6" fill="none" stroke="#c7c7cc" stroke-width="2.4" stroke-linecap="round"/>',
+    blush: '<ellipse cx="14.5" cy="35.5" rx="6" ry="3.6" fill="#ff4f7a" opacity=".5" filter="url(#b2)"/><ellipse cx="49.5" cy="35.5" rx="6" ry="3.6" fill="#ff4f7a" opacity=".5" filter="url(#b2)"/>',
+    blushbig: '<ellipse cx="15" cy="35" rx="8.5" ry="5.4" fill="#ff3d6e" opacity=".7" filter="url(#b2)"/><ellipse cx="49" cy="35" rx="8.5" ry="5.4" fill="#ff3d6e" opacity=".7" filter="url(#b2)"/>',
+    tears: drop(10, 33, 1.15) + drop(54, 33, 1.15), tear: drop(45, 37, .95), sweat: drop(52, 12, 1.2),
+    sob: '<path d="M18 30v22M46 30v22" stroke="url(#wv)" stroke-width="5.4" stroke-linecap="round"/>',
+    hearts: heart(46, 2, .52) + heart(1, 8, .42) + heart(48, 40, .42), kissheart: heart(40, 33, .5), halo: '<ellipse cx="32" cy="5" rx="13" ry="3.6" fill="none" stroke="url(#sg)" stroke-width="3"/>',
+    horns: '<path d="M10 14l-4-12 14 7zM54 14l4-12-14 7z" fill="url(#pg)"/>', steam: '<path d="M8 44q-4-2-2-6q-4-2-1-6M56 44q4-2 2-6q4-2 1-6" fill="none" stroke="#d1d1d6" stroke-width="2.6" stroke-linecap="round"/>',
+    steamtop: '<path d="M14 9q-3-3 0-6q-3-3 0-5M50 9q3-3 0-6q3-3 0-5" fill="none" stroke="#e5e5ea" stroke-width="3" stroke-linecap="round" opacity=".95"/>',
     zzz: '<text x="46" y="16" font-family="Arial,sans-serif" font-weight="900" font-size="12" fill="#5ac8fa">z</text><text x="53" y="9" font-family="Arial,sans-serif" font-weight="900" font-size="9" fill="#5ac8fa">z</text>',
-    hand: '<path d="M20 50q-2-10 6-12l14-1q5 1 4 5l-2 9q-3 6-11 6t-11-7z" fill="#ffcc4d" stroke="#e39a16" stroke-width="1.4"/>',
-    hands: '<circle cx="9" cy="48" r="7" fill="#ffcc4d" stroke="#e39a16" stroke-width="1.4"/><circle cx="55" cy="48" r="7" fill="#ffcc4d" stroke="#e39a16" stroke-width="1.4"/>',
-    cheeks: '<circle cx="9" cy="34" r="7" fill="#ffcc4d" stroke="#e39a16" stroke-width="1.4"/><circle cx="55" cy="34" r="7" fill="#ffcc4d" stroke="#e39a16" stroke-width="1.4"/>',
-    shush: '<rect x="29" y="32" width="6" height="20" rx="3" fill="#ffcc4d" stroke="#e39a16" stroke-width="1.4"/>',
-    chin: '<path d="M38 56q-2-8 4-9l8-1q4 1 2 5l-5 6z" fill="#ffcc4d" stroke="#e39a16" stroke-width="1.4"/>',
-    peekhands: '<rect x="8" y="18" width="20" height="15" rx="7" fill="#ffcc4d" stroke="#e39a16" stroke-width="1.4"/><rect x="36" y="30" width="20" height="12" rx="6" fill="#ffcc4d" stroke="#e39a16" stroke-width="1.4"/>',
-    drool: drop(40, 52, .8), party: '<path d="M38 8l12-8 4 14z" fill="#bf5af2"/><circle cx="50" cy="0" r="3" fill="#ffd60a"/>', puff: '<path d="M44 44q6-2 10 0q-4 4 0 6q-6 2-10-2" fill="#e5e5ea" opacity=".9"/>',
-    drip: '<path d="M12 48q4 10 8 4q3 8 7 2q4 10 9 2q4 8 8 0q4 6 8-4" fill="#ffc53d"/>',
+    hand: `<path d="M20 50q-2-10 6-12l14-1q5 1 4 5l-2 9q-3 6-11 6t-11-7z" ${skin}/>`,
+    handmouth: `<path d="M20 52q-2-12 6-13.5l14-1q5 1 4 5.5l-2 9q-3 6.5-11 6.5t-11-6.5z" ${skin}/><path d="M27 41v9M32 40.5v9.5M37 41v8.5" stroke="#c98200" stroke-width="1" opacity=".7"/>`,
+    hands: `<circle cx="9" cy="48" r="7.4" ${skin}/><circle cx="55" cy="48" r="7.4" ${skin}/>`,
+    cheeks: `<circle cx="9" cy="34" r="7.4" ${skin}/><circle cx="55" cy="34" r="7.4" ${skin}/>`,
+    ears: `<rect x="0" y="22" width="11" height="17" rx="5.5" ${skin} transform="rotate(-12 5 30)"/><rect x="53" y="22" width="11" height="17" rx="5.5" ${skin} transform="rotate(12 59 30)"/><path d="M3 26h6M55 26h6" stroke="#c98200" stroke-width="1"/>`,
+    namaste: `<path d="M32 40q-6 3-8 13q-1 6 4 9h8q5-3 4-9-2-10-8-13z" ${skin}/><path d="M32 41v21" stroke="#c98200" stroke-width="1.2"/>`,
+    cross: `<path d="M8 56q10-8 24-6t24 6q-6 6-24 6T8 56z" ${skin}/><path d="M14 55q12-4 22 0M28 52q12-2 22 3" stroke="#c98200" stroke-width="1.1" fill="none"/>`,
+    flip: `<path d="M50 52q2-8 10-8 3 0 3 3-3 1-4 4 4 0 4 3t-5 3q-5 2-8-5z" ${skin}/>`,
+    dilhand: heart(41, 43, .78) + `<path d="M40 63q-1-7 4-8.5l9-1.5q4 0 3.5 3.5l-3 6.5z" ${skin}/>`,
+    bindi: '<circle cx="32" cy="12.5" r="2.4" fill="url(#bg)"/><circle cx="31.3" cy="11.8" r=".7" fill="#fff" opacity=".7"/>',
+    dupatta: '<path d="M3 44Q1 3 32 2.5T61 44l-4.5-1Q56 11 32 10.5T7.5 43z" fill="url(#du)"/><path d="M7.5 43Q8 10.5 32 10.5T56.5 43" fill="none" stroke="#ffd60a" stroke-width="1.6" stroke-dasharray="2.2 1.6"/><path d="M3 44Q1 3 32 2.5T61 44" fill="none" stroke="#ffcf4a" stroke-width="1.2" opacity=".8"/>',
+    hmphL: '<path d="M12 44q-5-1-8 1q3 3 0 5 5 2 8-1" fill="#f2f2f7" opacity=".95"/>',
+    hmph: '<path d="M52 44q5-1 8 1q-3 3 0 5-5 2-8-1" fill="#f2f2f7" opacity=".95"/><path d="M57 40q3-1 5 1" stroke="#f2f2f7" stroke-width="1.6" fill="none" stroke-linecap="round"/>',
+    sparkle: star(55, 10, 4.4) + star(8, 16, 3.4),
+    shush: `<rect x="29" y="32" width="6" height="20" rx="3" ${skin}/>`,
+    chin: `<path d="M38 56q-2-8 4-9l8-1q4 1 2 5l-5 6z" ${skin}/>`,
+    peekhands: `<rect x="8" y="18" width="20" height="15" rx="7" ${skin}/><rect x="36" y="30" width="20" height="12" rx="6" ${skin}/>`,
+    drool: drop(40, 52, .85), party: '<path d="M38 8l12-8 4 14z" fill="url(#pg)"/><circle cx="50" cy="0" r="3" fill="#ffd60a"/>', puff: '<path d="M44 44q6-2 10 0q-4 4 0 6q-6 2-10-2" fill="#f2f2f7" opacity=".95"/>',
+    puffcheeks: '<ellipse cx="13" cy="38" rx="6" ry="5" fill="#fff" opacity=".22"/><ellipse cx="51" cy="38" rx="6" ry="5" fill="#fff" opacity=".22"/>',
   };
-  const T = { red: ['#ffb38a', '#ff6b4a', '#e0283a'], purple: ['#d7a6ff', '#a259e6', '#6f2cbf'], blue: ['#ffe98a', '#b6d8ff', '#7aa7e8'], hot: ['#ffb3a0', '#ff6b6b', '#e03a3a'], sick: ['#e6f5a0', '#b8d65a', '#8aa832'] };
+  // face colours: light top, the main colour, the shaded edge, the darkest rim (normal emoji yellow unless the feeling has its own)
+  const T = { y: ['#fff7b8', '#ffd84a', '#f7ae1c', '#d97f00'], red: ['#ffc4a8', '#ff7a55', '#e8323c', '#b3141f'], purple: ['#e6c6ff', '#b46cf0', '#7d34c9', '#561f96'], blue: ['#fff3b0', '#c4e0ff', '#86b1ec', '#5a86c9'],
+    hot: ['#ffc8b4', '#ff7d70', '#ec3f45', '#b81e2a'], sick: ['#eefab4', '#c2df62', '#94b334', '#6c8a1c'], jealous: ['#f4ffc0', '#d6ee6a', '#a9c93a', '#7d9a1e'] };
+  const DEFS = t => `<defs><radialGradient id="g" cx=".4" cy=".3" r=".78"><stop offset="0" stop-color="${t[0]}"/><stop offset=".45" stop-color="${t[1]}"/><stop offset=".86" stop-color="${t[2]}"/><stop offset="1" stop-color="${t[3]}"/></radialGradient>` +
+    `<radialGradient id="sh" cx=".5" cy="1.02" r=".62"><stop offset="0" stop-color="${t[3]}" stop-opacity=".55"/><stop offset="1" stop-color="${t[3]}" stop-opacity="0"/></radialGradient>` +
+    `<radialGradient id="hl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>` +
+    '<radialGradient id="eg" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#6b4220"/><stop offset="1" stop-color="#1f0e04"/></radialGradient>' +
+    '<radialGradient id="wh" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#dfe3ea"/></radialGradient>' +
+    '<linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a2a12"/><stop offset="1" stop-color="#2b0a03"/></linearGradient>' +
+    '<linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#d9dbe2"/></linearGradient>' +
+    '<radialGradient id="ng" cx=".45" cy=".3" r=".8"><stop offset="0" stop-color="#ff9bab"/><stop offset="1" stop-color="#e0405c"/></radialGradient>' +
+    '<radialGradient id="lg" cx=".45" cy=".3" r=".8"><stop offset="0" stop-color="#ff5a74"/><stop offset="1" stop-color="#c3001f"/></radialGradient>' +
+    '<radialGradient id="kg" cx=".35" cy=".25" r=".9"><stop offset="0" stop-color="#ffe680"/><stop offset="1" stop-color="#f4a91a"/></radialGradient>' +
+    '<radialGradient id="hg" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#ff8aa2"/><stop offset="1" stop-color="#e0002b"/></radialGradient>' +
+    '<linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8ecff"/><stop offset="1" stop-color="#2a9df4"/></linearGradient>' +
+    '<linearGradient id="wv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ee3ff"/><stop offset="1" stop-color="#2a9df4" stop-opacity=".85"/></linearGradient>' +
+    '<radialGradient id="sg" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#fff1a0"/><stop offset="1" stop-color="#ff9f0a"/></radialGradient>' +
+    '<linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a3c"/><stop offset="1" stop-color="#000"/></linearGradient>' +
+    '<radialGradient id="pg" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#d79cff"/><stop offset="1" stop-color="#7b2cbf"/></radialGradient>' +
+    '<radialGradient id="bg" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#ff4d5e"/><stop offset="1" stop-color="#a8001a"/></radialGradient>' +
+    '<linearGradient id="du" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5fa2" stop-opacity=".96"/><stop offset="1" stop-color="#c2185b" stop-opacity=".96"/></linearGradient>' +
+    '<filter id="b2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter><filter id="b3" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.4"/></filter></defs>';
   const face = (f) => {
-    const t = T[f.tint] || ['#ffe98a', '#ffc53d', '#f29a0c'];
-    const body = `<circle cx="32" cy="32" r="28" fill="url(#g)"/><ellipse cx="21" cy="17" rx="9" ry="4.5" fill="#fff" opacity=".38" transform="rotate(-28 21 17)"/>` +
-      (B[f.br] || '') + (E[f.e] || '') + (M[f.m] || '') + (f.x || []).map(k => X[k]).join('');
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><radialGradient id="g" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="${t[0]}"/><stop offset=".65" stop-color="${t[1]}"/><stop offset="1" stop-color="${t[2]}"/></radialGradient></defs>` +
+    const t = T[f.tint || 'y'];
+    const ball = '<circle cx="32" cy="32" r="28" fill="url(#g)"/><circle cx="32" cy="32" r="28" fill="url(#sh)"/>' +
+      '<path d="M12 46a24 24 0 0 0 40 0" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="2" filter="url(#b3)"/>' +   // light bouncing back at the bottom edge
+      '<ellipse cx="22" cy="15.5" rx="13" ry="7" fill="url(#hl)" opacity=".8" transform="rotate(-28 22 15.5)"/><ellipse cx="16.5" cy="13.5" rx="3.2" ry="1.6" fill="#fff" opacity=".9" transform="rotate(-35 16.5 13.5)"/>';
+    const top = (f.x || []).filter(k => k === 'dupatta'), rest = (f.x || []).filter(k => k !== 'dupatta');
+    const body = ball + (B[f.br] || '') + (E[f.e] || '') + (M[f.m] || '') + rest.map(k => X[k]).join('') + top.map(k => X[k]).join('');
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${DEFS(t)}<ellipse cx="32" cy="61" rx="17" ry="2.4" fill="#000" opacity=".22" filter="url(#b2)"/>` +
       (f.rot ? `<g transform="rotate(${f.rot} 32 32)">${body}</g>` : body) + '</svg>';
     return 'data:image/svg+xml,' + encodeURIComponent(svg);
   };
-  const hrt = (c1, c2, extra) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><path transform="translate(4 4) scale(2.33)" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z" fill="url(#h)"/><ellipse cx="20" cy="20" rx="7" ry="4" fill="#fff" opacity=".4" transform="rotate(-35 20 20)"/>${extra || ''}</svg>`);
+  const hrt = (c1, c2, extra) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><radialGradient id="h" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></radialGradient><radialGradient id="sg" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#fff1a0"/><stop offset="1" stop-color="#ff9f0a"/></radialGradient><filter id="b2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter></defs>` +
+    `<ellipse cx="32" cy="61" rx="15" ry="2.2" fill="#000" opacity=".2" filter="url(#b2)"/><path transform="translate(4 4) scale(2.33)" d="${HP}" fill="url(#h)"/><path transform="translate(4 4) scale(2.33)" d="${HP}" fill="none" stroke="#000" stroke-opacity=".12" stroke-width=".5"/>` +
+    `<ellipse cx="19" cy="18" rx="7" ry="4.4" fill="#fff" opacity=".55" transform="rotate(-35 19 18)" filter="url(#b2)"/><ellipse cx="17" cy="16.5" rx="2.6" ry="1.4" fill="#fff" opacity=".9" transform="rotate(-35 17 16.5)"/>${extra || ''}</svg>`);
+  // the desi set first: what the two of you really feel (only from our panel)
+  const D = [
+    ['dnakhre', '💁‍♀️', 'Nakhre', { e: 'lash', m: 'smirk', br: 'one', x: ['bindi', 'flip', 'blush'], rot: -8 }],
+    ['dsharma', '☺️', 'Sharma gayi', { e: 'lookdown', m: 'small', x: ['blushbig', 'bindi', 'dupatta'] }],
+    ['dgussa', '😤', 'Gussa', { e: 'dot', m: 'grit', br: 'angry', tint: 'red', x: ['steamtop'] }],
+    ['droothi', '😒', 'Roothi hui', { e: 'sideL', m: 'pout', br: 'sad', x: ['puffcheeks', 'hmphL'], rot: -10 }],
+    ['dignore', '🙄', 'Ignore', { e: 'lash', m: 'pout', br: 'high', x: ['hmph'], rot: 14 }],
+    ['dsorry', '🥺', 'Kaan pakde, sorry', { e: 'plead', m: 'sfrown', br: 'sad', x: ['ears'] }],
+    ['dmaafi', '🙏', 'Maaf kar do', { e: 'closed', m: 'sfrown', br: 'sad', x: ['namaste', 'blush'] }],
+    ['dmanao', '🥹', 'Mana lo na', { e: 'plead', m: 'pout', x: ['blush', 'kissheart'] }],
+    ['dflirt', '😏', 'Flirt', { e: 'wink', m: 'bite', br: 'one', x: ['blush'] }],
+    ['dhaaye', '🥰', 'Haaye', { e: 'closed', m: 'smile', x: ['dilhand', 'blush'] }],
+    ['dchumma', '😘', 'Chumma', { e: 'closed', m: 'lips', x: ['blush', 'kissheart'] }],
+    ['duff', '🥵', 'Uff', { e: 'lidded', m: 'bite', tint: 'hot', x: ['blushbig', 'sweat'] }],
+    ['dlick', '😋', 'Lick', { e: 'lidded', m: 'lick', x: ['blushbig'] }],
+    ['dhayeallah', '😲', 'Hai Allah!', { e: 'wide', m: 'none', br: 'up', x: ['handmouth', 'blush'] }],
+    ['djalan', '😒', 'Jalan', { e: 'sideL', m: 'sfrown', br: 'angry', tint: 'jealous' }],
+    ['dmasti', '😜', 'Masti', { e: 'wink', m: 'tongue', br: 'high', x: ['sparkle'] }],
+  ];
   const F = [   // [key, normal emoji, look-alikes, name, parts]
     ['fgrin', '😀', ['😃'], 'grin', { e: 'dot', m: 'grin' }], ['fhappy', '😄', [], 'happy', { e: 'happy', m: 'grin' }], ['fbeam', '😁', [], 'beaming', { e: 'happy', m: 'teeth', x: ['blush'] }],
     ['flaughx', '😆', [], 'laughing', { e: 'squint', m: 'laugh' }], ['fphew', '😅', [], 'phew', { e: 'happy', m: 'grin', x: ['sweat'] }], ['fjoy', '😂', [], 'tears of joy', { e: 'squint', m: 'laugh', x: ['tears'] }],
@@ -5672,7 +5754,7 @@ const OWN_FACES = (() => {
     ['fsleep', '😴', ['😪'], 'sleeping', { e: 'line', m: 'o', x: ['zzz'] }], ['fyawn', '🥱', [], 'yawn', { e: 'closed', m: 'yawn', x: ['hand'] }], ['fhot', '🥵', [], 'hot', { e: 'squint', m: 'tongue', tint: 'hot', x: ['sweat'] }],
     ['fwoozy', '🥴', [], 'tipsy', { e: 'woozy', m: 'wavy', x: ['blush'] }], ['fcool', '😎', [], 'cool', { e: 'shades', m: 'smile' }], ['fparty', '🥳', [], 'party', { e: 'happy', m: 'grin', x: ['party', 'blush'] }],
     ['fconfused', '😕', ['🫤'], 'confused', { e: 'dot', m: 'wavy', br: 'up' }], ['fworried', '😟', ['🙁', '☹️'], 'worried', { e: 'dot', m: 'frown', br: 'sad' }], ['fwow', '😮', ['😯', '😦', '😧'], 'wow', { e: 'dot', m: 'o', br: 'up' }],
-    ['fshock', '😲', [], 'shocked', { e: 'wide', m: 'bigo', br: 'up' }], ['fflushed', '😳', [], 'flushed', { e: 'wide', m: 'small', x: ['blush'] }], ['fplead', '🥺', [], 'please', { e: 'plead', m: 'sfrown', br: 'sad' }],
+    ['fshock', '😲', [], 'shocked', { e: 'wide', m: 'bigo', br: 'up' }], ['fflushed', '😳', [], 'flushed', { e: 'wide', m: 'small', x: ['blushbig'] }], ['fplead', '🥺', [], 'please', { e: 'plead', m: 'sfrown', br: 'sad' }],
     ['fmoved', '🥹', [], 'touched', { e: 'plead', m: 'smile', x: ['tear'] }], ['ffear', '😨', [], 'scared', { e: 'wide', m: 'frown', tint: 'blue', br: 'sad' }], ['fanx', '😰', ['😥', '😓'], 'anxious', { e: 'dot', m: 'frown', tint: 'blue', br: 'sad', x: ['sweat'] }],
     ['fcry', '😢', [], 'crying', { e: 'down', m: 'sfrown', br: 'sad', x: ['tear'] }], ['fsob', '😭', [], 'sobbing', { e: 'closed', m: 'sob', x: ['sob'], br: 'sad' }], ['fscream', '😱', [], 'scream', { e: 'wide', m: 'bigo', tint: 'blue', x: ['cheeks'] }],
     ['fupset', '😖', ['😣'], 'upset', { e: 'squint', m: 'wavy' }], ['fsad', '😞', [], 'sad', { e: 'line', m: 'frown', br: 'sad' }], ['fweary', '😩', ['😫'], 'weary', { e: 'squint', m: 'sob', br: 'sad' }],
@@ -5682,14 +5764,15 @@ const OWN_FACES = (() => {
     ['fsmiletear', '🥲', [], 'smiling through it', { e: 'happy', m: 'smile', x: ['tear'] }], ['fexhale', '😮‍💨', [], 'phew out', { e: 'closed', m: 'o', x: ['puff'] }], ['fsick', '🤢', ['🤮'], 'sick', { e: 'line', m: 'wavy', tint: 'sick' }],
   ];
   const H = [
-    ['hred', '❤️', ['♥️'], 'heart', hrt('#ff5a7a', '#d4002f')], ['hbroken', '💔', [], 'broken heart', hrt('#ff5a7a', '#d4002f', '<path d="M33 14l-5 12 7 6-6 9 3 10" fill="none" stroke="#2a0a12" stroke-width="3.4" stroke-linejoin="round"/>')],
-    ['hpink', '💗', ['💓'], 'growing heart', hrt('#ff9ec4', '#ff2d72', '<path transform="translate(18 18) scale(1.17)" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z" fill="#fff" opacity=".35"/>')],
-    ['hspark', '💖', [], 'sparkling heart', hrt('#ff9ec4', '#ff2d72', star(50, 12, 7) + star(12, 48, 5))], ['htwo', '💕', ['💞'], 'two hearts', 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' + heart(2, 6, 1.6, '#ff2d72') + heart(30, 26, 1.3, '#ff7aa8') + '</svg>')],
-    ['harrow', '💘', [], 'heart with arrow', hrt('#ff5a7a', '#d4002f', '<path d="M4 56L60 10" stroke="#ffd60a" stroke-width="3.4" stroke-linecap="round"/><path d="M60 10l-10 1 4 4z" fill="#ffd60a"/>')],
-    ['hgift', '💝', [], 'heart gift', hrt('#ff5a7a', '#d4002f', '<path d="M32 12v46M6 30h52" stroke="#ffd60a" stroke-width="4"/>')], ['hfire', '❤️‍🔥', [], 'heart on fire', hrt('#ffb340', '#ff2d2d', '<path d="M24 8q4 6 8 2 4-6 0-10 10 4 10 14" fill="#ff9f0a"/>')],
-    ['hblack', '🖤', [], 'black heart', hrt('#48484a', '#000')], ['hblue', '💙', [], 'blue heart', hrt('#7ac4ff', '#0a6cff')], ['hpurple', '💜', [], 'purple heart', hrt('#d7a6ff', '#8e2de2')], ['hwhite', '🤍', [], 'white heart', hrt('#ffffff', '#d1d1d6')],
+    ['hred', '❤️', ['♥️'], 'heart', hrt('#ff7a90', '#d4002f')], ['hbroken', '💔', [], 'broken heart', hrt('#ff7a90', '#d4002f', '<path d="M33 14l-5 12 7 6-6 9 3 10" fill="none" stroke="#2a0a12" stroke-width="3.6" stroke-linejoin="round"/>')],
+    ['hpink', '💗', ['💓'], 'growing heart', hrt('#ffb3d0', '#ff2d72', `<path transform="translate(18 18) scale(1.17)" d="${HP}" fill="#fff" opacity=".35"/>`)],
+    ['hspark', '💖', [], 'sparkling heart', hrt('#ffb3d0', '#ff2d72', star(50, 12, 7) + star(12, 48, 5))],
+    ['htwo', '💕', ['💞'], 'two hearts', 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><radialGradient id="hg" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#ff8aa2"/><stop offset="1" stop-color="#e0002b"/></radialGradient></defs>${heart(2, 6, 1.6)}${heart(30, 26, 1.3)}</svg>`)],
+    ['harrow', '💘', [], 'heart with arrow', hrt('#ff7a90', '#d4002f', '<path d="M4 56L60 10" stroke="#ffd60a" stroke-width="3.6" stroke-linecap="round"/><path d="M60 10l-10 1 4 4z" fill="#ffd60a"/>')],
+    ['hgift', '💝', [], 'heart gift', hrt('#ff7a90', '#d4002f', '<path d="M32 12v46M6 30h52" stroke="#ffd60a" stroke-width="4"/>')], ['hfire', '❤️‍🔥', [], 'heart on fire', hrt('#ffc060', '#ff2d2d', '<path d="M24 8q4 6 8 2 4-6 0-10 10 4 10 14" fill="#ff9f0a"/>')],
+    ['hblack', '🖤', [], 'black heart', hrt('#5a5a5e', '#000')], ['hblue', '💙', [], 'blue heart', hrt('#9ad2ff', '#0a6cff')], ['hpurple', '💜', [], 'purple heart', hrt('#e2bcff', '#8e2de2')], ['hwhite', '🤍', [], 'white heart', hrt('#ffffff', '#c7c7cc')],
   ];
-  return [...F.map(([k, b, a, n, f]) => ({ k, b, a, n, u: face(f), own: 1 })), ...H.map(([k, b, a, n, u]) => ({ k, b, a, n, u, own: 1 }))];
+  return [...D.map(([k, b, n, f]) => ({ k, b, a: [], n, u: face(f), own: 1, nb: 1 })), ...F.map(([k, b, a, n, f]) => ({ k, b, a, n, u: face(f), own: 1 })), ...H.map(([k, b, a, n, u]) => ({ k, b, a, n, u, own: 1 }))];
 })();
 OURS.push(...OWN_FACES);
 const OUR_TAG = k => '\u{E006C}\u{E006C}' + [...k].map(ch => String.fromCodePoint(0xE0000 + ch.codePointAt(0))).join('') + '\u{E007F}';
@@ -5701,7 +5784,7 @@ const ownKey = e => e.replace(/\uFE0F/g, ''), OWN_ANY = /(\p{Extended_Pictograph
 function ownHtml(h) {   // Xed 30 Nov: our own emoji for every feeling: a tagged one shows its drawing, a normal face or heart shows ours; anything else stays as it is
   if (!OWN_BY || !h) return h; return String(h).replace(OWN_ANY, (all, b, t) => { const o = t ? ourOf(t) : OWN_BY[ownKey(b)]; return o ? `<img class="ourE" src="${o.u}" alt="${[...b].map(c => '&#' + c.codePointAt(0) + ';').join('')}" draggable="false">` : t ? b : all; }); }   // the alt is written as numbers, so a second pass never touches it
 const ourHtml = ownHtml;
-OWN_BY = {}; for (const o of OURS) if (o.own) for (const e of [o.b, ...o.a]) OWN_BY[ownKey(e)] = o;
+OWN_BY = {}; for (const o of OURS) if (o.own && !o.nb) for (const e of [o.b, ...o.a]) OWN_BY[ownKey(e)] = o;
 const ownCount = t => { let n = 0; for (const m of String(t || '').matchAll(OWN_ANY)) if (!m[2] && OWN_BY[ownKey(m[1])]) n++; return n; };   // normal faces and hearts that show as ours (for the "our emojis" goal)
 const ownImg = e => { const o = OWN_BY && OWN_BY[ownKey(e)]; return o ? `<img class="ourE" src="${o.u}" alt="">` : null; };   // a tag this phone does not know: the plain emoji
 const ourFirst = t => { OUR_RE.lastIndex = 0; const m = OUR_RE.exec(t || ''); OUR_RE.lastIndex = 0; return m ? ourOf(m[2]) : null; };
@@ -6301,8 +6384,18 @@ document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => { if (o
 const board = $('board'), bctx = board.getContext('2d');
 const COLORS = ['#ffffff', '#ff7ab8', '#bf5af2', '#ff453a', '#0a84ff', '#30d158'];
 let strokes = [], pen = { c: '#ff7ab8', w: 4, e: false, b: 'pen', m: false, x: '😘' }, drawing = null;
-const BRUSHES = { __proto__: null, pen: ['✏️', 'Pen'], neon: ['✨', 'Neon'], rainbow: ['🌈', 'Rainbow'], hearts: ['❤️', 'Hearts'], stars: ['⭐', 'Stars'], spray: ['💨', 'Spray'], sparkle: ['💫', 'Sparkle'], emoji: ['😘', 'Emoji stickers'] };   // Xed 17 Nov: spray, sparkle and emoji stickers
+const BRUSHES = { __proto__: null, pen: ['✏️', 'Pen'], neon: ['✨', 'Neon'], rainbow: ['🌈', 'Rainbow'], hearts: ['❤️', 'Hearts'], stars: ['⭐', 'Stars'], spray: ['💨', 'Spray'], sparkle: ['💫', 'Sparkle'], fire: ['🔥', 'Fire'], glitter: ['🌟', 'Glitter'], ribbon: ['🎀', 'Ribbon'], petals: ['🌸', 'Rose petals'], emoji: ['😘', 'Emoji stickers'] };   // Xed 29 Nov: fire, glitter, ribbon and rose petals   // Xed 17 Nov: spray, sparkle and emoji stickers
 const EMOJIS = ['😘', '🥰', '😍', '💋', '❤️', '💕', '🔥', '😈', '🌹', '🌸', '🦋', '⭐', '✨', '🍓', '🍒', '🍑', '💦', '👅', '🎀', '👑'];
+// Xed 29 Nov: the stickers are our own 3D faces (the desi feelings first), then the other emojis; one of ours is sent as o:<its name>
+const ourK = k => OURS.find(o => o.k === k), STICK_OWN = OWN_FACES.filter(o => o.nb).map(o => 'o:' + o.k).concat(['o:fkissw', 'o:finlove', 'o:fheart', 'o:fdevil', 'o:fhot', 'o:fjoy', 'o:fplead', 'o:hred', 'o:htwo', 'o:hfire']);
+const STICKERS = [...STICK_OWN, ...EMOJIS.filter(e => !OWN_BY[ownKey(e)])], stickOk = x => typeof x === 'string' && (STICKERS.includes(x) || EMOJIS.includes(x));
+const stkImg = new Map();
+function stkPic(x) {   // our drawing for a sticker (or a ❤️ stamp); null for a plain emoji or while it is still loading (the board redraws once it is in)
+  const o = x.startsWith('o:') ? ourK(x.slice(2)) : OWN_BY && OWN_BY[ownKey(x)]; if (!o) return null;
+  let im = stkImg.get(o.u); if (!im) { im = new Image(); im.onload = () => { clearTimeout(stkPic.t); stkPic.t = setTimeout(redraw, 60); }; im.src = o.u; stkImg.set(o.u, im); }
+  return im.complete && im.naturalWidth ? im : null;
+}
+const stkHtml = x => { const o = x.startsWith('o:') ? ourK(x.slice(2)) : OWN_BY && OWN_BY[ownKey(x)]; return o ? `<img class="ourE" src="${o.u}" alt="" draggable="false">` : esc(x); };
 const rnd = (s, i, k) => { let h = 2166136261; for (const ch of s.id + ':' + i + ':' + k) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return (h >>> 0) / 4294967296; };   // the same "random" on both phones, so spray and sparkle look identical there
 const STAMP = { __proto__: null, hearts: '❤️', stars: '⭐' };
 const SIZES = [2, 4, 8, 14];
@@ -6329,7 +6422,35 @@ function paint(s, from, mirror) {
   if (sticker) {   // an emoji sticker: one tap puts down one big emoji, a drag lays a trail of them
     const gap = big ? (s.w * 7 + 26) / 360 : (s.w * 4 + 10) / 360;
     bctx.font = `${Math.round(big ? lw * 4 + W / 12 : lw * 3.4 + W / 30)}px system-ui, sans-serif`; bctx.textAlign = 'center'; bctx.textBaseline = 'middle';
-    for (let i = from; i < p.length; i++) if (!i || Math.floor(d[i] / gap) > Math.floor(d[i - 1] / gap)) bctx.fillText(sticker, X(p[i]), Y(p[i]));
+    const px = Math.round(big ? lw * 4 + W / 12 : lw * 3.4 + W / 30), im = stkPic(sticker);
+    for (let i = from; i < p.length; i++) if (!i || Math.floor(d[i] / gap) > Math.floor(d[i - 1] / gap)) { if (im) bctx.drawImage(im, X(p[i]) - px * .55, Y(p[i]) - px * .55, px * 1.1, px * 1.1); else bctx.fillText(sticker, X(p[i]), Y(p[i])); }
+  } else if (b === 'petals') {   // rose petals fall along the line, each turned its own way (the same on both phones)
+    const gap = (s.w * 3 + 16) / 360, sz = lw * 1.6 + W / 46, PC = ['#ff8fb1', '#ff4f7b', '#ffc2d4', '#e8174f'];
+    for (let i = from; i < p.length; i++) if (!i || Math.floor(d[i] / gap) > Math.floor(d[i - 1] / gap)) {
+      const a = rnd(s, i, 1) * 6.2832 * (mirror ? -1 : 1), z = sz * (.7 + rnd(s, i, 2) * .6), ox = (rnd(s, i, 3) - .5) * sz * 1.6, oy = (rnd(s, i, 4) - .5) * sz * 1.6;
+      bctx.save(); bctx.translate(X(p[i]) + (mirror ? -ox : ox), Y(p[i]) + oy); bctx.rotate(a);
+      const g = bctx.createRadialGradient(-z * .3, -z * .2, 0, 0, 0, z); g.addColorStop(0, '#ffe3ec'); g.addColorStop(1, PC[Math.floor(rnd(s, i, 5) * 4)]);
+      bctx.fillStyle = g; bctx.beginPath(); bctx.moveTo(0, -z); bctx.bezierCurveTo(z * .9, -z * .6, z * .7, z * .7, 0, z); bctx.bezierCurveTo(-z * .7, z * .7, -z * .9, -z * .6, 0, -z); bctx.fill();
+      bctx.strokeStyle = 'rgba(160,0,40,.35)'; bctx.lineWidth = Math.max(1, z / 9); bctx.beginPath(); bctx.moveTo(0, -z * .7); bctx.quadraticCurveTo(z * .15, 0, 0, z * .8); bctx.stroke(); bctx.restore();
+    }
+  } else if (b === 'glitter') {   // gold dust and tiny white sparks over a faint line of the colour
+    const a0 = Math.max(0, from - 1); bctx.globalAlpha = .35; bctx.strokeStyle = s.c; bctx.lineWidth = lw; bctx.beginPath(); bctx.moveTo(X(p[a0]), Y(p[a0])); for (let i = from; i < p.length; i++) bctx.lineTo(X(p[i]), Y(p[i])); bctx.stroke(); bctx.globalAlpha = 1;
+    const GC = ['#fff6c2', '#ffd60a', '#f5b700', '#ffffff', s.c], n = 6 + s.w;
+    for (let i = Math.max(1, from); i < p.length; i++) for (let k = 0; k < n; k++) {
+      const t = rnd(s, i, k), q = (rnd(s, i, k + 40) - .5) * (lw * 3 + W / 60), r = Math.max(.8, (lw * .35 + W / 400) * (.4 + rnd(s, i, k + 80))), x = X(p[i - 1]) + (X(p[i]) - X(p[i - 1])) * t, y = Y(p[i - 1]) + (Y(p[i]) - Y(p[i - 1])) * t;
+      bctx.fillStyle = GC[Math.floor(rnd(s, i, k + 120) * GC.length)]; bctx.shadowColor = '#ffd60a'; bctx.shadowBlur = r * 3; bctx.beginPath(); bctx.arc(x + q * (mirror ? -1 : 1) * .7, y + q, r, 0, 6.2832); bctx.fill();
+    }
+  } else if (b === 'ribbon') {   // a flat calligraphy pen: thick one way, thin the other, with a soft shine
+    const nx = lw * 1.8 * (mirror ? -1 : 1), ny = -lw * 1.8;
+    for (let i = Math.max(1, from); i < p.length; i++) {
+      const x0 = X(p[i - 1]), y0 = Y(p[i - 1]), x1 = X(p[i]), y1 = Y(p[i]);
+      bctx.fillStyle = s.c; bctx.beginPath(); bctx.moveTo(x0 + nx, y0 + ny); bctx.lineTo(x1 + nx, y1 + ny); bctx.lineTo(x1 - nx, y1 - ny); bctx.lineTo(x0 - nx, y0 - ny); bctx.closePath(); bctx.fill();
+      bctx.strokeStyle = 'rgba(255,255,255,.45)'; bctx.lineWidth = Math.max(1, lw * .35); bctx.beginPath(); bctx.moveTo(x0 + nx * .5, y0 + ny * .5); bctx.lineTo(x1 + nx * .5, y1 + ny * .5); bctx.stroke();
+    }
+  } else if (b === 'fire') {   // a hot line: orange to yellow glow with a white-hot core
+    bctx.shadowColor = '#ff5a00'; bctx.shadowBlur = lw * 5;
+    for (let i = Math.max(1, from); i < p.length; i++) { bctx.strokeStyle = `hsl(${8 + Math.round(Math.abs(Math.sin(d[i] * 40)) * 40)}, 100%, 55%)`; bctx.lineWidth = lw * 1.9; bctx.beginPath(); bctx.moveTo(X(p[i - 1]), Y(p[i - 1])); bctx.lineTo(X(p[i]), Y(p[i])); bctx.stroke(); }
+    bctx.shadowBlur = 0; bctx.strokeStyle = '#fff4b8'; bctx.lineWidth = lw * .55; const a0 = Math.max(0, from - 1); bctx.beginPath(); bctx.moveTo(X(p[a0]), Y(p[a0])); for (let i = from; i < p.length; i++) bctx.lineTo(X(p[i]), Y(p[i])); if (p.length === 1) bctx.lineTo(X(p[0]) + .1, Y(p[0])); bctx.stroke();
   } else if (b === 'spray') {   // paint-can mist: soft dots scattered round the finger
     bctx.fillStyle = s.c; bctx.globalAlpha = .7;
     const r = lw * 3 + W / 120, dot = Math.max(1.5, lw * .55), n = 10 + s.w * 3;
@@ -6518,7 +6639,7 @@ function gotDraw(m, quiet) {
   if (!s) {
     const t = +m.st || +m.ts || Date.now();
     if (t <= boardCut) return;   // erased already
-    s = { id: m.id, c: /^#[0-9a-f]{6}$/i.test(m.c) ? m.c : '#ffffff', w: Math.max(1, Math.min(16, +m.w || 4)), e: !!m.e, b: m.b in BRUSHES ? m.b : 'pen', m: m.m === true, x: m.b === 'emoji' ? (EMOJIS.includes(m.x) ? m.x : '😘') : undefined, t, pts: [] };
+    s = { id: m.id, c: /^#[0-9a-f]{6}$/i.test(m.c) ? m.c : '#ffffff', w: Math.max(1, Math.min(16, +m.w || 4)), e: !!m.e, b: m.b in BRUSHES ? m.b : 'pen', m: m.m === true, x: m.b === 'emoji' ? (stickOk(m.x) ? m.x : '😘') : undefined, t, pts: [] };
     strokes.push(s);
   }
   const from = s.pts.length;
@@ -6529,14 +6650,14 @@ function gotDraw(m, quiet) {
 $('tools').insertAdjacentHTML('afterbegin', COLORS.map(c => `<button class="sw" style="background:${c}" data-c="${c}" aria-label="Colour ${c}"></button>`).join(''));
 $('brushes').innerHTML = Object.keys(BRUSHES).map(b => `<button type="button" data-b="${b}" aria-label="${BRUSHES[b][1]}" title="${BRUSHES[b][1]}">${BRUSHES[b][0]}</button>`).join('')
   + '<button type="button" id="mirrorBtn" aria-label="Mirror" title="Mirror: draws both sides">🪞</button><button type="button" id="sizeBtn" aria-label="Brush size" title="Brush size"><i></i></button>';
-$('brushes').insertAdjacentHTML('afterend', '<div class="brushes emojiRow" id="emojiRow" aria-label="Emoji stickers" hidden>' + EMOJIS.map(x => `<button type="button" data-x="${x}" aria-label="Sticker ${x}">${x}</button>`).join('') + '</div>');
+$('brushes').insertAdjacentHTML('afterend', '<div class="brushes emojiRow" id="emojiRow" aria-label="Emoji stickers" hidden>' + STICKERS.map(x => `<button type="button" data-x="${x}" aria-label="Sticker ${x.startsWith('o:') ? ourK(x.slice(2)).n : x}">${stkHtml(x)}</button>`).join('') + '</div>');
 $('tools').querySelector('.tool').insertAdjacentHTML('beforebegin', '<label class="sw swAny" aria-label="Any colour"><input type="color" id="anyColor" value="#ffd60a"></label>');   // any colour at all (17 Nov)
 function renderTools() {
   document.querySelectorAll('.sw[data-c]').forEach(b => b.setAttribute('aria-pressed', !pen.e && b.dataset.c === pen.c));
   document.querySelector('.swAny').setAttribute('aria-pressed', !pen.e && !COLORS.includes(pen.c));
   $('emojiRow').hidden = pen.e || pen.b !== 'emoji';
   document.querySelectorAll('#emojiRow [data-x]').forEach(b => b.setAttribute('aria-pressed', b.dataset.x === pen.x));
-  document.querySelector('#brushes [data-b="emoji"]').textContent = pen.x;   // the sticker button shows the chosen emoji
+  document.querySelector('#brushes [data-b="emoji"]').innerHTML = stkHtml(pen.x);   // the sticker button shows the chosen sticker
   $('eraser').setAttribute('aria-pressed', pen.e);
   document.querySelectorAll('#brushes [data-b]').forEach(b => b.setAttribute('aria-pressed', !pen.e && b.dataset.b === pen.b));
   $('mirrorBtn').setAttribute('aria-pressed', pen.m);
@@ -8783,7 +8904,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261129-163413';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261129-170015';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -9302,6 +9423,7 @@ function common(m) {   // messages both phones handle the same way
   if (m.t === 'pdare') gotPadDare(m);
   if (m.t === 'combo' && Number.isInteger(m.n) && m.n > 0) { notify(`${who()} tapped ${Math.min(m.n, 999)} in a row 🔥`); m.n >= 20 ? burst('🔥') : tap(); }
   if (m.t === 'draw') { gotDraw(m); theirFinger(m); }
+  if (m.t === 'led') ledSoon(800);
   if (m.t === 'facts' && typeof m.av === 'string' && m.av !== APP_V && Date.now() - avAt > 20000) { avAt = Date.now(); checkNewer(); }
   if (m.t === 'facts' && typeof m.av === 'string') { if (updTheirsSt && partnerAv && m.av !== partnerAv) { clearTimeout(updTheirsSt.t); updTheirsSt = null; } partnerAv = m.av; avWarn(m.av); }   // Xed 29 Nov: her phone came back on its new version: his card stops saying Restarting
   if (m.t === 'updNow') gotUpdNow();
@@ -10534,6 +10656,72 @@ async function boxFiles() {   // a photo or voice note that cannot come from the
   } catch {} finally { boxFileBusy = false; }
 }
 steady(() => { boxFiles(); if (!document.hidden && Date.now() - boxInAt > 60000) boxIn(); }, 5000);
+// ---- Xed 29 Nov: one love ledger for both phones, kept on our own servers (Singapore and London, each a full copy).
+// Every payout is written once, locked with the pair key, under a name only the two phones can make. The first copy a server
+// receives is kept for good and stamped with that server's clock; both phones read both servers and keep the earliest copy of
+// each payout, so both show the same hearts. Shop lines are not sent: they come from the chat, which both phones already share.
+let ledA = null, ledBusy = false, ledAt = 0, ledOk = false, clockAt = 0, clockRef = null;
+const ledSkip = k => SHOP_OWN.test(k);
+async function ledHash(t) { return b64url(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`loveline-led:${room}:${hp.get('k')}:${t}`)))); }
+async function clockSync() {   // our servers' time: the answer with the shortest round trip wins
+  clockAt = realNow();
+  const got = (await Promise.all(BOXES.map(async b => { const t0 = realNow(), p0 = performance.now(); try { const j = await (await fetch(b + '/t', { cache: 'no-store', signal: AbortSignal.timeout(8000) })).json(), rtt = performance.now() - p0; return +j.now && rtt < 5000 ? { off: +j.now - (t0 + rtt / 2), rtt } : null; } catch { return null; } }))).filter(Boolean).sort((a, b) => a.rtt - b.rtt)[0];
+  clockRef = { r: realNow(), p: performance.now() };
+  if (!got) return;
+  const off = Math.abs(got.off) > 5000 ? Math.round(got.off) : 0;
+  if (off !== srvOff) { logEv('clock', { off, was: srvOff }); srvOff = off; gSig = ''; }
+  try { localStorage.setItem('closer:srvOff', JSON.stringify({ off, at: realNow() })); } catch {}
+}
+async function ledSync() {   // send what the servers lack, then read what is new on each
+  if (ledBusy || !pairKey || !room) return; ledBusy = true; ledAt = Date.now();
+  try {
+    const addr = await ledHash('box'), L0 = loveLed(), sv = L0.sv || {}, mine = Object.keys(L0.ev).filter(k => !ledSkip(k));
+    const kid = {}; for (const k of mine) kid[k] = (await ledHash('k:' + k)).slice(0, 22);
+    const sealed = {}, canon = a => isRemote ? [a[1], a[0], a[2]] : [a[0], a[1], a[2]];
+    const got = new Map();   // payout name -> earliest server copy [at, coins for her, coins for him, time]
+    const fresh = []; let posted = 0;
+    await Promise.all(BOXES.map(async (b, i) => {
+      const bit = 1 << i, want = mine.filter(k => !((sv[k] || 0) & bit));
+      for (let j = 0; j < want.length; j += 200) {
+        const part = want.slice(j, j + 200), e = [];
+        for (const k of part) e.push([kid[k], sealed[k] || (sealed[k] = await seal({ k, c: canon(L0.ev[k]) }, pairKey))]);
+        const ok = await fetch(`${b}/l/${addr}`, { method: 'POST', body: JSON.stringify({ e }), signal: AbortSignal.timeout(15000) }).then(r => r.ok, () => false);
+        if (!ok) break;
+        for (const k of part) fresh.push([k, bit]); posted += part.length;
+      }
+      const sk = `ledAt:${room}:${i}`;
+      for (let page = 0; page < 20; page++) {
+        const r = await fetch(`${b}/l/${addr}?since=${+store.get(sk, 0) || 0}`, { cache: 'no-store', signal: AbortSignal.timeout(15000) }).then(x => x.ok ? x.json() : null).catch(() => null);
+        if (!r || !Array.isArray(r.e)) return;
+        ledOk = true;
+        for (const [id, at, v] of r.e) {
+          const o = await unseal(v, pairKey); if (!o || typeof o.k !== 'string' || !Array.isArray(o.c) || o.c.length !== 3 || !o.c.every(Number.isFinite)) continue;
+          if ((await ledHash('k:' + o.k)).slice(0, 22) !== id || ledSkip(o.k)) continue;   // a payout moved to another name is refused
+          fresh.push([o.k, bit]); const w = got.get(o.k); if (!w || at < w[0]) got.set(o.k, [at, ...o.c]);
+        }
+        if (r.e.length) store.set(sk, Math.max(...r.e.map(x => +x[1] || 0)));
+        if (!r.more) return;
+      }
+    }));
+    const L = loveLed(), S = L.sv || (L.sv = {}), W = L.sw || (L.sw = {}), N = L.nw || (L.nw = {}); let ch = false, added = 0;
+    for (const [k, bit] of fresh) if (!((S[k] || 0) & bit)) { S[k] = (S[k] || 0) | bit; ch = true; }
+    for (const [k, w] of got) {
+      if (W[k] && W[k] <= w[0] && L.ev[k]) continue;   // an earlier copy is already the one kept
+      const a = isRemote ? [w[2], w[1], w[3]] : [w[1], w[2], w[3]], old = L.ev[k];
+      W[k] = w[0]; ch = true;
+      if (!old) { N[k] = 1; added++; }
+      if (!old || old[0] !== a[0] || old[1] !== a[1] || old[2] !== a[2]) { L.ev[k] = a; if (old) delete S[k]; }   // the kept copy wins; it goes to any server still missing it
+    }
+    if (ch) { store.set('love:' + room, L); gSig = ''; goalCheck(true); if (!$('statSheet').hidden) shopPaint(); }
+    if (posted && partnerOnline()) send({ t: 'led' });
+    if (added) logEv('led_in', { n: added });
+  } catch (e) { logEv('led_err', { m: String(e && e.message || e).slice(0, 80) }); } finally { ledBusy = false; }
+}
+let ledSoonT = 0; const ledSoon = (ms = 1500) => { clearTimeout(ledSoonT); ledSoonT = setTimeout(ledSync, ms); };
+steady(() => {
+  if (!clockRef || realNow() - clockAt > 1800e3 || Math.abs((realNow() - clockRef.r) - (performance.now() - clockRef.p)) > 3000) clockSync();   // every half hour, and at once when the phone's clock is changed
+  if (!document.hidden && Date.now() - ledAt > 60000) ledSync();
+}, 5000);
 
 async function sendBuzz() {
   if (fkDuress()) return;   // review 28 Nov: the fake passcode sends nothing real
