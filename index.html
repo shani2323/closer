@@ -17,7 +17,7 @@
     --bg: #000; --label: #f5f5f7; --label2: rgba(235, 235, 245, .62); --label3: rgba(235, 235, 245, .32);
     --fill: rgba(118, 118, 128, .24); --fill2: rgba(118, 118, 128, .36);
     --glass: rgba(28, 28, 30, .58); --glass-strong: rgba(22, 22, 24, .78); --hair: rgba(255, 255, 255, .1); --edge: rgba(255, 255, 255, .14);
-    --blue: #0a84ff; --green: #30d158; --greenSoft: rgba(48, 209, 88, .6);   /* Xed 29 Nov: online and call buttons less strong */ --red: #ff453a; --glow: 191, 90, 242;
+    --blue: #0a84ff; --green: #30d158; --greenSoft: #4ebca7; --teal: #005c4b;   /* Xed 29 Nov: the colour of his own message bubble; text gets a lighter shade of it so it can be read on black */   /* Xed 29 Nov: online and call buttons less strong */ --red: #ff453a; --glow: 191, 90, 242;
     --dock: 76px;
     font-family: -apple-system, "SF Pro Text", Inter, system-ui, sans-serif;
   }
@@ -62,7 +62,7 @@
                color: var(--label2); background: var(--fill); }
   .status li.on { color: var(--label); }
   .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--label3); flex: none; }
-  .on .dot { background: var(--green); }
+  .on .dot { background: var(--greenSoft); }
 
   .eggs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .egg { border-radius: 22px; padding: 14px 12px 12px; text-align: center; min-width: 0; transition: opacity .2s; }
@@ -114,7 +114,7 @@
   .row.danger { color: var(--red); }
   .row svg { width: 20px; height: 20px; flex: none; }
   .twinDot { width: 10px; height: 10px; flex: none; border-radius: 5px; background: var(--label3); transition: background-color .3s; }   /* Xed 27 Nov: green while the other phone of this side is open */
-  .twinDot.on { background: #30d158; box-shadow: 0 0 8px rgba(48, 209, 88, .6); }
+  .twinDot.on { background: var(--greenSoft); box-shadow: 0 0 8px rgba(78, 188, 167, .6); }
   .row .grow { flex: 1; display: flex; align-items: center; gap: 10px; }
   .seg { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin: 8px 16px 12px; padding: 2px; border-radius: 9px; background: var(--fill); }
   .seg button { height: 32px; border: 0; border-radius: 7px; background: none; font-size: 13px; font-weight: 500; letter-spacing: -.005em; padding: 0 4px;
@@ -169,7 +169,7 @@
   body.peekSlim .dock:not(.open) .compose, body.peekSlim .dock:not(.open) .typing { display: none; }   /* a short phone in a game: only the name line; a tap opens the chat */
   .peek { margin: 0 0 4px; text-align: center; font-size: 12px; line-height: 1.2; color: var(--label2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .peek b { font-weight: 600; color: var(--label); }
-  .peek.live i { color: var(--green); font-style: normal; }
+  .peek.live i { color: var(--greenSoft); font-style: normal; }
   .peek i { font-style: normal; }
   .dock.open .peek { display: none; }   /* open: the chat header says it */
   .dock.open .msgs { max-height: 55dvh; }
@@ -338,7 +338,7 @@
   .tick.st3 { color: #53bdeb; }
   .typing { position: relative; z-index: 2; flex: none; height: 0; padding: 0; overflow: visible; pointer-events: none; }   /* Xed 14 Nov: sits in a slot kept free under the last message, so nothing jumps and nothing overlaps */
   .msgs { padding-bottom: 36px !important; }
-  .tp { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 12px 0 11px; border-radius: 15px; transform: translateY(2px); background: var(--glass); -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%); border: .5px solid var(--hair); box-shadow: inset 0 .5px 0 var(--edge); color: var(--label2); font-size: 13px; letter-spacing: -.01em; transform-origin: 0 100%; animation: tpIn 220ms cubic-bezier(.2, .9, .3, 1); }   /* Xed 14 Nov: the same glass as the message box */
+  .tp { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 12px 0 11px; border-radius: 15px; transform: translateY(2px); background: var(--glass); -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%); border: .5px solid var(--hair); box-shadow: inset 0 .5px 0 var(--edge); color: var(--greenSoft); font-size: 13px; letter-spacing: -.01em; transform-origin: 0 100%; animation: tpIn 220ms cubic-bezier(.2, .9, .3, 1); }   /* Xed 14 Nov: the same glass as the message box */
   .tp svg { width: 15px; height: 15px; flex: none; color: currentColor; }
   .tp .dots { display: inline-flex; gap: 4px; padding: 0 1px; } .tp .dots i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .35; animation: tpDot 1.2s infinite ease-in-out; } .tp .dots i:nth-child(2) { animation-delay: .15s; } .tp .dots i:nth-child(3) { animation-delay: .3s; }
   @keyframes tpDot { 0%, 60%, 100% { opacity: .3; transform: translateY(0); } 30% { opacity: .85; transform: translateY(-2px); } }
@@ -680,7 +680,7 @@
   .bubble.mine .vnWave i.on { background: #e9edef; }
   .vnMic { flex: none; width: 30px; display: grid; place-items: center; color: rgba(233, 237, 239, .45); }
   .vnMic svg { width: 15px; height: 15px; }
-  .vnMic.new { color: #25d366; }
+  .vnMic.new { color: var(--greenSoft); }
   .vnMic.pl { color: #53bdeb; }
   .vn.on + .vnFoot .vnMic { display: none; }
   .vnFoot { display: flex; align-items: center; gap: 6px; margin: 0 0 0 2px; font-size: 11px; line-height: 16px; color: rgba(233, 237, 239, .6); }
@@ -1312,7 +1312,7 @@
   /* Xed 12 Nov: on the passcode screen, small glass notices like a phone's lock screen: the other one is online, messages wait. No names, no words from the chat */
   .lockNote { position: absolute; top: calc(env(safe-area-inset-top) + 26px); left: 16px; right: 16px; display: grid; justify-items: center; gap: 8px; pointer-events: none; }
   .lockNote > div { display: flex; align-items: center; gap: 9px; max-width: 100%; padding: 9px 15px 9px 12px; border-radius: 18px; background: rgba(255, 255, 255, .11); border: 1px solid rgba(255, 255, 255, .14); -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%); box-shadow: 0 6px 24px rgba(0, 0, 0, .35); font-size: 14px; font-weight: 600; letter-spacing: .005em; color: rgba(255, 255, 255, .94); animation: lnIn .42s cubic-bezier(.2, .9, .3, 1) both; }
-  .lockNote .on { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
+  .lockNote .on { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--greenSoft); box-shadow: 0 0 10px var(--greenSoft); }
   .lockNote .ic { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: rgba(255, 255, 255, .16); font-size: 15px; line-height: 1; }
   .lockNote .tx { display: grid; gap: 1px; text-align: left; min-width: 0; }
   .lockNote small { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 500; opacity: .62; }
@@ -1434,7 +1434,7 @@
   .toEnd.on { opacity: 1; transform: none; pointer-events: auto; }
   .toEnd:active { transform: scale(.92); }
   .toEnd svg { width: 22px; height: 22px; }
-  .toEnd b { position: absolute; top: -5px; left: -5px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #25d366; color: #0b141a; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; }
+  .toEnd b { position: absolute; top: -5px; left: -5px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--teal); color: #e9edef; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; }
   @media (prefers-reduced-motion: reduce) { .toEnd { transition: opacity .15s; transform: none; } }
   @keyframes menuIn { from { opacity: 0; transform: scale(.85); } }
   @media (prefers-reduced-motion: reduce) { .msgMenu { animation: none; } .bubble.flash { animation: none; outline: 2px solid var(--label3); } }
@@ -1443,16 +1443,16 @@
   @media (prefers-reduced-transparency: reduce) { .glass, .toast, .sheet form, .bubble { background: #1c1c1e; -webkit-backdrop-filter: none; backdrop-filter: none; } }
   /* Xed 26 Nov: voice call. The green phone in the chat banner; a call lives in a bar at the top (Loveline stays usable under it) or on its own
      full screen. Everything sits on one centre line: the face, the name, the time, and the buttons in rows of equal circles. */
-  .callBtn { flex: none; display: grid; place-items: center; width: 30px; height: 30px; margin-right: 6px; padding: 0; border: 0; border-radius: 50%; background: rgba(48, 209, 88, .08); color: var(--greenSoft); transition: transform .1s ease-out; }
+  .callBtn { flex: none; display: grid; place-items: center; width: 30px; height: 30px; margin-right: 6px; padding: 0; border: 0; border-radius: 50%; background: var(--teal); color: #e9edef; transition: transform .1s ease-out; }
   .callBtn:active { transform: scale(.88); }
   .callBtn svg { width: 16px; height: 16px; }
   .callBtn.rpt svg { width: 18px; height: 18px; }
   .callBar { position: fixed; top: 0; left: 0; right: 0; z-index: 55; padding: max(6px, env(safe-area-inset-top)) 12px 6px; background: var(--bg); }
-  .callBar > div { display: flex; align-items: center; gap: 8px; max-width: 456px; height: 48px; margin: 0 auto; padding: 0 6px; border-radius: 24px; background: rgba(48, 209, 88, .15); box-shadow: inset 0 0 0 1px rgba(48, 209, 88, .32); animation: cbIn .42s cubic-bezier(.32, .72, 0, 1) both; }
+  .callBar > div { display: flex; align-items: center; gap: 8px; max-width: 456px; height: 48px; margin: 0 auto; padding: 0 6px; border-radius: 24px; background: rgba(0, 92, 75, .55); box-shadow: inset 0 0 0 1px rgba(78, 188, 167, .35); animation: cbIn .42s cubic-bezier(.32, .72, 0, 1) both; }
   @keyframes cbIn { from { opacity: 0; transform: translateY(-10px) scale(.96); } }
   .cbBody { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; height: 100%; padding: 0 4px 0 10px; border: 0; background: none; color: inherit; text-align: left; }
   .cbBody:active { opacity: .6; }
-  .cbDot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px rgba(48, 209, 88, .22); }
+  .cbDot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--greenSoft); box-shadow: 0 0 0 4px rgba(78, 188, 167, .22); }
   .callBar:not([data-st=on]) .cbDot { animation: cbPulse 1s ease-in-out infinite; }
   @keyframes cbPulse { 50% { opacity: .3; } }
   .callBar[data-st=gap] > div { background: rgba(255, 159, 10, .15); box-shadow: inset 0 0 0 1px rgba(255, 159, 10, .34); }
@@ -1473,7 +1473,7 @@
     background: rgba(44, 44, 46, .86); -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); box-shadow: 0 12px 32px rgba(0, 0, 0, .5); animation: cbIn .42s cubic-bezier(.32, .72, 0, 1) both; }
   .callPocket span { flex: 1; font-size: 14px; line-height: 1.25; letter-spacing: -.01em; }
   .callPocket button { flex: none; height: 32px; padding: 0 14px; border: 0; border-radius: 16px; background: var(--fill); color: #fff; font-size: 14px; font-weight: 600; }
-  .callPocket button.go { background: var(--green); color: #000; }
+  .callPocket button.go { background: var(--teal); color: #e9edef; }
   .callPocket button:active { opacity: .7; }
   /* Xed 27 Nov: the update card. Two equal halves, one per phone: name, version, Update; a thin bar fills while it downloads */
   .updCard { position: fixed; top: calc(max(6px, env(safe-area-inset-top)) + 62px); left: 12px; right: 12px; z-index: 57; max-width: 456px; margin: 0 auto; padding: 12px 12px 14px; border-radius: 22px;
@@ -1539,7 +1539,7 @@
   .callRow { align-self: flex-start; display: flex; align-items: center; gap: 10px; min-width: 200px; max-width: 80%; padding: 8px 16px 8px 8px; border: 0; border-radius: 10px 10px 10px 3px; background: #202c33; color: #e9edef; text-align: left; -webkit-touch-callout: none; user-select: none; }
   .callRow.mine { align-self: flex-end; border-radius: 10px 10px 3px 10px; background: #005c4b; }
   .callRow:active { opacity: .7; }
-  .crIc { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: rgba(48, 209, 88, .18); color: var(--green); }
+  .crIc { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: rgba(0, 92, 75, .6); color: var(--greenSoft); }
   .callRow.mine .crIc { background: rgba(255, 255, 255, .14); color: #fff; }
   .callRow.miss .crIc { background: rgba(255, 69, 58, .2); color: #ff6961; }
   .crIc svg { width: 16px; height: 16px; }
@@ -9048,7 +9048,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261129-215131';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261129-215709';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
