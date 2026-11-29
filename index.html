@@ -1058,7 +1058,16 @@
   .undoRow svg { width: 17px; height: 17px; }
   .undoRow button:active:not(:disabled) { transform: scale(.94); transition: transform 100ms ease-out; }
   .undoRow button:disabled { opacity: .3; }
-  .boardWrap { position: relative; width: 86%; margin: 0 auto; }   /* Xed 29 Nov: a bit smaller */
+  .boardWrap { position: relative; width: 100%; margin: 0 auto; }   /* Xed 29 Nov: the whole width again (the mode switch moved into the title) */
+  .drSeg { position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; padding: 2px; border-radius: 10px; background: rgba(118, 118, 128, .24); }
+  .drSeg button { position: relative; z-index: 1; min-width: 72px; height: 30px; padding: 0 12px; border: 0; border-radius: 8px; background: none; color: var(--label); font: inherit; font-size: 13.5px; font-weight: 600; letter-spacing: -.01em; transition: color .25s; }
+  .drSeg button[aria-pressed="false"] { color: rgba(235, 235, 245, .6); }
+  .drThumb { position: absolute; top: 2px; bottom: 2px; left: 2px; width: calc(50% - 2px); border-radius: 8px; background: #636366; box-shadow: 0 3px 8px rgba(0, 0, 0, .25), inset 0 .5px 0 rgba(255, 255, 255, .15); transition: transform .35s cubic-bezier(.2, .9, .25, 1), background .3s; }
+  .drSeg.alone .drThumb { transform: translateX(100%); background: linear-gradient(135deg, #ff4f93, #bf5af2); } .drSeg.alone #soloBtn { color: #fff; }
+  .drSeg.locked #soloBtn { opacity: .4; } .drSeg button:active { transform: scale(.96); }
+  .drT { display: none; } body.hiding .drT { display: inline; } body.hiding .drSeg { display: none !important; }
+  .drHead:not(:has(button:not([hidden]))) { display: none; }
+  @media (prefers-reduced-motion: reduce) { .drThumb { transition: none; } }
   .drHead { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin: 2px 0 8px; } .drHead button { padding: 7px 13px; border-radius: 16px; background: var(--fill); color: var(--label); font-weight: 600; font-size: 13.5px; }
   .drHead button[aria-pressed="true"] { background: linear-gradient(135deg, #ff4f93, #bf5af2); color: #fff; } .drHead button[disabled] { opacity: .45; }
   .drNote { text-align: center; font-size: 13px; color: var(--label2); margin: -2px 0 8px; } .drNote:empty { display: none; }
@@ -1769,8 +1778,8 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
   <div class="eggs" id="eggs"></div>
 
   <section class="panelBox glass" id="drawPanel" hidden>
-    <div class="panelHead"><b>Draw together</b><span class="undoRow"><button type="button" id="undoBtn" aria-label="Undo" title="Undo" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button type="button" id="redoBtn" aria-label="Redo" title="Redo" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button></span><button class="done" data-close>Done</button></div>
-    <div class="drHead" id="drHead"><button type="button" id="soloBtn" aria-pressed="false">✍️ Draw alone</button><button type="button" id="sellBtn" hidden>🏷️ Sell it</button></div><p class="drNote" id="drNote"></p><div class="drPrice" id="drPrice" hidden></div>
+    <div class="panelHead"><b class="drT">Draw together</b><span class="drSeg" id="drSeg" role="group" aria-label="How you draw"><i class="drThumb" aria-hidden="true"></i><button type="button" id="togBtn" aria-pressed="true">Together</button><button type="button" id="soloBtn" aria-pressed="false">Alone</button></span><span class="undoRow"><button type="button" id="undoBtn" aria-label="Undo" title="Undo" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button type="button" id="redoBtn" aria-label="Redo" title="Redo" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button></span><button class="done" data-close>Done</button></div>
+    <div class="drHead" id="drHead"><button type="button" id="sellBtn" hidden>🏷️ Sell it</button></div><p class="drNote" id="drNote"></p><div class="drPrice" id="drPrice" hidden></div>
     <div class="boardWrap"><canvas id="board" aria-label="Shared drawing board"></canvas><span class="theirDot" id="theirDot" hidden></span></div>
     <div class="brushes" id="brushes"></div>
     <div class="tools" id="tools"><button class="tool" id="eraser" aria-label="Eraser"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 21h10M5.5 13.5l6-6 6 6-5 5H9z"/></svg></button><button class="tool" id="clearBtn" aria-label="Clear both boards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button><button class="tool" id="saveBtn" aria-label="Save drawing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button></div>
@@ -6765,12 +6774,13 @@ let soloMe = false, soloThemAt = 0, soloPing = 0;   // Xed 29 Nov: one of you dr
 const soloThem = () => soloThemAt && Date.now() - soloThemAt < 45000;
 function soloPaint() {
   const t = soloThem(); if (t && soloMe) soloMe = false;
-  $('soloBtn').setAttribute('aria-pressed', soloMe); $('soloBtn').disabled = !!t; $('soloBtn').textContent = soloMe ? '✍️ Drawing alone' : '✍️ Draw alone';
+  $('soloBtn').setAttribute('aria-pressed', soloMe); $('soloBtn').disabled = !!t; $('togBtn').setAttribute('aria-pressed', !soloMe); $('drSeg').classList.toggle('alone', !!soloMe); $('drSeg').classList.toggle('locked', !!t);
   $('sellBtn').hidden = !soloMe; if (!soloMe) $('drPrice').hidden = true;
   $('drNote').textContent = t ? `${who()} is drawing alone. Watch it come to life ✨` : soloMe ? `${who()} sees every line live. Done? Sell it for up to 100 💗` : '';
 }
 function soloSend() { send({ t: 'solo', on: soloMe }); clearInterval(soloPing); if (soloMe) soloPing = setInterval(() => { if (soloMe) send({ t: 'solo', on: true }); else clearInterval(soloPing); }, 20000); }
-$('soloBtn').onclick = () => { if (soloThem()) return; tap(); soloMe = !soloMe; soloSend(); soloPaint(); };
+$('soloBtn').onclick = () => { if (soloThem() || soloMe) return; tap(); soloMe = true; soloSend(); soloPaint(); };
+$('togBtn').onclick = () => { if (!soloMe) return; tap(); soloMe = false; soloSend(); soloPaint(); };   // Xed 29 Nov: Together | Alone sits in the title, like an iOS segmented control
 setInterval(() => { if (soloThemAt && !soloThem()) { soloThemAt = 0; soloPaint(); } }, 5000);
 $('sellBtn').onclick = () => { tap(); const pr = $('drPrice'); pr.hidden = !pr.hidden; pr.innerHTML = [25, 50, 75, 100].map(v => `<button type="button" data-p="${v}">${v} 💗</button>`).join(''); };
 $('drPrice').onclick = async ev => {
@@ -9018,7 +9028,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261129-203120';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261129-204332';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
