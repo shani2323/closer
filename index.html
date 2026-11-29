@@ -313,6 +313,19 @@
   .bubble { max-width: 80%; padding: 6px 8px 5px 10px; border-radius: 10px 10px 10px 3px; font-size: 16px; line-height: 1.32; letter-spacing: -.01em;
             align-self: flex-start; overflow-wrap: anywhere; white-space: pre-wrap; background: #202c33; color: #e9edef; }
   .bubble.mine { align-self: flex-end; border-radius: 10px 10px 3px 10px; background: #005c4b; }
+  .bubble.shopb { flex: none; width: min(250px, 74%); padding: 0; border-radius: 20px; overflow: hidden; background: #1c1c1e; box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .12), 0 6px 20px rgba(0, 0, 0, .35); }
+  .bubble.shopb.mine { border-radius: 20px; background: #1c1c1e; }
+  .sc { --sc: #ff375f; position: relative; padding: 12px 14px 4px; background: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--sc) 38%, transparent), transparent 70%), linear-gradient(180deg, rgba(255, 255, 255, .06), transparent 60%); cursor: pointer; transition: transform .12s ease-out; }
+  .sc:active { transform: scale(.98); }
+  .sc.cash { --sc: #30d158; } .sc.ok { --sc: #34c759; } .sc.draw { --sc: #bf5af2; } .sc.offer { --sc: #ff9f0a; } .sc.back { --sc: #64d2ff; } .sc.off { --sc: #8e8e93; }
+  .scTop { display: flex; align-items: center; gap: 7px; } .scIc { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: color-mix(in srgb, var(--sc) 30%, rgba(255, 255, 255, .06)); font-size: 14px; }
+  .scKind { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: color-mix(in srgb, var(--sc) 70%, #fff); }
+  .scRow { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 10px; }
+  .scRow b { font-size: 17px; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; color: #fff; overflow-wrap: anywhere; } .scRow b.scBig { font-size: 26px; font-weight: 700; letter-spacing: -.03em; }
+  .scAmt { flex: none; font-size: 15px; font-weight: 600; color: color-mix(in srgb, var(--sc) 55%, #fff); font-variant-numeric: tabular-nums; } .scAmt i, .scRow b i { font-style: normal; font-size: .8em; }
+  .scSub { margin-top: 4px; font-size: 12.5px; color: rgba(235, 235, 245, .6); }
+  .bubble.shopb .meta { display: block; padding: 2px 12px 8px; text-align: right; }
+  @media (prefers-reduced-motion: reduce) { .sc { transition: none; } .sc:active { transform: none; opacity: .8; } }
   .grab { display: block; width: 120px; height: 28px; margin: -16px auto -8px; padding: 0; border: 0; background: none; position: relative; touch-action: none; }   /* Xed 27 Nov: a bigger handle, dragged up or down */
   .dock:not(.open) .peek { touch-action: none; }
   body.chatSized:not(.chatTab) .dock:not(.open) .msgs { height: var(--chatH); max-height: var(--chatH) !important; min-height: 0; overflow-y: auto !important; transition: none;
@@ -379,11 +392,16 @@
   .ringBar { flex: 1 1 0; min-width: 0; height: 32px; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 0; border: 0; background: none; overflow: hidden; }
   .ringBar[hidden], body.hiding .ringBar { display: none !important; }
   .ringBar { position: relative; }
+  .rbFact { position: absolute; inset: 0 0 0 2px; display: grid; align-content: center; text-align: left; opacity: 0; transform: translateY(6px) scale(.97); filter: blur(5px); pointer-events: none; transition: opacity .5s cubic-bezier(.2, .8, .2, 1), transform .5s cubic-bezier(.2, .8, .2, 1), filter .5s; }
+  .ringBar.fct .rbFact { opacity: 1; transform: none; filter: none; } .rbFact b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 11px; line-height: 1.2; font-weight: 600; letter-spacing: -.015em; color: var(--label); }
+  .rbFact small { font-size: 9px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #ff6fa5; line-height: 1.2; }
+  .hleft h1 { max-width: 7em; overflow: hidden; transition: max-width .55s cubic-bezier(.2, .8, .2, 1), opacity .35s; } header.factOn .hleft h1 { max-width: 0; opacity: 0; } header.factOn .stop { font-size: 0; gap: 0; padding: 0 11px; } .stop { transition: padding .45s cubic-bezier(.2, .8, .2, 1), font-size .3s; }   /* a fact: the title steps aside so the fact has room */
+  @media (prefers-reduced-motion: reduce) { .rbFact, .hleft h1 { transition: opacity .2s; transform: none !important; filter: none !important; } }
   .rbRings, .rbClock { position: absolute; inset: 0; transition: opacity .5s cubic-bezier(.2, .8, .2, 1), transform .5s cubic-bezier(.2, .8, .2, 1), filter .5s; }
   .rbRings { display: flex; align-items: center; justify-content: center; gap: 5px; }
   .rbClock { display: grid; place-content: center; justify-items: center; gap: 1px; line-height: 1.05; font-variant-numeric: tabular-nums; opacity: 0; transform: scale(1.12); filter: blur(5px); pointer-events: none; }
   .ringBar:not(.rng) .rbRings { opacity: 0; transform: scale(.85); filter: blur(5px); pointer-events: none; } .ringBar.clk .rbClock { opacity: 1; transform: none; filter: none; }
-  .ringBar:not(.rng):not(.clk) { pointer-events: none; }
+  .ringBar:not(.rng):not(.clk):not(.fct) { pointer-events: none; }
   .tcTop { font-size: 12px; font-weight: 700; letter-spacing: -.01em; color: var(--label); white-space: nowrap; } .tcTop small { margin: 0 2px 0 1px; font-size: 9px; font-weight: 600; color: var(--label2); }
   .tcBot { font-size: 11px; font-weight: 600; letter-spacing: .03em; color: #ff6fa5; white-space: nowrap; } .tcBot i { font-style: normal; opacity: .55; }
   .stTogether { margin: 12px 0; padding: 14px; border-radius: 20px; text-align: center; background: radial-gradient(110% 90% at 50% 0%, rgba(255, 45, 146, .28), transparent 65%), var(--fill); }
@@ -429,12 +447,14 @@
   .shopGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
   .shopItem { display: grid; justify-items: center; gap: 1px; padding: 8px 2px 7px; border: 0; border-radius: 14px; background: rgba(255, 255, 255, .07); color: var(--label); font: inherit; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08); transition: transform .15s; }
   .shopItem:active { transform: scale(.94); } .shopItem span { font-size: 26px; line-height: 1.15; } .shopItem b { font-size: 11px; font-weight: 600; } .shopItem small { font-size: 11px; color: #ff6fa5; font-weight: 600; }
-  .shopItem.poor { opacity: .5; } .shopItem.poor small { color: var(--label2); }
+  .shopItem.poor > span { opacity: .45; filter: saturate(.6); } .shopItem.poor b { color: rgba(235, 235, 245, .78); } .shopItem.poor small { color: var(--label2); }   /* review 29 Nov: still out of reach: the picture dims, the words stay readable */
+  .bdNone { margin: 0 4px 14px; font-size: 13px; color: var(--label2); } .bdNone b { color: var(--label); font-weight: 600; }
   .shopItem.no { animation: shopNo .4s; } @keyframes shopNo { 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
   .shopItem.sent { animation: shopSent .6s cubic-bezier(.2, .9, .3, 1.3); } @keyframes shopSent { 40% { transform: scale(1.15); box-shadow: 0 0 0 2px #ff6fa5, 0 0 24px rgba(255, 92, 159, .6); } }
   .nmRow { display: flex; align-items: center; gap: 6px; min-width: 0; } .nmRow b { min-width: 0; }
   .nmChip { flex: none; height: 18px; padding: 0 7px; border-radius: 9px; background: rgba(255, 255, 255, .1); font-size: 11px; font-weight: 600; line-height: 18px; color: var(--label); white-space: nowrap; }
   .nmChip.lead { background: linear-gradient(135deg, rgba(255, 214, 10, .35), rgba(255, 159, 10, .3)); color: #ffe27a; box-shadow: 0 0 10px rgba(255, 214, 10, .25); }
+  .nmChip { max-width: 140px; overflow: hidden; transition: max-width .5s cubic-bezier(.2, .8, .2, 1), opacity .4s, padding .5s; } .nmChip.nmAway { max-width: 0; padding: 0; opacity: 0; }
   .nmChip[hidden], body.hiding .nmChip, body.kbSlim .nmChip { display: none; } .nmChip.nmPop { animation: rbIn .5s cubic-bezier(.2, .9, .3, 1.3); }
   .rbI.rbHot .gring { animation: hotPulse 1.6s ease-in-out infinite; } @keyframes hotPulse { 50% { transform: scale(1.12); filter: drop-shadow(0 0 6px rgba(255, 69, 58, .8)); } }
   .stLove { margin: 12px 0; padding: 14px; border-radius: 20px; background: radial-gradient(120% 100% at 100% 0%, rgba(255, 45, 146, .35), transparent 60%), radial-gradient(100% 100% at 0% 100%, rgba(255, 214, 10, .16), transparent 60%), var(--fill); }
@@ -448,6 +468,8 @@
   .stFair { margin: 8px 0 0; font-size: 11px; color: var(--label2); opacity: .8; }
   .shopTabs { display: flex; gap: 6px; overflow-x: auto; margin: 0 -14px 10px; padding: 0 14px 2px; scrollbar-width: none; } .shopTabs::-webkit-scrollbar { display: none; }
   .shopTab { flex: none; height: 30px; padding: 0 12px; border: 0; border-radius: 15px; background: rgba(255, 255, 255, .08); color: var(--label); font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .shopTabs { display: grid; grid-template-columns: repeat(4, 1fr); overflow: visible; margin: 0 0 10px; padding: 0; gap: 5px; } .shopTab { padding: 0 4px; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; }   /* review 29 Nov: the 4 tabs share the width, none cut off */
+  .tbIc { font-style: normal; } @media (max-width: 380px) { .shopTab .tbIc { display: none; } }
   .shopTab.on { background: linear-gradient(135deg, #ff2d92, #bf5af2); color: #fff; box-shadow: 0 4px 14px rgba(255, 45, 146, .3); }
   .shopItem { position: relative; } .shopItem.deal { box-shadow: inset 0 0 0 1px rgba(255, 214, 10, .5); } .shopItem.deal::after { content: '−30%'; position: absolute; top: 4px; right: 4px; padding: 0 4px; border-radius: 6px; background: #ffd60a; color: #1c1c1e; font-size: 9px; font-weight: 800; line-height: 14px; }
   .shopItem s { opacity: .55; font-weight: 400; }
@@ -1716,7 +1738,7 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
 <main>
   <div class="topbar" id="topbar"><header>
     <div class="hleft"><h1>Loveline</h1><button class="me glass" id="buzzBtn" aria-label="Send Thinking of you" hidden>💗</button></div>
-    <button type="button" class="ringBar" id="ringBar" hidden><span class="rbRings" id="rbRings"></span><span class="rbClock" id="rbClock" aria-hidden="true"></span></button>
+    <button type="button" class="ringBar" id="ringBar" hidden><span class="rbRings" id="rbRings"></span><span class="rbClock" id="rbClock" aria-hidden="true"></span><span class="rbFact" id="rbFact" aria-live="polite"></span></button>
     <div class="hdr">
       <button type="button" class="me glass hideBtn" id="hideBtn" aria-label="Hide the chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.9 4.6A9.7 9.7 0 0 1 12 4.4c5 0 8.6 4 9.6 7.6a11.7 11.7 0 0 1-2.5 4.1M6.1 6.2C4.2 7.6 2.9 9.8 2.4 12c1 3.6 4.6 7.6 9.6 7.6 1.7 0 3.2-.4 4.6-1.2M9.6 9.6a3.4 3.4 0 0 0 4.8 4.8M3.5 3.5l17 17"/></svg></button>
       <button class="stop" id="stop" aria-label="Stop everything">Stop</button>
@@ -2091,7 +2113,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const tap = () => { try { navigator.vibrate && navigator.vibrate(8); } catch {} };
 const store = {
   get(k, d) { try { const v = localStorage.getItem('closer:' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
-  set(k, v) { try { v == null ? localStorage.removeItem('closer:' + k) : localStorage.setItem('closer:' + k, JSON.stringify(v)); } catch {} },
+  set(k, v) { try { v == null ? localStorage.removeItem('closer:' + k) : localStorage.setItem('closer:' + k, JSON.stringify(v)); return true; } catch { if (!store.warned) { store.warned = 1; setTimeout(() => { try { notify('This phone’s storage for the app is full, so new things may not be saved. Clear some old chat photos.', 9000); } catch {} }, 0); } return false; } },
 };
 
 // A hidden page's own timers slow to once a minute. A helper thread's do not, so whatever must keep going runs on one.
@@ -2365,7 +2387,7 @@ const tzThere = () => {   // Xed 29 Nov: her clock time when her phone is set to
 function renderSeen() {   // the chat header: her name, and online or when she was last here
   $('chatName').textContent = who(); if ($('chatDp') && !partnerDp) $('chatDp').textContent = who().trim().charAt(0).toUpperCase();
   const base = (partnerShown() ? 'online' : seenText(seenShown()) || (isRemote ? 'waiting' : 'not here yet')) + tzThere(), cs = $('chatSeen');
-  const f = partnerShown() && !hiding ? seenFact() : null, k = f ? 'f' + f.key + '|' + f.txt + '|' + (f.bar || '') : 't' + base;   // Xed 29 Nov: online = a real fact about you two, a new one every few seconds
+  const f = null, k = f ? 'f' + f.key + '|' + f.txt + '|' + (f.bar || '') : 't' + base;   // Xed 29 Nov: online = a real fact about you two, a new one every few seconds
   if (cs.dataset.k !== k) {
     cs.dataset.k = k;
     if (f) { cs.innerHTML = `<span class="sfx sfIn"><span class="sfm"><span class="sfOn">online</span> · ${f.bar != null ? `<i class="sfBar"><i style="width:${Math.round(f.bar * 100)}%"></i></i>` : ''}${esc(f.txt)}</span></span>`; if (f.tile) cs.dataset.tile = f.tile; else delete cs.dataset.tile; sfFit(); }
@@ -3254,7 +3276,7 @@ function sendEdit(text) {
 }
 function gotEdit(m) {
   if (typeof m.id !== 'string' || !/^[\w-]{1,24}$/.test(m.id) || typeof m.text !== 'string' || !m.text.trim() || !(m.ed > 0)) return;
-  const text = m.text.trim().slice(0, 500), ed = +m.ed, okNow = () => send({ t: 'editok', id: m.id, ed }), fits = o => o.who === 'them' && !o.vn && !o.im && !o.gif && ed > (o.ed || 0) && ed - o.at < EDIT_MS + 60000;   // this phone also holds to the 15 minutes, by the sender's own two times, so a late delivery still counts
+  const text = m.text.trim().slice(0, 500), ed = +m.ed, okNow = () => send({ t: 'editok', id: m.id, ed }), fits = o => o.who === 'them' && !o.vn && !o.im && !o.gif && !shopLine(String(o.text || '')) && !shopLine(text) && ed > (o.ed || 0) && ed - o.at < EDIT_MS + 60000;   // this phone also holds to the 15 minutes, by the sender's own two times, so a late delivery still counts
   const c = [...chat, ...older].find(x => x.id === m.id && x.who === 'them');
   if (c) { if (fits(c)) applyEdit(c, text, ed); okNow(); return; }
   if (cleared.has(m.id)) { okNow(); return; }
@@ -3279,8 +3301,9 @@ function cleanRe(r) {
   if (!r || typeof r.id !== 'string' || r.id.length > 24 || typeof r.x !== 'string' || !['me', 'them'].includes(r.w)) return null;
   return { id: r.id, x: r.x.slice(0, 100), w: r.w === 'me' ? 'them' : 'me' };
 }
+const okAt = t => { t = +t; return Number.isFinite(t) && t > Date.UTC(2020, 0, 1) && t < Date.now() + 864e5 ? t : Date.now(); };   // review 29 Nov: a time far away would break the chat
 function gotChat(m) {
-  if (typeof m.text !== 'string' || typeof m.id !== 'string') return;
+  if (typeof m.text !== 'string' || typeof m.id !== 'string' || !/^[\w-]{1,24}$/.test(m.id)) return;
   if (cleared.has(m.id)) { send({ t: 'ack', id: m.id }); return; }   // cleared: just stop the resending
   typingUntil = 0; if (+m.at > typingEndTs) typingEndTs = +m.at;   // review 28 Nov: a slower relay's typing copy sent before this message does not bring "typing…" back
   logEv('msg_in', { id: m.id, lagMs: Number.isFinite(m.at) ? Date.now() - m.at : null, dup: chat.some(c => c.id === m.id) || cleared.has(m.id) });
@@ -3291,7 +3314,7 @@ function gotChat(m) {
   if (!chat.some(c => c.id === m.id && c.who === 'them')) {
     const re = cleanRe(m.re);
     const vn = cleanVn(m.vn), im = !vn && cleanIm(m.im), gif = !vn && !im && cleanGif(m.gif);
-    const nc = { id: m.id, who: 'them', text: vn ? vnText(vn.d) : im ? imText(im.vo) : gif ? gifText(gif.x) : m.text.slice(0, 500), at: +m.at || Date.now(), st: 2, ...(re ? { re } : {}), ...(!vn && !im && !gif && lpFor(m.text, m.lp) ? { lp: lpFor(m.text, m.lp) } : {}), ...(vn ? { vn } : {}), ...(im ? { im } : {}), ...(gif ? { gif } : {}) }, last = chat[chat.length - 1], late = last && last.at - nc.at > 120000 ? chat.findIndex(o => o.at > nc.at) : -1;
+    const nc = { id: m.id, who: 'them', text: vn ? vnText(vn.d) : im ? imText(im.vo) : gif ? gifText(gif.x) : m.text.slice(0, 500), at: okAt(m.at), st: 2, ...(re ? { re } : {}), ...(!vn && !im && !gif && lpFor(m.text, m.lp) ? { lp: lpFor(m.text, m.lp) } : {}), ...(vn ? { vn } : {}), ...(im ? { im } : {}), ...(gif ? { gif } : {}) }, last = chat[chat.length - 1], late = last && last.at - nc.at > 120000 ? chat.findIndex(o => o.at > nc.at) : -1;
     late < 0 ? chat.push(nc) : chat.splice(late, 0, nc);   // written long before it arrived (the phone was offline): in its place in time, so scrolling back never skips messages
     saveChat(); renderChat(); tap(); if (window.lockPoke) lockPoke();   // a new message to read: the 30 s start again
     if ($('toEnd').classList.contains('on')) { newBelow++; toEndState(); }   // reading older messages: count the new ones on the arrow
@@ -3322,8 +3345,9 @@ function gotChatHist(m) {
   let n = 0;
   for (const it of m.items.slice(0, 200)) {
     if (!it || typeof it.id !== 'string' || it.id.length > 24 || typeof it.x !== 'string' || !['me', 'them'].includes(it.w)) continue;
+    if (it.w === 'them' && shopLine(it.x)) continue;   // review 29 Nov: a restored line "from me" is never a purchase, sale or cash-out
     if (cleared.has(it.id) || delAll.has(it.id) || archIds.has(it.id) || chat.some(c => c.id === it.id)) continue;   // review 28 Nov: already kept among the older ones: not "brought back" again every 15 s
-    const re = cleanRe(it.re), vn = cleanVn(it.vn), im = !vn && cleanIm(it.im), gif = !vn && !im && cleanGif(it.gif), c = { id: it.id, who: it.w === 'me' ? 'them' : 'me', text: vn ? vnText(vn.d) : im ? imText(im.vo) : gif ? gifText(gif.x) : it.x.slice(0, 500), at: +it.at || Date.now(), st: 3, ...(it.ed > 0 && !vn && !im && !gif ? { ed: +it.ed } : {}), ...(!vn && !im && !gif && lpFor(it.x, it.lp) ? { lp: lpFor(it.x, it.lp) } : {}), ...(re ? { re } : {}), ...(vn ? { vn } : {}), ...(im ? { im, ...(im.vo ? { pl: true } : {}) } : {}), ...(gif ? { gif } : {}) };
+    const re = cleanRe(it.re), vn = cleanVn(it.vn), im = !vn && cleanIm(it.im), gif = !vn && !im && cleanGif(it.gif), c = { id: it.id, who: it.w === 'me' ? 'them' : 'me', text: vn ? vnText(vn.d) : im ? imText(im.vo) : gif ? gifText(gif.x) : it.x.slice(0, 500), at: okAt(it.at), st: 3, ...(it.ed > 0 && !vn && !im && !gif ? { ed: +it.ed } : {}), ...(!vn && !im && !gif && lpFor(it.x, it.lp) ? { lp: lpFor(it.x, it.lp) } : {}), ...(re ? { re } : {}), ...(vn ? { vn } : {}), ...(im ? { im, ...(im.vo ? { pl: true } : {}) } : {}), ...(gif ? { gif } : {}) };
     const at = chat.findIndex(o => o.at > c.at); at < 0 ? chat.push(c) : chat.splice(at, 0, c); n++;
   }
   if (n) { saveChat(); renderChat(); notify(`${n} message${n > 1 ? 's' : ''} brought back from ${who()}'s phone.`); }
@@ -4243,15 +4267,16 @@ const CL = [[0, 'New crush', '🌱'], [130, 'Sweethearts', '💕'], [350, 'Loveb
 const SHOP_BASE = [   // Xed 29 Nov: only things worth earning, none that repeat: one meet-up holds all the little dates; romantic, gifts, kinky (1 💗 = Rs 5)
   { id: 'love', ic: '💞', name: 'Romantic', items: [['🎤', 'A love song in your voice', 60], ['📞', 'A whole night on call', 80], ['🤝', 'A meet-up day, all yours', 1200], ['🕯️', 'Candle-light dinner', 2000],
     ['📸', 'Couple photo shoot', 3000], ['🏨', 'A night together in a hotel', 4000], ['🏔️', 'A weekend away, just us', 10000], ['💑', 'Honeymoon trip', 120000]] },
-  { id: 'gift', ic: '🎁', name: 'Gifts', items: [['💌', 'Handwritten love letter', 60], ['🌹', 'Roses', 400], ['🍫', 'Chocolates', 400], ['🧸', 'Teddy', 600], ['❓', 'Mystery gift', 500, ['a surprise letter 💌', 'a bunch of flowers 💐', 'a box of chocolates 🍫', 'a little piece of jewellery ✨', 'something handmade 🎨', 'a cute plushie 🧸']], ['📸', 'Polaroid album of us', 800],
-    ['🧴', 'Perfume', 1600], ['📿', 'Bracelet', 1200], ['🔤', 'Name necklace', 2400], ['✨', 'Earrings', 3000], ['👗', 'A dress, your pick', 3000], ['💍', 'Ring', 12000]] },
+  { id: 'gift', ic: '🎁', name: 'Gifts', items: [['💌', 'Handwritten love letter', 60], ['🌹', 'Roses', 400], ['🍫', 'Chocolates', 400], ['❓', 'Mystery gift', 500, ['a scented candle 🕯️', 'a keychain with our initials 🔑', 'a handmade card 🎨', 'a mug with our photo ☕', 'a phone cover with our photo 📱', 'pretty hair clips 🎀']],   // Xed 29 Nov: surprises that are not already in the list
+    ['🧸', 'Teddy', 600], ['📸', 'Polaroid album of us', 800], ['📿', 'Bracelet', 1200], ['🧴', 'Perfume', 1600], ['🔤', 'Name necklace', 2400], ['✨', 'Earrings', 3000], ['👗', 'A dress, your pick', 3000], ['💍', 'Ring', 12000]] },
   { id: 'fantasy', ic: '😈', name: 'Spicy', items: [   // Xed 29 Nov: exactly his list, his words
     ['🦋', 'A photo of your belly', 150], ['🍒', 'A close photo of your nipple', 250], ['🍑', 'A photo of your sweet chest', 300], ['💧', 'A photo of your feelings, wet on your underwear or trousers', 350],
     ['✍️', 'My name written on your chest, with a photo', 450], ['🖊️', 'Her name written on his part, with a photo', 450], ['🌸', 'Suraki ki photo', 500]] },
 ];
 // Xed 29 Nov: badges are day to day: each goal level you two reach today is a badge (Sweet, Warm, Hot, On fire, Legend)
 const dayBadges = day => { const out = []; for (const g of goalState(dayCounts(day), day)) for (let l = 1; l <= g.lv; l++) out.push({ ic: g.ic, name: LV_NAME[l - 1], col: g.col, what: g.many }); return out; };
-function stBadgesHtml() { const b = dayBadges(); return `<div class="stGoals stBadges" data-t="Badges"><h3>Today’s badges 🏅</h3>${b.length ? `<div class="bdDay">${b.map(x => `<span style="--bc:${x.col}">${x.ic} ${esc(x.name)}</span>`).join('')}</div>` : '<p class="gfNone">Reach a goal level today and its badge shows here. New day, new badges.</p>'}</div>`; }
+function stBadgesHtml() { const b = dayBadges(); if (!b.length) return '<p class="stBadges bdNone" data-t="Badges">🏅 <b>Today’s badges</b> · reach a goal level to earn the first one</p>';   // review 29 Nov: empty, it is one quiet line, not a big card
+  return `<div class="stGoals stBadges" data-t="Badges"><h3>Today’s badges 🏅</h3>${b.length ? `<div class="bdDay">${b.map(x => `<span style="--bc:${x.col}">${x.ic} ${esc(x.name)}</span>`).join('')}</div>` : ''}</div>`; }
 // Xed 29 Nov: a bought thing waits until both say it's done; before that it can be sold back for its full price; hearts can be cashed out (1 💗 = Rs HEART_RS)
 const DONE_RE = /^✅ Done: ([^\s<>&"']+) (.+)$/u, SOLD_RE = /^↩️ Sold back: ([^\s<>&"']+) (.+) \(\+(\d+) 💗\)$/u, CASH_RE = /^💵 Cash-out: ([\d,]+) 💗 = Rs ([\d,.]+)$/u, PAID_RE = /^✅ Paid: Rs ([\d,.]+)$/u, UNCASH_RE = /^↩️ Cash-out cancelled: ([\d,]+) 💗$/u, HEART_RS = 5;
 const DSALE_RE = /^🎨 Drawing for sale: ([\w-]{4,24}) \((\d+) 💗\)$/u, DOFFER_RE = /^🤝 Offer for drawing ([\w-]{4,24}): (\d+) 💗$/u, DSOLD_RE = /^🖼️ Drawing sold: ([\w-]{4,24}) \((\d+) 💗\)$/u, DBUY_RE = /^🖼️ Drawing bought: ([\w-]{4,24}) \((\d+) 💗\)$/u;
@@ -4266,6 +4291,24 @@ const dwShow = t => { let x; t = String(t || '');   // the drawing lines carry t
   if ((x = DSALE_RE.exec(t))) return `🎨 My drawing is for sale · ${x[2]} 💗`; if ((x = DOFFER_RE.exec(t))) return `🤝 I offer ${x[2]} 💗 for your drawing`;
   if ((x = DSOLD_RE.exec(t))) return `🖼️ Deal! The drawing is yours for ${x[2]} 💗`; if ((x = DBUY_RE.exec(t))) return `🖼️ I bought your drawing for ${x[2]} 💗`; return t; };
 const shopLine = x => DSALE_RE.test(x) || DOFFER_RE.test(x) || DSOLD_RE.test(x) || DBUY_RE.test(x) || GIFT_RE.test(x) || DONE_RE.test(x) || SOLD_RE.test(x) || CASH_RE.test(x) || PAID_RE.test(x) || UNCASH_RE.test(x), isRefund = k => k.startsWith('rg:') || k.startsWith('rc:') || k.startsWith('dw:');   // a drawing sale only moves hearts between you: not earning   // money back is not earning
+function shopCard(c) {   // Xed 29 Nov: shop, drawing and cash-out messages are cards, not plain text (like Apple Cash in Messages)
+  if (hiding || c.vn || c.im || c.gif || typeof c.text !== 'string') return null;
+  const t = c.text, me = c.who === 'me', h = n => `${(+String(n).replace(/,/g, '')).toLocaleString('en-US')} <i>💗</i>`, rs = n => `Rs ${esc(n)}`, tabOf = name => { const k = shopCats().find(g => g.items.some(i => i.name === name)); return k ? k.id : 'gift'; };
+  let x, o = null;
+  if ((x = GIFT_RE.exec(t))) o = { cl: 'gift', kind: 'Gift', ic: x[1], name: x[2], amt: h(x[3]), sub: me ? 'You sent this gift' : 'For you · tap to see it', tab: tabOf(x[2]) };
+  else if ((x = DONE_RE.exec(t))) o = { cl: 'ok', kind: 'Done', ic: x[1], name: x[2], amt: '✓', sub: me ? 'You marked it done' : 'Marked done' };
+  else if ((x = SOLD_RE.exec(t))) o = { cl: 'back', kind: 'Sold back', ic: x[1], name: x[2], amt: '+' + h(x[3]), sub: me ? 'Hearts back to you' : 'Hearts went back' };
+  else if ((x = CASH_RE.exec(t))) o = { cl: 'cash', kind: 'Cash-out', ic: '💵', name: rs(x[2]), big: 1, raw: 1, amt: h(x[1]), sub: me ? 'Asked for · waiting' : 'To pay · tap Paid in the shop' };
+  else if ((x = PAID_RE.exec(t))) o = { cl: 'ok', kind: 'Paid', ic: '✅', name: rs(x[1]), big: 1, raw: 1, amt: '✓', sub: me ? 'You paid it' : 'Paid to you' };
+  else if ((x = UNCASH_RE.exec(t))) o = { cl: 'off', kind: 'Cash-out cancelled', ic: '↩️', name: h(x[1]), big: 1, raw: 1, amt: '', sub: 'Hearts back' };
+  else if ((x = DSALE_RE.exec(t))) o = { cl: 'draw', kind: 'Drawing for sale', ic: '🎨', name: me ? 'My drawing' : 'A drawing for you', amt: h(x[2]), sub: me ? 'Waiting for a buyer' : 'Tap to see and buy it', tab: 'draw' };
+  else if ((x = DOFFER_RE.exec(t))) o = { cl: 'offer', kind: 'Offer', ic: '🤝', name: me ? 'For your drawing' : 'For my drawing', amt: h(x[2]), sub: me ? 'Waiting for an answer' : 'Tap to accept or wait', tab: 'draw' };
+  else if ((x = DSOLD_RE.exec(t))) o = { cl: 'ok', kind: 'Drawing sold', ic: '🖼️', name: me ? 'Deal! It’s yours' : 'Deal! It’s mine', amt: h(x[2]), sub: 'In the collection', tab: 'draw' };
+  else if ((x = DBUY_RE.exec(t))) o = { cl: 'ok', kind: 'Drawing bought', ic: '🖼️', name: me ? 'I bought your drawing' : 'Your drawing was bought', amt: h(x[2]), sub: 'In the collection', tab: 'draw' };
+  if (!o) return null;
+  const nm = o.raw ? o.name : esc(o.name);   // only our own number markup goes in as it is; every name from a message is escaped
+  return `<div class="sc ${o.cl}"${o.tab ? ` data-tab="${o.tab}"` : ''}><div class="scTop"><span class="scIc">${esc(o.ic)}</span><span class="scKind">${o.kind}</span></div><div class="scRow"><b class="${o.big ? 'scBig' : ''}">${nm}</b>${o.amt ? `<span class="scAmt">${o.amt}</span>` : ''}</div><div class="scSub">${o.sub}</div></div>`;
+}
 const GIFT_RE = /^🎁 A gift for you: ([^\s<>&"']+) (.+) \((\d+) 💗\)$/u, LAUGH_RE = /\b(?:(?:ha){2,}h?|(?:he){2,}|lo+l+|lmao+|rofl)\b|😂|🤣/i;
 function seedOf(str) { let h = 2166136261; for (const c of String(room) + str) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; }
 function rng(str) { let h = seedOf(str); return () => (h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0) / 4294967296; }   // the same "random" numbers on both phones
@@ -4328,7 +4371,7 @@ const leftTxt = ms => { const m = Math.max(1, Math.ceil(ms / 60000)); return m <
 const hourTxt = h => stHourName(h);
 function loveLed() { const L = store.get('love:' + room, null); return L && L.ev ? { seen: {}, ...L } : { ev: {}, gifts: [], seen: {} }; }   // coins, gifts and what was announced, kept on each phone; both phones see the same messages, so both agree
 function coins(L) { let me = 0, them = 0; for (const a of Object.values((L || loveLed()).ev)) { me += a[0]; them += a[1]; } return { me: Math.max(0, me), them: Math.max(0, them) }; }
-function earnedMonth(L, day) { const mo = day.slice(0, 7); let me = 0, them = 0; for (const [k, a] of Object.entries(L.ev)) if (!isRefund(k) && stDay(a[2]).slice(0, 7) === mo) { me += Math.max(0, a[0]); them += Math.max(0, a[1]); } return { me, them }; }
+function earnedMonth(L, day) { const y = +day.slice(0, 4), m = +day.slice(5, 7), s = dayStart(day.slice(0, 7) + '-01'), e = dayStart(m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, '0')}-01`); let me = 0, them = 0; for (const [k, a] of Object.entries(L.ev)) if (!isRefund(k) && a[2] >= s && a[2] < e) { me += Math.max(0, a[0]); them += Math.max(0, a[1]); } return { me, them }; }
 const fmtH = n => n >= 10000 ? new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(n) : n.toLocaleString('en-US');   // 300,000 → 300K on the small tiles
 function earnedOn(L, day) { const s = dayStart(day), e = s + 864e5; let me = 0, them = 0; for (const [k, a] of Object.entries(L.ev)) if (!isRefund(k) && a[2] >= s && a[2] < e) { me += Math.max(0, a[0]); them += Math.max(0, a[1]); } return { me, them }; }
 function coupleLv(L) { let xp = 0; for (const [k, a] of Object.entries((L || loveLed()).ev)) if (!isRefund(k)) xp += Math.max(0, a[0]) + Math.max(0, a[1]); let i = 0; while (i + 1 < CL.length && xp >= CL[i + 1][0]) i++;
@@ -4391,7 +4434,7 @@ function stShopHtml() {
   const b = coins(), cats = shopCats().concat([{ id: 'draw', ic: '🎨', name: 'Drawings', items: [] }]), cur = cats.find(c => c.id === shopTab) || cats[0];
   return `<div class="stShop" data-t="Shop"><div class="stShopTop"><h3>🛍️ Love shop</h3><span class="stWallet">You have <b>${b.me.toLocaleString('en-US')}</b> 💗</span></div>
     <p class="stShopSub">Real prices · 1 💗 = Rs ${HEART_RS} · you have Rs ${(b.me * HEART_RS).toLocaleString('en-US')}</p>
-    ${shopNextHtml(b.me)}<div class="shopTabs">${cats.map(c => `<button type="button" class="shopTab${c.id === cur.id ? ' on' : ''}" data-tab="${c.id}">${c.ic} ${esc(c.name)}</button>`).join('')}</div>
+    ${shopNextHtml(b.me)}<div class="shopTabs">${cats.map(c => `<button type="button" class="shopTab${c.id === cur.id ? ' on' : ''}" data-tab="${c.id}"><i class="tbIc">${c.ic} </i>${esc(c.name)}</button>`).join('')}</div>
     ${cur.id === 'draw' ? drawsHtml() : ''}<div class="shopGrid">${cur.items.map((x, i) => `<button type="button" class="shopItem${b.me < x.p ? ' poor' : ''}${x.was ? ' deal' : ''}${x.mys ? ' mys' : ''}" data-c="${cur.id}" data-i="${i}" data-n="${esc(x.name)}"><span>${x.ic}</span><b>${esc(x.name)}</b><small>${x.was ? `<s>${fmtH(x.was)}</s> ` : ''}${fmtH(x.p)} 💗</small><i class="shopSave"${b.me < x.p ? '' : ' hidden'}><i style="width:${b.me < x.p ? Math.round(b.me / x.p * 100) : 100}%"></i></i></button>`).join('')}</div>
     ${giftsHtml()}</div>`;
 }
@@ -4527,7 +4570,6 @@ function seenFacts() {   // Xed 29 Nov: only romantic, useful, good-to-know fact
   stSync();
   const me = stats.p.me, th = stats.p.them, U = who(), s = stStreaks(), d = dayCounts(), out = [], near = [], add = (key, tile, txt) => out.push({ key, tile, txt }), now = Date.now(), L = loveLed(), fmt = n => n.toLocaleString('en-US');
   const g = goalState(d).filter(g => !g.done && g.frac >= .5).sort((a, b) => b.frac - a.frac)[0];
-  if (g) near.push({ key: 'g' + g.k, tile: 'goal:' + g.k, txt: `${g.left} ${g.left === 1 ? g.one : g.many} to go ${g.ic}`, bar: g.frac });
   for (const x of upcoming()) { if (!x.days) near.unshift({ key: 'ev' + x.e.id, tile: 'Events', txt: `${x.e.ic} ${evHi(x.e, now)}` }); else if (x.days <= 30) add('ev' + x.e.id, 'Events', `${x.e.ic} ${x.days === 1 ? 'tomorrow' : x.days + ' days to'} ${evName(x.e, x.t).replace(/^Your/, 'your')}${x.days === 1 ? '!' : ''}`); }
   const lastGift = L.gifts.filter(x => x.from === 'them').pop(); if (lastGift) add('lg', 'Shop', `🎁 ${U} gave you ${lastGift.ic} ${lastGift.name}`);
   if (d.kiss) add('dk', 'Kisses sent', `💋 ${d.kiss} kiss${d.kiss === 1 ? '' : 'es'} today`);
@@ -4546,72 +4588,131 @@ function seenFacts() {   // Xed 29 Nov: only romantic, useful, good-to-know fact
   if (me.gn + th.gn > 1) add('gn', 'Good nights', `🌃 ${fmt(me.gn + th.gn)} good nights so far`);
   for (const m of moments()) (m.pr <= 2 ? near : out).push({ key: 'mo' + m.k, tile: 'Moments', txt: `${m.ic} ${m.t.charAt(0).toLowerCase() + m.t.slice(1)}` });
   const tz = tzThere(); if (tz) add('tz', 'Together', `🕰️ it is ${tz.replace(/^ · /, '').replace(/ there$/, '')} there`);
-  for (const x of funToday().sort(() => Math.random() - .5).slice(0, 3)) out.push({ key: 'ff' + x.k, ff: x.k, txt: x.txt });   // a few fun facts, never a number from Us, in numbers
+  for (const x of funToday().sort(() => Math.random() - .5).slice(0, 4)) out.push({ key: 'ff' + x.k, ff: x.k, txt: x.txt });   // a few fun facts, never a number from Us, in numbers
   for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
   return [...near, ...out];
 }
-// Xed 29 Nov: fun facts in the line under her name, only when you are both here: real-world facts, many worked out from your own numbers.
-// A fresh set each day, ranked by what you two did (kisses, hugs, the time of night); each one shows at most 2 times a day; never in Us, in numbers.
-// Facts come from known studies and figures (sources in the comments), so nothing made up is shown.
-function funFacts() {
-  const me = stats.p.me, th = stats.p.them, D = togetherSince(Date.now()).days + 1, K = me.kiss + th.kiss, H = me.hug + th.hug, I = me.ily + th.ily, V = me.vnS + th.vnS, d = dayCounts();
-  const f = n => Math.round(n).toLocaleString('en-US'), big = n => n >= 1e9 ? (n / 1e9).toFixed(1) + ' billion' : n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + ' million' : f(n), out = [], add = (k, tag, txt) => txt && out.push({ k, tag, txt });
-  // ---- yours, worked out from your numbers
-  if (D > 1) {
-    add('u1', 'us', `🌗 ${f(D)} days and ${f(D)} nights of us: ${f(D * 24)} hours, ${big(D * 1440)} minutes`);
-    add('u2', 'us', `⏱️ ${big(D * 86400)} seconds of us, and counting`);
-    if (D >= 30) add('u3', 'us', `🌕 ${f(D)} days of us = ${f(D / 29.53)} full moons over you both`);   // a lunar month is 29.53 days
-    add('u4', 'us', `🌍 Since day one, Earth has carried you ${big(D * 2.573e6)} km around the Sun`);   // Earth's orbit: about 29.8 km a second
-    add('u5', 'us', `💓 In ${f(D)} days, each of your hearts beat about ${big(D * 100800)} times`);   // about 70 beats a minute
-    if (D >= 14) add('u6', 'us', `📆 ${f(D / 7)} weeks of us · ${(D / 365.25).toFixed(1)} years`);
-  }
-  if (K >= 20) add('k1', 'kiss', `💋 Your ${f(K)} kisses, 10 seconds each, burned about ${f(K * 10 / 60 * 2.5)} calories`);   // a passionate kiss: about 2 to 3 calories a minute
-  if (K >= 5) add('k2', 'kiss', `🏆 The longest kiss ever lasted 58 h 35 min (Thailand, 2013). Your ${f(K)} kisses at 2 s each: ${stDur(K * 2000)}`);   // Guinness World Records
-  if (K >= 10) add('k3', 'kiss', `🦠 A 10-second kiss shares about 80 million tiny bacteria. Your ${f(K)} kisses: ${big(K * 8e7)}`);   // Kort et al., Microbiome, 2014
-  if (H >= 5) add('h1', 'love', `🤗 ${f(H)} hugs × 20 seconds = ${stDur(H * 20000)} of hugging. A 20-second hug can lower blood pressure`);   // Grewen et al., 2005
-  if (I >= 5) add('i1', 'love', `❤️ ${f(I)} “I love you”s. As steps toward each other, that’s ${(I * .75 / 1000).toFixed(I * .75 >= 1000 ? 1 : 2)} km`);   // a step is about 75 cm
-  if (V >= 210) add('v1', 'love', `🎵 ${stDur(V * 1000)} of your voices = about ${f(V / 210)} love songs`);   // a song is about 3.5 minutes
-  // ---- kissing
-  add('kf1', 'kiss', '💋 A kiss can use up to 34 face muscles');
-  add('kf2', 'kiss', '💋 About two in three people tilt their head to the right to kiss');   // Güntürkün, Nature, 2003
-  add('kf3', 'kiss', '💋 The science of kissing has a name: philematology');
-  add('kf4', 'kiss', '💋 Kissing releases oxytocin, the hormone that makes you feel close');
-  add('kf5', 'kiss', '💋 People spend about two weeks of their lives kissing');
-  add('kf6', 'kiss', '💋 Lips have more nerve endings than almost anywhere else on the body');
-  // ---- love
-  add('lf1', 'love', '🤝 Holding your partner’s hand can calm the brain’s response to stress');   // Coan et al., 2006
-  add('lf2', 'love', '💞 Couples sitting together can fall into the same heartbeat rhythm');   // Helm et al., 2012
-  add('lf3', 'love', '👀 Looking into each other’s eyes for 4 minutes can make two people feel closer');   // Aron et al., 1997
-  add('lf4', 'love', '🦋 Butterflies in your tummy are adrenaline: your body is excited to see them');
-  add('lf5', 'love', '📞 Hearing a loved one’s voice can lower stress hormones, a bit like a hug');   // Seltzer et al., 2010
-  add('lf6', 'love', '🧠 Falling in love lights up the brain’s reward centre with dopamine');   // Fisher et al., 2005
-  add('lf7', 'love', '💬 Men often say “I love you” first, studies found');   // Ackerman et al., 2011
-  add('lf8', 'love', '😴 Partners who sleep close fall into deeper sleep together');
-  // ---- spicy, in soft words
-  add('sf1', 'spicy', '🔥 Making love burns about 3 calories a minute');   // Frappier et al., 2013
-  add('sf2', 'spicy', '😴 Feeling sleepy after loving is real: oxytocin and prolactin calm the body');
-  add('sf3', 'spicy', '🌸 Her most sensitive spot has about 8,000 nerve endings');
-  add('sf4', 'spicy', '🌅 His desire is highest in the morning, when testosterone peaks');
-  add('sf5', 'spicy', '💋 For many women, a good kiss decides whether there will be more');   // Wlodarski & Dunbar, 2013
-  add('sf6', 'spicy', '🍒 A gentle touch on the chest lights up the same part of her brain as touching below');   // Komisaruk et al., 2011
-  add('sf7', 'spicy', '⏳ The average love-making lasts about 5 and a half minutes');   // Waldinger et al., 2005
-  if (d.kiss) out.forEach(x => { if (x.tag === 'kiss') x.r = 2; });
+// Xed 29 Nov: facts by the title, only when you are both here. A library of real facts (sources noted), plus ones worked out from your own numbers.
+// One rotation goes through every fact, 8 new ones a day, the same on both phones; nothing repeats until all are seen, then a new order starts. Each shows at most 2 times a day.
+const FUN_LIB = [
+  ['k1', 'kiss', '💋 A kiss uses up to 34 face muscles'],
+  ['k2', 'kiss', '💋 Most people tilt right to kiss'],
+  ['k3', 'kiss', '💋 Kiss science: philematology'],
+  ['k4', 'kiss', '💋 Kisses make the love hormone'],
+  ['k5', 'kiss', '💋 We kiss for about 2 weeks in a lifetime'],
+  ['k6', 'kiss', '💋 Lips are full of nerve endings'],
+  ['k7', 'kiss', '🦠 A kiss shares 80 million germs'],
+  ['k8', 'kiss', '🏆 Longest kiss ever: 58 hours'],
+  ['k9', 'kiss', '🔥 Deep kissing burns calories'],
+  ['k10', 'kiss', '👀 Most people close their eyes to kiss'],
+  ['k11', 'kiss', '🎬 First film kiss: 18 seconds, 1896'],
+  ['k12', 'kiss', '📅 Kissing Day is 6 July'],
+  ['k13', 'kiss', '💓 A kiss speeds up your heart'],
+  ['k14', 'kiss', '🧪 Kissing lowers stress hormones'],
+  ['l1', 'love', '🤝 Holding hands calms stress'],
+  ['l2', 'love', '💞 Close couples’ hearts can beat in sync'],
+  ['l3', 'love', '👀 4 minutes of eye contact = closer'],
+  ['l4', 'love', '🦋 Butterflies? That’s adrenaline'],
+  ['l5', 'love', '📞 Their voice calms like a hug'],
+  ['l6', 'love', '🧠 Love floods the brain with dopamine'],
+  ['l7', 'love', '💬 Men often say “I love you” first'],
+  ['l8', 'love', '🖼️ A photo of your love can ease pain'],
+  ['l9', 'love', '🤗 A long hug lowers blood pressure'],
+  ['l10', 'love', '😂 Couples who laugh last longer'],
+  ['l11', 'love', '✍️ Loving words are good for your heart'],
+  ['l12', 'love', '🌍 Distance makes talks deeper'],
+  ['l13', 'love', '🌍 Distance can’t shrink real love'],
+  ['l14', 'love', '🙏 Saying thank you makes love stronger'],
+  ['l15', 'love', '😊 Smiles are catching'],
+  ['l16', 'love', '💍 Ring finger: the “vein of love”'],
+  ['l17', 'love', '🕌 The Taj Mahal took 22 years, for love'],
+  ['l18', 'love', '❤️ Jaan means life'],
+  ['l19', 'love', '🧠 Love quiets worry in the brain'],
+  ['l20', 'love', '🌙 A good night text helps you sleep'],
+  ['l21', 'love', '💗 Time flies when you’re together'],
+  ['l22', 'love', '🎵 Sing together, feel closer'],
+  ['l23', 'love', '🫶 Small kindness beats big gifts'],
+  ['l24', 'love', '🔁 Little attentions keep love happy'],
+  ['l25', 'love', '🧲 Try new things, keep the spark'],
+  ['l26', 'love', '💤 A hug before bed helps you sleep'],
+  ['a1', 'love', '🦦 Otters hold hands while asleep'],
+  ['a2', 'love', '🐧 Penguins gift pebbles for love'],
+  ['a3', 'love', '🐴 Seahorse couples dance at dawn'],
+  ['a4', 'love', '🐺 Wolves often love one for life'],
+  ['a5', 'love', '🦢 Swans stay together for years'],
+  ['a6', 'love', '🐦 Lovebirds stay close to their partner'],
+  ['a7', 'love', '🐭 Prairie voles love one partner for life'],
+  ['a8', 'love', '🐒 Gibbon couples sing duets'],
+  ['w1', 'world', '☀️ Sunlight takes 8 minutes to reach you'],
+  ['w2', 'world', '🌙 The Moon drifts 3.8 cm a year'],
+  ['w3', 'world', '💓 Your heart beats 100,000 times a day'],
+  ['w4', 'world', '👁️ You blink about 15 times a minute'],
+  ['w5', 'world', '🪐 A day on Venus is longer than its year'],
+  ['w6', 'world', '🐦 A hummingbird heart: 1,000 a min'],
+  ['w7', 'world', '🌍 Earth carries you 2.6 million km a day'],
+  ['w8', 'world', '👶 4 babies are born every second'],
+  ['w9', 'world', '⚡ Lightning strikes 44 times a second'],
+  ['w10', 'world', '🧬 You are made of 37 trillion cells'],
+  ['w11', 'world', '🍯 Honey never goes bad'],
+  ['w12', 'world', '🐙 An octopus has three hearts'],
+  ['w13', 'world', '🌠 Some starlight is ancient'],
+  ['w14', 'world', '🌕 You both see the same Moon face'],
+  ['w15', 'world', '🌅 The sun is rising somewhere now'],
+  ['w16', 'world', '🫁 You breathe 20,000 times a day'],
+  ['w17', 'world', '🧠 Your brain uses 20% of your energy'],
+  ['w18', 'world', '🌊 Most oxygen comes from the ocean'],
+  ['w19', 'world', '🦋 Monarch butterflies fly 4,000 km'],
+  ['w20', 'world', '❄️ No two snowflakes are alike'],
+  ['w21', 'world', '🌳 Trees share food through their roots'],
+  ['w22', 'world', '👂 Your voice sounds deeper to others'],
+  ['w23', 'world', '👃 Smell is tied most to memory'],
+  ['w24', 'world', '😴 We dream about every 90 minutes'],
+  ['s1', 'spicy', '🔥 Making love burns 3 calories a minute'],
+  ['s2', 'spicy', '😴 Sleepy after loving? That’s oxytocin'],
+  ['s3', 'spicy', '🌸 Her sweet spot: 8,000 nerves'],
+  ['s4', 'spicy', '🌅 His desire peaks in the morning'],
+  ['s5', 'spicy', '💋 A good kiss leads to more'],
+  ['s6', 'spicy', '🍒 Her chest is wired to her pleasure'],
+  ['s7', 'spicy', '⏳ Average love-making: 5½ minutes'],
+  ['s8', 'spicy', '🤕 Loving can ease a headache'],
+  ['s9', 'spicy', '👂 Neck and ears love kisses'],
+  ['s10', 'spicy', '📅 Once a week keeps couples happy'],
+  ['s11', 'spicy', '👀 Eyes widen for the one you want'],
+  ['s12', 'spicy', '💞 Loving makes couples feel bonded'],
+  ['s13', 'spicy', '😊 Loving helps you sleep better'],
+  ['s14', 'spicy', '🔥 Desire runs on dopamine']
+];
+function funMine() {   // yours: one-liners from your own time together
+  const D = togetherSince(Date.now()).days + 1, f = n => Math.round(n).toLocaleString('en-US'), big = n => n >= 1e9 ? (n / 1e9).toFixed(1) + ' billion' : n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + ' million' : f(n), out = [], add = (k, txt) => out.push({ k, tag: 'us', txt });
+  if (D < 2) return out;
+  add('u1', `🗓️ ${f(D)} days of us`); add('u2', `⏳ ${f(D * 24)} hours of us`); add('u3', `⏱️ ${big(D * 1440)} minutes of us`); add('u4', `💫 ${big(D * 86400)} seconds of us`);
+  if (D >= 14) add('u5', `📆 ${f(D / 7)} weeks of us`); if (D >= 60) add('u6', `🌙 ${f(D / 30.44)} months of us`); if (D >= 400) add('u7', `🎂 ${(D / 365.25).toFixed(1)} years of us`);
+  if (D >= 30) add('u8', `🌕 ${f(D / 29.53)} full moons together`);   // a lunar month is 29.53 days
+  add('u9', `🌅 ${f(D)} sunrises since day one`); add('u10', `🌍 ${big(D * 2.573e6)} km in space together`);   // about 29.8 km a second
+  add('u11', `💓 ${big(D * 100800)} heartbeats since us`);   // about 70 a minute
+  add('u13', `😴 ${f(D)} nights of us`); add('u14', `🫁 ${big(D * 20000)} breaths since us`);
   return out;
 }
-function funToday() {   // today's set: the same on both phones (picked by the day), ranked by what you two did; at most 2 showings each
-  const day = stDay(Date.now()), hr = new Date().getHours(), night = hr >= 22 || hr < 4, d = dayCounts(), seen = store.get('ff:' + room, {});
-  if (seen.day !== day) { seen.day = day; seen.n = {}; store.set('ff:' + room, seen); }
-  const rnd = k => { let h = 2166136261; for (const ch of day + k) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; };
-  const score = x => rnd(x.k) * 3 + (x.tag === 'us' ? 2 : 0) + (x.r || 0) + (x.tag === 'love' && (d.ily || d.hug) ? 1 : 0) + (x.tag === 'spicy' ? (night ? 2.5 : -.5) : 0);
-  const per = {}, pick = funFacts().map(x => ({ ...x, s: score(x) })).sort((a, b) => b.s - a.s).filter(x => (per[x.tag] = (per[x.tag] || 0) + 1) <= 3).slice(0, 10);   // at most 3 of a kind, for variety
-  return pick.filter(x => (seen.n[x.k] || 0) < 2);
+const FUN_DAY = 8;
+function funPlan(day) {   // the day's new facts from the rotation, plus 4 of yours; the same on both phones
+  const di = Math.floor((dayStart(day) - Date.UTC(2026, 0, 1)) / 864e5), N = FUN_LIB.length, rnd = seed => { let h = 2166136261; for (const ch of String(seed)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return () => { h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; }; };
+  const order = c => { const r = rnd(room + ':' + c), a = FUN_LIB.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    if (c > 0) { const prev = new Set(order(c - 1).slice(-FUN_DAY).map(x => x[0])); for (let i = 0, j = FUN_DAY; i < FUN_DAY; i++) if (prev.has(a[i][0])) { while (prev.has(a[j][0])) j++; [a[i], a[j]] = [a[j], a[i]]; j++; } }   // a new round never opens with the facts that just closed the last one
+    return a; };
+  const out = []; for (let x = di * FUN_DAY; x < (di + 1) * FUN_DAY; x++) { const [k, tag, txt] = order(Math.floor(x / N))[x % N]; out.push({ k, tag, txt, r: Math.floor(x / N) }); }   // a new order each round, so the rounds differ
+  const mine = funMine(); for (let x = di * 4; x < di * 4 + 4 && mine.length; x++) out.push(mine[x % mine.length]);   // 4 of yours a day
+  return out.filter((x, i, a) => a.findIndex(y => y.k === x.k) === i);
+}
+function funToday() {   // today's, minus the ones already shown twice today
+  const day = stDay(Date.now()), seen = store.get('ff:' + room, {}); if (seen.day !== day) { seen.day = day; seen.n = {}; store.set('ff:' + room, seen); }
+  return funPlan(day).filter(x => (seen.n[x.k] || 0) < 2);
 }
 function funShown(k) { const v = store.get('ff:' + room, {}); if (v.day !== stDay(Date.now())) return; v.n = v.n || {}; v.n[k] = (v.n[k] || 0) + 1; store.set('ff:' + room, v); }
-var sfQ = [], sfCur = null, sfOnAt = 0, sfNext = 0, SF_WAIT = 300000;
+var sfQ = [], sfCur = null, sfOnAt = 0, sfNext = 0, SF_WAIT = 60000;
 function seenFact() {   // Xed 29 Nov: facts only once you have both been here 5 minutes; then a new one every 11 s (30 Nov: was 7 s, too quick to read)
   const now = Date.now();
   if (!sfOnAt) { sfOnAt = now; sfNext = now + SF_WAIT; }
-  if (now >= sfNext) { if (!sfQ.length) sfQ = seenFacts(); sfCur = sfQ.shift() || null; sfNext = now + 11000; if (sfCur && sfCur.ff && now - sfOnAt >= SF_WAIT) funShown(sfCur.ff); }
+  if (now >= sfNext) { if (!sfQ.length) sfQ = seenFacts(); sfCur = sfQ.shift() || null; sfNext = now; }
   return now - sfOnAt < SF_WAIT ? null : sfCur;
 }
 function sfFit() {   // a little too long: it glides along in the same space, then back
@@ -4625,7 +4726,7 @@ function sfFit() {   // a little too long: it glides along in the same space, th
 function nameChip() {   // next to her name: her coins, and a crown when she is ahead today (silver when you are)
   const c = $('nmChip'); if (!c) return; const L = loveLed(), b = coins(L), td = earnedOn(L, stDay(Date.now()));
   const nb = dayBadges().length, show = !hiding && (b.them > 0 || td.me + td.them > 0), md = td.them > td.me ? '👑' : td.me > td.them ? '🥈' : '💗', k = show ? md + b.them + '/' + nb : '';
-  if (c.dataset.k !== k) { c.dataset.k = k; c.textContent = show ? `${md} ${b.them.toLocaleString('en-US')}${nb ? ` · 🏅${nb}` : ''}` : ''; c.classList.toggle('lead', md === '👑'); c.classList.remove('nmPop'); void c.offsetWidth; if (show) c.classList.add('nmPop'); }
+  if (c.dataset.k !== k) { c.dataset.k = k; c.textContent = show ? `${md} ${b.them.toLocaleString('en-US')}${nb ? ` · 🏅${nb}` : ''}` : ''; c.classList.toggle('lead', md === '👑'); c.classList.remove('nmPop', 'nmAway'); void c.offsetWidth; if (show) c.classList.add('nmPop'); clearTimeout(nameChip.t); nameChip.t = setTimeout(() => c.classList.add('nmAway'), 10000); }   // Xed 29 Nov: it shows when the hearts change, then steps away
   c.hidden = !show; c.setAttribute('aria-label', show ? `${who()} has ${b.them} love coins; ${nb} badges today${md === '👑' ? ' and leads today' : md === '🥈' ? ', you lead today' : ''}` : '');
 }
 function renderRings() {   // Xed 29 Nov: the space stays clean: only the goal closest to done, for a moment, when you are both here, with a progress bar
@@ -4644,7 +4745,8 @@ function renderRings() {   // Xed 29 Nov: the space stays clean: only the goal c
   clockTick();
   nameChip();
 }
-$('ringBar').onclick = () => { tap(); openStats(); statJump($('ringBar').classList.contains('clk') ? 'Together' : 'Today'); };
+$('ringBar').onclick = () => { if ($('ringBar').classList.contains('fct')) { tap(); factUntil = Date.now(); clockTick(); factNext = Date.now(); clockTick(); return; }   // a fact: tap for the next one
+  tap(); openStats(); statJump($('ringBar').classList.contains('clk') ? 'Together' : 'Today'); };
 // Xed 29 Nov: how long you have been together, since 17 Oct 2017 (midnight, Pakistan time). It glides in now and then where the rings are, and stays when no rings are left.
 const MET_AT = Date.parse('2017-10-17T00:00:00+05:00');
 function togetherSince(now) {
@@ -4656,7 +4758,7 @@ function togetherSince(now) {
   return { y, m, d, h: b.getUTCHours(), mi: b.getUTCMinutes(), s: b.getUTCSeconds(), days: Math.floor(secs / 86400), weeks: Math.floor(secs / 604800), secs };
 }
 const pad2 = n => String(n).padStart(2, '0');
-var clockMode = -1, ringItems = [], clockUntil = 0, clockNext = Infinity, CLOCK_ON = 8000, ringReady = 0, ringShow = 0, ringNext = 0, ringSigP = '', ringHot = false, RING_ON = 9000;
+var factUntil = 0, factNext = 0, factCur = null, clockMode = -1, ringItems = [], clockUntil = 0, clockNext = Infinity, CLOCK_ON = 8000, ringReady = 0, ringShow = 0, ringNext = 0, ringSigP = '', ringHot = false, RING_ON = 9000;
 var CLOCK_LOOKS = 9, clockPick = last => { let m; do m = Math.floor(Math.random() * CLOCK_LOOKS); while (m === last); return m; };   // a random look each time, never the same twice in a row
 function clockTick() {   // Xed 30 Nov: the space stays clean. The rings come for a few seconds (once everything is worked out, when a goal moves, now and then, and all through a hot time); the clock now and then
   const bar = $('ringBar'); if (!bar) return; const now = Date.now(), has = ringItems.length > 0, rb = $('rbRings');
@@ -4667,9 +4769,15 @@ function clockTick() {   // Xed 30 Nov: the space stays clean. The rings come fo
     else { if (!clockUntil && now >= clockNext) { clockUntil = now + CLOCK_ON; clockMode = clockPick(clockMode); }
       if (clockUntil && now >= clockUntil) { clockUntil = 0; clockNext = now + 30000 + Math.random() * 50000; }
       if (clockUntil) mode = 'clk'; }
+    if (!mode && partnerShown()) {   // Xed 29 Nov: a fact, now and then, when you are both here
+      if (!factUntil && now >= factNext) { const f = seenFact(); if (f) { factCur = f; factUntil = now + Math.min(14000, 6000 + f.txt.length * 70); if (f.ff) funShown(f.ff); } else factNext = now + 5000; }
+      if (factUntil && now >= factUntil) { factUntil = 0; factCur = null; factNext = now + 20000 + Math.random() * 20000; }
+      if (factUntil) mode = 'fct'; }
+    else if (mode && factUntil) { factUntil = 0; factCur = null; factNext = now + 15000; }
   }
   const on = mode === 'clk', t = togetherSince(now);
-  bar.classList.toggle('clk', on); bar.classList.toggle('rng', mode === 'rng');
+  bar.classList.toggle('clk', on); bar.classList.toggle('rng', mode === 'rng'); bar.classList.toggle('fct', mode === 'fct'); bar.closest('header').classList.toggle('factOn', mode === 'fct');
+  if (mode === 'fct' && $('rbFact').dataset.k !== factCur.key + factCur.txt) { $('rbFact').dataset.k = factCur.key + factCur.txt; $('rbFact').innerHTML = `<b>${esc(factCur.txt)}</b>`; ownDom($('rbFact')); }
   if (on) { const f = n => n.toLocaleString('en-US'), md = Math.max(0, clockMode), cd = md === 4 ? countdowns(now)[0] : null, line = (a, b) => `<span class="tcTop">${a}</span><span class="tcBot">${b}</span>`;
     $('rbClock').innerHTML = cd ? line(`${cd.e.ic} ${cd.e.kind === 'bday' ? `${esc(who())}’s birthday` : esc(cd.e.tab)}`, cd.days ? cdTxt(cd.ms) : 'today 🎉') : md === 8 ? (m => m.ms < 30 * 864e5 ? line(`${m.ic} ${m.short}`, cdTxt(m.ms)) : line(`${t.y}<small>y</small> ${t.m}<small>m</small> ${t.d}<small>d</small>`, `${pad2(t.h)}<i>:</i>${pad2(t.mi)}<i>:</i>${pad2(t.s)}`))(nextMilestone(now)) : md === 5 ? line(`🌕 ${f(Math.floor(t.days / 29.530589))} <small>full moons</small>`, `${f(t.days)} sunrises`) : md === 6 ? line(`💓 ${f(Math.floor(t.secs * 70 / 60))}`, 'heartbeats 💗') : md === 7 ? line(`🗓️ ${f(t.weeks)} <small>weekends</small>`, `${f(Math.floor(t.days / 91.3106))} seasons`)
       : md === 1 ? line(`${f(t.days)} <small>days</small>`, `${f(Math.floor(t.secs / 3600))} hours`) : md === 2 ? line(`${f(t.weeks)} <small>weeks</small>`, `${f(Math.floor(t.secs / 60))} min`) : md === 3 ? line(`${f(t.y * 12 + t.m)} <small>months</small>`, `${f(t.secs)} s`)
@@ -4747,11 +4855,11 @@ function goalCheck(force) {   // new levels, wins, hot times, bonuses and gifts:
   const gs = gameNow(), gb = L.gb || (L.gb = {}), me = myRoleNow(), sideOf = (r, c) => r === me ? [c, 0] : [0, c];
   if (gs) {   // games pay: a Ludo win, a Tower win, each truth or dare done (both phones see the same game, so both agree)
     if (!gb.ludo) { gb.ludo = { ...gs.lw }; ch = true; }
-    for (const r of ['host', 'remote']) for (let i = gb.ludo[r] + 1; i <= gs.lw[r]; i++) if (put(`lw:${r}:${i}`, sideOf(r, LUDO_COIN)) && !quiet) showToast({ left: '<span class="gtEm">🎲</span>', title: r === me ? 'You won Ludo!' : `${U} won Ludo`, sub: `+${LUDO_COIN} 💗 for the winner`, badge: '+' + LUDO_COIN, col: '#30d158', jump: 'Level', spark: '🎲' });
+    for (const r of ['host', 'remote']) for (let i = Math.max(gb.ludo[r] + 1, gs.lw[r] - 2); i <= gs.lw[r]; i++) if (put(`lw:${r}:${i}`, sideOf(r, LUDO_COIN)) && !quiet) showToast({ left: '<span class="gtEm">🎲</span>', title: r === me ? 'You won Ludo!' : `${U} won Ludo`, sub: `+${LUDO_COIN} 💗 for the winner`, badge: '+' + LUDO_COIN, col: '#30d158', jump: 'Level', spark: '🎲' });
     if (gs.over === 'host' || gs.over === 'remote') { const w = gs.over === 'host' ? 'remote' : 'host';
       if (put(`tw:${today}:${gs.v}`, sideOf(w, TOWER_COIN)) && !quiet) showToast({ left: '<span class="gtEm">🏗️</span>', title: w === me ? 'You won Tower!' : `${U} won Tower`, sub: `+${TOWER_COIN} 💗 for the winner`, badge: '+' + TOWER_COIN, col: '#0a84ff', jump: 'Level', spark: '🏗️' }); }
     const td = gb.tod || (gb.tod = {});
-    for (const r of ['host', 'remote']) { const v = gs.tod[r]; if (td[r] == null || v < td[r]) { td[r] = v; ch = true; continue; } if (v > td[r]) { for (let i = td[r] + 1; i <= v; i++) put(`td:${r}:${today}:${i}`, sideOf(r, TOD_COIN)); td[r] = v; ch = true; } }
+    for (const r of ['host', 'remote']) { const v = gs.tod[r]; if (td[r] == null || v < td[r]) { td[r] = v; ch = true; continue; } if (v > td[r]) { for (let i = Math.max(td[r] + 1, v - 2); i <= v; i++) put(`td:${r}:${today}:${i}`, sideOf(r, TOD_COIN)); td[r] = v; ch = true; } }
   }
   for (const e of eventsOn(now)) if (put('ev:' + evKey(e, now), [EV_COIN, EV_COIN])) say('ev' + evKey(e, now), { left: `<span class="gtEm">${e.ic}</span>`, title: evHi(e, now), sub: `+${EV_COIN} 💗 each`, badge: e.ic, col: '#ff2d92', jump: 'Events', spark: e.ic });
   if (ch) ledSoon();
@@ -4895,7 +5003,7 @@ $('chatWho').onclick = ev => {   // one tap: Shared. A quick second tap still ma
 };
 $('infoX').onclick = () => { tap(); closeInfo(); };
 $('infoScrim').onclick = () => closeInfo();
-$('msgs').addEventListener('click', ev => { if (ev.target.closest('.dwLock')) { tap(); shopTab = 'draw'; openStats(); statJump('Shop'); } });   // a hidden drawing: to the shop, to buy it
+$('msgs').addEventListener('click', ev => { const sc = ev.target.closest('.sc'); if (sc && !sel) { tap(); shopTab = sc.dataset.tab || (/cash|off/.test(sc.className) ? 'gift' : shopTab); openStats(); statJump('Shop'); return; } if (ev.target.closest('.dwLock')) { tap(); shopTab = 'draw'; openStats(); statJump('Shop'); } });   // a hidden drawing: to the shop, to buy it
 $('infoTabs').onclick = ev => { const b = ev.target.closest('button'); if (!b || b.dataset.tab === infoTab) return; tap(); infoTab = b.dataset.tab; infoDraw(); };
 $('infoScroll').addEventListener('scroll', () => { clearTimeout(infoHold); $('infoNav').classList.toggle('solid', $('infoScroll').scrollTop > 150); }, { passive: true });
 { // drag the top of the sheet down to close it: it follows the finger, and a flick carries it the rest of the way
@@ -5105,11 +5213,16 @@ async function emoLearnHistory() {   // once per phone: everything already in th
 setTimeout(emoLearnHistory, 4000);
 const emoForget = () => { clearTimeout(emoRedoT); emoRedoT = setTimeout(() => { store.set('emoLearnHist:' + room, 0); emoLearnHistory(); }, 3000); };   // review 14 Nov: deleted words leave what was learned too
 let emoRedoT = 0; try { localStorage.removeItem('closer:emoLearn'); localStorage.removeItem('closer:emoLearnHist'); } catch {}   // after the app is up, so opening is not slowed
+const KB_OURS = { '🤗': 'hugtight', '🫂': 'hugtight', '😘': 'kissus', '💋': 'kissus', '😚': 'kissus', '😙': 'kissus', '😗': 'kissus', '💏': 'kissus', '❤': 'ilu', '😂': 'lol', '🤣': 'lol', '😴': 'sleepy', '💃': 'dance', '🕺': 'dance', '👫': 'holdhands', '🥺': 'cute' };
+function kbSwap(v, atEnd) {   // Xed 29 Nov: the phone keyboard put its own 🤗 in for "hug": offer ours in its place
+  const q = atEnd && store.get('emoHintOn', true) && v.match(/(\p{Extended_Pictographic})️? ?$/u), o = q && OURS.find(x => x.k === KB_OURS[q[1]]);
+  return o ? [{ e: ourText(o), kb: q.index }] : null;
+}
 function emoHintShow() {
   const t = $('text'), h = $('emoHint'), v = t.value;
-  const atEnd = t.selectionStart == null || t.selectionStart === v.length, m = atEnd && v.match(/(?:([A-Za-z-]{2,})\s+)?([A-Za-z-]{2,}) ?$/), list = m && emoPick(m[1], m[2]);   // right after the word, and still there after one space (Xed 13 Nov)
+  const atEnd = t.selectionStart == null || t.selectionStart === v.length, m = atEnd && v.match(/(?:([A-Za-z-]{2,})\s+)?([A-Za-z-]{2,}) ?$/), list = m && emoPick(m[1], m[2]) || kbSwap(v, atEnd);   // right after the word, and still there after one space (Xed 13 Nov)
   if (!list) { h.hidden = true; return; }
-  h.replaceChildren(...list.map(o => { const x = document.createElement('span'); x.innerHTML = ourHtml(esc(o.e)); x.dataset.e = o.e; x.dataset.two = o.two ? '1' : ''; return x; })); h.hidden = false;
+  h.replaceChildren(...list.map(o => { const x = document.createElement('span'); x.innerHTML = ourHtml(esc(o.e)); x.dataset.e = o.e; x.dataset.two = o.two ? '1' : ''; if (o.kb != null) x.dataset.kb = o.kb; return x; })); h.hidden = false;
   const cs = getComputedStyle(t); emoMeasure = emoMeasure || document.createElement('canvas').getContext('2d'); emoMeasure.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
   const textW = emoMeasure.measureText(v).width + parseFloat(cs.letterSpacing || 0) * v.length, pad = parseFloat(cs.paddingLeft) || 0, room = t.clientWidth - pad - h.offsetWidth - 2, over = textW + 3 > room;
   h.classList.toggle('edge', over); h.style.left = (t.offsetLeft + pad + (over ? room : textW + 3)) + 'px';
@@ -5117,7 +5230,7 @@ function emoHintShow() {
 $('emoHint').addEventListener('pointerdown', ev => ev.preventDefault());   // the keyboard stays as it is
 $('emoHint').onclick = ev => {
   const t = $('text'), h = $('emoHint'), sp = ev.target.closest('span') || h.firstChild; if (h.hidden || !sp) return;
-  const v = t.value, m = v.match(/(?:([A-Za-z-]{2,})(\s+))?([A-Za-z-]{2,}) ?$/), cut = !m ? v.length : m[1] && sp.dataset.two ? m.index : m.index + (m[1] ? m[1].length + m[2].length : 0);
+  const v = t.value, m = v.match(/(?:([A-Za-z-]{2,})(\s+))?([A-Za-z-]{2,}) ?$/), cut = sp.dataset.kb ? +sp.dataset.kb : !m ? v.length : m[1] && sp.dataset.two ? m.index : m.index + (m[1] ? m[1].length + m[2].length : 0);
   t.value = (v.slice(0, cut) + sp.dataset.e + ' ').slice(0, 500); h.hidden = true; tap();   // Xed 29 Nov: the emoji takes the word's place (sad becomes 😔 and a space)
   t.dispatchEvent(new Event('input')); try { t.setSelectionRange(t.value.length, t.value.length); } catch {}
 };
@@ -5428,7 +5541,7 @@ const lpBusy = new Set(), lpTried = new Set();
 const lpCut = (x, n) => typeof x === 'string' ? x.slice(0, n) : '';
 function cleanLp(x) {   // what came from the other phone: plain words, an https link, a small jpeg picture, nothing else
   if (!x || typeof x !== 'object' || typeof x.u !== 'string' || !/^https:\/\/\S{3,600}$/.test(x.u) || !lpCut(x.t, 140)) return null;
-  return { u: x.u, t: lpCut(x.t, 140), d: lpCut(x.d, 200), s: lpCut(x.s, 60), th: /^data:image\/jpeg;base64,[A-Za-z0-9+/=]{20,40000}$/.test(x.th || '') ? x.th : '' };
+  return { u: x.u, t: lpCut(x.t, 140), d: lpCut(x.d, 200), s: lpCut(x.s, 60), th: /^data:image\/jpeg;base64,[A-Za-z0-9+/=]{20,12000}$/.test(x.th || '') ? x.th : '' };
 }
 async function lpThumb(im) {   // the page's picture, made small on this phone (about 5 KB) so it can travel inside the message
   const r = await fetch(`${CARRIER}/lpi`, { method: 'POST', body: im }); if (!r.ok) return '';
@@ -5481,7 +5594,7 @@ function renderChat() {
   for (const c of view) lpWant(c);
   const tpEl = $('typing'); tpEl.remove();   // the typing bubble lives right under the last message
   imAlb = imAlbums(view);   // Xed 26 Nov: photo albums
-  box.innerHTML = '<button type="button" class="e2e" id="e2eNote">🔒 Messages are end-to-end encrypted. Only you two can read them. Tap to see your security code.</button>' + callMix(view, c => { if (imAlb.skip.has(c.id)) return ''; const r = imAlb.first.has(c.id) ? '' : rxs(c); return `<div class="bubble ${c.who === 'me' ? 'mine' : ''} ${!c.vn && !c.im && !c.gif && emojiOnly(c.text) && !c.re ? 'big' : ''} ${c.vn ? 'voice' : c.im ? 'photo' : c.gif ? 'gifb' : ''} ${r ? 'rxd' : ''} ${faces.has(c.id) ? 'dpd' : ''} ${c.id === seenId ? 'seenOn' : ''}" data-id="${esc(c.id)}">${face(c)}${quote(c.re)}${c.vn || c.im || c.gif ? (c.vn ? vnHtml : c.im ? imHtml : gifHtml)(c, `<span class="meta">${pins[c.id] && pins[c.id].on ? PIN_SVG : ''}${time(c.at)}${c.who === 'me' ? ticks(c.st || 0) : ''}</span>`) : `${lpHtml(c)}${linky(dwShow(c.text))}<span class="meta">${pins[c.id] && pins[c.id].on ? PIN_SVG : ''}${c.ed ? '<i class="ed">Edited</i>' : ''}${time(c.at)}${c.who === 'me' ? ticks(c.st || 0) : ''}</span>`}${r}${c.id === seenId ? seenEl() : ''}</div>`; });
+  box.innerHTML = '<button type="button" class="e2e" id="e2eNote">🔒 Messages are end-to-end encrypted. Only you two can read them. Tap to see your security code.</button>' + callMix(view, c => { if (imAlb.skip.has(c.id)) return ''; const r = imAlb.first.has(c.id) ? '' : rxs(c); return `<div class="bubble ${c.who === 'me' ? 'mine' : ''} ${!c.vn && !c.im && !c.gif && emojiOnly(c.text) && !c.re ? 'big' : ''} ${c.vn ? 'voice' : c.im ? 'photo' : c.gif ? 'gifb' : ''} ${r ? 'rxd' : ''} ${faces.has(c.id) ? 'dpd' : ''} ${c.id === seenId ? 'seenOn' : ''} ${shopCard(c) ? 'shopb' : ''}" data-id="${esc(c.id)}">${face(c)}${quote(c.re)}${c.vn || c.im || c.gif ? (c.vn ? vnHtml : c.im ? imHtml : gifHtml)(c, `<span class="meta">${pins[c.id] && pins[c.id].on ? PIN_SVG : ''}${time(c.at)}${c.who === 'me' ? ticks(c.st || 0) : ''}</span>`) : `${shopCard(c) || lpHtml(c) + linky(dwShow(c.text))}<span class="meta">${pins[c.id] && pins[c.id].on ? PIN_SVG : ''}${c.ed ? '<i class="ed">Edited</i>' : ''}${time(c.at)}${c.who === 'me' ? ticks(c.st || 0) : ''}</span>`}${r}${c.id === seenId ? seenEl() : ''}</div>`; });
   box.appendChild(tpEl);
   box.scrollTop = toEnd ? box.scrollHeight : keep;
   seenWas = seenId;
@@ -5726,111 +5839,21 @@ const OWN_FACES = (() => {
   return all;
 })();
 OURS.push(...OWN_FACES);
-// Xed 29 Nov (his picture): the couple and sexy emojis are emoji people: our real emoji faces on soft, shaded bean bodies (lit from the
-// top left), no beds or walls around them. His body is wider at the shoulders, hers at the hips; she is a soft rosy peach with a pink bow.
-const OWN_BODIES = (() => {
-  const { defs, inner, heart, drop } = OWN_FACES.kit;
-  const r1 = n => Math.round(n * 10) / 10;
-  const PAL = { m: { ol: '#c06a02', st: ['#f6b62e', '#ffe680', '#ffd84e', '#f9b22a', '#e68a0a'] }, f: { ol: '#c4604c', st: ['#f4a88e', '#ffe6da', '#ffcdb8', '#f7a98d', '#e2836a'] } };
-  let G = [], gi = 0;   // this picture's shading gradients
-  const shade = (a, b, w, pal) => {   // a gradient across the width, so the shape reads as round
-    const c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; let nx = -(b[1] - a[1]), ny = b[0] - a[0]; const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l; if (nx + ny > 0) { nx = -nx; ny = -ny; }
-    const id = 'q' + gi++, h = w / 2 + 1, st = PAL[pal].st;
-    G.push(`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${r1(c[0] + nx * h)}" y1="${r1(c[1] + ny * h)}" x2="${r1(c[0] - nx * h)}" y2="${r1(c[1] - ny * h)}"><stop offset="0" stop-color="${st[0]}"/><stop offset=".2" stop-color="${st[1]}"/><stop offset=".42" stop-color="${st[2]}"/><stop offset=".78" stop-color="${st[3]}"/><stop offset="1" stop-color="${st[4]}"/></linearGradient>`);
-    return id;
-  };
-  const path = p => { const q = p.map(([x, y]) => r1(x) + ' ' + r1(y)); return p.length === 2 ? `M${q[0]}L${q[1]}` : p.length === 3 ? `M${q[0]}Q${q[1]} ${q[2]}` : `M${q[0]}C${q[1]} ${q[2]} ${q[3]}`; };
-  const tube = (p, w, pal) => { const id = shade(p[0], p[p.length - 1], w, pal), d = path(p); return `<path d="${d}" stroke="${PAL[pal].ol}" stroke-width="${r1(w + 2.6)}"/><path d="${d}" stroke="url(#${id})" stroke-width="${w}"/>`; };
-  const bean = (a, b, ra, rb, pal) => {   // a body: round at both ends, ra wide at the top (a), rb at the bottom (b)
-    const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, P = (o, r, s) => r1(o[0] + nx * r * s) + ' ' + r1(o[1] + ny * r * s);
-    const id = shade(a, b, ra + rb, pal);
-    return `<path d="M${P(a, ra, 1)}L${P(b, rb, 1)}A${rb} ${rb} 0 0 0 ${P(b, rb, -1)}L${P(a, ra, -1)}A${ra} ${ra} 0 0 0 ${P(a, ra, 1)}z" fill="url(#${id})" stroke="${PAL[pal].ol}" stroke-width="2.4"/>`;
-  };
-  const hand = ([x, y], r, pal) => `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r}" fill="url(#${pal === 'f' ? 'kgF' : 'kg'})" stroke="${PAL[pal].ol}" stroke-width="1.3"/>`;
-  const foot = ([x, y], dir, pal) => `<ellipse cx="${r1(x + dir * 3)}" cy="${r1(y + 1)}" rx="7.5" ry="4.6" fill="url(#${pal === 'f' ? 'kgF' : 'kg'})" stroke="${PAL[pal].ol}" stroke-width="1.6"/>`;
-  // his parts and hers (h*)
-  const body = (p, w = 32) => bean(p[0], p[1], w * .52, w * .44, 'm'), hbody = (p, w = 30) => bean(p[0], p[1], w * .42, w * .54, 'f');
-  const arm = (p, w = 10) => tube(p, w, 'm') + hand(p[p.length - 1], w * .62, 'm'), harm = (p, w = 9) => tube(p, w, 'f') + hand(p[p.length - 1], w * .62, 'f');
-  const leg = (p, w = 12) => tube(p, w, 'm'), hleg = (p, w = 11) => tube(p, w, 'f');
-  const legs = (x, y = 100, s = 8) => leg([[x - s, y], [x - s - 1, 118]]) + leg([[x + s, y], [x + s + 1, 118]]) + foot([x - s - 1, 118], -1, 'm') + foot([x + s + 1, 118], 1, 'm');
-  const hlegs = (x, y = 100, s = 7) => hleg([[x - s, y], [x - s - 1, 118]]) + hleg([[x + s, y], [x + s + 1, 118]]) + foot([x - s - 1, 118], -1, 'f') + foot([x + s + 1, 118], 1, 'f');
-  const BOW = '<g transform="translate(50 8) rotate(22)"><path d="M0 0C-4-9-14-9-13 0S-4 9 0 0zM0 0C4-9 14-9 13 0S4 9 0 0z" fill="url(#bw)" stroke="#9e0f4c" stroke-width="1.4"/><circle r="3.2" fill="#ff4f93" stroke="#9e0f4c" stroke-width="1.4"/></g>';
-  const head = (x, y, r, f, rot = 0, her) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${r1(r / 28 * 100) / 100}) translate(-32 -32)">${her ? inner(f).replace(/url\(#g\)/g, 'url(#gF)').replace(/url\(#sh\)/g, 'url(#shF)').replace(/url\(#kg\)/g, 'url(#kgF)') + BOW : inner(f)}</g>`;
-  const hrt = (x, y, s) => heart(x, y, s), dr = (x, y, s) => drop(x, y, s);
-  const blanket = (d) => `<path d="${d}" fill="url(#bw)" stroke="#9e0f4c" stroke-width="1.6"/>`;
-  const notes = '<text x="104" y="20" font-family="Arial,sans-serif" font-weight="900" font-size="18" fill="#ff4f93">♪</text><text x="6" y="22" font-family="Arial,sans-serif" font-weight="900" font-size="15" fill="#b46cf0">♫</text>';
-  const svg = c => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">${defs}<defs>` +
-    '<radialGradient id="bw" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#ff9ec7"/><stop offset="1" stop-color="#e0186f"/></radialGradient>' +
-    '<radialGradient id="gF" cx=".4" cy=".3" r=".78"><stop offset="0" stop-color="#fff3ec"/><stop offset=".45" stop-color="#ffd3bf"/><stop offset=".86" stop-color="#f6a98d"/><stop offset="1" stop-color="#d97b62"/></radialGradient>' +
-    '<radialGradient id="shF" cx=".5" cy="1.02" r=".62"><stop offset="0" stop-color="#d97b62" stop-opacity=".55"/><stop offset="1" stop-color="#d97b62" stop-opacity="0"/></radialGradient>' +
-    '<radialGradient id="kgF" cx=".35" cy=".25" r=".9"><stop offset="0" stop-color="#ffe6da"/><stop offset="1" stop-color="#f09c80"/></radialGradient>' + G.join('') +
-    `</defs><g fill="none" stroke-linecap="round" stroke-linejoin="round">${c}</g></svg>`);
-  // faces worn in the scenes
-  const F = {
-    deadpan: { e: 'dot', m: 'flat' }, lol: { e: 'squint', m: 'laugh', x: ['tears'] }, uff: { e: 'lidded', m: 'bite', x: ['blushbig'] }, bliss: { e: 'roll', m: 'bigo', x: ['sweat'] },
-    kiss: { e: 'closed', m: 'kiss', x: ['blush'] }, herkiss: { e: 'lash', m: 'kiss', x: ['blush'] }, love: { e: 'heart', m: 'open', x: ['blushbig'] }, soft: { e: 'closed', m: 'smile', x: ['blush'] },
-    happy: { e: 'happy', m: 'grin', x: ['blush'] }, strain: { e: 'squint', m: 'grit', x: ['sweat'] }, cool: { e: 'shades', m: 'smirk' }, cheeky: { e: 'wink', m: 'tongue', x: ['blushbig'] },
-    lick: { e: 'wink', m: 'lick', x: ['blush'] }, moan: { e: 'lidded', m: 'bigo', x: ['blushbig'] }, drool: { e: 'heart', m: 'open', x: ['drool'] }, sleepy: { e: 'closed', m: 'small', x: ['blush'] },
-    shy: { e: 'lookdown', m: 'small', x: ['blushbig'] }, smirk: { e: 'lidded', m: 'smirk', x: ['blush'] }, tongue: { e: 'squint', m: 'tongue', x: ['sweat'] }, wow: { e: 'wide', m: 'bigo', x: ['blushbig'] },
-  };
-  const S = {
-    // --- the threesome set: her in the middle (MMF)
-    mmf: () => hlegs(64, 96) + hbody([[64, 54], [64, 92]]) + legs(30) + legs(98) + body([[30, 58], [30, 94]]) + body([[98, 58], [98, 94]]) +
-      harm([[54, 64], [38, 52]]) + harm([[74, 64], [90, 52]]) + head(28, 36, 20, F.deadpan, 10) + head(100, 36, 20, F.lol, -10) + head(64, 27, 21, F.uff, 0, 1) +
-      arm([[40, 66], [64, 78], [90, 70]]) + arm([[90, 76], [64, 88], [38, 80]]) + hrt(98, 2, .5),
-    mmfkiss: () => hbody([[64, 100], [64, 140]], 52) + body([[20, 104], [18, 140]], 42) + body([[108, 104], [110, 140]], 42) +
-      head(24, 64, 24, F.kiss, 24) + head(104, 64, 24, F.kiss, -24) + head(64, 58, 28, F.love, 0, 1) + hrt(4, 10, .75) + hrt(96, 6, .65),
-    mmfroast: () => hleg([[84, 84], [88, 112]]) + hleg([[94, 82], [100, 110]]) + hbody([[86, 70], [52, 78]], 30) + harm([[58, 86], [56, 110]]) +
-      legs(110, 98, 7) + body([[110, 56], [110, 94]], 30) + arm([[98, 66], [88, 74]]) + head(110, 32, 18, F.lol, -6) +
-      legs(18, 98, 7) + body([[18, 56], [18, 94]], 30) + head(18, 32, 18, F.bliss, 4) + head(42, 80, 18, F.cheeky, -12, 1) + arm([[26, 66], [40, 64]]),
-    // --- the two of you, sweet
-    hugtight: () => legs(44) + hlegs(84, 102) + body([[44, 58], [44, 96]], 34) + hbody([[84, 64], [84, 98]]) + head(42, 32, 22, F.soft, 14) + head(86, 42, 20, F.soft, -16, 1) +
-      arm([[52, 70], [72, 80], [98, 72]]) + harm([[76, 76], [56, 86], [30, 76]]),
-    hugback: () => legs(80) + body([[80, 56], [80, 96]]) + head(84, 26, 21, F.soft, -10) + hlegs(54, 102) + hbody([[54, 66], [54, 98]]) + head(52, 46, 21, F.happy, 6, 1) +
-      arm([[96, 64], [72, 80], [40, 74]]) + arm([[96, 76], [72, 92], [42, 86]]),
-    huglift: () => legs(50) + body([[50, 60], [50, 96]], 34) + hleg([[72, 74], [98, 70], [112, 50]]) + hleg([[74, 70], [102, 60], [116, 40]]) + hbody([[86, 40], [74, 70]]) + head(46, 40, 21, F.happy, 14) +
-      head(90, 21, 19, F.lol, -10, 1) + arm([[44, 64], [62, 68], [80, 60]]) + harm([[80, 46], [64, 38], [54, 24]]),
-    foreheadkiss: () => legs(42) + body([[42, 56], [42, 96]], 34) + hlegs(86, 102) + hbody([[86, 68], [86, 100]]) + head(86, 50, 20, F.shy, -6, 1) + head(48, 28, 21, F.kiss, 28) +
-      arm([[52, 68], [74, 74], [96, 72]]) + hrt(98, 8, .55),
-    kissus: () => body([[34, 98], [32, 140]], 46) + hbody([[94, 100], [96, 140]], 44) + head(38, 60, 28, F.kiss, 22) + head(90, 62, 27, F.herkiss, -22, 1) + hrt(52, 2, .85),
-    dance: () => legs(36) + body([[36, 56], [36, 96]]) + head(36, 32, 21, F.happy, 6) + hleg([[88, 98], [86, 118]]) + hleg([[96, 98], [112, 112]]) + foot([86, 118], -1, 'f') + hbody([[90, 62], [90, 96]]) +
-      head(90, 42, 20, F.soft, -12, 1) + arm([[44, 62], [54, 38], [64, 18]]) + harm([[82, 60], [74, 38], [66, 20]]) + harm([[100, 70], [114, 62]]) + notes,
-    holdhands: () => legs(34) + body([[34, 56], [34, 96]]) + hlegs(94, 102) + hbody([[94, 64], [94, 98]]) + arm([[46, 70], [56, 86], [64, 90]]) + harm([[82, 76], [72, 88], [66, 90]]) +
-      head(34, 32, 21, F.soft, 8) + head(94, 42, 20, F.happy, -8, 1) + hrt(52, 0, .55),
-    piggyback: () => hbody([[78, 44], [72, 72]]) + head(82, 22, 19, F.lol, -12, 1) + legs(56) + body([[56, 60], [56, 96]], 34) +
-      hleg([[54, 80], [30, 78], [24, 94]]) + hleg([[62, 80], [92, 82], [100, 98]]) + head(54, 40, 21, F.strain, 4) + harm([[74, 48], [62, 60], [44, 60]]) + arm([[46, 70], [34, 80]]) + arm([[66, 70], [88, 82]]),
-    hugbed: () => head(36, 58, 22, F.sleepy, -10) + head(74, 56, 21, F.soft, 14, 1) + arm([[100, 92], [82, 80], [62, 82]]) +
-      blanket('M6 98Q8 76 34 80Q78 66 122 80Q128 100 120 118H10Q2 112 6 98z') + '<path d="M18 92q44-16 98-6" stroke="#fff" stroke-opacity=".4" stroke-width="2.6" fill="none"/>' + hrt(98, 16, .6),
-    // --- sexy
-    ontop: () => hleg([[88, 94], [102, 70], [110, 54]]) + hbody([[38, 98], [88, 98]]) + head(18, 94, 18, F.uff, -16, 1) + hleg([[94, 98], [114, 84], [122, 66]]) +
-      leg([[94, 80], [120, 90]]) + body([[46, 76], [96, 80]], 30) + arm([[44, 82], [40, 106]]) + head(28, 62, 18, F.strain, -10) + hrt(64, 24, .5),
-    cowgirl: () => leg([[98, 104], [124, 102]]) + body([[34, 104], [96, 104]], 30) + head(16, 96, 17, F.drool, -14) + hleg([[66, 92], [58, 108]]) + hleg([[86, 92], [96, 108]]) +
-      hbody([[76, 86], [75, 52]], 32) + head(75, 30, 20, F.happy, 0, 1) + harm([[66, 54], [52, 26]]) + harm([[84, 54], [100, 26]]),
-    behind: () => harm([[28, 76], [26, 106]]) + hleg([[72, 82], [72, 106]]) + hleg([[80, 84], [84, 106]]) + hbody([[30, 72], [76, 76]]) + head(18, 56, 18, F.cheeky, -8, 1) +
-      leg([[96, 90], [92, 108], [106, 112]]) + body([[102, 50], [100, 86]], 30) + head(104, 28, 19, F.cool, 4) + arm([[92, 60], [80, 70]]) + arm([[106, 60], [88, 76]]),
-    spoon: () => body([[50, 68], [112, 70]], 30) + leg([[112, 72], [126, 80]]) + head(32, 56, 19, F.soft, -12) +
-      hbody([[40, 94], [104, 96]]) + hleg([[104, 96], [124, 104]]) + head(20, 86, 19, F.smirk, -6, 1) + arm([[62, 70], [70, 86], [82, 94]]),
-    standing: () => hbody([[38, 52], [40, 86]]) + head(34, 30, 20, F.moan, 10, 1) + legs(86) + body([[86, 58], [86, 96]]) + hleg([[44, 88], [84, 82], [108, 92]]) + hleg([[42, 92], [70, 102], [100, 100]]) +
-      head(82, 34, 20, F.kiss, -16) + arm([[76, 66], [50, 58]]) + harm([[44, 60], [64, 50]]),
-    lap: () => body([[90, 56], [90, 92]]) + leg([[92, 98], [62, 102], [60, 122]], 13) + leg([[84, 100], [56, 106], [52, 122]], 13) + head(90, 34, 20, F.love, -6) +
-      hbody([[62, 62], [66, 92]]) + head(58, 40, 19, F.herkiss, 14, 1) + harm([[70, 66], [86, 54], [98, 56]]) + arm([[86, 74], [72, 82]]),
-    sixtynine: () => leg([[30, 98], [6, 92]]) + body([[36, 98], [96, 98]], 30) + head(112, 94, 17, F.tongue, 0) + hleg([[98, 70], [124, 60]]) + hbody([[36, 72], [96, 72]]) +
-      head(22, 76, 17, F.lick, 0, 1) + harm([[56, 80], [74, 88]]),
-    forhim: () => legs(86) + body([[86, 54], [86, 94]]) + head(86, 30, 20, F.bliss, 8) + hleg([[36, 114], [16, 118]]) + hbody([[38, 88], [40, 112]], 28) +
-      head(56, 82, 18, F.lick, -14, 1) + harm([[48, 96], [74, 98]]) + dr(112, 10, .9),
-    forher: () => hleg([[58, 98], [78, 66], [92, 72]]) + hbody([[22, 70], [52, 100]]) + head(18, 48, 19, F.uff, -20, 1) + body([[98, 96], [124, 100]], 26) +
-      head(84, 94, 17, { e: 'closed', m: 'lick', x: ['blush'] }, -10) + hleg([[60, 104], [86, 118], [100, 112]]) + hrt(50, 10, .5),
-  };
-  const N = {
-    hugtight: 'tight hug', hugback: 'hug from behind', huglift: 'lift me up', foreheadkiss: 'forehead kiss', kissus: 'kiss', dance: 'dance with me', holdhands: 'together', piggyback: 'piggyback ride',
-    hugbed: 'cuddle', ontop: 'him on top', cowgirl: 'her on top', behind: 'from behind', spoon: 'spooning', standing: 'up against the wall', lap: 'on my lap', sixtynine: '69', forhim: 'for him', forher: 'for her',
-    mmf: 'sandwich', mmfkiss: 'double kiss', mmfroast: 'both of them',
-  };
-  const out = {}; for (const k in S) { G = []; gi = 0; const c = S[k](); out[k] = { u: svg(c), n: N[k] }; }
-  return out;
-})();
-for (const [k, v] of Object.entries(OWN_BODIES)) { const o = OURS.find(x => x.k === k); if (o) { o.u = v.u; o.p = 1; } }
-OURS.splice(OURS.findIndex(x => x.k === 'forher') + 1, 0, { k: 'mmf', b: '🥪', n: OWN_BODIES.mmf.n, u: OWN_BODIES.mmf.u, p: 1 }, { k: 'mmfkiss', b: '💋', n: OWN_BODIES.mmfkiss.n, u: OWN_BODIES.mmfkiss.u, p: 1 }, { k: 'mmfroast', b: '🔥', n: OWN_BODIES.mmfroast.n, u: OWN_BODIES.mmfroast.u, p: 1 });
+// Xed 29 Nov: the flat couples stay (him blue, her pink); more romantic ones in the same style, and the three of you
+const OUR_MORE = [
+  { k: "cheekkiss", b: "😙", n: "kiss on the cheek", u: "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3CradialGradient id=%22f%22 cx=%22.38%22 cy=%22.3%22 r=%22.8%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffe98a%22/%3E%3Cstop offset=%22.65%22 stop-color=%22%23ffc53d%22/%3E%3Cstop offset=%221%22 stop-color=%22%23f29a0c%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d=%22M25.0 40.0 L28.0 50.0 L29.0 60.0%22 stroke=%22%232b366b%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2229%22 cy=%2260%22 r=%222.6%22 fill=%22%23232323%22/%3E%3Cpath d=%22M26.0 24.0 L21.0 31.0 L21.0 37.0%22 stroke=%22%232f6ce0%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2221%22 cy=%2237%22 r=%222.05%22 fill=%22%23f2b01e%22/%3E%3Cpath d=%22M33.0 13.0 L38.0 22.0%22 stroke=%22%234a2a17%22 stroke-width=%2210.54%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M40.0 39.0 L38.0 50.0 L37.0 60.0%22 stroke=%22%238f2a60%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2237%22 cy=%2260%22 r=%222.6%22 fill=%22%235e1a40%22/%3E%3Cpath d=%22M38.0 23.0 L44.0 29.0 L45.0 35.0%22 stroke=%22%23e03f80%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2245%22 cy=%2235%22 r=%222.05%22 fill=%22%23f2b01e%22/%3E%3Cpath d=%22M25.0 22.0 L24.0 14.0%22 stroke=%22%23f2b01e%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M20.0 22.0 L21.1 40.0 L28.9 40.0 L30.0 22.0z%22 fill=%22%234a8fff%22 stroke=%22%234a8fff%22 stroke-width=%222.6%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M38.0 21.0 L33.0 13.0%22 stroke=%22%23f2b01e%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M33.6 21.5 L35.8 39.5 L44.2 38.5 L42.4 20.5z%22 fill=%22%23ff5c9f%22 stroke=%22%23ff5c9f%22 stroke-width=%222.6%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M25.0 40.0 L22.0 50.0 L21.0 60.0%22 stroke=%22%233a4a8c%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2221%22 cy=%2260%22 r=%222.6%22 fill=%22%23232323%22/%3E%3Cpath d=%22M40.0 39.0 L43.0 50.0 L45.0 60.0%22 stroke=%22%23b8397c%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2245%22 cy=%2260%22 r=%222.6%22 fill=%22%235e1a40%22/%3E%3Cg transform=%22translate(24 14) rotate(-8)%22%3E%3Cpath d=%22M-6.6 0.6 A6.7 6.7 0 0 1 3.4 -6.4 Q0.6 -2.8 -2.2 -1.2 Q-3.4 1.6 -6.6 0.6z%22 fill=%22%234a2a17%22/%3E%3Ccircle r=%226.2%22 fill=%22url(%23f)%22/%3E%3Cpath d=%22M-6.2 0.2 A6.2 6.2 0 0 1 3.1 -5.4 Q0.3 -2.5 -2.5 -0.9 Q-3.7 1.2 -6.2 0.2z%22 fill=%22%234a2a17%22/%3E%3Cellipse cx=%221.4%22 cy=%22-0.6%22 rx=%220.72%22 ry=%221.05%22 fill=%22%233b2412%22/%3E%3Cellipse cx=%223.9%22 cy=%22-0.6%22 rx=%220.72%22 ry=%221.05%22 fill=%22%233b2412%22/%3E%3Cpath d=%22M1.9 2.0q1.1 0.9 2.2 0%22 stroke=%22%233b2412%22 stroke-width=%220.80%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cellipse cx=%220.6%22 cy=%221.5%22 rx=%221.3%22 ry=%220.8%22 fill=%22%23ff6b7a%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate(33 13) rotate(-165) scale(1 -1)%22%3E%3Ccircle cx=%22-1.2%22 cy=%22-1.1%22 r=%227.1%22 fill=%22%234a2a17%22/%3E%3Ccircle r=%226.2%22 fill=%22url(%23f)%22/%3E%3Cpath d=%22M-1.2 -6.5 Q5.6 -5.6 5.9 -1.2 Q1.9 -3.4 -2.2 -2.2z%22 fill=%22%234a2a17%22/%3E%3Cpath d=%22M0.6 -0.4q0.9 -1.0 1.8 0M3.2 -0.4q0.8 -0.9 1.6 0%22 stroke=%22%233b2412%22 stroke-width=%220.85%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M1.9 2.0q1.1 0.9 2.2 0%22 stroke=%22%233b2412%22 stroke-width=%220.80%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cellipse cx=%220.6%22 cy=%221.5%22 rx=%221.3%22 ry=%220.8%22 fill=%22%23ff6b7a%22 opacity=%22.45%22/%3E%3C/g%3E%3Cpath d=%22M26.0 24.0 L32.0 30.0 L37.0 31.0%22 stroke=%22%234a8fff%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2237%22 cy=%2231%22 r=%222.05%22 fill=%22%23ffca28%22/%3E%3Cpath d=%22M37.0 23.0 L31.0 22.0 L27.0 21.0%22 stroke=%22%23ff5c9f%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2227%22 cy=%2221%22 r=%222.05%22 fill=%22%23ffca28%22/%3E%3Cpath transform=%22translate(13.16 0.74) scale(0.42)%22 d=%22M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z%22 fill=%22%23ff2d55%22 /%3E%3Cpath transform=%22translate(43.36 -0.96) scale(0.32)%22 d=%22M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z%22 fill=%22%23ff2d55%22 /%3E%3C/svg%3E" },
+  { k: "carry", b: "👰", n: "carry me", u: "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3CradialGradient id=%22f%22 cx=%22.38%22 cy=%22.3%22 r=%22.8%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffe98a%22/%3E%3Cstop offset=%22.65%22 stop-color=%22%23ffc53d%22/%3E%3Cstop offset=%221%22 stop-color=%22%23f29a0c%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d=%22M31.0 38.0 L34.0 49.0 L35.0 60.0%22 stroke=%22%232b366b%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2235%22 cy=%2260%22 r=%222.6%22 fill=%22%23232323%22/%3E%3Cpath d=%22M30.0 22.0 L37.0 29.0 L42.0 31.0%22 stroke=%22%232f6ce0%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2242%22 cy=%2231%22 r=%222.05%22 fill=%22%23f2b01e%22/%3E%3Cpath d=%22M30.0 19.0 L30.0 11.0%22 stroke=%22%23f2b01e%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M25.0 19.3 L27.1 38.2 L34.9 37.8 L35.0 18.7z%22 fill=%22%234a8fff%22 stroke=%22%234a8fff%22 stroke-width=%222.6%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M31.0 38.0 L28.0 49.0 L27.0 60.0%22 stroke=%22%233a4a8c%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2227%22 cy=%2260%22 r=%222.6%22 fill=%22%23232323%22/%3E%3Cg transform=%22translate(30 11) rotate(-160) scale(1 -1)%22%3E%3Cpath d=%22M-6.6 0.6 A6.7 6.7 0 0 1 3.4 -6.4 Q0.6 -2.8 -2.2 -1.2 Q-3.4 1.6 -6.6 0.6z%22 fill=%22%234a2a17%22/%3E%3Ccircle r=%226.2%22 fill=%22url(%23f)%22/%3E%3Cpath d=%22M-6.2 0.2 A6.2 6.2 0 0 1 3.1 -5.4 Q0.3 -2.5 -2.5 -0.9 Q-3.7 1.2 -6.2 0.2z%22 fill=%22%234a2a17%22/%3E%3Cellipse cx=%221.4%22 cy=%22-0.6%22 rx=%220.72%22 ry=%221.05%22 fill=%22%233b2412%22/%3E%3Cellipse cx=%223.9%22 cy=%22-0.6%22 rx=%220.72%22 ry=%221.05%22 fill=%22%233b2412%22/%3E%3Cpath d=%22M1.9 2.0q1.1 0.9 2.2 0%22 stroke=%22%233b2412%22 stroke-width=%220.80%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cellipse cx=%220.6%22 cy=%221.5%22 rx=%221.3%22 ry=%220.8%22 fill=%22%23ff6b7a%22 opacity=%22.45%22/%3E%3C/g%3E%3Cpath d=%22M14.0 23.0 L9.0 28.0%22 stroke=%22%234a2a17%22 stroke-width=%2210.54%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M37.0 32.0 L46.0 29.0 L52.0 35.0%22 stroke=%22%238f2a60%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2252%22 cy=%2235%22 r=%222.6%22 fill=%22%235e1a40%22/%3E%3Cpath d=%22M20.0 28.0 L25.0 21.0 L29.0 18.0%22 stroke=%22%23e03f80%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2229%22 cy=%2218%22 r=%222.05%22 fill=%22%23f2b01e%22/%3E%3Cpath d=%22M19.0 28.0 L14.0 23.0%22 stroke=%22%23f2b01e%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M18.0 32.3 L36.1 36.1 L37.9 27.9 L20.0 23.7z%22 fill=%22%23ff5c9f%22 stroke=%22%23ff5c9f%22 stroke-width=%222.6%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M37.0 32.0 L47.0 33.0 L53.0 39.0%22 stroke=%22%23b8397c%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2253%22 cy=%2239%22 r=%222.6%22 fill=%22%235e1a40%22/%3E%3Cg transform=%22translate(14 23) rotate(-30)%22%3E%3Ccircle cx=%22-1.2%22 cy=%22-1.1%22 r=%227.1%22 fill=%22%234a2a17%22/%3E%3Ccircle r=%226.2%22 fill=%22url(%23f)%22/%3E%3Cpath d=%22M-1.2 -6.5 Q5.6 -5.6 5.9 -1.2 Q1.9 -3.4 -2.2 -2.2z%22 fill=%22%234a2a17%22/%3E%3Cpath d=%22M0.6 -0.4q0.9 -1.0 1.8 0M3.2 -0.4q0.8 -0.9 1.6 0%22 stroke=%22%233b2412%22 stroke-width=%220.85%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M1.9 2.0q1.1 0.9 2.2 0%22 stroke=%22%233b2412%22 stroke-width=%220.80%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cellipse cx=%220.6%22 cy=%221.5%22 rx=%221.3%22 ry=%220.8%22 fill=%22%23ff6b7a%22 opacity=%22.45%22/%3E%3C/g%3E%3Cpath d=%22M20.0 29.0 L26.0 34.0%22 stroke=%22%23ff5c9f%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2226%22 cy=%2234%22 r=%222.05%22 fill=%22%23ffca28%22/%3E%3Cpath d=%22M30.0 22.0 L24.0 30.0 L19.0 33.0%22 stroke=%22%234a8fff%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2219%22 cy=%2233%22 r=%222.05%22 fill=%22%23ffca28%22/%3E%3Cpath transform=%22translate(45.10 4.65) scale(0.45)%22 d=%22M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z%22 fill=%22%23ff2d55%22 /%3E%3Cpath transform=%22translate(53.40 14.10) scale(0.3)%22 d=%22M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z%22 fill=%22%23ff2d55%22 /%3E%3C/svg%3E" },
+  { k: "shoulder", b: "🌙", n: "on your shoulder", u: "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3CradialGradient id=%22f%22 cx=%22.38%22 cy=%22.3%22 r=%22.8%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffe98a%22/%3E%3Cstop offset=%22.65%22 stop-color=%22%23ffc53d%22/%3E%3Cstop offset=%221%22 stop-color=%22%23f29a0c%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d=%22M12 4a8 8 0 1 0 8 11 6.5 6.5 0 1 1-8-11z%22 fill=%22%23ffe27a%22/%3E%3Cpath transform=%22translate(26 6) scale(0.7)%22 d=%22M0-4L1 -1 4 0 1 1 0 4-1 1-4 0-1-1z%22 fill=%22%23ffd60a%22/%3E%3Cpath transform=%22translate(52 10) scale(0.6)%22 d=%22M0-4L1 -1 4 0 1 1 0 4-1 1-4 0-1-1z%22 fill=%22%23ffd60a%22/%3E%3Cpath transform=%22translate(46 3) scale(0.45)%22 d=%22M0-4L1 -1 4 0 1 1 0 4-1 1-4 0-1-1z%22 fill=%22%23ffd60a%22/%3E%3Cpath d=%22M26.0 40.0 L29.0 50.0 L30.0 60.0%22 stroke=%22%232b366b%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2230%22 cy=%2260%22 r=%222.6%22 fill=%22%23232323%22/%3E%3Cpath d=%22M26.0 24.0 L21.0 31.0 L21.0 37.0%22 stroke=%22%232f6ce0%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2221%22 cy=%2237%22 r=%222.05%22 fill=%22%23f2b01e%22/%3E%3Cpath d=%22M34.0 19.0 L39.0 27.0%22 stroke=%22%234a2a17%22 stroke-width=%2210.54%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M39.0 42.0 L37.0 51.0 L36.0 60.0%22 stroke=%22%238f2a60%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2236%22 cy=%2260%22 r=%222.6%22 fill=%22%235e1a40%22/%3E%3Cpath d=%22M38.0 27.0 L43.0 33.0 L44.0 39.0%22 stroke=%22%23e03f80%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2244%22 cy=%2239%22 r=%222.05%22 fill=%22%23f2b01e%22/%3E%3Cpath d=%22M38.0 25.0 L34.0 19.0%22 stroke=%22%23f2b01e%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M33.6 25.3 L34.8 42.2 L43.2 41.8 L42.4 24.7z%22 fill=%22%23ff5c9f%22 stroke=%22%23ff5c9f%22 stroke-width=%222.6%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M26.0 22.0 L25.0 14.0%22 stroke=%22%23f2b01e%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M21.0 22.0 L22.1 40.0 L29.9 40.0 L31.0 22.0z%22 fill=%22%234a8fff%22 stroke=%22%234a8fff%22 stroke-width=%222.6%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M26.0 40.0 L23.0 50.0 L22.0 60.0%22 stroke=%22%233a4a8c%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2222%22 cy=%2260%22 r=%222.6%22 fill=%22%23232323%22/%3E%3Cpath d=%22M39.0 42.0 L42.0 51.0 L44.0 60.0%22 stroke=%22%23b8397c%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2244%22 cy=%2260%22 r=%222.6%22 fill=%22%235e1a40%22/%3E%3Cg transform=%22translate(25 14) rotate(8)%22%3E%3Cpath d=%22M-6.6 0.6 A6.7 6.7 0 0 1 3.4 -6.4 Q0.6 -2.8 -2.2 -1.2 Q-3.4 1.6 -6.6 0.6z%22 fill=%22%234a2a17%22/%3E%3Ccircle r=%226.2%22 fill=%22url(%23f)%22/%3E%3Cpath d=%22M-6.2 0.2 A6.2 6.2 0 0 1 3.1 -5.4 Q0.3 -2.5 -2.5 -0.9 Q-3.7 1.2 -6.2 0.2z%22 fill=%22%234a2a17%22/%3E%3Cpath d=%22M0.6 -0.4q0.9 -1.0 1.8 0M3.2 -0.4q0.8 -0.9 1.6 0%22 stroke=%22%233b2412%22 stroke-width=%220.85%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M1.9 2.0q1.1 0.9 2.2 0%22 stroke=%22%233b2412%22 stroke-width=%220.80%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cellipse cx=%220.6%22 cy=%221.5%22 rx=%221.3%22 ry=%220.8%22 fill=%22%23ff6b7a%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate(34 19) rotate(-155) scale(1 -1)%22%3E%3Ccircle cx=%22-1.2%22 cy=%22-1.1%22 r=%227.1%22 fill=%22%234a2a17%22/%3E%3Ccircle r=%226.2%22 fill=%22url(%23f)%22/%3E%3Cpath d=%22M-1.2 -6.5 Q5.6 -5.6 5.9 -1.2 Q1.9 -3.4 -2.2 -2.2z%22 fill=%22%234a2a17%22/%3E%3Cpath d=%22M0.6 -0.4q0.9 -1.0 1.8 0M3.2 -0.4q0.8 -0.9 1.6 0%22 stroke=%22%233b2412%22 stroke-width=%220.85%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M1.9 2.0q1.1 0.9 2.2 0%22 stroke=%22%233b2412%22 stroke-width=%220.80%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cellipse cx=%220.6%22 cy=%221.5%22 rx=%221.3%22 ry=%220.8%22 fill=%22%23ff6b7a%22 opacity=%22.45%22/%3E%3C/g%3E%3Cpath d=%22M37.0 27.0 L32.0 32.0 L29.0 35.0%22 stroke=%22%23ff5c9f%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2229%22 cy=%2235%22 r=%222.05%22 fill=%22%23ffca28%22/%3E%3Cpath d=%22M27.0 24.0 L35.0 31.0 L41.0 33.0%22 stroke=%22%234a8fff%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2241%22 cy=%2233%22 r=%222.05%22 fill=%22%23ffca28%22/%3E%3Cpath transform=%22translate(49.40 17.10) scale(0.3)%22 d=%22M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z%22 fill=%22%23ff2d55%22 /%3E%3C/svg%3E" },
+  { k: "twirl", b: "💫", n: "twirl me", u: "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3CradialGradient id=%22f%22 cx=%22.38%22 cy=%22.3%22 r=%22.8%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffe98a%22/%3E%3Cstop offset=%22.65%22 stop-color=%22%23ffc53d%22/%3E%3Cstop offset=%221%22 stop-color=%22%23f29a0c%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d=%22M30 50q10 7 22-1M32 55q9 4 17-1%22 stroke=%22%23ff8fc0%22 stroke-width=%221.6%22 fill=%22none%22 stroke-linecap=%22round%22 opacity=%22.85%22/%3E%3Cpath d=%22M20.0 39.0 L23.0 50.0 L24.0 60.0%22 stroke=%22%232b366b%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2224%22 cy=%2260%22 r=%222.6%22 fill=%22%23232323%22/%3E%3Cpath d=%22M20.0 23.0 L15.0 30.0 L15.0 36.0%22 stroke=%22%232f6ce0%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2215%22 cy=%2236%22 r=%222.05%22 fill=%22%23f2b01e%22/%3E%3Cpath d=%22M41.0 14.0 L48.0 20.0%22 stroke=%22%234a2a17%22 stroke-width=%2210.54%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M40.0 38.0 L38.0 49.0 L41.0 60.0%22 stroke=%22%238f2a60%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2241%22 cy=%2260%22 r=%222.6%22 fill=%22%235e1a40%22/%3E%3Cpath d=%22M40.0 23.0 L46.0 28.0 L51.0 26.0%22 stroke=%22%23e03f80%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2251%22 cy=%2226%22 r=%222.05%22 fill=%22%23f2b01e%22/%3E%3Cpath d=%22M19.0 21.0 L18.0 13.0%22 stroke=%22%23f2b01e%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M14.0 21.3 L16.1 39.2 L23.9 38.8 L24.0 20.7z%22 fill=%22%234a8fff%22 stroke=%22%234a8fff%22 stroke-width=%222.6%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M40.0 21.0 L41.0 14.0%22 stroke=%22%23f2b01e%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M35.6 21.0 L35.8 38.0 L44.2 38.0 L44.4 21.0z%22 fill=%22%23ff5c9f%22 stroke=%22%23ff5c9f%22 stroke-width=%222.6%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M20.0 39.0 L17.0 50.0 L15.0 60.0%22 stroke=%22%233a4a8c%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2215%22 cy=%2260%22 r=%222.6%22 fill=%22%23232323%22/%3E%3Cpath d=%22M40.0 38.0 L43.0 49.0 L38.0 60.0%22 stroke=%22%23b8397c%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2238%22 cy=%2260%22 r=%222.6%22 fill=%22%235e1a40%22/%3E%3Cg transform=%22translate(18 13) rotate(10)%22%3E%3Cpath d=%22M-6.6 0.6 A6.7 6.7 0 0 1 3.4 -6.4 Q0.6 -2.8 -2.2 -1.2 Q-3.4 1.6 -6.6 0.6z%22 fill=%22%234a2a17%22/%3E%3Ccircle r=%226.2%22 fill=%22url(%23f)%22/%3E%3Cpath d=%22M-6.2 0.2 A6.2 6.2 0 0 1 3.1 -5.4 Q0.3 -2.5 -2.5 -0.9 Q-3.7 1.2 -6.2 0.2z%22 fill=%22%234a2a17%22/%3E%3Cellipse cx=%221.4%22 cy=%22-0.6%22 rx=%220.72%22 ry=%221.05%22 fill=%22%233b2412%22/%3E%3Cellipse cx=%223.9%22 cy=%22-0.6%22 rx=%220.72%22 ry=%221.05%22 fill=%22%233b2412%22/%3E%3Cpath d=%22M1.9 2.0q1.1 0.9 2.2 0%22 stroke=%22%233b2412%22 stroke-width=%220.80%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cellipse cx=%220.6%22 cy=%221.5%22 rx=%221.3%22 ry=%220.8%22 fill=%22%23ff6b7a%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate(41 14) rotate(165) scale(1 -1)%22%3E%3Ccircle cx=%22-1.2%22 cy=%22-1.1%22 r=%227.1%22 fill=%22%234a2a17%22/%3E%3Ccircle r=%226.2%22 fill=%22url(%23f)%22/%3E%3Cpath d=%22M-1.2 -6.5 Q5.6 -5.6 5.9 -1.2 Q1.9 -3.4 -2.2 -2.2z%22 fill=%22%234a2a17%22/%3E%3Cpath d=%22M0.6 -0.4q0.9 -1.0 1.8 0M3.2 -0.4q0.8 -0.9 1.6 0%22 stroke=%22%233b2412%22 stroke-width=%220.85%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M1.9 2.0q1.1 0.9 2.2 0%22 stroke=%22%233b2412%22 stroke-width=%220.80%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cellipse cx=%220.6%22 cy=%221.5%22 rx=%221.3%22 ry=%220.8%22 fill=%22%23ff6b7a%22 opacity=%22.45%22/%3E%3C/g%3E%3Cpath d=%22M21.0 23.0 L27.0 14.0 L33.0 7.0%22 stroke=%22%234a8fff%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2233%22 cy=%227%22 r=%222.05%22 fill=%22%23ffca28%22/%3E%3Cpath d=%22M39.0 22.0 L37.0 14.0 L35.0 7.0%22 stroke=%22%23ff5c9f%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2235%22 cy=%227%22 r=%222.05%22 fill=%22%23ffca28%22/%3E%3Cpath transform=%22translate(52 12) scale(1)%22 d=%22M0-4L1 -1 4 0 1 1 0 4-1 1-4 0-1-1z%22 fill=%22%23ffd60a%22/%3E%3Cpath transform=%22translate(8 22) scale(0.7)%22 d=%22M0-4L1 -1 4 0 1 1 0 4-1 1-4 0-1-1z%22 fill=%22%23ffd60a%22/%3E%3C/svg%3E" },
+  { k: "sofa", b: "🛋️", n: "cuddle on the sofa", u: "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3CradialGradient id=%22f%22 cx=%22.38%22 cy=%22.3%22 r=%22.8%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffe98a%22/%3E%3Cstop offset=%22.65%22 stop-color=%22%23ffc53d%22/%3E%3Cstop offset=%221%22 stop-color=%22%23f29a0c%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect x=%225%22 y=%2226%22 width=%2254%22 height=%2220%22 rx=%227%22 fill=%22%238e5cff%22/%3E%3Crect x=%223%22 y=%2240%22 width=%2258%22 height=%2212%22 rx=%225%22 fill=%22%23a77bff%22/%3E%3Crect x=%227%22 y=%2251%22 width=%224%22 height=%227%22 rx=%222%22 fill=%22%235b3aa8%22/%3E%3Crect x=%2253%22 y=%2251%22 width=%224%22 height=%227%22 rx=%222%22 fill=%22%235b3aa8%22/%3E%3Cpath d=%22M21.0 41.0 L31.0 41.0 L32.0 54.0%22 stroke=%22%232b366b%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2232%22 cy=%2254%22 r=%222.6%22 fill=%22%23232323%22/%3E%3Cpath d=%22M21.0 27.0 L29.0 26.0 L36.0 28.0%22 stroke=%22%232f6ce0%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2236%22 cy=%2228%22 r=%222.05%22 fill=%22%23f2b01e%22/%3E%3Cpath d=%22M33.0 21.0 L38.0 28.0%22 stroke=%22%234a2a17%22 stroke-width=%2210.54%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M38.0 42.0 L48.0 42.0 L49.0 54.0%22 stroke=%22%238f2a60%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2249%22 cy=%2254%22 r=%222.6%22 fill=%22%235e1a40%22/%3E%3Cpath d=%22M36.0 29.0 L30.0 33.0 L27.0 35.0%22 stroke=%22%23e03f80%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2227%22 cy=%2235%22 r=%222.05%22 fill=%22%23f2b01e%22/%3E%3Cpath d=%22M20.0 25.0 L19.0 17.0%22 stroke=%22%23f2b01e%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M15.0 25.3 L17.1 41.2 L24.9 40.8 L25.0 24.7z%22 fill=%22%234a8fff%22 stroke=%22%234a8fff%22 stroke-width=%222.6%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M36.0 27.0 L33.0 21.0%22 stroke=%22%23f2b01e%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M31.6 27.6 L33.8 42.6 L42.2 41.4 L40.4 26.4z%22 fill=%22%23ff5c9f%22 stroke=%22%23ff5c9f%22 stroke-width=%222.6%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M21.0 41.0 L30.0 43.0 L30.0 55.0%22 stroke=%22%233a4a8c%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2230%22 cy=%2255%22 r=%222.6%22 fill=%22%23232323%22/%3E%3Cpath d=%22M38.0 42.0 L47.0 44.0 L47.0 55.0%22 stroke=%22%23b8397c%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2247%22 cy=%2255%22 r=%222.6%22 fill=%22%235e1a40%22/%3E%3Cg transform=%22translate(19 17) rotate(5)%22%3E%3Cpath d=%22M-6.6 0.6 A6.7 6.7 0 0 1 3.4 -6.4 Q0.6 -2.8 -2.2 -1.2 Q-3.4 1.6 -6.6 0.6z%22 fill=%22%234a2a17%22/%3E%3Ccircle r=%226.2%22 fill=%22url(%23f)%22/%3E%3Cpath d=%22M-6.2 0.2 A6.2 6.2 0 0 1 3.1 -5.4 Q0.3 -2.5 -2.5 -0.9 Q-3.7 1.2 -6.2 0.2z%22 fill=%22%234a2a17%22/%3E%3Cpath d=%22M0.6 -0.4q0.9 -1.0 1.8 0M3.2 -0.4q0.8 -0.9 1.6 0%22 stroke=%22%233b2412%22 stroke-width=%220.85%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M1.9 2.0q1.1 0.9 2.2 0%22 stroke=%22%233b2412%22 stroke-width=%220.80%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cellipse cx=%220.6%22 cy=%221.5%22 rx=%221.3%22 ry=%220.8%22 fill=%22%23ff6b7a%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate(33 21) rotate(-160) scale(1 -1)%22%3E%3Ccircle cx=%22-1.2%22 cy=%22-1.1%22 r=%227.1%22 fill=%22%234a2a17%22/%3E%3Ccircle r=%226.2%22 fill=%22url(%23f)%22/%3E%3Cpath d=%22M-1.2 -6.5 Q5.6 -5.6 5.9 -1.2 Q1.9 -3.4 -2.2 -2.2z%22 fill=%22%234a2a17%22/%3E%3Cpath d=%22M0.6 -0.4q0.9 -1.0 1.8 0M3.2 -0.4q0.8 -0.9 1.6 0%22 stroke=%22%233b2412%22 stroke-width=%220.85%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M1.9 2.0q1.1 0.9 2.2 0%22 stroke=%22%233b2412%22 stroke-width=%220.80%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cellipse cx=%220.6%22 cy=%221.5%22 rx=%221.3%22 ry=%220.8%22 fill=%22%23ff6b7a%22 opacity=%22.45%22/%3E%3C/g%3E%3Cpath d=%22M37.0 30.0 L42.0 35.0 L46.0 39.0%22 stroke=%22%23ff5c9f%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2246%22 cy=%2239%22 r=%222.05%22 fill=%22%23ffca28%22/%3E%3Cpath d=%22M21.0 28.0 L26.0 35.0 L30.0 40.0%22 stroke=%22%234a8fff%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2230%22 cy=%2240%22 r=%222.05%22 fill=%22%23ffca28%22/%3E%3Cpath transform=%22translate(25.00 4.50) scale(0.5)%22 d=%22M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z%22 fill=%22%23ff2d55%22 /%3E%3C/svg%3E" },
+  { k: "nosekiss", b: "🥰", n: "nose kiss", u: "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3CradialGradient id=%22f%22 cx=%22.38%22 cy=%22.3%22 r=%22.8%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffe98a%22/%3E%3Cstop offset=%22.65%22 stop-color=%22%23ffc53d%22/%3E%3Cstop offset=%221%22 stop-color=%22%23f29a0c%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d=%22M25.0 40.0 L28.0 50.0 L29.0 60.0%22 stroke=%22%232b366b%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2229%22 cy=%2260%22 r=%222.6%22 fill=%22%23232323%22/%3E%3Cpath d=%22M26.0 24.0 L21.0 31.0 L21.0 37.0%22 stroke=%22%232f6ce0%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2221%22 cy=%2237%22 r=%222.05%22 fill=%22%23f2b01e%22/%3E%3Cpath d=%22M37.0 15.0 L42.0 24.0%22 stroke=%22%234a2a17%22 stroke-width=%2210.54%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M38.0 40.0 L36.0 50.0 L35.0 60.0%22 stroke=%22%238f2a60%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2235%22 cy=%2260%22 r=%222.6%22 fill=%22%235e1a40%22/%3E%3Cpath d=%22M38.0 25.0 L43.0 31.0 L43.0 37.0%22 stroke=%22%23e03f80%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2243%22 cy=%2237%22 r=%222.05%22 fill=%22%23f2b01e%22/%3E%3Cpath d=%22M25.0 22.0 L25.0 14.0%22 stroke=%22%23f2b01e%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M20.0 22.0 L21.1 40.0 L28.9 40.0 L30.0 22.0z%22 fill=%22%234a8fff%22 stroke=%22%234a8fff%22 stroke-width=%222.6%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M38.0 23.0 L37.0 15.0%22 stroke=%22%23f2b01e%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M33.6 23.0 L33.8 40.0 L42.2 40.0 L42.4 23.0z%22 fill=%22%23ff5c9f%22 stroke=%22%23ff5c9f%22 stroke-width=%222.6%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M25.0 40.0 L22.0 50.0 L21.0 60.0%22 stroke=%22%233a4a8c%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2221%22 cy=%2260%22 r=%222.6%22 fill=%22%23232323%22/%3E%3Cpath d=%22M38.0 40.0 L41.0 50.0 L42.0 60.0%22 stroke=%22%23b8397c%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2242%22 cy=%2260%22 r=%222.6%22 fill=%22%235e1a40%22/%3E%3Cg transform=%22translate(25 14) rotate(0)%22%3E%3Cpath d=%22M-6.6 0.6 A6.7 6.7 0 0 1 3.4 -6.4 Q0.6 -2.8 -2.2 -1.2 Q-3.4 1.6 -6.6 0.6z%22 fill=%22%234a2a17%22/%3E%3Ccircle r=%226.2%22 fill=%22url(%23f)%22/%3E%3Cpath d=%22M-6.2 0.2 A6.2 6.2 0 0 1 3.1 -5.4 Q0.3 -2.5 -2.5 -0.9 Q-3.7 1.2 -6.2 0.2z%22 fill=%22%234a2a17%22/%3E%3Cpath d=%22M0.6 -0.4q0.9 -1.0 1.8 0M3.2 -0.4q0.8 -0.9 1.6 0%22 stroke=%22%233b2412%22 stroke-width=%220.85%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M1.9 2.0q1.1 0.9 2.2 0%22 stroke=%22%233b2412%22 stroke-width=%220.80%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cellipse cx=%220.6%22 cy=%221.5%22 rx=%221.3%22 ry=%220.8%22 fill=%22%23ff6b7a%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate(37 15) rotate(180) scale(1 -1)%22%3E%3Ccircle cx=%22-1.2%22 cy=%22-1.1%22 r=%227.1%22 fill=%22%234a2a17%22/%3E%3Ccircle r=%226.2%22 fill=%22url(%23f)%22/%3E%3Cpath d=%22M-1.2 -6.5 Q5.6 -5.6 5.9 -1.2 Q1.9 -3.4 -2.2 -2.2z%22 fill=%22%234a2a17%22/%3E%3Cpath d=%22M0.6 -0.4q0.9 -1.0 1.8 0M3.2 -0.4q0.8 -0.9 1.6 0%22 stroke=%22%233b2412%22 stroke-width=%220.85%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M1.9 2.0q1.1 0.9 2.2 0%22 stroke=%22%233b2412%22 stroke-width=%220.80%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cellipse cx=%220.6%22 cy=%221.5%22 rx=%221.3%22 ry=%220.8%22 fill=%22%23ff6b7a%22 opacity=%22.45%22/%3E%3C/g%3E%3Cpath d=%22M37.0 25.0 L32.0 28.0 L28.0 26.0%22 stroke=%22%23ff5c9f%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2228%22 cy=%2226%22 r=%222.05%22 fill=%22%23ffca28%22/%3E%3Cpath d=%22M26.0 24.0 L32.0 29.0 L37.0 27.0%22 stroke=%22%234a8fff%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2237%22 cy=%2227%22 r=%222.05%22 fill=%22%23ffca28%22/%3E%3Cpath transform=%22translate(25.10 -1.35) scale(0.45)%22 d=%22M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z%22 fill=%22%23ff2d55%22 /%3E%3Cpath transform=%22translate(31 9) scale(0.5)%22 d=%22M0-4L1 -1 4 0 1 1 0 4-1 1-4 0-1-1z%22 fill=%22%23ffd60a%22/%3E%3C/svg%3E" },
+  { k: "mmf", b: "🥪", n: "sandwich", u: "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3CradialGradient id=%22f%22 cx=%22.38%22 cy=%22.3%22 r=%22.8%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffe98a%22/%3E%3Cstop offset=%22.65%22 stop-color=%22%23ffc53d%22/%3E%3Cstop offset=%221%22 stop-color=%22%23f29a0c%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d=%22M17.0 39.0 L20.0 50.0 L21.0 60.0%22 stroke=%22%232b366b%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2221%22 cy=%2260%22 r=%222.6%22 fill=%22%23232323%22/%3E%3Cpath d=%22M17.0 23.0 L23.0 29.0 L28.0 31.0%22 stroke=%22%232f6ce0%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2228%22 cy=%2231%22 r=%222.05%22 fill=%22%23f2b01e%22/%3E%3Cpath d=%22M47.0 39.0 L49.0 50.0 L51.0 60.0%22 stroke=%22%232b366b%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2251%22 cy=%2260%22 r=%222.6%22 fill=%22%23232323%22/%3E%3Cpath d=%22M48.0 23.0 L42.0 29.0 L37.0 31.0%22 stroke=%22%232f6ce0%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2237%22 cy=%2231%22 r=%222.05%22 fill=%22%23f2b01e%22/%3E%3Cpath d=%22M31.0 15.0 L25.0 23.0%22 stroke=%22%234a2a17%22 stroke-width=%2210.54%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M32.0 40.0 L30.0 50.0 L29.0 60.0%22 stroke=%22%238f2a60%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2229%22 cy=%2260%22 r=%222.6%22 fill=%22%235e1a40%22/%3E%3Cpath d=%22M31.0 24.0 L38.0 27.0 L43.0 26.0%22 stroke=%22%23e03f80%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2243%22 cy=%2226%22 r=%222.05%22 fill=%22%23f2b01e%22/%3E%3Cpath d=%22M16.0 21.0 L15.0 13.0%22 stroke=%22%23f2b01e%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M11.0 21.3 L13.1 39.2 L20.9 38.8 L21.0 20.7z%22 fill=%22%234a8fff%22 stroke=%22%234a8fff%22 stroke-width=%222.6%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M48.0 21.0 L48.0 13.0%22 stroke=%22%23f2b01e%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M43.0 20.7 L43.1 38.8 L50.9 39.2 L53.0 21.3z%22 fill=%22%234a8fff%22 stroke=%22%234a8fff%22 stroke-width=%222.6%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M31.0 22.0 L31.0 15.0%22 stroke=%22%23f2b01e%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M26.6 22.2 L27.8 40.2 L36.2 39.8 L35.4 21.8z%22 fill=%22%23ff5c9f%22 stroke=%22%23ff5c9f%22 stroke-width=%222.6%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M17.0 39.0 L14.0 50.0 L12.0 60.0%22 stroke=%22%233a4a8c%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2212%22 cy=%2260%22 r=%222.6%22 fill=%22%23232323%22/%3E%3Cpath d=%22M47.0 39.0 L44.0 50.0 L43.0 60.0%22 stroke=%22%233a4a8c%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2243%22 cy=%2260%22 r=%222.6%22 fill=%22%23232323%22/%3E%3Cpath d=%22M32.0 40.0 L35.0 50.0 L36.0 60.0%22 stroke=%22%23b8397c%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2236%22 cy=%2260%22 r=%222.6%22 fill=%22%235e1a40%22/%3E%3Cg transform=%22translate(15 13) rotate(0)%22%3E%3Cpath d=%22M-6.6 0.6 A6.7 6.7 0 0 1 3.4 -6.4 Q0.6 -2.8 -2.2 -1.2 Q-3.4 1.6 -6.6 0.6z%22 fill=%22%234a2a17%22/%3E%3Ccircle r=%226.2%22 fill=%22url(%23f)%22/%3E%3Cpath d=%22M-6.2 0.2 A6.2 6.2 0 0 1 3.1 -5.4 Q0.3 -2.5 -2.5 -0.9 Q-3.7 1.2 -6.2 0.2z%22 fill=%22%234a2a17%22/%3E%3Cpath d=%22M0.6 -0.4q0.9 -1.0 1.8 0M3.2 -0.4q0.8 -0.9 1.6 0%22 stroke=%22%233b2412%22 stroke-width=%220.85%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M1.9 2.0q1.1 0.9 2.2 0%22 stroke=%22%233b2412%22 stroke-width=%220.80%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cellipse cx=%220.6%22 cy=%221.5%22 rx=%221.3%22 ry=%220.8%22 fill=%22%23ff6b7a%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate(48 13) rotate(180) scale(1 -1)%22%3E%3Cpath d=%22M-6.6 0.6 A6.7 6.7 0 0 1 3.4 -6.4 Q0.6 -2.8 -2.2 -1.2 Q-3.4 1.6 -6.6 0.6z%22 fill=%22%234a2a17%22/%3E%3Ccircle r=%226.2%22 fill=%22url(%23f)%22/%3E%3Cpath d=%22M-6.2 0.2 A6.2 6.2 0 0 1 3.1 -5.4 Q0.3 -2.5 -2.5 -0.9 Q-3.7 1.2 -6.2 0.2z%22 fill=%22%234a2a17%22/%3E%3Cpath d=%22M0.6 -0.4q0.9 -1.0 1.8 0M3.2 -0.4q0.8 -0.9 1.6 0%22 stroke=%22%233b2412%22 stroke-width=%220.85%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M1.9 2.0q1.1 0.9 2.2 0%22 stroke=%22%233b2412%22 stroke-width=%220.80%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cellipse cx=%220.6%22 cy=%221.5%22 rx=%221.3%22 ry=%220.8%22 fill=%22%23ff6b7a%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate(31 15) rotate(10)%22%3E%3Ccircle cx=%22-1.2%22 cy=%22-1.1%22 r=%227.1%22 fill=%22%234a2a17%22/%3E%3Ccircle r=%226.2%22 fill=%22url(%23f)%22/%3E%3Cpath d=%22M-1.2 -6.5 Q5.6 -5.6 5.9 -1.2 Q1.9 -3.4 -2.2 -2.2z%22 fill=%22%234a2a17%22/%3E%3Cpath d=%22M0.6 -0.4q0.9 -1.0 1.8 0M3.2 -0.4q0.8 -0.9 1.6 0%22 stroke=%22%233b2412%22 stroke-width=%220.85%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M1.9 2.0q1.1 0.9 2.2 0%22 stroke=%22%233b2412%22 stroke-width=%220.80%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cellipse cx=%220.6%22 cy=%221.5%22 rx=%221.3%22 ry=%220.8%22 fill=%22%23ff6b7a%22 opacity=%22.45%22/%3E%3C/g%3E%3Cpath d=%22M31.0 24.0 L38.0 29.0 L44.0 29.0%22 stroke=%22%23ff5c9f%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2244%22 cy=%2229%22 r=%222.05%22 fill=%22%23ffca28%22/%3E%3Cpath d=%22M17.0 23.0 L24.0 31.0 L30.0 34.0%22 stroke=%22%234a8fff%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2230%22 cy=%2234%22 r=%222.05%22 fill=%22%23ffca28%22/%3E%3Cpath d=%22M48.0 23.0 L41.0 31.0 L36.0 33.0%22 stroke=%22%234a8fff%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2236%22 cy=%2233%22 r=%222.05%22 fill=%22%23ffca28%22/%3E%3Cpath transform=%22translate(27.16 -1.26) scale(0.42)%22 d=%22M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z%22 fill=%22%23ff2d55%22 /%3E%3C/svg%3E" },
+  { k: "mmfkiss", b: "💋", n: "double kiss", u: "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3CradialGradient id=%22f%22 cx=%22.38%22 cy=%22.3%22 r=%22.8%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffe98a%22/%3E%3Cstop offset=%22.65%22 stop-color=%22%23ffc53d%22/%3E%3Cstop offset=%221%22 stop-color=%22%23f29a0c%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d=%22M18.0 40.0 L21.0 50.0 L22.0 60.0%22 stroke=%22%232b366b%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2222%22 cy=%2260%22 r=%222.6%22 fill=%22%23232323%22/%3E%3Cpath d=%22M19.0 25.0 L24.0 30.0 L29.0 32.0%22 stroke=%22%232f6ce0%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2229%22 cy=%2232%22 r=%222.05%22 fill=%22%23f2b01e%22/%3E%3Cpath d=%22M46.0 40.0 L48.0 50.0 L50.0 60.0%22 stroke=%22%232b366b%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2250%22 cy=%2260%22 r=%222.6%22 fill=%22%23232323%22/%3E%3Cpath d=%22M45.0 25.0 L40.0 30.0 L35.0 32.0%22 stroke=%22%232f6ce0%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2235%22 cy=%2232%22 r=%222.05%22 fill=%22%23f2b01e%22/%3E%3Cpath d=%22M32.0 14.0 L32.0 23.0%22 stroke=%22%234a2a17%22 stroke-width=%2210.54%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M32.0 40.0 L30.0 50.0 L29.0 60.0%22 stroke=%22%238f2a60%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2229%22 cy=%2260%22 r=%222.6%22 fill=%22%235e1a40%22/%3E%3Cpath d=%22M32.0 24.0 L27.0 31.0 L24.0 36.0%22 stroke=%22%23e03f80%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2224%22 cy=%2236%22 r=%222.05%22 fill=%22%23f2b01e%22/%3E%3Cpath d=%22M32.0 22.0 L32.0 14.0%22 stroke=%22%23f2b01e%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M27.6 22.0 L27.8 40.0 L36.2 40.0 L36.4 22.0z%22 fill=%22%23ff5c9f%22 stroke=%22%23ff5c9f%22 stroke-width=%222.6%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M19.0 23.0 L21.0 15.0%22 stroke=%22%23f2b01e%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M14.0 22.7 L14.1 39.8 L21.9 40.2 L24.0 23.3z%22 fill=%22%234a8fff%22 stroke=%22%234a8fff%22 stroke-width=%222.6%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M45.0 23.0 L43.0 15.0%22 stroke=%22%23f2b01e%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M40.0 23.3 L42.1 40.2 L49.9 39.8 L50.0 22.7z%22 fill=%22%234a8fff%22 stroke=%22%234a8fff%22 stroke-width=%222.6%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M32.0 40.0 L35.0 50.0 L36.0 60.0%22 stroke=%22%23b8397c%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2236%22 cy=%2260%22 r=%222.6%22 fill=%22%235e1a40%22/%3E%3Cpath d=%22M18.0 40.0 L15.0 50.0 L13.0 60.0%22 stroke=%22%233a4a8c%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2213%22 cy=%2260%22 r=%222.6%22 fill=%22%23232323%22/%3E%3Cpath d=%22M46.0 40.0 L43.0 50.0 L42.0 60.0%22 stroke=%22%233a4a8c%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2242%22 cy=%2260%22 r=%222.6%22 fill=%22%23232323%22/%3E%3Cg transform=%22translate(32 14) rotate(0)%22%3E%3Ccircle cx=%22-1.2%22 cy=%22-1.1%22 r=%227.1%22 fill=%22%234a2a17%22/%3E%3Ccircle r=%226.2%22 fill=%22url(%23f)%22/%3E%3Cpath d=%22M-1.2 -6.5 Q5.6 -5.6 5.9 -1.2 Q1.9 -3.4 -2.2 -2.2z%22 fill=%22%234a2a17%22/%3E%3Cpath d=%22M0.6 -0.4q0.9 -1.0 1.8 0M3.2 -0.4q0.8 -0.9 1.6 0%22 stroke=%22%233b2412%22 stroke-width=%220.85%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M1.9 2.0q1.1 0.9 2.2 0%22 stroke=%22%233b2412%22 stroke-width=%220.80%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cellipse cx=%220.6%22 cy=%221.5%22 rx=%221.3%22 ry=%220.8%22 fill=%22%23ff6b7a%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate(21 15) rotate(15)%22%3E%3Cpath d=%22M-6.6 0.6 A6.7 6.7 0 0 1 3.4 -6.4 Q0.6 -2.8 -2.2 -1.2 Q-3.4 1.6 -6.6 0.6z%22 fill=%22%234a2a17%22/%3E%3Ccircle r=%226.2%22 fill=%22url(%23f)%22/%3E%3Cpath d=%22M-6.2 0.2 A6.2 6.2 0 0 1 3.1 -5.4 Q0.3 -2.5 -2.5 -0.9 Q-3.7 1.2 -6.2 0.2z%22 fill=%22%234a2a17%22/%3E%3Cpath d=%22M0.6 -0.4q0.9 -1.0 1.8 0M3.2 -0.4q0.8 -0.9 1.6 0%22 stroke=%22%233b2412%22 stroke-width=%220.85%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M1.9 2.0q1.1 0.9 2.2 0%22 stroke=%22%233b2412%22 stroke-width=%220.80%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cellipse cx=%220.6%22 cy=%221.5%22 rx=%221.3%22 ry=%220.8%22 fill=%22%23ff6b7a%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate(43 15) rotate(165) scale(1 -1)%22%3E%3Cpath d=%22M-6.6 0.6 A6.7 6.7 0 0 1 3.4 -6.4 Q0.6 -2.8 -2.2 -1.2 Q-3.4 1.6 -6.6 0.6z%22 fill=%22%234a2a17%22/%3E%3Ccircle r=%226.2%22 fill=%22url(%23f)%22/%3E%3Cpath d=%22M-6.2 0.2 A6.2 6.2 0 0 1 3.1 -5.4 Q0.3 -2.5 -2.5 -0.9 Q-3.7 1.2 -6.2 0.2z%22 fill=%22%234a2a17%22/%3E%3Cpath d=%22M0.6 -0.4q0.9 -1.0 1.8 0M3.2 -0.4q0.8 -0.9 1.6 0%22 stroke=%22%233b2412%22 stroke-width=%220.85%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M1.9 2.0q1.1 0.9 2.2 0%22 stroke=%22%233b2412%22 stroke-width=%220.80%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cellipse cx=%220.6%22 cy=%221.5%22 rx=%221.3%22 ry=%220.8%22 fill=%22%23ff6b7a%22 opacity=%22.45%22/%3E%3C/g%3E%3Cpath d=%22M19.0 25.0 L25.0 32.0 L31.0 35.0%22 stroke=%22%234a8fff%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2231%22 cy=%2235%22 r=%222.05%22 fill=%22%23ffca28%22/%3E%3Cpath d=%22M45.0 25.0 L39.0 32.0 L33.0 35.0%22 stroke=%22%234a8fff%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2233%22 cy=%2235%22 r=%222.05%22 fill=%22%23ffca28%22/%3E%3Cpath transform=%22translate(13.20 0.80) scale(0.4)%22 d=%22M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z%22 fill=%22%23ff2d55%22 /%3E%3Cpath transform=%22translate(43.20 0.80) scale(0.4)%22 d=%22M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z%22 fill=%22%23ff2d55%22 /%3E%3C/svg%3E" }
+];
+OURS.splice(OURS.findIndex(x => x.k === 'piggyback') + 1, 0, ...OUR_MORE.filter(o => !o.k.startsWith('mmf')));
+OURS.splice(OURS.findIndex(x => x.k === 'forher') + 1, 0, ...OUR_MORE.filter(o => o.k.startsWith('mmf')));
+const OUR_PEOPLE = ['hugtight', 'hugback', 'huglift', 'foreheadkiss', 'kissus', 'dance', 'holdhands', 'piggyback', 'ontop', 'cowgirl', 'behind', 'spoon', 'standing', 'lap', 'forhim', 'forher', 'hugbed', ...OUR_MORE.map(o => o.k)];
+for (const o of OURS) if (OUR_PEOPLE.includes(o.k)) o.p = 1;   // whole scenes: shown bigger in the panel
 const OUR_TAG = k => '\u{E006C}\u{E006C}' + [...k].map(ch => String.fromCodePoint(0xE0000 + ch.codePointAt(0))).join('') + '\u{E007F}';
 const ourText = o => o.b + OUR_TAG(o.k);
 const OUR_RE = /(\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*)\u{E006C}\u{E006C}((?:[\u{E0061}-\u{E007A}\u{E0030}-\u{E0039}])+)\u{E007F}/gu;
@@ -5883,6 +5906,7 @@ function burst(text) {   // full-screen moment: the emoji pops big in the middle
 const PIN_SVG = '<svg class="pinMark" viewBox="0 0 24 24" fill="currentColor" aria-label="Pinned"><path d="M15 3l6 6-2.5 1.2-3.9 3.9.7 4.4-1.6 1.6-3.8-3.8L5 21.2 3.8 20l4.9-4.9-3.8-3.8 1.6-1.6 4.4.7 3.9-3.9z"/></svg>';
 let sel = null;   // Xed 22 Nov: the ids ticked in select mode (null: not selecting)
 let pins = store.get('pins:' + room) || {}, pinAt = 0, menuFor = null, menuAt = 0, pressT = 0, pressAt = null;   // pins: id -> { x: text, w: whose, on, at: when changed }
+function pinTrim() { const k = Object.keys(pins); if (k.length > 200) for (const id of k.sort((a, b) => pins[a].at - pins[b].at).slice(0, k.length - 200)) delete pins[id]; }   // review 29 Nov: the newest 200 are kept
 const pinList = () => Object.entries(pins).filter(([, p]) => p.on).sort((a, b) => b[1].at - a[1].at).map(([id, p]) => ({ id, ...p })).concat(todoList());
 function todoList() {   // Xed 29 Nov: a gift, a cash-out or a drawing offer stays at the top of the chat until both of you settle it
   if (hiding) return []; let B; try { B = giftBook(); } catch (e) { return []; } const U = who(), out = [];
@@ -5892,7 +5916,7 @@ function todoList() {   // Xed 29 Nov: a gift, a cash-out or a drawing offer sta
   return out.sort((a, b) => b.at - a.at);
 }
 const pinLast = () => Math.max(0, ...Object.values(pins).map(p => p.at));
-function savePins() { store.set('pins:' + room, pins); renderPins(); renderChat(); }
+function savePins() { pinTrim(); store.set('pins:' + room, pins); renderPins(); renderChat(); }
 function setPin(c, on) {   // c: { id, x, w }; the newest change to each message wins on both phones
   pins[c.id] = { x: c.x, w: c.w, on, at: Date.now() }; pinAt = 0; savePins(); tap();
   send({ t: 'pin', id: c.id, x: c.x, w: c.w, on, at: pins[c.id].at });
@@ -6451,7 +6475,7 @@ const BRUSHES = { __proto__: null, pen: ['✏️', 'Pen'], neon: ['✨', 'Neon']
 const PANEL_SKIP = new Set('dead roll palm shrug hmph boom wait fphew fangel fstar fthink fbrow fmeh fblank funamused froll fgrimace frelief fpensive fyawn fwoozy fcool fparty fconfused fworried fshock ffear fanx fscream fupset fweary fhuff frage fmad fcurse fimp fupside fsmiletear fexhale fsick fcrazy fsquintt fshush fgrin fhappy fbeam flaughx hbroken hblack hblue hpurple hwhite'.split(' '));   // Xed 29 Nov: off the panel (old messages still show them)
 const EMOJIS = ['😘', '🥰', '😍', '💋', '❤️', '💕', '🔥', '😈', '🌹', '🌸', '🦋', '⭐', '✨', '🍓', '🍒', '🍑', '💦', '👅', '🎀', '👑'];
 // Xed 29 Nov: the stickers are our own 3D faces (the desi feelings first), then the other emojis; one of ours is sent as o:<its name>
-const ourK = k => OURS.find(o => o.k === k), STICK_OWN = OWN_FACES.filter(o => o.nb).map(o => 'o:' + o.k).concat(Object.keys(OWN_BODIES).map(k => 'o:' + k), ['o:fkissw', 'o:finlove', 'o:fheart', 'o:fdevil', 'o:fhot', 'o:fjoy', 'o:fplead', 'o:hred', 'o:htwo', 'o:hfire']);
+const ourK = k => OURS.find(o => o.k === k), STICK_OWN = OWN_FACES.filter(o => o.nb).map(o => 'o:' + o.k).concat(OUR_PEOPLE.map(k => 'o:' + k), ['o:fkissw', 'o:finlove', 'o:fheart', 'o:fdevil', 'o:fhot', 'o:fjoy', 'o:fplead', 'o:hred', 'o:htwo', 'o:hfire']);
 const STICKERS = [...STICK_OWN, ...EMOJIS.filter(e => !OWN_BY[ownKey(e)])], stickOk = x => typeof x === 'string' && (STICKERS.includes(x) || EMOJIS.includes(x));
 const stkImg = new Map();
 function stkPic(x) {   // our drawing for a sticker (or a ❤️ stamp); null for a plain emoji or while it is still loading (the board redraws once it is in)
@@ -6705,10 +6729,10 @@ function gotDraw(m, quiet) {
     const t = +m.st || +m.ts || Date.now();
     if (t <= boardCut) return;   // erased already
     s = { id: m.id, c: /^#[0-9a-f]{6}$/i.test(m.c) ? m.c : '#ffffff', w: Math.max(1, Math.min(16, +m.w || 4)), e: !!m.e, b: m.b in BRUSHES ? m.b : 'pen', m: m.m === true, x: m.b === 'emoji' ? (stickOk(m.x) ? m.x : '😘') : undefined, t, pts: [] };
-    strokes.push(s);
+    if (strokes.length >= 3000) return; strokes.push(s);   // review 29 Nov: a board of at most 3,000 lines
   }
   const from = s.pts.length;
-  for (const q of m.pts) if (Array.isArray(q) && q.length === 2 && q.every(v => v >= 0 && v <= 1)) s.pts.push(q);
+  for (const q of m.pts.slice(0, 4000)) if (s.pts.length < 6000 && Array.isArray(q) && q.length === 2 && q.every(v => v >= 0 && v <= 1)) s.pts.push(q);   // review 29 Nov: one line can't be endless
   if (!quiet && panel === 'draw') seg(s, from);
   if (!quiet) markBoard(false);
 }
@@ -8523,7 +8547,7 @@ async function gotLib(m) {
     if (vidMap[id]) { notify(`${who()} deleted "${vTitle(vidMap[id])}".`); await removeVid(id); }
   }
   const theirs = new Set();
-  for (const x of Array.isArray(m.vids) ? m.vids : []) {
+  for (const x of Array.isArray(m.vids) ? m.vids.slice(0, 500) : []) {
     if (!x || !validId(x.id) || !Number.isSafeInteger(x.size) || x.size <= 0) continue;
     theirs.add(x.id);
     if (gone.has(x.id)) { reply = true; continue; }   // they still have one we deleted: tell them again
@@ -8994,7 +9018,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261129-190612';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261129-203120';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -10753,6 +10777,14 @@ steady(() => { boxFiles(); if (!document.hidden && Date.now() - boxInAt > 60000)
 // each payout, so both show the same hearts. Shop lines are not sent: they come from the chat, which both phones already share.
 let ledA = null, ledBusy = false, ledAt = 0, ledOk = false, clockAt = 0, clockRef = null;
 const ledSkip = k => SHOP_OWN.test(k);
+const LED_OK = /^(?:cl:\d{1,3}|d:\d{4}-\d\d-\d\d|w:\d{4}-\d\d-\d\d|ev:[\w:.-]{1,60}|g:\d{4}-\d\d-\d\d:\w{1,16}:\d{1,2}|lw:(?:host|remote):\d{1,6}|sk:\d{4}-\d\d-\d\d:\d{1,5}|td:(?:host|remote):\d{4}-\d\d-\d\d:\d{1,5}|tw:\d{4}-\d\d-\d\d:\d{1,9})$/;   // review 29 Nov: the payout names this app makes, nothing else
+function ledFit(L, k, a) {   // a copy from the servers: whole numbers 0-45, not in the future, inside what each of you could still earn that day and month
+  if (!LED_OK.test(k) || !a.every(Number.isFinite) || a[2] > Date.now() + 864e5 || a[2] < Date.UTC(2020, 0, 1)) return null;
+  const dk = (k.match(/\d{4}-\d\d-\d\d/) || [])[0]; if (dk && dk > stDay(Date.now() + 864e5)) return null;
+  const v = x => Math.max(0, Math.min(45, Math.round(x))), d = stDay(a[2]), rest = { ...L, ev: { ...L.ev } }; delete rest.ev[k];
+  const e = earnedOn(rest, d), mo = earnedMonth(rest, d), cap = (x, got, gm) => Math.max(0, Math.min(x, DAY_CAP - got, MONTH_CAP - gm));
+  return [cap(v(a[0]), e.me, mo.me), cap(v(a[1]), e.them, mo.them), a[2]];
+}
 async function ledHash(t) { return b64url(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`loveline-led:${room}:${hp.get('k')}:${t}`)))); }
 async function clockSync() {   // our servers' time: the answer with the shortest round trip wins
   clockAt = realNow();
@@ -10798,7 +10830,7 @@ async function ledSync() {   // send what the servers lack, then read what is ne
     for (const [k, bit] of fresh) if (!((S[k] || 0) & bit)) { S[k] = (S[k] || 0) | bit; ch = true; }
     for (const [k, w] of got) {
       if (W[k] && W[k] <= w[0] && L.ev[k]) continue;   // an earlier copy is already the one kept
-      const a = isRemote ? [w[2], w[1], w[3]] : [w[1], w[2], w[3]], old = L.ev[k];
+      const a = ledFit(L, k, isRemote ? [w[2], w[1], w[3]] : [w[1], w[2], w[3]]), old = L.ev[k]; if (!a) continue;
       W[k] = w[0]; ch = true;
       if (!old) { N[k] = 1; added++; }
       if (!old || old[0] !== a[0] || old[1] !== a[1] || old[2] !== a[2]) { L.ev[k] = a; if (old) delete S[k]; }   // the kept copy wins; it goes to any server still missing it
@@ -11106,6 +11138,7 @@ $('msgs').onclick = ev => {   // one tap on a message answers it; a double tap a
   if (now - menuAt < 700) { ev.preventDefault(); return; }   // that was a long press: the menu is up (checked first, so the hold never also opens a view-once photo or a link)
   if (sel) { ev.preventDefault(); if (b && b.dataset.id) { tap(); selToggle(b.dataset.id); } return; }   // select mode: a tap ticks or unticks, never plays, opens or replies
   if (ev.target.closest('a.lnk')) return;   // a link: the browser opens it
+  if (ev.target.closest('.sc')) return;   // a shop card: its tap opens the shop (above), not a reply
   if (vnClick(ev) || imClick(ev) || gifClick(ev)) return;
   if (ev.target.closest('.rx') && b) { tap(); bubbleMenu(b); return; }   // the reaction badge: change or take off your reaction
   const q = ev.target.closest('.quote');
