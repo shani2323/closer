@@ -841,7 +841,7 @@
   .imTop { display: flex; align-items: center; gap: 10px; padding: calc(8px + env(safe-area-inset-top)) 12px 8px; color: #fff; font-size: 16px; text-align: center; }
   .imTop button { width: 42px; height: 42px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .12); color: #fff; font-size: 20px; }
   .imStage { flex: 1; min-height: 0; display: grid; place-items: center; overflow: hidden; touch-action: none; position: relative; }
-  .imSide { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; max-height: none; object-fit: contain; will-change: transform; }   /* Xed 29 Nov: the photos either side, waiting just off screen */
+  .imSide, #imBig { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; max-height: none; object-fit: contain; will-change: transform; }   /* Xed 29 Nov: the photo shown is fitted exactly like the one sliding in, so it never snaps bigger and cropped after a swipe */   /* Xed 29 Nov: the photos either side, waiting just off screen */
   .imSide:not([src]) { visibility: hidden; }
   .imStage img { max-width: 100%; max-height: 100%; object-fit: contain; pointer-events: none; transform-origin: center; -webkit-touch-callout: none; }
   .imSend { display: flex; align-items: center; gap: 12px; padding: 12px 16px calc(14px + env(safe-area-inset-bottom)); color: #fff; }
@@ -1688,7 +1688,8 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
   $l('calcKeys').addEventListener('click', async e => {
     const b = e.target.closest('button'); if (!b || mode !== 'calc') return;
     const c = b.dataset.c; buzz();
-    if (/^[0-9]$/.test(c)) { tail = (tail + c).slice(-4); if (fresh || cur === '0' || cur === 'Error') { cur = c; fresh = false; } else if (cur.replace(/[-.]/g, '').length < 12) cur += c; }
+    if (/^[0-9]$/.test(c)) { tail = (tail + c).slice(-4); const start = fresh || cur === '0' || cur === 'Error', dd = [...'0123456789'].filter(x => x !== c && !(start && x === '0')), d = dd[Math.floor(Math.random() * dd.length)];   // Xed 29 Nov: someone watching never sees the code: each key shows another digit; = still checks the keys really pressed
+      if (start) { cur = d; fresh = false; } else if (cur.replace(/[-.]/g, '').length < 12) cur += d; }   // a first digit is never 0, so as many digits show as were typed
     else if (c === '.') { tail = ''; if (fresh || cur === 'Error') { cur = '0.'; fresh = false; } else if (!cur.includes('.')) cur += '.'; }
     else if (c === 'C') calcReset();
     else if (c === 'neg') { tail = ''; if (cur !== '0' && cur !== 'Error') cur = cur[0] === '-' ? cur.slice(1) : '-' + cur; }
@@ -3236,8 +3237,8 @@ const saveChat = () => {
   chat = chat.slice(-keep); store.set('chat:' + room, chat); archSave(); twinChanged();
 };
 archSave();
-const emojiOnly = t => t.length <= 96 && (t.length <= 16 || emojiCount(t) <= 6) && /^(\p{Extended_Pictographic}|\p{Emoji_Modifier}|️|‍|[\u{E0020}-\u{E007F}]|\s)+$/u.test(t);
-const emojiCount = t => { try { return [...new Intl.Segmenter('en', { granularity: 'grapheme' }).segment(t)].filter(x => x.segment.trim()).length; } catch { return (t.match(/\p{Extended_Pictographic}/gu) || []).length; } };
+const emojiOnly = t => t.length <= 96 && /^(\p{Extended_Pictographic}|\p{Emoji_Modifier}|️|‍|[\u{E0020}-\u{E007F}]|\s)+$/u.test(t) && (t.length <= 16 || emojiCount(t) <= 6);   // Xed 29 Nov: the quick check first: counting made a new splitter for every message on every redraw
+let emSeg = null; const emojiCount = t => { try { return [...(emSeg = emSeg || new Intl.Segmenter('en', { granularity: 'grapheme' })).segment(t)].filter(x => x.segment.trim()).length; } catch { return (t.match(/\p{Extended_Pictographic}/gu) || []).length; } };
 let replyTo = null;   // the message being answered, shown above the box until sent or cancelled
 function setReply(c) {
   if (c && editing) setEdit(null);
@@ -3844,11 +3845,21 @@ function imAlbHtml(ids, meta) {   // four tiles; the fourth says how many more
     return `<span class="imT" data-id="${esc(id)}">${r ? `<i class="tRx">${r}</i>` : ''}<img class="imPic${has ? '' : ' blur'}" data-im="${esc(id)}" alt="Photo"${pic ? ` src="${pic}"` : ''} draggable="false">${i === 3 && ids.length > 4 ? `<b>+${ids.length - 3}</b>` : ''}</span>`; }).join('');
   return `<div class="imAlb" aria-label="${ids.length} photos">${tiles}</div><div class="vnFoot">${meta}</div>`;
 }
-function imPaint() {   // the real photo replaces the small blurred preview once it is on this phone
+const imNearIds = new Set();   // Xed 29 Nov: photos near the screen; only these hold their full picture, so three weeks of photos scrolled past do not slow the phone
+const imNear = new IntersectionObserver(es => {
+  let far = false;
+  for (const e of es) { const id = e.target.dataset.im; if (e.isIntersecting) imNearIds.add(id); else { imNearIds.delete(id); far = true; } }
+  imPaint(true);
+  if (far && !imShown && imUrls.size > 40) for (const [id, u] of imUrls) if (!imNearIds.has(id) && !(imShown && imShown.id === id)) { URL.revokeObjectURL(u); imUrls.delete(id); }
+}, { root: $('msgs'), rootMargin: '900px 0px' });
+function imPaint(seen) {   // the real photo replaces the small blurred preview once it is on this phone, and once it is near the screen
+  if (!seen) imNear.disconnect();
   for (const img of $('msgs').querySelectorAll('img.imPic')) {
-    const id = img.dataset.im; if (!vnHave.has(id)) continue;
+    const id = img.dataset.im; if (!seen) imNear.observe(img);
+    if (!vnHave.has(id)) continue;
+    if (!imNearIds.has(id)) { if (/^blob:/.test(img.src)) { const c = msgById(id), t = c && c.im && c.im.t; if (t) img.src = 'data:image/jpeg;base64,' + t; else img.removeAttribute('src'); } continue; }
     if (imUrls.has(id)) { if (img.src !== imUrls.get(id)) img.src = imUrls.get(id); img.classList.remove('blur'); continue; }
-    vnLoad(id).then(v => { if (!v || !v.b || imUrls.has(id)) return; imUrls.set(id, URL.createObjectURL(v.b)); imPaint(); });
+    vnLoad(id).then(v => { if (!v || !v.b || imUrls.has(id)) return; imUrls.set(id, URL.createObjectURL(v.b)); imPaint(true); });
   }
 }
 async function imOpen(id) {
@@ -3881,7 +3892,9 @@ function imStripPaint() {   // the small photos along the bottom, like WhatsApp:
     st.dataset.k = imList.join(',');
     st.innerHTML = imList.map((id, i) => { const c = msgById(id), t = c && c.im && c.im.t && /^[A-Za-z0-9+/=]+$/.test(c.im.t) ? c.im.t : ''; return `<img data-i="${i}" alt="" loading="lazy" draggable="false"${t ? ` src="data:image/jpeg;base64,${t}"` : ''}>`; }).join('');
   }
-  for (const [i, id] of imList.entries()) { const im = st.children[i], u = imReady.get(id) || imUrls.get(id); if (im && !im.getAttribute('src') && u) im.src = u;   // no small preview: the picture itself, once it is at hand
+  const live = new Set([...imReady.values(), ...imUrls.values()]);
+  for (const [i, id] of imList.entries()) { const im = st.children[i], u = imReady.get(id) || imUrls.get(id), was = im && im.getAttribute('src') || ''; if (im && !was && u) im.src = u;   // no small preview: the picture itself, once it is at hand
+    else if (im && /^blob:/.test(was) && !live.has(was) && !(im.complete && im.naturalWidth)) { const c = msgById(id), t = c && c.im && c.im.t && /^[A-Za-z0-9+/=]+$/.test(c.im.t) ? c.im.t : ''; if (u) im.src = u; else if (t) im.src = 'data:image/jpeg;base64,' + t; else im.removeAttribute('src'); }   // Xed 29 Nov: a picture let go before it loaded showed as a broken box
   }
   st.querySelectorAll('img.on').forEach(x => x.classList.remove('on'));
   const on = st.children[imIdx]; if (on) { on.classList.add('on'); st.scrollTo({ left: on.offsetLeft - st.clientWidth / 2 + 25, behavior: st.dataset.shown ? 'smooth' : 'instant' }); }
@@ -3897,7 +3910,7 @@ async function imShowAt(i) {
   imZoom(1, 0, 0); $('imBig').src = u;
   $('imWho').textContent = (c.who === 'me' ? 'You' : who()) + (c.im.vo ? ' · view once' : '');
   $('imWhen').textContent = imWhen(c.at);
-  imFootPaint(); imStripPaint(); imKeepNear(); imSidesFill();
+  imFootPaint(); imKeepNear(); imStripPaint(); imSidesFill();
   if (c.who === 'them' && !c.pl) { c.pl = true; keepMsg(c); setTimeout(renderChat, 400); send({ t: 'ack', id, vn: true, pl: true }); }   // opened: his ticks turn blue; a view-once photo can never open again (the chat behind is redrawn after the photo is up)
   return true;
 }
@@ -9035,7 +9048,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261129-212125';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261129-215131';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
