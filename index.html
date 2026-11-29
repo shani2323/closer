@@ -1066,12 +1066,13 @@
   .drSeg.alone .drThumb { transform: translateX(100%); background: linear-gradient(135deg, #ff4f93, #bf5af2); } .drSeg.alone #soloBtn { color: #fff; }
   .drSeg.locked #soloBtn { opacity: .4; } .drSeg button:active { transform: scale(.96); }
   .drT { display: none; } body.hiding .drT { display: inline; } body.hiding .drSeg { display: none !important; }
-  .drHead:not(:has(button:not([hidden]))) { display: none; }
-  @media (prefers-reduced-motion: reduce) { .drThumb { transition: none; } }
-  .drHead { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin: 2px 0 8px; } .drHead button { padding: 7px 13px; border-radius: 16px; background: var(--fill); color: var(--label); font-weight: 600; font-size: 13.5px; }
+  @media (prefers-reduced-motion: reduce) { .drThumb { transition: none; } .drNote.show { animation-name: drNoteFade; } .drPrice { animation: none; } } @keyframes drNoteFade { 0% { opacity: 0; } 8%, 80% { opacity: 1; } 100% { opacity: 0; } }
+  .drHead { position: absolute; top: 10px; right: 10px; margin: 0; } .drHead button { padding: 7px 13px; border: 0; border-radius: 16px; background: linear-gradient(135deg, rgba(255, 79, 147, .9), rgba(191, 90, 242, .9)); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 4px 14px rgba(0, 0, 0, .35); color: #fff; font: inherit; font-weight: 700; font-size: 13.5px; } .drHead button:active { transform: scale(.96); }
   .drHead button[aria-pressed="true"] { background: linear-gradient(135deg, #ff4f93, #bf5af2); color: #fff; } .drHead button[disabled] { opacity: .45; }
-  .drNote { text-align: center; font-size: 13px; color: var(--label2); margin: -2px 0 8px; } .drNote:empty { display: none; }
-  .drPrice { display: flex; gap: 6px; justify-content: center; margin: 0 0 8px; } .drPrice[hidden] { display: none; } .drPrice button { padding: 7px 12px; border-radius: 14px; background: var(--fill2); color: var(--label); font-weight: 700; }
+  .drNote { position: absolute; top: 10px; left: 10px; max-width: calc(100% - 110px); margin: 0; padding: 6px 11px; border-radius: 14px; background: rgba(28, 28, 30, .72); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .12); font-size: 12.5px; font-weight: 600; color: rgba(235, 235, 245, .85); pointer-events: none; opacity: 0; } .drNote:empty { display: none; }
+  .drNote.show { animation: drNoteIn 4.5s cubic-bezier(.2, .8, .2, 1) forwards; } @keyframes drNoteIn { 0% { opacity: 0; transform: translateY(-4px); } 8%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+  .drPrice { position: absolute; top: 48px; right: 10px; display: flex; flex-direction: column; gap: 4px; padding: 5px; border-radius: 16px; background: rgba(28, 28, 30, .78); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .12), 0 8px 24px rgba(0, 0, 0, .4); transform-origin: top right; animation: drPop .28s cubic-bezier(.2, .9, .25, 1); } .drPrice[hidden] { display: none; } .drPrice button { padding: 8px 14px; border: 0; border-radius: 11px; background: rgba(255, 255, 255, .08); color: var(--label); font: inherit; font-size: 14px; font-weight: 700; }
+  @keyframes drPop { from { opacity: 0; transform: scale(.9); } } .drPrice button:active { transform: scale(.96); }
   .dwLock { display: grid; justify-items: center; gap: 3px; padding: 22px 26px; border-radius: 14px; background: linear-gradient(135deg, rgba(255, 79, 147, .22), rgba(191, 90, 242, .22)); cursor: pointer; text-align: center; } .dwLock span { font-size: 34px; } .dwLock small { color: var(--label2); font-size: 12px; }
   .dwCard > img.dwBlur { filter: blur(10px) saturate(1.2); }
   .dwGrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 8px 0 12px; } .dwCard { border-radius: 14px; background: var(--fill); padding: 8px; display: grid; gap: 6px; }
@@ -1779,8 +1780,7 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
 
   <section class="panelBox glass" id="drawPanel" hidden>
     <div class="panelHead"><b class="drT">Draw together</b><span class="drSeg" id="drSeg" role="group" aria-label="How you draw"><i class="drThumb" aria-hidden="true"></i><button type="button" id="togBtn" aria-pressed="true">Together</button><button type="button" id="soloBtn" aria-pressed="false">Alone</button></span><span class="undoRow"><button type="button" id="undoBtn" aria-label="Undo" title="Undo" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button type="button" id="redoBtn" aria-label="Redo" title="Redo" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button></span><button class="done" data-close>Done</button></div>
-    <div class="drHead" id="drHead"><button type="button" id="sellBtn" hidden>🏷️ Sell it</button></div><p class="drNote" id="drNote"></p><div class="drPrice" id="drPrice" hidden></div>
-    <div class="boardWrap"><canvas id="board" aria-label="Shared drawing board"></canvas><span class="theirDot" id="theirDot" hidden></span></div>
+    <div class="boardWrap"><canvas id="board" aria-label="Shared drawing board"></canvas><p class="drNote" id="drNote" aria-live="polite"></p><div class="drHead" id="drHead"><button type="button" id="sellBtn" hidden>🏷️ Sell</button></div><div class="drPrice" id="drPrice" hidden></div><span class="theirDot" id="theirDot" hidden></span></div>
     <div class="brushes" id="brushes"></div>
     <div class="tools" id="tools"><button class="tool" id="eraser" aria-label="Eraser"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 21h10M5.5 13.5l6-6 6 6-5 5H9z"/></svg></button><button class="tool" id="clearBtn" aria-label="Clear both boards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button><button class="tool" id="saveBtn" aria-label="Save drawing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button></div>
   </section>
@@ -6776,7 +6776,8 @@ function soloPaint() {
   const t = soloThem(); if (t && soloMe) soloMe = false;
   $('soloBtn').setAttribute('aria-pressed', soloMe); $('soloBtn').disabled = !!t; $('togBtn').setAttribute('aria-pressed', !soloMe); $('drSeg').classList.toggle('alone', !!soloMe); $('drSeg').classList.toggle('locked', !!t);
   $('sellBtn').hidden = !soloMe; if (!soloMe) $('drPrice').hidden = true;
-  $('drNote').textContent = t ? `${who()} is drawing alone. Watch it come to life ✨` : soloMe ? `${who()} sees every line live. Done? Sell it for up to 100 💗` : '';
+  const nt = t ? `${who()} is drawing alone ✨` : soloMe ? `${who()} sees every line live` : '', n = $('drNote');
+  if (n.textContent !== nt) { n.textContent = nt; n.classList.remove('show'); void n.offsetWidth; if (nt) n.classList.add('show'); }   // Xed 29 Nov: a short note on the board that fades away, so the board keeps its space
 }
 function soloSend() { send({ t: 'solo', on: soloMe }); clearInterval(soloPing); if (soloMe) soloPing = setInterval(() => { if (soloMe) send({ t: 'solo', on: true }); else clearInterval(soloPing); }, 20000); }
 $('soloBtn').onclick = () => { if (soloThem() || soloMe) return; tap(); soloMe = true; soloSend(); soloPaint(); };
@@ -9028,7 +9029,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261129-204332';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261129-204647';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
