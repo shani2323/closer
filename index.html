@@ -400,6 +400,8 @@
   .tgTot b { font-size: 17px; color: var(--label) !important; } .tgTot .wide { grid-column: 1 / -1; } .tgTot .wide b { font-size: 26px; background: linear-gradient(90deg, #ff6fa5, #bf5af2); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
   .tcTop small { text-transform: none; }
   @media (prefers-reduced-motion: reduce) { .rbRings, .rbClock { transition: opacity .2s; transform: none !important; filter: none !important; } }
+  .bdDay { display: flex; flex-wrap: wrap; gap: 6px; } .bdDay span { padding: 5px 10px; border-radius: 14px; background: color-mix(in srgb, var(--bc) 22%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bc) 55%, transparent); font-size: 13px; font-weight: 600; }
+  .rbTx { min-width: 0; display: grid; gap: 3px; text-align: left; animation: rbIn .55s .08s cubic-bezier(.2, .9, .3, 1.25) both; } .rbTx b { font-size: 12px; font-weight: 600; color: var(--label); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .rbTx .stGBar { width: 100%; max-width: 110px; }
   .rbI { flex: none; display: grid; animation: rbIn .55s cubic-bezier(.2, .9, .3, 1.25) both; } .rbI:nth-child(2) { animation-delay: .05s; } .rbI:nth-child(3) { animation-delay: .1s; } .rbI:nth-child(4) { animation-delay: .15s; } .rbI:nth-child(5) { animation-delay: .2s; }
   @keyframes rbIn { from { opacity: 0; transform: scale(.4); } }
   .gring { position: relative; display: inline-grid; place-items: center; flex: none; line-height: 1; }
@@ -1908,7 +1910,7 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
 <div class="fake" id="fake" hidden></div>
 <input type="file" id="imFile" accept="image/*" multiple hidden><input type="file" id="camFile" accept="image/*" capture="environment" hidden>
 <div class="statSheet" id="findSheet" hidden role="dialog" aria-label="Search messages"><div class="stTop findTop"><input id="findQ" type="search" placeholder="Search all messages" autocomplete="off" enterkeyhint="search" aria-label="Search all messages"><button type="button" id="findX" aria-label="Close search">✕</button></div><div class="statBody" id="findBody"></div></div>
-<div class="statSheet" id="statSheet" hidden role="dialog" aria-label="Our stats"><div class="stTop"><b>Us, in numbers</b><button type="button" id="statX" aria-label="Close the stats">✕</button></div><div class="stSeg" id="stSeg"><button type="button" data-j="Together" class="on">Together</button><button type="button" data-j="Today">Goals</button><button type="button" data-j="Badges">Badges</button><button type="button" data-j="Shop">Shop</button></div><div class="statBody" id="statBody"></div></div>
+<div class="statSheet" id="statSheet" hidden role="dialog" aria-label="Our stats"><div class="stTop"><b>Us, in numbers</b><button type="button" id="statX" aria-label="Close the stats">✕</button></div><div class="stSeg" id="stSeg"><button type="button" data-j="Together" class="on">Together</button><button type="button" data-j="Today">Goals</button><button type="button" data-j="Shop">Shop</button></div><div class="statBody" id="statBody"></div></div>
 <div class="infoSheet" id="infoSheet" hidden role="dialog" aria-modal="true" aria-label="Shared photos, GIFs and links"><div class="infoScrim" id="infoScrim"></div><div class="infoCard" id="infoCard">
   <div class="infoNav" id="infoNav"><span class="infoGrab"></span><b id="infoNavName"></b><button type="button" id="infoX">Done</button></div>
   <div class="infoScroll" id="infoScroll">
@@ -4192,30 +4194,19 @@ function stFun(me, th, I, U, s) {   // Awards and Just for fun (Xed 13 Nov): one
     award('💘', 'Hopeless romantic', me.ily, th.ily, n => `Said “I love you” ${pl(n, 'time')}`),
     award('😘', 'Kiss machine', me.kiss, th.kiss, n => `${pl(n, 'kiss', 'kisses')} sent`),
     award('🥺', 'Misses more', me.miss, th.miss, n => `Said it ${pl(n, 'time')}`),
-    award('😂', 'Laughs the most', g(me, 'ha'), g(th, 'ha'), n => `${pl(n, 'message')} with a laugh`),
-    award('⚡', 'Fastest fingers', me.rc ? Math.round(stAvg(me)) : 0, th.rc ? Math.round(stAvg(th)) : 0, n => `Answers in about ${stDur(n)}`, false),
-    award('📖', 'Storyteller', Math.round(per(me) * 10), Math.round(per(th) * 10), n => `${(n / 10).toFixed(1)} words in each message`),
-    award('🦉', 'Night owl', me.late, th.late, n => `${pl(n, 'message')} after midnight`),
-    award('🐓', 'Early bird', me.first, th.first, n => `Wrote first on ${pl(n, 'day')}`),
     award('🌅', 'Good morning champion', me.gm, th.gm, n => pl(n, 'good morning')),
     award('🌙', 'Good night champion', me.gn, th.gn, n => pl(n, 'good night')),
     award('🎙️', 'Radio host', me.vnS, th.vnS, n => `${stDur(n * 1000)} of voice notes`),
     award('📸', 'Photographer', me.im, th.im, n => `${pl(n, 'photo')} sent`),
-    award('🎞️', 'GIF dealer', g(me, 'gif'), g(th, 'gif'), n => `${pl(n, 'GIF')} sent`),
-    award('🤔', 'Curious one', g(me, 'q'), g(th, 'q'), n => `${pl(n, 'question')} asked`),
     award('🤗', 'Hug dealer', me.hug, th.hug, n => `${pl(n, 'hug')} given`),
   ].filter(Boolean);
   const total = me.n + th.n, words = me.w + th.w, kisses = me.kiss + th.kiss, hearts = me.heart + th.heart, voice = me.vnS + th.vnS, quiet = stats.hours.indexOf(Math.min(...stats.hours));
   const span = stats.since ? Math.max(1, Math.round((Date.now() - stats.since) / 864e5) + 1) : 1, mine = total ? Math.round(me.n / total * 100) : 50;
   const facts = [
-    ['💬', `${Math.max(1, Math.round(total / span)).toLocaleString('en-US')} messages a day`, `${pl(total, 'message')} in ${pl(span, 'day')}`],
-    ['⚖️', mine === 50 ? 'A perfectly even chat' : `${esc(mine > 50 ? I : U)} writes ${Math.max(mine, 100 - mine)}% of it`, mine === 50 ? 'Half each' : `${esc(mine > 50 ? U : I)} writes the other ${Math.min(mine, 100 - mine)}%`],
-    words >= 20 ? ['🗣️', `${stDur(words / 150 * 60000)} to read it all aloud`, `${pl(words, 'word')} between you`] : null,
     kisses ? ['💋', `${stDur(kisses * 2000)} of kissing`, `If each of your ${pl(kisses, 'kiss', 'kisses')} lasted two seconds`] : null,
     hearts ? ['❤️', `${pl(hearts, 'heart')} sent`, hearts >= 100 ? 'Enough to fill this whole screen' : 'Keep them coming'] : null,
     voice ? ['🎧', `${stDur(voice * 1000)} of your voices`, 'Every voice note, played back to back'] : null,
     s.days > 1 ? ['📅', `${pl(s.days, 'day')} you talked`, `${Math.min(100, Math.round(s.days / span * 100))}% of the days since you started`] : null,
-    total >= 24 && stats.hours[quiet] === 0 ? ['😴', `Never a word at ${esc(stHourName(quiet))}`, 'Your quietest hour'] : null,
   ].filter(Boolean);
   return `${awards.length ? `<h2 class="stH">Awards</h2><div class="stAwards" role="list">${awards.join('')}</div>` : ''}<h2 class="stH">Just for fun</h2><div class="stFacts">${facts.map(f => `<div class="stFact"><span>${f[0]}</span><div><b>${f[1]}</b><small>${f[2]}</small></div></div>`).join('')}</div>`;
 }
@@ -4230,86 +4221,27 @@ var GOAL_POOL = [{ k: 'kiss', n: 10, ic: '💋', one: 'kiss', many: 'kisses', na
   { k: 'pet', n: 8, ic: '💞', one: 'sweet name', many: 'sweet names', name: 'Call each other jaan 8 times', t: 'Sweet names' }, { k: 'compl', n: 5, ic: '😍', one: 'compliment', many: 'compliments', name: '5 compliments for each other', t: 'Compliments' },
   { k: 'dream', n: 3, ic: '💍', one: 'dream together', many: 'dreams together', name: 'Dream about us 3 times', t: 'Dreams together', L: [1, 2, 3, 4] }, { k: 'flirt', n: 4, ic: '😏', one: 'flirt', many: 'flirts', name: 'Flirt with each other 4 times', t: 'Flirts' },
   { k: 'ours', n: 6, ic: '💗', one: 'of our emojis', many: 'of our emojis', name: 'Send 6 of our own emojis', t: 'Our emojis' }];
+const GOAL_ROM = new Set(['kiss', 'ily', 'hug', 'miss', 'compl', 'pet', 'vn', 'im', 'gm', 'gn', 'kissme', 'flirt']);   // Xed 29 Nov: daily goals are only the romantic ones, 3 a day
 const GOAL_COL = ['#ff375f', '#30d158', '#0a84ff', '#ff9f0a'], LV_DEF = [1, 2, 3, 5, 8], LV_COIN = [4, 9, 13, 22, 35], LV_NAME = ['Sweet', 'Warm', 'Hot', 'On fire', 'Legend'];
-const CH_W = 3 * 3600e3, CH_COIN = 9, HOT_COIN = 13, DAY_CAP = 130, MONTH_CAP = 4000, DAY_WIN = 9, TOG_COIN = 4, STREAK_COIN = 45, CL_COIN = 20, LUDO_COIN = 9, TOWER_COIN = 7, TOD_COIN = 2, EV_COIN = 15;   // Xed 29 Nov: 1 💗 = Rs 5; at most Rs 20,000 a month; a Rs 15,000 dress (3,000 💗) takes 3-4 weeks
+const DAY_CAP = 130, MONTH_CAP = 4000, DAY_WIN = 9, TOG_COIN = 4, STREAK_COIN = 45, CL_COIN = 20, LUDO_COIN = 9, TOWER_COIN = 7, TOD_COIN = 2, EV_COIN = 15;   // Xed 29 Nov: 1 💗 = Rs 5; at most Rs 20,000 a month; a Rs 15,000 dress (3,000 💗) takes 3-4 weeks
 var PER_MSG = 2, SPAM_GAP = 4000, GOAL_VARY = true;   // the slow-down guard: one message counts at most 2 of a thing; a message within 4 s of your last one counts for nothing
-const CH_POOL = [{ k: 'kiss', n: 5, ic: '💋', say: 'First to send 5 kisses wins' }, { k: 'ily', n: 3, ic: '❤️', say: 'First to say “I love you” 3 times wins' }, { k: 'hug', n: 3, ic: '🤗', say: 'First to send 3 hugs wins' },
-  { k: 'heart', n: 8, ic: '💖', say: 'First to send 8 hearts wins' }, { k: 'vn', n: 1, ic: '🎤', say: 'First to send a voice note wins' }, { k: 'im', n: 1, ic: '📷', say: 'First to send a photo wins' },
-  { k: 'miss', n: 2, ic: '🥺', say: 'First to say “miss you” twice wins' }, { k: 'love', n: 6, ic: '🥰', say: 'First to use 6 sweet words wins' }, { k: 'compl', n: 3, ic: '😍', say: 'First to give 3 compliments wins' }, { k: 'pet', n: 4, ic: '💞', say: 'First to call the other jaan 4 times wins' }, { k: 'flirt', n: 2, ic: '😏', say: 'First to flirt twice wins' }];
-const HOT_POOL = [{ k: 'kiss', n: 3, ic: '💋', say: 'Send 3 kisses' }, { k: 'vn', n: 1, ic: '🎤', say: 'Send a voice note' }, { k: 'im', n: 1, ic: '🤳', say: 'Send a selfie' }, { k: 'ily', n: 2, ic: '❤️', say: 'Say “I love you” twice' },
-  { k: 'hug', n: 2, ic: '🤗', say: 'Send 2 hugs' }, { k: 'heart', n: 5, ic: '💖', say: 'Send 5 hearts' }, { k: 'compl', n: 2, ic: '😍', say: 'Give each other a compliment' }, { k: 'flirt', n: 2, ic: '😏', say: 'Flirt with each other' },
-  { k: 'dream', n: 2, ic: '💍', say: 'Dream about your future together' }, { k: 'love', n: 3, ic: '🥰', say: 'Use 3 sweet words' }, { k: 'ours', n: 3, ic: '💗', say: 'Send 3 of our own emojis' }, { k: 'miss', n: 1, ic: '🥺', say: 'Say “miss you”' }];
-const PRIZES = ['a tight hug 🤗', '10 kisses on the neck 💋', 'a kiss and a lick wherever the winner chooses 😈', 'a long back massage 💆', 'breakfast in bed 🍳', 'a slow dance together 💃', 'a handwritten love note ✍️',
-  'a cuddle movie night 🎬', 'a cheeky selfie just for the winner 📸', 'a soft bite on the lip 🫦', '10 minutes of whatever the winner wants 😏', 'a foot massage 🦶', 'a surprise date 🌹', 'the winner’s favourite dessert 🍰', 'a voice note saying why they are loved 🎤'];
 const CL = [[0, 'New crush', '🌱'], [130, 'Sweethearts', '💕'], [350, 'Lovebirds', '🕊️'], [800, 'Hearts on fire', '🔥'], [1600, 'Partners in crime', '😈'], [3000, 'Soulmates', '💍'], [5200, 'Power couple', '👑'], [8700, 'Legends', '🌟'], [14000, 'Forever', '♾️'], [22000, 'Beyond forever', '🌌']];
-const SHOP_BASE = [   // Xed 29 Nov: real-life value and effort; a good day earns about 40-80 coins, so a dress is weeks and a trip is months
-  { id: 'love', ic: '💞', name: 'Dates', items: [['🍦', 'Ice cream walk', 160], ['☕', 'Café date', 600], ['🌳', 'Picnic in the park', 400], ['🌃', 'Long drive', 400], ['🛍️', 'Mall walk', 300], ['🍔', 'Lunch date', 800],
-    ['🎬', 'Cinema date', 600], ['🍰', 'Dessert date', 500], ['🎳', 'Bowling', 800], ['🎡', 'Fun fair', 600], ['🌅', 'Sunset drive', 400], ['🍢', 'Food street dinner', 700],
-    ['❓', 'Mystery date', 1000, ['a café date ☕', 'a cinema date 🎬', 'a dessert date 🍰', 'a sunset drive 🌅', 'a food street dinner 🍢', 'a rooftop dinner 🌃', 'a candle-light dinner 🕯️']],
-    ['🌙', 'Romance night', 1600], ['👜', 'Shopping day together', 3000], ['🕯️', 'Candle-light dinner', 2000], ['🌃', 'Rooftop dinner', 2400], ['📸', 'Couple photo shoot', 3000]] },
-  { id: 'city', ic: '🏙️', name: 'In your city', items: [['🍦', 'Ice cream on me', 80], ['☕', 'A café treat on me', 300], ['🎬', 'A movie ticket for you', 300], ['🍕', 'Your favourite meal out', 500], ['💇', 'A salon visit', 600],
-    ['❓', 'Mystery treat', 600, ['a café treat ☕', 'your favourite meal out 🍕', 'a movie ticket 🎬', 'a salon visit 💇', 'a massage 💆', 'a little shopping 🛍️']], ['💅', 'Mani-pedi', 700], ['📱', 'Phone accessories', 600], ['💆', 'A massage for you', 1000],
-    ['💄', 'Make-up or grooming haul', 1200], ['🧴', 'A new perfume', 1600], ['👗', 'A new outfit, your pick', 3000], ['👟', 'New shoes, your pick', 2000], ['👜', 'A shopping trip on me', 5000], ['⌚', 'A new watch', 4000]] },
-  { id: 'deliver', ic: '🛵', name: 'Delivered', items: [['📱', 'Mobile top-up', 200], ['🍦', 'Ice cream to your door', 240], ['🍔', 'Surprise meal delivered', 500], ['🍬', 'Mithai box delivered', 500],
-    ['🍫', 'Chocolates by courier', 600], ['🎂', 'Cake delivered', 700], ['💐', 'Flowers delivered', 800], ['🧴', 'Perfume by courier', 1800],
-    ['🛒', 'An online order of your choice', 2000], ['📦', 'Care package', 1200], ['❓', 'Mystery delivery', 800, ['flowers at your door 💐', 'a cake at your door 🎂', 'your favourite meal at your door 🍔', 'chocolates by courier 🍫', 'a little care package 📦']], ['🎁', 'Big surprise box', 3000]] },
-  { id: 'gift', ic: '🎁', name: 'Gifts', items: [['💌', 'Love letter', 60], ['❓', 'Mystery gift', 500, ['a surprise letter 💌', 'a bunch of flowers 💐', 'a box of chocolates 🍫', 'a little piece of jewellery ✨', 'something handmade 🎨', 'a cute plushie 🧸']], ['💝', 'Handmade card', 60], ['🕯️', 'Candles', 300], ['🍫', 'Chocolates', 400], ['🌹', 'Roses', 400], ['🖼️', 'Photo frame', 400], ['🎂', 'Cake', 600],
-    ['☕', 'Mug with our names', 300], ['🧸', 'Teddy', 600], ['💐', 'Big bouquet', 1200], ['📸', 'Polaroid album of us', 800], ['📿', 'Bracelet', 1200], ['🔤', 'Name necklace', 2400], ['✨', 'Earrings', 3000], ['💍', 'Ring', 12000], ['💎', 'Diamond', 80000]] },
-  { id: 'style', ic: '👗', name: 'Style', items: [['💅', 'Nail art', 400], ['💄', 'Lipstick', 500], ['👛', 'Leather wallet', 800], ['🧣', 'Dupatta', 600], ['🕶️', 'Sunglasses', 800], ['👔', 'Shirt', 800], ['👖', 'Jeans', 1000], ['🥼', 'Kurta', 1200],
-    ['👠', 'Heels', 1400], ['👟', 'Sneakers', 2000], ['👘', 'Shalwar kameez', 1600], ['🧴', 'Perfume', 1600], ['👗', 'Dress', 3000], ['👜', 'Bag', 2400], ['🥻', 'Saree', 5000], ['⌚', 'Watch', 4000], ['👰', 'Bridal-style outfit', 30000]] },
-  { id: 'season' },
-  { id: 'thai', ic: '🇹🇭', name: 'Thailand', items: [['💆', 'Thai couple massage', 1600], ['❓', 'Mystery Thai day', 4000, ['a floating market and a boat ride 🛶', 'a cooking class and a night market 🍜', 'a snorkelling day 🤿', 'an elephant sanctuary morning 🐘', 'a temple visit and a rooftop night 🛕', 'a couple spa afternoon 🧖']], ['🛺', 'Tuk-tuk ride together', 500], ['🛍️', 'Night market date', 1000], ['🍢', 'Thai street-food tour', 1600], ['🛕', 'Temple visit', 800], ['🔥', 'Beach fire-show night', 1600],
-    ['🛶', 'Floating market', 2000], ['🥊', 'Muay Thai show', 3000], ['🚤', 'Longtail boat ride', 2000], ['🌆', 'Rooftop night out', 4000], ['🍜', 'Thai cooking class', 4000], ['🤿', 'Snorkelling day', 5000], ['🌳', 'Jungle zipline', 7000],
-    ['🐘', 'Elephant sanctuary day', 7000], ['🌕', 'Full-moon beach party', 3000], ['🛳️', 'Sunset dinner cruise', 6000], ['🧖', 'Couple spa day', 8000], ['🏝️', 'Island-hopping day', 8000], ['🏖️', 'Thailand beach week', 80000],
-    ['✈️', 'Thailand tour, 10 days', 120000], ['💑', 'Thailand honeymoon, 2 weeks', 180000]] },
-  { id: 'meet', ic: '📍', name: 'Meet-ups', items: [['🚌', 'Bus trip to meet', 600], ['🚆', 'Train ticket to meet', 800], ['📍', 'Meet-up in Sargodha', 1000], ['📍', 'Meet-up in Khushab', 1000], ['🤝', 'Meet halfway', 1200],
-    ['❓', 'Mystery meet-up', 1600, ['a meet-up in Sargodha 📍', 'a meet-up in Khushab 📍', 'a meet-up in Islamabad 📍', 'meet halfway 🤝']], ['🧳', 'I come to your city', 2000], ['📍', 'Meet-up in Islamabad', 3000], ['🏨', 'A night in a hotel', 4000]] },
+const SHOP_BASE = [   // Xed 29 Nov: only romantic things to do, romantic gifts and spicy ones; real-life value (1 💗 = Rs 5)
+  { id: 'love', ic: '💞', name: 'Romantic', items: [['🍦', 'Ice cream walk', 160], ['🌃', 'Long drive', 400], ['🌅', 'Sunset drive', 400], ['🌳', 'Picnic in the park', 400], ['☕', 'Café date', 600], ['🎬', 'Cinema date', 600], ['🍰', 'Dessert date', 500],
+    ['❓', 'Mystery date', 1000, ['a café date ☕', 'a cinema date 🎬', 'a dessert date 🍰', 'a sunset drive 🌅', 'a rooftop dinner 🌃', 'a candle-light dinner 🕯️']], ['🌙', 'Romance night', 1600], ['🕯️', 'Candle-light dinner', 2000],
+    ['🌃', 'Rooftop dinner', 2400], ['📸', 'Couple photo shoot', 3000], ['🤝', 'Meet halfway', 1200], ['🧳', 'I come to your city', 2000], ['🏨', 'A night in a hotel', 4000], ['🏔️', 'A romantic night in the mountains', 8000],
+    ['🌅', 'A sea-view weekend', 12000], ['💑', 'Honeymoon trip', 120000]] },
+  { id: 'gift', ic: '🎁', name: 'Gifts', items: [['💌', 'Love letter', 60], ['💝', 'Handmade card', 60], ['🌹', 'Roses', 400], ['🍫', 'Chocolates', 400], ['🕯️', 'Candles', 300], ['🧸', 'Teddy', 600], ['🖼️', 'Photo frame', 400],
+    ['❓', 'Mystery gift', 500, ['a surprise letter 💌', 'a bunch of flowers 💐', 'a box of chocolates 🍫', 'a little piece of jewellery ✨', 'something handmade 🎨', 'a cute plushie 🧸']], ['📸', 'Polaroid album of us', 800],
+    ['💐', 'Big bouquet', 1200], ['📿', 'Bracelet', 1200], ['🧴', 'Perfume', 1600], ['🔤', 'Name necklace', 2400], ['✨', 'Earrings', 3000], ['👗', 'A dress, your pick', 3000], ['💍', 'Ring', 12000]] },
   { id: 'fantasy', ic: '😈', name: 'Spicy', items: [['🙈', 'Silk blindfold', 300], ['🌹', 'Rose petals on the bed', 400], ['🕯️', 'Scented candles for the night', 500], ['🪶', 'Feather tickler', 400], ['🫒', 'Warming massage oil', 600],
     ['🍫', 'Chocolate body paint', 600], ['⛓️', 'Fluffy handcuffs', 600], ['🖤', 'Sexy nightwear', 1200], ['👘', 'Silk robe', 1600], ['💆', 'A sensual massage when we meet', 1200], ['👙', 'Lace lingerie set', 1600],
     ['❓', 'Mystery naughty gift', 1000, ['lace lingerie 👙', 'warming massage oil 🫒', 'fluffy handcuffs ⛓️', 'chocolate body paint 🍫', 'a silk blindfold 🙈', 'a feather tickler 🪶']],
     ['🎀', 'A naughty gift box', 3000], ['🛁', 'A bubble bath for two', 4000], ['🥚', 'A new remote toy', 3000], ['🏨', 'A honeymoon-suite night', 10000]] },
-  { id: 'trip', ic: '✈️', name: 'Trips', items: [['🏞️', 'Lakeside picnic day', 1600], ['🏖️', 'A day at the beach', 2000], ['⛰️', 'A sunrise hike', 1200], ['❓', 'Mystery day trip', 2400, ['a day at the beach 🏖️', 'a sunrise hike ⛰️', 'a lakeside picnic 🏞️', 'a waterfall walk 💦', 'a hill-top dinner 🌄', 'a day on a boat 🚤']],
-    ['🏕️', 'Camping under the stars', 4000], ['🚂', 'A long train journey together', 5000], ['🌅', 'A sea-view weekend', 12000], ['🎈', 'Hot-air balloon at sunrise', 16000], ['🚗', 'A 3-day road trip', 14000], ['🏔️', 'A romantic night in the mountains', 8000],
-    ['🏜️', 'A desert night under the stars', 10000], ['🌲', 'Two nights in a forest cabin', 12000], ['❓', 'Mystery weekend away', 12000, ['a romantic night in the mountains 🏔️', 'two nights in a forest cabin 🌲', 'a sea-view weekend 🌅', 'a desert night under the stars 🏜️', 'a snowy weekend ❄️', 'a lakeside cottage 🏡']],
-    ['❄️', 'A snowy weekend', 16000], ['🛥️', 'A private boat day', 10000], ['🌊', 'A week by the sea', 30000], ['🏙️', 'A city break abroad', 80000], ['❓', 'Mystery trip abroad', 140000, ['a city break abroad 🏙️', 'an island week 🏝️', 'a week in the snow 🏔️', 'a desert adventure 🐪', 'a food tour abroad 🍜']],
-    ['🏝️', 'A tropical island week', 180000], ['🗼', 'A dream trip to a famous city', 240000], ['🌍', 'Around-the-world honeymoon', 1000000]] },
-  { id: 'kit', ic: '🧳', name: 'Travel kit', items: [['🗺️', 'Travel map', 100], ['🛂', 'Passport cover', 300], ['💤', 'Neck pillow', 400], ['👒', 'Sun hat', 500], ['🔋', 'Power bank', 1000], ['🎒', 'Backpack', 1200], ['🏕️', 'Tent', 3000],
-    ['🧳', 'Suitcase', 4000], ['🎧', 'Headphones', 3000], ['📷', 'Camera', 30000]] },
 ];
-const SEASONS = [{ m: [12, 1, 2], ic: '❄️', name: 'Winter', items: [['☕', 'Hot chocolate', 160], ['🧤', 'Gloves', 400], ['🧣', 'Scarf', 600], ['🔥', 'Fireplace night', 1000], ['🧥', 'Coat', 4000], ['🏂', 'Snow trip', 16000]] },
-  { m: [3, 4, 5], ic: '🌸', name: 'Spring', items: [['🦋', 'Garden walk', 100], ['🌷', 'Tulips', 600], ['🌸', 'Flower crown', 400], ['🪁', 'Kite day', 400], ['🧺', 'Picnic', 600], ['🌼', 'Flower festival', 1000]] },
-  { m: [6, 7, 8], ic: '☀️', name: 'Summer', items: [['🍦', 'Ice cream', 80], ['🥭', 'Mangoes', 400], ['🍹', 'Fresh juice date', 300], ['👙', 'Swimwear', 1200], ['🚤', 'Boat ride', 1000], ['🏖️', 'Beach day', 2000]] },
-  { m: [9, 10, 11], ic: '🍂', name: 'Autumn', items: [['🌰', 'Roasted nuts', 160], ['🍵', 'Chai date', 120], ['🍂', 'Long walk', 60], ['🎃', 'Spooky movie night', 400], ['🧶', 'Sweater', 1200], ['🍁', 'Autumn trip north', 16000]] }];
-const SEASON_EXTRA = { 2: [['💘', 'Valentine dinner', 2000]], 12: [['🎆', 'New Year night', 3000]], 1: [['🎆', 'New Year night', 3000]] };
-// Xed 29 Nov: badges for each of you, earned from what you do across many days; bronze, silver, gold
-const BADGES = [{ id: 'champ', ic: '👑', name: 'Day champion', how: 'Earn the most coins in a day', t: [1, 5, 20] }, { id: 'race', ic: '🏆', name: 'Race winner', how: 'Win the 3-hour challenge', t: [1, 10, 30] },
-  { id: 'giver', ic: '🎁', name: 'Gift giver', how: 'Give gifts from the shop', t: [1, 5, 20] }, { id: 'spend', ic: '👜', name: 'Big spender', how: 'Coins spent on your partner', t: [500, 5000, 30000] },
-  { id: 'round', ic: '🌟', name: 'All-rounder', how: 'All 4 goals done in one day', t: [1, 7, 30] }, { id: 'perfect', ic: '💎', name: 'Perfect day', how: 'All 4 goals at level 3 in one day', t: [1, 5, 15] },
-  { id: 'hot', ic: '🔥', name: 'Hot stuff', how: 'Hot times finished', t: [3, 15, 50] }, { id: 'bonus', ic: '⚡', name: 'Bonus hunter', how: 'Rewards won in bonus hours', t: [5, 25, 100] },
-  { id: 'ily', ic: '💌', name: 'Sweet talker', how: '“I love you” said', t: [25, 100, 500] }, { id: 'early', ic: '☀️', name: 'Early bird', how: 'Said hi first in the morning', t: [7, 30, 100] },
-  { id: 'games', ic: '🎲', name: 'Game champ', how: 'Ludo and Tower wins', t: [3, 15, 50] }, { id: 'moment', ic: '🎉', name: 'Special-moment giver', how: 'Gifts given on a special day', t: [1, 5, 15] },
-  { id: 'streak', ic: '📅', name: 'Streak keeper', how: 'Best days-in-a-row', t: [7, 30, 100] }, { id: 'couple', ic: '💍', name: 'Devoted', how: 'Couple level reached', t: [3, 6, 9] }];
-const TIER = [['Bronze', '🥉', '#d08a4c'], ['Silver', '🥈', '#c7ccd6'], ['Gold', '🥇', '#ffd60a']];
-function badgeVals(L, side) {   // side 0 = you, 1 = your partner
-  const ev = Object.entries(L.ev), n = (pre, f) => ev.filter(([k, a]) => k.startsWith(pre) && f(a)).length, days = {};
-  for (const [k] of ev) { const m = /^g:(\d{4}-\d\d-\d\d):(\w+):(\d)$/.exec(k); if (m) ((days[m[1]] = days[m[1]] || {})[m[2]] = Math.max((days[m[1]] || {})[m[2]] || 0, +m[3])); }
-  let round = 0, perfect = 0; for (const d in days) { const gs = todayGoals(d); if (gs.every(g => days[d][g.k] >= 1)) round++; if (gs.every(g => days[d][g.k] >= Math.min(3, (g.L || LV_DEF).length))) perfect++; }
-  const p = side ? stats.p.them : stats.p.me;
-  return { champ: n('w:', a => a[side] > 0), race: n('c:', a => a[side] > 0), giver: n('gift:', a => a[side] < 0), spend: Math.max(0, ev.filter(([k]) => k.startsWith('gift:')).reduce((t, [, a]) => t + Math.max(0, -a[side]), 0) - ev.filter(([k]) => k.startsWith('rg:')).reduce((t, [, a]) => t + Math.max(0, a[side]), 0)),
-    round, perfect, hot: n('h:', a => a[side] > 0), bonus: ev.filter(([k, a]) => a[side] > 0 && a[2] && !k.startsWith('gift:') && isBonus(a[2])).length, ily: p.ily, early: p.first, streak: stStreaks().best, couple: coupleLv(L).i + 1,
-    games: n('lw:', a => a[side] > 0) + n('tw:', a => a[side] > 0), moment: ev.filter(([k, a]) => k.startsWith('gift:') && a[side] < 0 && a[2] && eventsOn(a[2]).length).length };
-}
-const badgeTier = (b, v) => b.t.filter(x => v >= x).length;   // 0 = not yet, 1 bronze, 2 silver, 3 gold
-function nextBadge(v) {   // the badge you're closest to reaching (or upgrading)
-  let best = null; for (const b of BADGES) { const t = badgeTier(b, v[b.id]); if (t === 3) continue; const nx = b.t[t], f = (v[b.id] || 0) / nx; if (!best || f > best.f) best = { b, t, nx, f, need: nx - (v[b.id] || 0) }; } return best;
-}
-function stBadgesHtml() {
-  const L = loveLed(), me = badgeVals(L, 0), th = badgeVals(L, 1), U = who(), cnt = v => BADGES.reduce((t, b) => t + badgeTier(b, v[b.id]), 0);
-  return `<div class="stBadges" data-t="Badges"><div class="stShopTop"><h3>🏅 Badges</h3><span class="stWallet">You <b>${cnt(me)}</b> · ${esc(U)} <b>${cnt(th)}</b></span></div>${(n => n ? `<p class="bdNext" title="${esc(n.b.how)}">Next ${n.b.ic} <b>${esc(n.b.name)} ${TIER[n.t][0]}</b> <em>${n.need.toLocaleString('en-US')} to go</em></p>` : '')(nextBadge(me))}<div class="bdGrid">${BADGES.map(b => {
-    const t = badgeTier(b, me[b.id]), t2 = badgeTier(b, th[b.id]), nx = b.t[Math.min(t, 2)], v = me[b.id];
-    return `<div class="bdCard${t ? '' : ' locked'}" style="--bc:${t ? TIER[t - 1][2] : 'rgba(255,255,255,.18)'}"><span class="bdIc">${b.ic}</span><b>${esc(b.name)}</b><small>${t ? TIER[t - 1][0] : esc(b.how)}</small>
-      <i class="stGBar"><i style="width:${t === 3 ? 100 : Math.round(Math.min(1, v / nx) * 100)}%"></i></i><em>${t === 3 ? 'Gold!' : `${Math.min(v, nx).toLocaleString('en-US')} / ${nx.toLocaleString('en-US')}`}</em>${t2 ? `<span class="bdThem" title="${esc(U)}">${esc(U.charAt(0))} ${TIER[t2 - 1][1]}</span>` : ''}</div>`; }).join('')}</div></div>`;
-}
+// Xed 29 Nov: badges are day to day: each goal level you two reach today is a badge (Sweet, Warm, Hot, On fire, Legend)
+const dayBadges = day => { const out = []; for (const g of goalState(dayCounts(day), day)) for (let l = 1; l <= g.lv; l++) out.push({ ic: g.ic, name: LV_NAME[l - 1], col: g.col, what: g.many }); return out; };
+function stBadgesHtml() { const b = dayBadges(); return `<div class="stGoals stBadges" data-t="Badges"><h3>Today’s badges 🏅</h3>${b.length ? `<div class="bdDay">${b.map(x => `<span style="--bc:${x.col}">${x.ic} ${esc(x.name)}</span>`).join('')}</div>` : '<p class="gfNone">Reach a goal level today and its badge shows here. New day, new badges.</p>'}</div>`; }
 // Xed 29 Nov: a bought thing waits until both say it's done; before that it can be sold back for its full price; hearts can be cashed out (1 💗 = Rs HEART_RS)
 const DONE_RE = /^✅ Done: ([^\s<>&"']+) (.+)$/u, SOLD_RE = /^↩️ Sold back: ([^\s<>&"']+) (.+) \(\+(\d+) 💗\)$/u, CASH_RE = /^💵 Cash-out: ([\d,]+) 💗 = Rs ([\d,.]+)$/u, PAID_RE = /^✅ Paid: Rs ([\d,.]+)$/u, UNCASH_RE = /^↩️ Cash-out cancelled: ([\d,]+) 💗$/u, HEART_RS = 5;
 const shopLine = x => GIFT_RE.test(x) || DONE_RE.test(x) || SOLD_RE.test(x) || CASH_RE.test(x) || PAID_RE.test(x) || UNCASH_RE.test(x), isRefund = k => k.startsWith('rg:') || k.startsWith('rc:');   // money back is not earning
@@ -4322,11 +4254,10 @@ function dayPick(list, n, salt, day) {
   return a.slice(0, n);
 }
 const dayStart = day => Date.parse(day + 'T00:00:00+05:00');
-const moodTag = m => m.x > 1 ? ` · +${Math.round((m.x - 1) * 100)}%` : m.g < 1 ? ' · easy' : '';   // the mood pill stays short; the long words are in its title
 // Xed 29 Nov: smart and adaptive everywhere. Each day has a mood (same on both phones); goals follow what you two really did in the last 7 days.
 const MOODS = [{ id: 'sweet', ic: '💗', name: 'Sweet day', say: 'a normal day', g: 1, x: 1, w: 4 }, { id: 'chill', ic: '🌙', name: 'Chill day', say: 'smaller goals', g: .8, x: 1, w: 2 },
   { id: 'spicy', ic: '🔥', name: 'Spicy day', say: 'bigger goals, +30% hearts', g: 1.3, x: 1.3, w: 2 }, { id: 'romance', ic: '💞', name: 'Romance day', say: 'love goals bigger, +20% hearts', g: 1.3, x: 1.2, w: 2, only: ['kiss', 'ily', 'love', 'hug', 'heart', 'miss'] }];
-var MOOD_ON = true;
+var MOOD_ON = false;
 function dayMood(day) { if (!MOOD_ON) return MOODS[0]; let r = rng((day || stDay(Date.now())) + 'mood')() * MOODS.reduce((t, m) => t + m.w, 0); for (const m of MOODS) if ((r -= m.w) < 0) return m; return MOODS[0]; }
 let avgCache = {};
 function adaptAvg(day) {   // the average count of each thing a day over the 7 days before this one (raw counts, so no loop through the goals)
@@ -4339,7 +4270,7 @@ function adaptAvg(day) {   // the average count of each thing a day over the 7 d
 }
 function todayGoals(day) {   // 4 goals a day: the target follows your pace (busy week: harder; quiet week: easier) and the day's mood
   day = day || stDay(Date.now()); const md = dayMood(day), avg = GOAL_VARY ? adaptAvg(day) : null;
-  return dayPick(GOAL_POOL, 4, 'goals', day).map(g => { const L = g.L || LV_DEF; if (!GOAL_VARY || L.length === 1) return g;
+  return dayPick(GOAL_POOL.filter(g => GOAL_ROM.has(g.k)), 3, 'goals', day).map(g => { const L = g.L || LV_DEF; if (!GOAL_VARY || L.length === 1) return g;
     const a = avg[g.k] || 0, pace = a ? Math.min(1.6 * g.n, Math.max(.6 * g.n, .5 * g.n + .55 * a)) : .8 * g.n, mf = !md.only || md.only.includes(g.k) ? md.g : 1;
     const n = Math.max(1, Math.round(pace * mf * (.9 + rng(day + g.k)() * .2))); return { ...g, n, name: (n === 1 ? g.name.replace(g.many, g.one) : g.name).replace(/\d+/, n).replace(/\b1 times\b/, 'once') }; });   // 1 voice note, not 1 voice notes
 }
@@ -4370,31 +4301,8 @@ const goalState = (d, day) => todayGoals(day).map((g, i) => {   // each goal has
   const done = lv === L.length, target = g.n * L[Math.min(lv, L.length - 1)], name = !lv || done && L.length === 1 ? g.name : `${target} ${g.many} today`;
   return { ...g, base: g.name, L, i, v, lv, done, target, have: Math.min(v, target), left: Math.max(0, target - v), frac: done ? 1 : v / target, name, col: GOAL_COL[i] };
 });
-const WEEK_COIN = 45;
 const weekStart = day => { const t = dayStart(day), dow = new Date(t + 5 * 3600e3).getUTCDay(); return t - ((dow + 6) % 7) * 864e5; };   // Monday, Pakistan time
-function weekLevels(ws, upto) { const days = new Set(); for (let i = 0; i < 7; i++) { const t = ws + i * 864e5 + 12 * 3600e3; if (t > upto) break; days.add(stDay(t)); } let n = 0; for (const k in loveLed().ev) { const m = /^g:(\d{4}-\d\d-\d\d):/.exec(k); if (m && days.has(m[1])) n++; } return n; }   // Xed 30 Nov (review): from the saved levels, so the count never goes backwards
-let wkCache = {};
-function weekGoal(now) {   // e.g. 14 goal levels this week; last week's result + 10%, at least 10, at most 40 (kept for a minute: it reads 14 days)
-  now = now || Date.now(); const ws = weekStart(stDay(now)), key = ws + ':' + chat.length + ':' + Math.floor(now / 60000); if (wkCache.key === key) return wkCache.v; const last = weekLevels(ws - 7 * 864e5, ws - 1);
-  const target = Math.min(40, Math.max(10, Math.round(last * 1.1))), have = weekLevels(ws, now); wkCache = { key, v: { ws, target, have, done: have >= target, frac: Math.min(1, have / target) } }; return wkCache.v;
-}
-function bonusHours(day) { const r = rng((day || stDay(Date.now())) + 'bonus'); return [10 + Math.floor(r() * 7), 17 + Math.floor(r() * 7)]; }   // two hours a day: one before 5 PM, one after
-function isBonus(t) { return bonusHours(stDay(t)).includes(stHour(t)); }
-const xMult = t => (isBonus(t) ? 2 : 1) * dayMood(stDay(t)).x;   // bonus hour ×2, and the day's mood
-function challenge(at) {   // every 3 hours (Pakistan time) a new race, the same on both phones: the first of you to do it wins the prize
-  at = at || Date.now(); const idx = Math.floor((at + 5 * 3600e3) / CH_W), start = idx * CH_W - 5 * 3600e3, end = start + CH_W, r = rng('ch' + idx);
-  const k = CH_POOL[Math.floor(r() * CH_POOL.length)], prize = PRIZES[Math.floor(r() * PRIZES.length)], c = { me: 0, them: 0 }; let win = null, winAt = 0;
-  feed(start, end, (m, t) => { if (!(m.who in c)) return; c[m.who] += msgCount(m, k.k); if (!win && c[m.who] >= k.n) { win = m.who; winAt = t; } });
-  return { ...k, idx, start, end, prize, me: Math.min(c.me, k.n), them: Math.min(c.them, k.n), win, winAt };
-}
-function hotTime(at) {   // in some hours (9 AM to midnight) a surprise 20-minute hot time: a small thing to do together
-  at = at || Date.now(); const hr = Math.floor((at + 5 * 3600e3) / 3600e3); if (hr % 24 < 9) return null;
-  const r = rng('hot' + hr); if (r() > .45) return null;
-  const start = hr * 3600e3 - 5 * 3600e3 + Math.floor(r() * 40) * 60000, end = start + 20 * 60000, task = HOT_POOL[Math.floor(r() * HOT_POOL.length)]; let have = 0, done = 0;
-  feed(start, end, (m, t) => { have += msgCount(m, task.k); if (!done && have >= task.n) done = t; });
-  return { ...task, id: hr, start, end, have: Math.min(have, task.n), done, live: at >= start && at < end };
-}
-function hotNow() { const h = hotTime(); return h && h.live ? h : null; }
+const xMult = () => 1;   // Xed 29 Nov: no bonus hours or day moods any more
 const leftTxt = ms => { const m = Math.max(1, Math.ceil(ms / 60000)); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : ''); };
 const hourTxt = h => stHourName(h);
 function loveLed() { const L = store.get('love:' + room, null); return L && L.ev ? { seen: {}, ...L } : { ev: {}, gifts: [], seen: {} }; }   // coins, gifts and what was announced, kept on each phone; both phones see the same messages, so both agree
@@ -4409,17 +4317,13 @@ function ringSvg(frac, col, ic, sz) {   // an Apple-Activity-style ring with the
   return `<span class="gring" style="--rc:${col};width:${sz}px;height:${sz}px;font-size:${Math.round(sz * .42)}px"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="${r}" class="rgT"/><circle cx="13" cy="13" r="${r}" class="rgP" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${(C * (1 - Math.max(0, Math.min(1, frac)))).toFixed(2)}"/></svg><i>${ownHtml(ic)}</i></span>`;
 }
 function stGoalsHtml() {
-  const ch = challenge(), hot = hotNow(), I = myName || 'You', U = who(), L = loveLed(), cl = coupleLv(L), b = coins(L), td = earnedOn(L, stDay(Date.now())), bh = bonusHours(), now = Date.now();
+  const I = myName || 'You', U = who(), L = loveLed(), cl = coupleLv(L), b = coins(L), td = earnedOn(L, stDay(Date.now()));
   const lead = td.me === td.them ? '' : td.me > td.them ? 'me' : 'them';
   const loveHtml = `<div class="stLove" data-t="Level"><div class="stLoveTop"><span class="stLoveIc">${cl.ic}</span><div><b>${esc(cl.name)}</b><small>Couple level ${cl.i + 1}${cl.next ? ` · ${cl.next - cl.xp} 💗 to ${esc(cl.nextName)}` : ' · the top!'}</small></div></div>
     <i class="stGBar"><i style="width:${Math.round(cl.frac * 100)}%"></i></i>
-    <div class="stPurse"><span class="${lead === 'me' ? 'lead' : ''}">${lead === 'me' ? '👑 ' : ''}${esc(I)} <b>${b.me}</b> 💗<small>+${td.me} today</small></span><span class="${lead === 'them' ? 'lead' : ''}">${lead === 'them' ? '👑 ' : ''}${esc(U)} <b>${b.them}</b> 💗<small>+${td.them} today</small></span></div>
-    <p class="stBonus${isBonus(now) ? ' on' : ''}">⚡ Bonus hours today: ${esc(hourTxt(bh[0]))} and ${esc(hourTxt(bh[1]))} · every coin ×2${isBonus(now) ? ' · <b>on now!</b>' : ''}</p></div>`;
-  const hotHtml = hot ? `<div class="stHot" data-t="Hot"><div class="stChTop"><span>🔥 Hot time · ${esc(leftTxt(hot.end - now))} left</span><span class="stCoin">+${Math.round(HOT_COIN * xMult(now))} 💗 each</span></div><b>${hot.ic} ${esc(hot.say)} together</b><i class="stGBar"><i style="width:${Math.round(hot.have / hot.n * 100)}%"></i></i><p>${hot.done ? 'Done! 🎉' : `${hot.have} of ${hot.n}`}</p></div>` : '';
-  const row = (n, have, won) => `<div class="stChRow${won ? ' won' : ''}"><span>${esc(n)}</span><i class="stGBar"><i style="width:${Math.round(have / ch.n * 100)}%"></i></i><em>${have}/${ch.n}${won ? ' 🏆' : ''}</em></div>`;
-  const chHtml = `<div class="stCh" data-t="Challenge"><div class="stChTop"><span>⏳ ${ch.win ? 'Done' : esc(leftTxt(ch.end - now)) + ' left'}</span><span class="stCoin">+${CH_COIN} 💗</span></div><b>${ch.ic} ${esc(ch.say)}</b><p>🏆 Prize: ${esc(ch.prize)}</p>${row(I, ch.me, ch.win === 'me')}${row(U, ch.them, ch.win === 'them')}${ch.win ? `<p class="stChWin">${ch.win === 'me' ? `You won! ${esc(U)} owes you this 😈` : `${esc(U)} won! You owe this 😉`}</p>` : ''}<small>A new challenge every 3 hours · surprise hot times pop up too</small></div>`;
+    <div class="stPurse"><span class="${lead === 'me' ? 'lead' : ''}">${lead === 'me' ? '👑 ' : ''}${esc(I)} <b>${b.me}</b> 💗<small>+${td.me} today</small></span><span class="${lead === 'them' ? 'lead' : ''}">${lead === 'them' ? '👑 ' : ''}${esc(U)} <b>${b.them}</b> 💗<small>+${td.them} today</small></span></div></div>`;
   const goals = goalState(dayCounts()).map(g => `<div class="stGoal${g.done ? ' gDone' : ''}" data-t="goal:${g.k}">${ringSvg(g.frac, g.col, g.ic, 38)}<div><b>${esc(g.name)}</b><span class="stLv" title="${g.done ? 'All levels done' : `Level ${g.lv + 1} of ${g.L.length}`}">${g.L.map((_, j) => `<i class="${j < g.lv ? 'on' : ''}"></i>`).join('')}</span><i class="stGBar" style="--rc:${g.col}"><i style="width:${Math.round(g.frac * 100)}%"></i></i></div><em>${g.done ? '✓' : `${g.v} / ${g.target}`}</em></div>`).join('');
-  return togetherHtml() + momentsHtml() + eventsHtml() + loveHtml + hotHtml + chHtml + `<div class="stGoals" data-t="Today"><h3>Today’s goals <span class="stMood" title="${esc(dayMood().say)}">${dayMood().ic} ${dayMood().name}${moodTag(dayMood())}</span></h3>${(w => `<div class="stWeek"><span>🗓️ This week <small>${w.done ? 'done ✓' : `+${WEEK_COIN} 💗 each`}</small></span><b>${Math.min(w.have, w.target)} / ${w.target}</b><i class="stGBar"><i style="width:${Math.round(w.frac * 100)}%"></i></i></div>`)(weekGoal())}${goals}<details class="stHow"><summary>How hearts work</summary><p class="stFair">Fair play: one message counts at most ${PER_MSG} of a thing, quick repeats don’t count, and each of you can earn up to ${DAY_CAP.toLocaleString('en-US')} 💗 a day and ${MONTH_CAP.toLocaleString('en-US')} 💗 (Rs ${(MONTH_CAP * HEART_RS).toLocaleString('en-US')}) a month. Games pay too: a Ludo win +${LUDO_COIN}, a Tower win +${TOWER_COIN}, each truth or dare done +${TOD_COIN}.</p></details></div>` + stBadgesHtml() + stShopHtml();
+  return togetherHtml() + momentsHtml() + eventsHtml() + loveHtml + `<div class="stGoals" data-t="Today"><h3>Today’s goals</h3>${goals}<details class="stHow"><summary>How hearts work</summary><p class="stFair">Fair play: one message counts at most ${PER_MSG} of a thing, quick repeats don’t count, and each of you can earn up to ${DAY_CAP.toLocaleString('en-US')} 💗 a day and ${MONTH_CAP.toLocaleString('en-US')} 💗 (Rs ${(MONTH_CAP * HEART_RS).toLocaleString('en-US')}) a month. Games pay too: a Ludo win +${LUDO_COIN}, a Tower win +${TOWER_COIN}, each truth or dare done +${TOD_COIN}.</p></details></div>` + stBadgesHtml() + stShopHtml();
 }
 // Xed 29 Nov: special days. Met 17 Oct 2017; her birthday 19 April (her phone), his 8 April. Islamic days follow the Umm al-Qura moon calendar;
 // Pakistan often sees the moon a day later, so those days last 2 (Eid 3) to cover both.
@@ -4436,14 +4340,6 @@ const EVENTS = [{ id: 'met', g: [10, 17], kind: 'anniv', ic: '💞', tab: 'Anniv
   { id: 'milad', h: [3, 12], len: 2, kind: 'isl', ic: '🕌', tab: 'Milad', name: () => 'Eid Milad un-Nabi' }, { id: 'barat', h: [8, 15], len: 2, kind: 'isl', ic: '🪔', tab: 'Shab-e-Barat', name: () => 'Shab-e-Barat' }];
 const evName = (e, t) => e.kind === 'bday' ? (e.role === myRoleNow() ? 'Your birthday' : `${who()}’s birthday`) : e.name(t);
 const evHi = (e, t) => e.kind === 'bday' ? (e.role === myRoleNow() ? 'Happy birthday to you! 🎂' : `It’s ${who()}’s birthday! 🎂`) : e.hi ? e.hi(t) : evName(e, t);
-const EV_GIFTS = { bday: [['🎂', 'Birthday cake', 800], ['💐', 'Birthday bouquet', 1000], ['🎈', 'Balloon room surprise', 1200], ['🎥', 'Video of wishes from friends', 200], ['👑', 'A whole day as the birthday star', 600], ['🎁', 'Gift hamper', 2400], ['🍽️', 'Birthday dinner out', 2000], ['🎉', 'Surprise party', 6000]],
-  anniv: [['🌹', 'A rose for every year', 600], ['✉️', 'A letter for each year together', 200], ['🎞️', 'Video of our years', 400], ['💞', 'Recreate the day we met', 1600], ['📖', 'Memory book of our years', 1200], ['🕯️', 'Anniversary dinner', 2400], ['💍', 'Couple rings', 12000]],
-  val: [['💋', 'Lipstick-kiss card', 100], ['🍫', 'Heart chocolate box', 600], ['💌', '7 love letters for 7 days', 300], ['🧸', 'Giant teddy', 1600], ['🌹', '100 red roses', 3000], ['🕯️', 'Valentine dinner', 2000]],
-  ny: [['📞', 'Midnight countdown call', 40], ['📝', 'Our wish list for the year', 60], ['🗓️', 'Couple planner for the year', 500], ['🎆', 'Fireworks night together', 1600], ['🥳', 'New Year party', 3000]],
-  eid: [['🍮', 'Sheer khurma made together', 300], ['💍', 'Bangles (choorian)', 300], ['🌿', 'Mehndi night', 400], ['💵', 'Eidi envelope', 1000], ['🧴', 'Attar', 600], ['👞', 'Eid khussa', 800], ['🍽️', 'Eid lunch out', 1200], ['👗', 'New Eid outfit', 3000]],
-  ram: [['🤲', 'Dua for each other every night', 40], ['🌙', 'Sehri together on a call', 40], ['🌴', 'Box of dates', 500], ['💝', 'Charity in their name', 1000], ['🍽️', 'Iftar treat', 800], ['📖', 'Beautiful Quran', 1200]],
-  isl: [['🤲', 'Dua for each other', 40], ['🪔', 'Lights and candles evening', 400], ['🍬', 'Box of mithai', 600], ['💝', 'Charity in their name', 1000], ['🕌', 'Visit a beautiful mosque together', 400]],
-  pk: [['🏳️', 'Flags and badges', 100], ['👕', 'Green outfits day', 1200], ['🍢', 'Food street date', 800], ['🎆', 'Fireworks night', 1600]] };
 function eventsOn(t) {   // the special days on the day of t (Pakistan time)
   const [, mo, d] = stDay(t).split('-').map(Number), h = hijri(t), out = [];
   for (const e of EVENTS) {
@@ -4461,22 +4357,15 @@ function upcoming() {   // the next time each special day comes, soonest first (
   evCacheDay = today; evCache = out; return out;
 }
 const evKey = (e, t) => e.id + ':' + (e.h || e.chand ? hijri(t).year : stDay(t).slice(0, 4));
-function eventShop() { const u = upcoming().find(x => x.days <= 7); if (!u) return null;   // a week before a special day, its own gifts appear
-  return { id: 'event', ic: u.e.ic, name: u.e.tab, items: EV_GIFTS[u.e.kind].map(([ic, name, p]) => ({ ic, name, p })) }; }
 function eventsHtml() {
   const u = upcoming(), now = Date.now(), today = u.filter(x => !x.days), next = []; if (!today.length) return '';
   const when = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: PK });
-  return `<div class="stEvents${today.length ? ' evOn' : ''}" data-t="Events">${today.map(x => `<div class="evToday"><span>${x.e.ic}</span><div><b>${esc(evHi(x.e, now))}</b><small>+${EV_COIN} 💗 each today · special gifts are in the shop</small></div></div>`).join('')}
+  return `<div class="stEvents${today.length ? ' evOn' : ''}" data-t="Events">${today.map(x => `<div class="evToday"><span>${x.e.ic}</span><div><b>${esc(evHi(x.e, now))}</b><small>+${EV_COIN} 💗 each today</small></div></div>`).join('')}
     ${next.map(x => `<div class="evRow"><span>${x.e.ic}</span><b>${esc(evName(x.e, x.t))}</b><small>${esc(when(x.t))}</small><em>${x.days === 1 ? 'tomorrow' : `in ${x.days} days`}</em></div>`).join('')}
     </div>`;
 }
-var shopTab = null;   // until you pick a tab: a special day's own gifts when one is near, else the deals
-function shopCats() {   // the shop changes with the season, and 3 deals a day at 30% off
-  const mo = +new Intl.DateTimeFormat('en-US', { month: 'numeric', timeZone: PK }).format(new Date(Date.now())), se = SEASONS.find(x => x.m.includes(mo)) || SEASONS[0];
-  const cats = SHOP_BASE.filter(c => c.id !== 'deliver' || myRoleNow() === 'remote').map(c => c.id === 'season' ? { id: 'season', ic: se.ic, name: se.name, items: [...(SEASON_EXTRA[mo] || []), ...se.items] } : c).map(c => ({ ...c, items: c.items.map(([ic, name, p, mys]) => ({ ic, name, p, mys })) }));
-  const have = coins().me, reach = Math.max(1000, have + 7 * paceOf()), pool = cats.flatMap(c => c.items).filter(x => x.p <= reach), deals = dayPick(pool.length >= 3 ? pool : cats.flatMap(c => c.items).filter(x => x.p <= 1000), 3, 'deals').map(x => ({ ...x, was: x.p, p: Math.round(x.p * .7) }));
-  const ev = eventShop(); return [...(ev ? [ev] : []), { id: 'deal', ic: '🏷️', name: 'Deals', items: deals }, ...cats];
-}
+var shopTab = null;
+function shopCats() { return SHOP_BASE.map(c => ({ ...c, items: c.items.map(([ic, name, p, mys]) => ({ ic, name, p, mys })) })); }
 function stShopHtml() {
   const b = coins(), cats = shopCats(), cur = cats.find(c => c.id === shopTab) || cats[0];
   return `<div class="stShop" data-t="Shop"><div class="stShopTop"><h3>🛍️ Love shop</h3><span class="stWallet">You have <b>${b.me.toLocaleString('en-US')}</b> 💗</span></div>
@@ -4487,7 +4376,7 @@ function stShopHtml() {
 }
 function paceOf() { const L = loveLed(); let got = 0; for (let i = 1; i <= 7; i++) got += earnedOn(L, stDay(Date.now() - i * 864e5)).me; return Math.round(got / 7); }   // your hearts a day, last 7 days
 function shopNextHtml(have) {   // Xed 29 Nov: the cheapest thing still out of reach, and how many days at your pace (your last 7 days)
-  const x = shopCats().filter(c => c.id !== 'deal').flatMap(c => c.items).filter(x => x.p > have).sort((a, b) => a.p - b.p)[0]; if (!x) return '';
+  const x = shopCats().flatMap(c => c.items).filter(x => x.p > have).sort((a, b) => a.p - b.p)[0]; if (!x) return '';
   const need = x.p - have, pace = paceOf(), days = pace ? Math.ceil(need / pace) : 0;
   return `<div class="shopNext"><span>${esc(x.ic)}</span><div><small class="snK">Almost there</small><b>${esc(x.name)}</b><small>${fmtH(need)} 💗 to go${pace ? ` · about ${days} day${days === 1 ? '' : 's'}` : ' · chat and play to earn'}</small></div><i class="shopSave"><i style="width:${Math.round(have / x.p * 100)}%"></i></i></div>`;
 }
@@ -4536,7 +4425,7 @@ function giftAct(bt) {   // Done, Sell back, cash-out: each is one short line in
   else return;
   tap(); setTimeout(() => { goalCheck(true); shopPaint(); }, 80);
 }
-function shopPaint() { const s = $('statBody').querySelector('.stShop'); if (s) s.outerHTML = stShopHtml(); const b = $('statBody').querySelector('.stBadges'); if (b) b.outerHTML = stBadgesHtml(); ownDom($('statBody')); }
+function shopPaint() { const s = $('statBody').querySelector('.stShop'); if (s) s.outerHTML = stShopHtml(); ownDom($('statBody')); }
 function ownDom(root) {   // Xed 30 Nov: faces and hearts already on the page become our drawings (text only; the page's buttons and taps stay as they are)
   if (!OWN_BY || !root) return; const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), list = [];
   for (let n; (n = w.nextNode());) { const pe = n.parentElement; if (!pe || pe.closest('svg, textarea, input, script, style')) continue; const e = esc(n.data); if (ownHtml(e) !== e) list.push(n); }
@@ -4551,11 +4440,7 @@ $('statBody').addEventListener('click', ev => {   // the shop: tabs, and a gift 
   tap(); sendChat(`🎁 A gift for you: ${x.ic} ${x.name}${x.mys ? ': ' + x.mys[Math.floor(Math.random() * x.mys.length)] : ''} (${x.p} 💗)`);   // a mystery item: nobody knows what it is until the gift arrives
   setTimeout(() => { goalCheck(true); shopPaint(); const n = $('statBody').querySelector(`.shopItem[data-c="${c.id}"][data-i="${it.dataset.i}"]`); if (n) n.classList.add('sent'); }, 80);
 });
-function stCards(list) {   // Xed 29 Nov: a fresh set of 8 cards each day; the rest still count, one tap away
-  const all = list.filter(Boolean), pick = new Set(dayPick(all.map((_, i) => i), 8, 'cards'));
-  const more = all.filter((_, i) => !pick.has(i));
-  return `<div class="stGrid">${all.filter((_, i) => pick.has(i)).join('')}</div>${more.length ? `<button type="button" class="stMoreBtn" onclick="this.hidden=true;this.nextElementSibling.hidden=false">Show all ${all.length} stats</button><div class="stGrid stMore" hidden>${more.join('')}</div>` : ''}`;
-}
+function stCards(list) { return `<div class="stGrid">${list.filter(Boolean).join('')}</div>`; }   // Xed 29 Nov: only the romantic and useful ones, so all of them show
 function statJump(t) {   // open on that very number, with a short glow
   const el = [...$('statBody').querySelectorAll('.stGoal, .stGoals, .stCh, .stHot, .stLove, .stTogether, .stEvents, .stMoments, .stBadges, .stShop, .stTile')].find(x => x.dataset.t === t || (x.querySelector('h3') || {}).textContent === t) || (t === 'Events' && $('statBody').querySelector('.stTogether')); if (!el) return;
   const box = el.closest('.stMore'); if (box && box.hidden) { box.hidden = false; box.previousElementSibling.hidden = true; }   // a card not picked today: open the rest first
@@ -4575,17 +4460,13 @@ function moments() {
   else if (h >= 6 && h < 11 && !dc.gm) add('mm', '🌅', 'No good morning yet today', 1, 1);
   const prev = []; for (let i = 1; i <= 7; i++) { const d = stDay(now - i * 864e5); if (per[d]) prev.push(per[d]); }
   const avg = prev.length >= 3 ? prev.reduce((a, b) => a + b, 0) / prev.length : 0;
-  if (avg && td.length >= 10 && td.length > avg * 1.25) add('mb', '💬', `A busy day: ${f(td.length)} messages, you usually have ${f(Math.round(avg))}`, 2, 1);
   let run = 0; for (let i = 0; i < 30; i++) { const s0 = dayStart(stDay(now - i * 864e5)); if (real.some(c => c.at >= s0 && c.at < s0 + 864e5 && msgCount(c, 'ily'))) run++; else if (i) break; }
   if (run >= 3) add('mr', '❤️', `“I love you” ${run} days in a row`, 2, 1);
   const ws = weekStart(today), cnt = (a, b, k) => real.filter(c => c.at >= a && c.at < b).reduce((t, c) => t + msgCount(c, k), 0), kw = cnt(ws, now, 'kiss'), kl = cnt(ws - 7 * 864e5, now - 7 * 864e5, 'kiss');
   if (kw >= 5 && kl && kw > kl) add('mk', '💋', `${f(kw)} kisses this week, ${Math.round(kw / kl * 100 - 100)}% more than by now last week`, 3);
   if (dn === gs.length && gs.length) add('mg', '🏆', 'Every goal done today!', 2, 1); else if (dn) add('mg', '🎯', `${dn} of ${gs.length} goals done today`, 4);
-  if (td.length) add('mf', '☀️', `${td[0].who === 'me' ? 'You' : U} wrote first today, at ${tm(td[0].at)}`, 5);
   const late = real.filter(c => c.at >= t0 && c.at < t0 + 5 * 3600e3).pop(); if (late) add('ml', '🌙', `Last night you talked until ${tm(late.at)}`, 5);
   let fast = 0; for (let i = 1; i < td.length; i++) if (td[i].who !== td[i - 1].who) { const g = td[i].at - td[i - 1].at; if (g > 0 && (!fast || g < fast)) fast = g; }
-  if (fast && td.length >= 6) add('mq', '⚡', `Fastest answer today: ${stDur(fast)}`, 6);
-  const lw = td.reduce((m, c) => Math.max(m, String(c.text || '').split(/\s+/).filter(Boolean).length), 0); if (lw >= 25) add('mw', '💌', `Longest message today: ${lw} words`, 6);
   const lastOf = fn => { for (let i = real.length - 1; i >= 0; i--) if (fn(real[i])) return real[i].at; return 0; }, ago = t => Math.floor((now - t) / 864e5), vn = lastOf(c => c.vn), im = lastOf(c => c.im);
   if (vn && ago(vn) >= 2) add('mv', '🎤', `${ago(vn)} days since a voice note`, 3);
   if (im && ago(im) >= 2) add('mi', '📸', `${ago(im)} days since a photo of you`, 3);
@@ -4593,51 +4474,29 @@ function moments() {
   out.sort((a, b) => a.pr - b.pr); momC = { at: now, n: chat.length, v: out }; return out;
 }
 function momentsHtml() { const m = moments(); return m.length ? `<div class="stMoments" data-t="Moments"><h3>✨ Moments</h3>${m.slice(0, 6).map(x => `<div class="moRow${x.hi ? ' mHi' : ''}"><span>${x.ic}</span><b>${esc(x.t)}</b></div>`).join('')}</div>` : ''; }
-function seenFacts() {   // only real numbers, never a zero; hot time, the race and a goal nearly reached come first, the rest in a new random order each round
+function seenFacts() {   // Xed 29 Nov: only romantic, useful, good-to-know facts; the goal nearest done and a special day come first
   stSync();
-  const me = stats.p.me, th = stats.p.them, U = who(), s = stStreaks(), d = dayCounts(), out = [], add = (key, tile, txt) => out.push({ key, tile, txt });
-  const goals = goalState(d), at = (k, t) => goals.some(g => g.k === k) ? 'goal:' + k : t, ch = challenge(), hot = hotNow(), L = loveLed(), b = coins(L), cl = coupleLv(L), td = earnedOn(L, stDay(Date.now())), now = Date.now();
-  const near = goals.filter(g => !g.done && g.frac >= .5).map(g => ({ key: 'g' + g.k, tile: 'goal:' + g.k, txt: `${g.left} ${g.left === 1 ? g.one : g.many} to go ${g.ic}${g.lv ? ` · level ${g.lv + 1}` : ''}`, bar: g.frac }));
-  { const md = dayMood(), w = weekGoal(now), nb = nextBadge(badgeVals(L, 0)), sh = shopCats().filter(c => c.id !== 'deal').flatMap(c => c.items).filter(x => x.p > b.me).sort((a, c) => a.p - c.p)[0], pc = paceOf();
-    if (md.id !== 'sweet') add('md', 'Today', `${md.ic} ${md.name}: ${md.say}`);
-    if (!w.done && w.have) add('wk', 'Today', `🗓️ this week: ${w.have} of ${w.target} goal levels`); else if (w.done) add('wk', 'Today', `🗓️ weekly goal done: ${w.target} levels ✓`);
-    if (nb && nb.f >= .5) add('nb', 'Badges', `🏅 ${nb.need} more for ${nb.b.name} ${TIER[nb.t][0].toLowerCase()}`);
-    if (sh && pc) { const dd = Math.ceil((sh.p - b.me) / pc); add('sh', 'Shop', `${sh.ic} ${sh.name} in about ${dd} day${dd === 1 ? '' : 's'} at your pace`); }
-    if (pc && td.me > pc * 1.2) add('pc', 'Level', `⚡ ${Math.round(td.me / pc * 100 - 100)}% ahead of your usual pace today`); }
-  if (!ch.win) near.unshift({ key: 'ch' + ch.idx, tile: 'Challenge', txt: `⏳ ${leftTxt(ch.end - now)}: ${ch.say.charAt(0).toLowerCase() + ch.say.slice(1)} ${ch.ic}` });
-  if (isBonus(now)) near.unshift({ key: 'bh', tile: 'Level', txt: '⚡ bonus hour: every coin ×2' });
-  if (hot && !hot.done) near.unshift({ key: 'hot' + hot.id, tile: 'Hot', txt: `🔥 hot time, ${leftTxt(hot.end - now)}: ${hot.say.charAt(0).toLowerCase() + hot.say.slice(1)}`, bar: hot.have / hot.n });
-  const fmt = n => n.toLocaleString('en-US'), fav = p => (Object.entries(p.emo).sort((a, b) => b[1] - a[1])[0] || [])[0];
+  const me = stats.p.me, th = stats.p.them, U = who(), s = stStreaks(), d = dayCounts(), out = [], near = [], add = (key, tile, txt) => out.push({ key, tile, txt }), now = Date.now(), L = loveLed(), fmt = n => n.toLocaleString('en-US');
+  const g = goalState(d).filter(g => !g.done && g.frac >= .5).sort((a, b) => b.frac - a.frac)[0];
+  if (g) near.push({ key: 'g' + g.k, tile: 'goal:' + g.k, txt: `${g.left} ${g.left === 1 ? g.one : g.many} to go ${g.ic}`, bar: g.frac });
   for (const x of upcoming()) { if (!x.days) near.unshift({ key: 'ev' + x.e.id, tile: 'Events', txt: `${x.e.ic} ${evHi(x.e, now)}` }); else if (x.days <= 30) add('ev' + x.e.id, 'Events', `${x.e.ic} ${x.days === 1 ? 'tomorrow' : x.days + ' days to'} ${evName(x.e, x.t).replace(/^Your/, 'your')}${x.days === 1 ? '!' : ''}`); }
-  if (td.me !== td.them) add('ld', 'Level', td.them > td.me ? `👑 ${U} leads today: ${td.them} vs ${td.me} 💗` : `👑 you lead today: ${td.me} vs ${td.them} 💗`);
-  if (b.me) add('cm', 'Shop', `💗 you have ${fmt(b.me)} love coins`);
-  if (cl.next) add('cl', 'Level', `${cl.ic} ${cl.name}: ${cl.next - cl.xp} 💗 to ${cl.nextName}`);
   const lastGift = L.gifts.filter(x => x.from === 'them').pop(); if (lastGift) add('lg', 'Shop', `🎁 ${U} gave you ${lastGift.ic} ${lastGift.name}`);
-  if (d.kiss) add('dk', at('kiss', 'Kisses sent'), `💋 ${d.kiss} kiss${d.kiss === 1 ? '' : 'es'} today`);
-  if (d.ily) add('di', at('ily', '“I love you”'), `❤️ “I love you” ${d.ily}× today`);
-  if (d.hug) add('dh', at('hug', 'Hugs'), `🤗 ${d.hug} hug${d.hug === 1 ? '' : 's'} today`);
-  if (d.n > 1) add('dn', at('n', 'Messages'), `💬 ${d.n} messages today`);
-  if (s.cur > 1) add('st', 'Streak', `🔥 ${s.cur}-day streak`);
-  if (s.best > s.cur && s.best > 2) add('sb', 'Streak', `🏆 best streak: ${s.best} days`);
+  if (d.kiss) add('dk', 'Kisses sent', `💋 ${d.kiss} kiss${d.kiss === 1 ? '' : 'es'} today`);
+  if (d.ily) add('di', '“I love you”', `❤️ “I love you” ${d.ily}× today`);
+  if (d.hug) add('dh', 'Hugs', `🤗 ${d.hug} hug${d.hug === 1 ? '' : 's'} today`);
+  if (s.cur > 1) add('st', 'Streak', `🔥 ${s.cur} days in a row`);
   if (s.days > 1) add('sd', 'Streak', `📅 ${s.days} days talking`);
   if (me.ily + th.ily) add('ti', '“I love you”', `❤️ “I love you” ${fmt(me.ily + th.ily)} time${me.ily + th.ily === 1 ? '' : 's'} so far`);
   if (me.kiss + th.kiss) add('tk', 'Kisses sent', `💋 ${fmt(me.kiss + th.kiss)} kisses so far`);
   if (me.hug + th.hug) add('th', 'Hugs', `🤗 ${fmt(me.hug + th.hug)} hugs so far`);
   if (me.miss + th.miss) add('tm', 'Missing you', `🥺 “miss you” ${fmt(me.miss + th.miss)} time${me.miss + th.miss === 1 ? '' : 's'}`);
-  if (me.w + th.w >= 250) add('tw', 'Messages', `💌 a ${Math.round((me.w + th.w) / 250)}-page love letter so far`);
-  if (th.rc) add('rt', 'Replies in', `⚡ ${U} replies in ${stDur(stAvg(th))}`);
-  if (me.first + th.first > 1) add('hi', 'Says hi first', th.first === me.first ? `☀️ you take turns saying hi first` : `☀️ ${th.first > me.first ? U : 'you'} said hi first ${Math.max(me.first, th.first)} times`);
-  if (me.late + th.late > 2) add('nl', 'Night owls', `🌙 ${fmt(me.late + th.late)} messages after midnight`);
+  if (me.w + th.w >= 250) add('tw', 'Kisses sent', `💌 a ${Math.round((me.w + th.w) / 250)}-page love letter so far`);
   if (me.vnS + th.vnS > 30) add('vs', 'Voice notes', `🎤 ${stDur((me.vnS + th.vnS) * 1000)} of your voices`);
-  if (me.heart + th.heart > 4) add('hs', 'Hearts sent', `💖 ${fmt(Math.round(me.heart + th.heart))} hearts sent so far`);
-  if (me.love + th.love > 4) add('sw', 'Sweet words', `🥰 ${fmt(me.love + th.love)} sweet words so far`);
-  if ((me.ha || 0) + (th.ha || 0) > 2) add('lf', 'Laughs', `😂 you made each other laugh ${fmt((me.ha || 0) + (th.ha || 0))} times`);
+  if (me.kiss + th.kiss > 4) add('kt', 'Kisses sent', `💋 ${stDur((me.kiss + th.kiss) * 2000)} of kissing, if each kiss lasted 2 seconds`);
   if (me.gm + th.gm > 1) add('gm', 'Good mornings', `🌅 ${fmt(me.gm + th.gm)} good mornings so far`);
   if (me.gn + th.gn > 1) add('gn', 'Good nights', `🌃 ${fmt(me.gn + th.gn)} good nights so far`);
-  if (fav(th)) add('fe', 'Favourite emoji', `${fav(th)} is ${U}’s favourite emoji`);
-  if (stats.hours.some(Boolean)) add('hr', 'Your hour', `🕰️ you two talk most at ${stHourName(stats.hours.indexOf(Math.max(...stats.hours)))}`);
   for (const m of moments()) (m.pr <= 2 ? near : out).push({ key: 'mo' + m.k, tile: 'Moments', txt: `${m.ic} ${m.t.charAt(0).toLowerCase() + m.t.slice(1)}` });
-  const tz = tzThere(); if (tz) add('tz', 'Your hour', `🕰️ it is ${tz.replace(/^ · /, '').replace(/ there$/, '')} there`);
+  const tz = tzThere(); if (tz) add('tz', 'Together', `🕰️ it is ${tz.replace(/^ · /, '').replace(/ there$/, '')} there`);
   for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
   return [...near, ...out];
 }
@@ -4658,29 +4517,27 @@ function sfFit() {   // a little too long: it glides along in the same space, th
 }
 function nameChip() {   // next to her name: her coins, and a crown when she is ahead today (silver when you are)
   const c = $('nmChip'); if (!c) return; const L = loveLed(), b = coins(L), td = earnedOn(L, stDay(Date.now()));
-  const bv = badgeVals(L, 1), nb = BADGES.reduce((t, x) => t + badgeTier(x, bv[x.id]), 0), show = !hiding && (b.them > 0 || td.me + td.them > 0), md = td.them > td.me ? '👑' : td.me > td.them ? '🥈' : '💗', k = show ? md + b.them + '/' + nb : '';
+  const nb = dayBadges().length, show = !hiding && (b.them > 0 || td.me + td.them > 0), md = td.them > td.me ? '👑' : td.me > td.them ? '🥈' : '💗', k = show ? md + b.them + '/' + nb : '';
   if (c.dataset.k !== k) { c.dataset.k = k; c.textContent = show ? `${md} ${b.them.toLocaleString('en-US')}${nb ? ` · 🏅${nb}` : ''}` : ''; c.classList.toggle('lead', md === '👑'); c.classList.remove('nmPop'); void c.offsetWidth; if (show) c.classList.add('nmPop'); }
-  c.hidden = !show; c.setAttribute('aria-label', show ? `${who()} has ${b.them} love coins and ${nb} badges${md === '👑' ? ' and leads today' : md === '🥈' ? ', you lead today' : ''}` : '');
+  c.hidden = !show; c.setAttribute('aria-label', show ? `${who()} has ${b.them} love coins; ${nb} badges today${md === '👑' ? ' and leads today' : md === '🥈' ? ', you lead today' : ''}` : '');
 }
-function renderRings() {   // the empty space in the top bar: hot time, the race's clock and today's unfinished goals as rings; only whole rings
+function renderRings() {   // Xed 29 Nov: the space stays clean: only the goal closest to done, for a moment, when you are both here, with a progress bar
   const b = $('rbRings'); if (!b) return;
-  const gs = goalState(dayCounts()).filter(g => !g.done), ch = challenge(), hot = hotNow(), now = Date.now();
-  const items = gs.map(g => ({ id: g.k, frac: g.frac, col: g.col, ic: g.ic, t: `${g.name}: ${g.v} of ${g.target}` }));
-  if (!ch.win) items.unshift({ id: 'ch', frac: (now - ch.start) / CH_W, col: '#bf5af2', ic: '⏳', t: `${ch.say} · ${leftTxt(ch.end - now)} left` });
-  const evT = eventsOn(now)[0]; if (evT) items.unshift({ id: 'ev', frac: 1, col: '#ff2d92', ic: evT.ic, t: evHi(evT, now) });
-  if (hot && !hot.done) items.unshift({ id: 'hot', frac: hot.have / hot.n, col: '#ff453a', ic: '🔥', t: `Hot time: ${hot.say} · ${leftTxt(hot.end - now)} left` });
+  const now = Date.now(), g = partnerShown() ? goalState(dayCounts()).filter(g => !g.done && g.v > 0).sort((a, c) => c.frac - a.frac)[0] : null;
+  const items = g ? [{ id: g.k, frac: g.frac, col: g.col, ic: g.ic, t: `${g.left} to go`, long: `${g.left} ${g.left === 1 ? g.one : g.many} to go` }] : [];
   const shape = items.map(x => x.id).join(',');
-  if (b.dataset.k !== shape) { b.dataset.k = shape; b.innerHTML = items.map(x => `<span class="rbI${x.id === 'hot' ? ' rbHot' : ''}" data-id="${x.id}">${ringSvg(x.frac, x.col, x.ic, 24)}</span>`).join(''); }
-  const C = 2 * Math.PI * 10.5; items.forEach(x => { const p = b.querySelector(`.rbI[data-id="${x.id}"] .rgP`); if (p) p.setAttribute('stroke-dashoffset', (C * (1 - Math.max(0, Math.min(1, x.frac)))).toFixed(2)); });
-  $('ringBar').hidden = false; const fit = Math.max(1, Math.floor((b.clientWidth + 5) / 29)); [...b.children].forEach((x, i) => { x.style.display = i < fit ? '' : 'none'; });   // only whole rings: as many as the space holds
-  ringItems = items.map(x => x.t); ringHot = !!(hot && !hot.done);
-  const sigP = items.filter(x => x.id !== 'ch').map(x => x.id + Math.round(x.frac * 20)).join();   // a goal moved: the rings come to show it
-  if (!ringReady && gSig) { ringReady = now + 1200; ringShow = ringReady + RING_ON; ringNext = ringShow + 60000 + Math.random() * 60000; clockNext = ringShow + 15000 + Math.random() * 25000; }   // first all the sums, then all the rings at once
+  if (b.dataset.k !== shape) { b.dataset.k = shape; b.innerHTML = items.map(x => `<span class="rbI" data-id="${x.id}">${ringSvg(x.frac, x.col, x.ic, 24)}</span><span class="rbTx"><b></b><i class="stGBar" style="--rc:${x.col}"><i></i></i></span>`).join(''); }
+  const C = 2 * Math.PI * 10.5; items.forEach(x => { const p = b.querySelector(`.rbI[data-id="${x.id}"] .rgP`); if (p) p.setAttribute('stroke-dashoffset', (C * (1 - Math.max(0, Math.min(1, x.frac)))).toFixed(2));
+    const tx = b.querySelector('.rbTx'); if (tx) { tx.querySelector('b').textContent = x.t; tx.querySelector('.stGBar i').style.width = Math.round(x.frac * 100) + '%'; } });
+  $('ringBar').hidden = false;
+  ringItems = items.map(x => x.long); ringHot = false;
+  const sigP = items.map(x => x.id + Math.round(x.frac * 20)).join();   // the goal moved: it comes to show it
+  if (!ringReady && gSig) { ringReady = now + 1200; ringShow = ringReady + RING_ON; ringNext = ringShow + 120000 + Math.random() * 120000; clockNext = ringShow + 15000 + Math.random() * 25000; }
   else if (ringReady && ringSigP && sigP !== ringSigP && now > ringReady) ringShow = now + RING_ON; ringSigP = sigP;
   clockTick();
   nameChip();
 }
-$('ringBar').onclick = () => { tap(); openStats(); statJump($('ringBar').classList.contains('clk') ? 'Together' : hotNow() ? 'Hot' : eventsOn(Date.now()).length ? 'Events' : 'Today'); };
+$('ringBar').onclick = () => { tap(); openStats(); statJump($('ringBar').classList.contains('clk') ? 'Together' : 'Today'); };
 // Xed 29 Nov: how long you have been together, since 17 Oct 2017 (midnight, Pakistan time). It glides in now and then where the rings are, and stays when no rings are left.
 const MET_AT = Date.parse('2017-10-17T00:00:00+05:00');
 function togetherSince(now) {
@@ -4696,10 +4553,9 @@ var clockMode = -1, ringItems = [], clockUntil = 0, clockNext = Infinity, CLOCK_
 var CLOCK_LOOKS = 9, clockPick = last => { let m; do m = Math.floor(Math.random() * CLOCK_LOOKS); while (m === last); return m; };   // a random look each time, never the same twice in a row
 function clockTick() {   // Xed 30 Nov: the space stays clean. The rings come for a few seconds (once everything is worked out, when a goal moves, now and then, and all through a hot time); the clock now and then
   const bar = $('ringBar'); if (!bar) return; const now = Date.now(), has = ringItems.length > 0, rb = $('rbRings');
-  if (rb && has) { const fit = Math.max(1, Math.floor((rb.clientWidth + 5) / 29)); [...rb.children].forEach((x, i) => { const v = i < fit ? '' : 'none'; if (x.style.display !== v) x.style.display = v; }); }   // only whole rings, measured every second (at the start the bar is still settling)
   let mode = '';
   if (ringReady && now >= ringReady) {
-    if (has && !clockUntil && now >= ringNext) { ringShow = now + RING_ON; ringNext = now + 90000 + Math.random() * 90000; }
+    if (has && !clockUntil && now >= ringNext) { ringShow = now + RING_ON; ringNext = now + 180000 + Math.random() * 120000; }
     if (has && (ringHot || now < ringShow)) mode = 'rng';
     else { if (!clockUntil && now >= clockNext) { clockUntil = now + CLOCK_ON; clockMode = clockPick(clockMode); }
       if (clockUntil && now >= clockUntil) { clockUntil = 0; clockNext = now + 30000 + Math.random() * 50000; }
@@ -4754,8 +4610,8 @@ steady(() => {
 }, 1000);
 var gSig = '', gtQ = [];
 function goalCheck(force) {   // new levels, wins, hot times, bonuses and gifts: coins in, one pop-up each (what happened before the app opened stays quiet)
-  const now = Date.now(), hot = hotTime(now), ch0 = challenge(now), today = stDay(now), yday = stDay(now - 864e5);
-  const sig = chat.length + ':' + (chat.length ? chat[chat.length - 1].id : '') + ':' + ch0.idx + ':' + (hot ? hot.id + (hot.live ? 'l' : '') : '') + ':' + stHour(now) + ':' + today + ':' + gameSig();
+  const now = Date.now(), today = stDay(now), yday = stDay(now - 864e5);
+  const sig = chat.length + ':' + (chat.length ? chat[chat.length - 1].id : '') + ':' + stHour(now) + ':' + today + ':' + gameSig();
   if (sig === gSig && !force) return; const quiet = !gSig; gSig = sig; stSync();
   const L = loveLed(), U = who(); let ch = false;
   const put = (id, a, t) => {   // one coin event, once; each of you can earn at most DAY_CAP a day
@@ -4767,25 +4623,18 @@ function goalCheck(force) {   // new levels, wins, hot times, bonuses and gifts:
     const run = dayRun(day);
     for (const g of goalState(run.tot, day)) for (let l = 1; l <= g.lv; l++) {
       const at = (run.when[g.k] || [])[l - 1] || now, x = xMult(at), c = Math.round((LV_COIN[l - 1] || 40) * x);
-      if (put(`g:${day}:${g.k}:${l}`, [c, c], at) && !quiet && day === today) showToast({ left: ringSvg(1, g.col, g.ic, 38), title: l === 1 ? 'Goal reached' : `Level ${l} · ${LV_NAME[l - 1]}`, sub: `${l === 1 ? g.base : `${g.n * g.L[l - 1]} ${g.many} today`} · +${c} 💗 each${x > 1 ? ' (×2)' : ''}`, badge: l === g.L.length ? '🏆' : String(l), col: g.col, jump: 'goal:' + g.k, spark: g.ic });
+      if (put(`g:${day}:${g.k}:${l}`, [c, c], at) && !quiet && day === today) showToast({ left: ringSvg(1, g.col, g.ic, 38), title: `${LV_NAME[l - 1]} badge 🏅`, sub: `${l === 1 ? g.base : `${g.n * g.L[l - 1]} ${g.many} today`} · +${c} 💗 each`, badge: l === g.L.length ? '🏆' : String(l), col: g.col, jump: 'goal:' + g.k, spark: g.ic });
     }
     if (stats.days[day] === 3 && put('d:' + day, [TOG_COIN, TOG_COIN], Math.min(now, dayStart(day) + 864e5 - 1)) && !quiet && day === today) showToast({ left: '<span class="gtEm">🫶</span>', title: 'Together today', sub: `You both wrote today · +${TOG_COIN} 💗 each`, badge: '+' + TOG_COIN, col: '#ff9f0a', jump: 'Level', spark: '💗' });
   }
-  const yd = earnedOn(L, yday); if ((ledOk || performance.now() > 120000) && yd.me !== yd.them && put('w:' + yday, yd.me > yd.them ? [DAY_WIN, 0] : [0, DAY_WIN], dayStart(today) - 1) && !quiet) showToast({ left: '<span class="gtEm">👑</span>', title: yd.me > yd.them ? 'You were yesterday’s champion' : `${U} was yesterday’s champion`, sub: `${Math.max(yd.me, yd.them)} vs ${Math.min(yd.me, yd.them)} 💗 · +${DAY_WIN} 💗`, badge: '🥇', col: '#ffd60a', jump: 'Level', spark: '👑' });
+  const yd = earnedOn(L, yday); if ((ledOk || performance.now() > 120000) && yd.me !== yd.them && put('w:' + yday, yd.me > yd.them ? [DAY_WIN, 0] : [0, DAY_WIN], dayStart(today) - 1));   // yesterday's champion: hearts, no pop-up (Xed 29 Nov: fewer pop-ups)
   const sk = stStreaks().cur; if (sk >= 7 && sk % 7 === 0 && put(`sk:${today}:${sk}`, [STREAK_COIN, STREAK_COIN]) && !quiet) showToast({ left: '<span class="gtEm">🔥</span>', title: `${sk}-day streak!`, sub: `+${STREAK_COIN} 💗 each`, badge: '+' + STREAK_COIN, col: '#ff9f0a', jump: 'Streak', spark: '🔥' });
-  for (let w = 0; w < 8; w++) { const c = challenge(now - w * CH_W);
-    if (c.win && put('c:' + c.idx, c.win === 'me' ? [CH_COIN, 0] : [0, CH_COIN], c.winAt) && !quiet && !w) showToast({ left: '<span class="gtEm">🏆</span>', title: c.win === 'me' ? 'You won the challenge!' : `${U} won the challenge`, sub: c.win === 'me' ? `${U} owes you ${c.prize}` : `You owe ${U} ${c.prize}`, badge: '+' + CH_COIN, col: '#bf5af2', jump: 'Challenge', spark: '💗' }); }
-  for (let w = 0; w < 4; w++) { const h = hotTime(now - w * 3600e3); if (!h || !h.done) continue; const c = Math.round(HOT_COIN * xMult(h.done));
-    if (put('h:' + h.id, [c, c], h.done) && !quiet && !w) showToast({ long: 1, left: '<span class="gtEm">🔥</span>', title: 'Hot time done!', sub: `${h.say} · +${c} 💗 each`, badge: h.ic, col: '#ff453a', jump: 'Hot', spark: h.ic }); }
-  if (hot && hot.live && !hot.done) say('hot' + hot.id, { long: 1, left: '<span class="gtEm">🔥</span>', title: `Hot time · ${leftTxt(hot.end - now)}`, sub: `${hot.say} together · +${Math.round(HOT_COIN * xMult(now))} 💗 each`, badge: hot.ic, col: '#ff453a', jump: 'Hot', spark: '🔥' });
-  if (isBonus(now)) say('b' + today + stHour(now), { long: 1, left: '<span class="gtEm">⚡</span>', title: 'Bonus hour', sub: `Every coin ×2 until ${hourTxt((stHour(now) + 1) % 24)}`, badge: '×2', col: '#ffd60a', jump: 'Level', spark: '⚡' });
   if (shopRec(L)) ch = true;
   { const B = giftBook(L);
     for (const k of Object.keys(L.ev)) if (SHOP_OWN.test(k) && L.sh[shopId(k)] && !B.ev[k]) { delete L.ev[k]; ch = true; }
     for (const k in B.ev) { const a = L.ev[k], v = B.ev[k]; if (!a || a[0] !== v[0] || a[1] !== v[1]) { L.ev[k] = v; ch = true; } }
     for (const g of B.gifts) { const r = L.sh[g.id]; if (r[3]) continue; r[3] = 1; ch = true; L.gifts.push({ from: g.from, ic: g.ic, name: g.name, at: g.at }); if (L.gifts.length > 200) L.gifts.splice(0, L.gifts.length - 200);
       if (!quiet && g.from === 'them') showToast({ left: '<span class="gtEm">🎁</span>', title: `${U} sent you a gift`, sub: `${g.ic} ${g.name}`, badge: g.ic, col: '#ff2d92', jump: 'Shop', spark: g.ic }); } }
-  { const w = weekGoal(now); if (w.done && put('wk:' + stDay(w.ws), [WEEK_COIN, WEEK_COIN]) && !quiet) showToast({ left: '<span class="gtEm">🗓️</span>', title: 'Weekly goal done!', sub: `${w.target} goal levels this week · +${WEEK_COIN} 💗 each`, badge: '+' + WEEK_COIN, col: '#30d158', jump: 'Today', spark: '🗓️' }); }
   for (let i = 1; i <= coupleLv(L).i; i++) if (put('cl:' + i, [CL_COIN, CL_COIN]) && !quiet)   // a level-up bonus can lift you to the next level too
     showToast({ left: `<span class="gtEm">${CL[i][2]}</span>`, title: `You are now ${CL[i][1]}`, sub: `Couple level ${i + 1} · +${CL_COIN} 💗 each`, badge: String(i + 1), col: '#ff2d92', jump: 'Level', spark: CL[i][2] });
   const gs = gameNow(), gb = L.gb || (L.gb = {}), me = myRoleNow(), sideOf = (r, c) => r === me ? [c, 0] : [0, c];
@@ -4797,10 +4646,7 @@ function goalCheck(force) {   // new levels, wins, hot times, bonuses and gifts:
     const td = gb.tod || (gb.tod = {});
     for (const r of ['host', 'remote']) { const v = gs.tod[r]; if (td[r] == null || v < td[r]) { td[r] = v; ch = true; continue; } if (v > td[r]) { for (let i = td[r] + 1; i <= v; i++) put(`td:${r}:${today}:${i}`, sideOf(r, TOD_COIN)); td[r] = v; ch = true; } }
   }
-  for (const e of eventsOn(now)) if (put('ev:' + evKey(e, now), [EV_COIN, EV_COIN])) say('ev' + evKey(e, now), { left: `<span class="gtEm">${e.ic}</span>`, title: evHi(e, now), sub: `+${EV_COIN} 💗 each · special gifts are in the shop`, badge: e.ic, col: '#ff2d92', jump: 'Events', spark: e.ic });
-  const bd = L.bd || (L.bd = {}), first = !L.bdInit; if (first) { L.bdInit = 1; ch = true; }   // badges already earned before this version stay quiet
-  for (const side of [0, 1]) { const v = badgeVals(L, side); for (const b of BADGES) { const t = badgeTier(b, v[b.id]), k = b.id + ':' + side; if (t > (bd[k] || 0)) { bd[k] = t; ch = true;
-    if (!quiet && !first) showToast({ left: `<span class="gtEm">${b.ic}</span>`, title: side ? `${U} earned a badge` : 'New badge!', sub: `${b.name} · ${TIER[t - 1][0]}`, badge: TIER[t - 1][1], col: TIER[t - 1][2], jump: 'Badges', spark: b.ic }); } } }
+  for (const e of eventsOn(now)) if (put('ev:' + evKey(e, now), [EV_COIN, EV_COIN])) say('ev' + evKey(e, now), { left: `<span class="gtEm">${e.ic}</span>`, title: evHi(e, now), sub: `+${EV_COIN} 💗 each`, badge: e.ic, col: '#ff2d92', jump: 'Events', spark: e.ic });
   if (ch) ledSoon();
   if (ch) { const k = Object.keys(L.seen); if (k.length > 300) for (const x of k.slice(0, k.length - 200)) delete L.seen[x]; store.set('love:' + room, L); }
   renderRings();
@@ -4849,22 +4695,13 @@ function openStats() {
       tile('💋', 'Kisses sent', vs(me.kiss, th.kiss)),
       tile('🥺', 'Missing you', vs(me.miss, th.miss)),
       tile('🔥', 'Streak', `<span class="stBig">${s.cur}</span><span class="stUnit">day${s.cur === 1 ? '' : 's'} in a row</span>`, `Best ever: ${s.best} · ${s.days} days talking`),
-      tile('☀️', 'Says hi first', vs(me.first, th.first), `Morning champion: ${winner(me.first, th.first)}`),
-      tile('🌙', 'Night owls', vs(me.late, th.late), 'Messages after midnight'),
-      tile('⚡', 'Replies in', vs(stAvg(me), stAvg(th), stDur), me.rc && th.rc ? `Fastest: ${winner(stAvg(me), stAvg(th), false)}` : ''),
-      tile('💬', 'Messages', vs(me.n, th.n), `${words.toLocaleString('en-US')} words: a ${pages}-page love letter`),
       tile('🎤', 'Voice notes', vs(me.vn, th.vn), me.vnS + th.vnS ? `${stDur((me.vnS + th.vnS) * 1000)} of your voices` : ''),
       tile('📷', 'Photos', vs(me.im, th.im)),
-      tile('😍', 'Favourite emoji', vs(fav(me), fav(th))),
       tile('🤗', 'Hugs', vs(me.hug, th.hug)),
       tile('💖', 'Hearts sent', vs(me.heart, th.heart)),
       tile('🥰', 'Sweet words', vs(me.love, th.love), 'jaan, baby, pyar and friends'),
       tile('🌅', 'Good mornings', vs(me.gm, th.gm)),
       tile('🌃', 'Good nights', vs(me.gn, th.gn)),
-      tile('😂', 'Laughs', vs(me.ha || 0, th.ha || 0), (me.ha || 0) === (th.ha || 0) ? 'Even giggles' : `Funniest: ${(me.ha || 0) > (th.ha || 0) ? U : I}`),
-      tile('❓', 'Questions', vs(me.q || 0, th.q || 0), 'Curious hearts'),
-      tile('🎞️', 'GIFs', vs(me.gif || 0, th.gif || 0)),
-      busiest >= 0 ? tile('🕰️', 'Your hour', `<span class="stBig">${esc(stHourName(busiest))}</span>`, 'When you two talk the most') : '',
       lw[myR] || lw[thR] ? tile('🎲', 'Ludo wins', vs(lw[myR] || 0, lw[thR] || 0), `Champion: ${winner(lw[myR] || 0, lw[thR] || 0)}`) : '',
       toyTiles()])}
     ${stFun(me, th, I, U, s)}
@@ -5780,31 +5617,44 @@ const OWN_FACES = (() => {
   return all;
 })();
 OURS.push(...OWN_FACES);
-// Xed 29 Nov (his picture): the couple and sexy emojis are emoji people: our real emoji faces on fat, soft, shaded yellow bodies
-// (like a real 3D emoji, lit from the top left), no beds or walls around them. Her: a pink bow. Includes the threesome (MMF) set.
+// Xed 29 Nov (his picture): the couple and sexy emojis are emoji people: our real emoji faces on soft, shaded bean bodies (lit from the
+// top left), no beds or walls around them. His body is wider at the shoulders, hers at the hips; she is a soft rosy peach with a pink bow.
 const OWN_BODIES = (() => {
   const { defs, inner, heart, drop } = OWN_FACES.kit;
-  const OL = '#c06a02', r1 = n => Math.round(n * 10) / 10;
+  const r1 = n => Math.round(n * 10) / 10;
+  const PAL = { m: { ol: '#c06a02', st: ['#f6b62e', '#ffe680', '#ffd84e', '#f9b22a', '#e68a0a'] }, f: { ol: '#c4604c', st: ['#f4a88e', '#ffe6da', '#ffcdb8', '#f7a98d', '#e2836a'] } };
   let G = [], gi = 0;   // this picture's shading gradients
-  const path = p => { const q = p.map(([x, y]) => r1(x) + ' ' + r1(y)); return p.length === 2 ? `M${q[0]}L${q[1]}` : p.length === 3 ? `M${q[0]}Q${q[1]} ${q[2]}` : `M${q[0]}C${q[1]} ${q[2]} ${q[3]}`; };
-  const tube = (p, w) => {   // a soft round limb or body: shaded across its width like a real cylinder, light from the top left
-    const a = p[0], b = p[p.length - 1], m = p[Math.floor(p.length / 2)], c = p.length === 2 ? [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] : m;
-    let nx = -(b[1] - a[1]), ny = b[0] - a[0]; const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l; if (nx + ny > 0) { nx = -nx; ny = -ny; }
-    const id = 'q' + gi++, h = w / 2 + 1;
-    G.push(`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${r1(c[0] + nx * h)}" y1="${r1(c[1] + ny * h)}" x2="${r1(c[0] - nx * h)}" y2="${r1(c[1] - ny * h)}"><stop offset="0" stop-color="#f6b62e"/><stop offset=".2" stop-color="#ffe680"/><stop offset=".42" stop-color="#ffd84e"/><stop offset=".78" stop-color="#f9b22a"/><stop offset="1" stop-color="#e68a0a"/></linearGradient>`);
-    const d = path(p); return `<path d="${d}" stroke="${OL}" stroke-width="${r1(w + 2.6)}"/><path d="${d}" stroke="url(#${id})" stroke-width="${w}"/>`;
+  const shade = (a, b, w, pal) => {   // a gradient across the width, so the shape reads as round
+    const c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; let nx = -(b[1] - a[1]), ny = b[0] - a[0]; const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l; if (nx + ny > 0) { nx = -nx; ny = -ny; }
+    const id = 'q' + gi++, h = w / 2 + 1, st = PAL[pal].st;
+    G.push(`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${r1(c[0] + nx * h)}" y1="${r1(c[1] + ny * h)}" x2="${r1(c[0] - nx * h)}" y2="${r1(c[1] - ny * h)}"><stop offset="0" stop-color="${st[0]}"/><stop offset=".2" stop-color="${st[1]}"/><stop offset=".42" stop-color="${st[2]}"/><stop offset=".78" stop-color="${st[3]}"/><stop offset="1" stop-color="${st[4]}"/></linearGradient>`);
+    return id;
   };
-  const hand = ([x, y], r) => `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r}" fill="url(#kg)" stroke="${OL}" stroke-width="1.3"/>`;
-  const body = (p, w = 32) => tube(p, w);
-  const arm = (p, w = 10) => tube(p, w) + hand(p[p.length - 1], w * .62);
-  const leg = (p, w = 12) => tube(p, w);
+  const path = p => { const q = p.map(([x, y]) => r1(x) + ' ' + r1(y)); return p.length === 2 ? `M${q[0]}L${q[1]}` : p.length === 3 ? `M${q[0]}Q${q[1]} ${q[2]}` : `M${q[0]}C${q[1]} ${q[2]} ${q[3]}`; };
+  const tube = (p, w, pal) => { const id = shade(p[0], p[p.length - 1], w, pal), d = path(p); return `<path d="${d}" stroke="${PAL[pal].ol}" stroke-width="${r1(w + 2.6)}"/><path d="${d}" stroke="url(#${id})" stroke-width="${w}"/>`; };
+  const bean = (a, b, ra, rb, pal) => {   // a body: round at both ends, ra wide at the top (a), rb at the bottom (b)
+    const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, P = (o, r, s) => r1(o[0] + nx * r * s) + ' ' + r1(o[1] + ny * r * s);
+    const id = shade(a, b, ra + rb, pal);
+    return `<path d="M${P(a, ra, 1)}L${P(b, rb, 1)}A${rb} ${rb} 0 0 0 ${P(b, rb, -1)}L${P(a, ra, -1)}A${ra} ${ra} 0 0 0 ${P(a, ra, 1)}z" fill="url(#${id})" stroke="${PAL[pal].ol}" stroke-width="2.4"/>`;
+  };
+  const hand = ([x, y], r, pal) => `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r}" fill="url(#${pal === 'f' ? 'kgF' : 'kg'})" stroke="${PAL[pal].ol}" stroke-width="1.3"/>`;
+  const foot = ([x, y], dir, pal) => `<ellipse cx="${r1(x + dir * 3)}" cy="${r1(y + 1)}" rx="7.5" ry="4.6" fill="url(#${pal === 'f' ? 'kgF' : 'kg'})" stroke="${PAL[pal].ol}" stroke-width="1.6"/>`;
+  // his parts and hers (h*)
+  const body = (p, w = 32) => bean(p[0], p[1], w * .52, w * .44, 'm'), hbody = (p, w = 30) => bean(p[0], p[1], w * .42, w * .54, 'f');
+  const arm = (p, w = 10) => tube(p, w, 'm') + hand(p[p.length - 1], w * .62, 'm'), harm = (p, w = 9) => tube(p, w, 'f') + hand(p[p.length - 1], w * .62, 'f');
+  const leg = (p, w = 12) => tube(p, w, 'm'), hleg = (p, w = 11) => tube(p, w, 'f');
+  const legs = (x, y = 100, s = 8) => leg([[x - s, y], [x - s - 1, 118]]) + leg([[x + s, y], [x + s + 1, 118]]) + foot([x - s - 1, 118], -1, 'm') + foot([x + s + 1, 118], 1, 'm');
+  const hlegs = (x, y = 100, s = 7) => hleg([[x - s, y], [x - s - 1, 118]]) + hleg([[x + s, y], [x + s + 1, 118]]) + foot([x - s - 1, 118], -1, 'f') + foot([x + s + 1, 118], 1, 'f');
   const BOW = '<g transform="translate(50 8) rotate(22)"><path d="M0 0C-4-9-14-9-13 0S-4 9 0 0zM0 0C4-9 14-9 13 0S4 9 0 0z" fill="url(#bw)" stroke="#9e0f4c" stroke-width="1.4"/><circle r="3.2" fill="#ff4f93" stroke="#9e0f4c" stroke-width="1.4"/></g>';
-  const head = (x, y, r, f, rot = 0, her) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${r1(r / 28 * 100) / 100}) translate(-32 -32)">${inner(f)}${her ? BOW : ''}</g>`;
+  const head = (x, y, r, f, rot = 0, her) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${r1(r / 28 * 100) / 100}) translate(-32 -32)">${her ? inner(f).replace(/url\(#g\)/g, 'url(#gF)').replace(/url\(#sh\)/g, 'url(#shF)').replace(/url\(#kg\)/g, 'url(#kgF)') + BOW : inner(f)}</g>`;
   const hrt = (x, y, s) => heart(x, y, s), dr = (x, y, s) => drop(x, y, s);
   const blanket = (d) => `<path d="${d}" fill="url(#bw)" stroke="#9e0f4c" stroke-width="1.6"/>`;
   const notes = '<text x="104" y="20" font-family="Arial,sans-serif" font-weight="900" font-size="18" fill="#ff4f93">♪</text><text x="6" y="22" font-family="Arial,sans-serif" font-weight="900" font-size="15" fill="#b46cf0">♫</text>';
   const svg = c => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">${defs}<defs>` +
-    '<radialGradient id="bw" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#ff9ec7"/><stop offset="1" stop-color="#e0186f"/></radialGradient>' + G.join('') +
+    '<radialGradient id="bw" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#ff9ec7"/><stop offset="1" stop-color="#e0186f"/></radialGradient>' +
+    '<radialGradient id="gF" cx=".4" cy=".3" r=".78"><stop offset="0" stop-color="#fff3ec"/><stop offset=".45" stop-color="#ffd3bf"/><stop offset=".86" stop-color="#f6a98d"/><stop offset="1" stop-color="#d97b62"/></radialGradient>' +
+    '<radialGradient id="shF" cx=".5" cy="1.02" r=".62"><stop offset="0" stop-color="#d97b62" stop-opacity=".55"/><stop offset="1" stop-color="#d97b62" stop-opacity="0"/></radialGradient>' +
+    '<radialGradient id="kgF" cx=".35" cy=".25" r=".9"><stop offset="0" stop-color="#ffe6da"/><stop offset="1" stop-color="#f09c80"/></radialGradient>' + G.join('') +
     `</defs><g fill="none" stroke-linecap="round" stroke-linejoin="round">${c}</g></svg>`);
   // faces worn in the scenes
   const F = {
@@ -5814,54 +5664,53 @@ const OWN_BODIES = (() => {
     lick: { e: 'wink', m: 'lick', x: ['blush'] }, moan: { e: 'lidded', m: 'bigo', x: ['blushbig'] }, drool: { e: 'heart', m: 'open', x: ['drool'] }, sleepy: { e: 'closed', m: 'small', x: ['blush'] },
     shy: { e: 'lookdown', m: 'small', x: ['blushbig'] }, smirk: { e: 'lidded', m: 'smirk', x: ['blush'] }, tongue: { e: 'squint', m: 'tongue', x: ['sweat'] }, wow: { e: 'wide', m: 'bigo', x: ['blushbig'] },
   };
-  const legs = (x, y = 100, s = 8) => leg([[x - s, y], [x - s - 1, 120]]) + leg([[x + s, y], [x + s + 1, 120]]);
   const S = {
     // --- the threesome set: her in the middle (MMF)
-    mmf: () => legs(64, 96) + body([[64, 54], [64, 92]], 32) + legs(30) + legs(98) + body([[30, 58], [30, 94]], 32) + body([[98, 58], [98, 94]], 32) +
-      arm([[54, 64], [38, 52]]) + arm([[74, 64], [90, 52]]) + head(28, 36, 20, F.deadpan, 10) + head(100, 36, 20, F.lol, -10) + head(64, 27, 21, F.uff, 0, 1) +
+    mmf: () => hlegs(64, 96) + hbody([[64, 54], [64, 92]]) + legs(30) + legs(98) + body([[30, 58], [30, 94]]) + body([[98, 58], [98, 94]]) +
+      harm([[54, 64], [38, 52]]) + harm([[74, 64], [90, 52]]) + head(28, 36, 20, F.deadpan, 10) + head(100, 36, 20, F.lol, -10) + head(64, 27, 21, F.uff, 0, 1) +
       arm([[40, 66], [64, 78], [90, 70]]) + arm([[90, 76], [64, 88], [38, 80]]) + hrt(98, 2, .5),
-    mmfkiss: () => body([[64, 100], [64, 140]], 52) + body([[20, 104], [18, 140]], 42) + body([[108, 104], [110, 140]], 42) +
+    mmfkiss: () => hbody([[64, 100], [64, 140]], 52) + body([[20, 104], [18, 140]], 42) + body([[108, 104], [110, 140]], 42) +
       head(24, 64, 24, F.kiss, 24) + head(104, 64, 24, F.kiss, -24) + head(64, 58, 28, F.love, 0, 1) + hrt(4, 10, .75) + hrt(96, 6, .65),
-    mmfroast: () => leg([[84, 84], [88, 112]]) + leg([[94, 82], [100, 110]]) + body([[86, 70], [52, 78]], 30) + arm([[58, 86], [56, 110]]) +
+    mmfroast: () => hleg([[84, 84], [88, 112]]) + hleg([[94, 82], [100, 110]]) + hbody([[86, 70], [52, 78]], 30) + harm([[58, 86], [56, 110]]) +
       legs(110, 98, 7) + body([[110, 56], [110, 94]], 30) + arm([[98, 66], [88, 74]]) + head(110, 32, 18, F.lol, -6) +
       legs(18, 98, 7) + body([[18, 56], [18, 94]], 30) + head(18, 32, 18, F.bliss, 4) + head(42, 80, 18, F.cheeky, -12, 1) + arm([[26, 66], [40, 64]]),
     // --- the two of you, sweet
-    hugtight: () => legs(44) + legs(84, 102) + body([[44, 58], [44, 96]], 34) + body([[84, 64], [84, 98]], 32) + head(42, 32, 22, F.soft, 14) + head(86, 42, 20, F.soft, -16, 1) +
-      arm([[52, 70], [72, 80], [98, 72]]) + arm([[76, 76], [56, 86], [30, 76]]),
-    hugback: () => legs(80) + body([[80, 56], [80, 96]], 32) + head(84, 26, 21, F.soft, -10) + legs(54, 102) + body([[54, 66], [54, 98]], 32) + head(52, 46, 21, F.happy, 6, 1) +
+    hugtight: () => legs(44) + hlegs(84, 102) + body([[44, 58], [44, 96]], 34) + hbody([[84, 64], [84, 98]]) + head(42, 32, 22, F.soft, 14) + head(86, 42, 20, F.soft, -16, 1) +
+      arm([[52, 70], [72, 80], [98, 72]]) + harm([[76, 76], [56, 86], [30, 76]]),
+    hugback: () => legs(80) + body([[80, 56], [80, 96]]) + head(84, 26, 21, F.soft, -10) + hlegs(54, 102) + hbody([[54, 66], [54, 98]]) + head(52, 46, 21, F.happy, 6, 1) +
       arm([[96, 64], [72, 80], [40, 74]]) + arm([[96, 76], [72, 92], [42, 86]]),
-    huglift: () => legs(50) + body([[50, 60], [50, 96]], 34) + leg([[72, 74], [98, 70], [112, 50]]) + leg([[74, 70], [102, 60], [116, 40]]) + body([[86, 40], [74, 70]], 30) + head(46, 40, 21, F.happy, 14) +
-      head(90, 21, 19, F.lol, -10, 1) + arm([[44, 64], [62, 68], [80, 60]]) + arm([[80, 46], [64, 38], [54, 24]]),
-    foreheadkiss: () => legs(42) + body([[42, 56], [42, 96]], 34) + legs(86, 102) + body([[86, 68], [86, 100]], 30) + head(86, 50, 20, F.shy, -6, 1) + head(48, 28, 21, F.kiss, 28) +
+    huglift: () => legs(50) + body([[50, 60], [50, 96]], 34) + hleg([[72, 74], [98, 70], [112, 50]]) + hleg([[74, 70], [102, 60], [116, 40]]) + hbody([[86, 40], [74, 70]]) + head(46, 40, 21, F.happy, 14) +
+      head(90, 21, 19, F.lol, -10, 1) + arm([[44, 64], [62, 68], [80, 60]]) + harm([[80, 46], [64, 38], [54, 24]]),
+    foreheadkiss: () => legs(42) + body([[42, 56], [42, 96]], 34) + hlegs(86, 102) + hbody([[86, 68], [86, 100]]) + head(86, 50, 20, F.shy, -6, 1) + head(48, 28, 21, F.kiss, 28) +
       arm([[52, 68], [74, 74], [96, 72]]) + hrt(98, 8, .55),
-    kissus: () => body([[34, 98], [32, 140]], 46) + body([[94, 100], [96, 140]], 44) + head(38, 60, 28, F.kiss, 22) + head(90, 62, 27, F.herkiss, -22, 1) + hrt(52, 2, .85),
-    dance: () => legs(36) + body([[36, 56], [36, 96]], 32) + head(36, 32, 21, F.happy, 6) + leg([[88, 98], [86, 120]]) + leg([[96, 98], [112, 112]]) + body([[90, 62], [90, 96]], 30) +
-      head(90, 42, 20, F.soft, -12, 1) + arm([[44, 62], [54, 38], [64, 18]]) + arm([[82, 60], [74, 38], [66, 20]]) + arm([[100, 70], [114, 62]]) + notes,
-    holdhands: () => legs(34) + body([[34, 56], [34, 96]], 32) + legs(94, 102) + body([[94, 64], [94, 98]], 30) + arm([[46, 70], [56, 86], [64, 90]]) + arm([[82, 76], [72, 88], [66, 90]]) +
+    kissus: () => body([[34, 98], [32, 140]], 46) + hbody([[94, 100], [96, 140]], 44) + head(38, 60, 28, F.kiss, 22) + head(90, 62, 27, F.herkiss, -22, 1) + hrt(52, 2, .85),
+    dance: () => legs(36) + body([[36, 56], [36, 96]]) + head(36, 32, 21, F.happy, 6) + hleg([[88, 98], [86, 118]]) + hleg([[96, 98], [112, 112]]) + foot([86, 118], -1, 'f') + hbody([[90, 62], [90, 96]]) +
+      head(90, 42, 20, F.soft, -12, 1) + arm([[44, 62], [54, 38], [64, 18]]) + harm([[82, 60], [74, 38], [66, 20]]) + harm([[100, 70], [114, 62]]) + notes,
+    holdhands: () => legs(34) + body([[34, 56], [34, 96]]) + hlegs(94, 102) + hbody([[94, 64], [94, 98]]) + arm([[46, 70], [56, 86], [64, 90]]) + harm([[82, 76], [72, 88], [66, 90]]) +
       head(34, 32, 21, F.soft, 8) + head(94, 42, 20, F.happy, -8, 1) + hrt(52, 0, .55),
-    piggyback: () => body([[78, 44], [72, 72]], 30) + head(82, 22, 19, F.lol, -12, 1) + legs(56) + body([[56, 60], [56, 96]], 34) +
-      leg([[54, 80], [30, 78], [24, 94]]) + leg([[62, 80], [92, 82], [100, 98]]) + head(54, 40, 21, F.strain, 4) + arm([[74, 48], [62, 60], [44, 60]]) + arm([[46, 70], [34, 80]]) + arm([[66, 70], [88, 82]]),
+    piggyback: () => hbody([[78, 44], [72, 72]]) + head(82, 22, 19, F.lol, -12, 1) + legs(56) + body([[56, 60], [56, 96]], 34) +
+      hleg([[54, 80], [30, 78], [24, 94]]) + hleg([[62, 80], [92, 82], [100, 98]]) + head(54, 40, 21, F.strain, 4) + harm([[74, 48], [62, 60], [44, 60]]) + arm([[46, 70], [34, 80]]) + arm([[66, 70], [88, 82]]),
     hugbed: () => head(36, 58, 22, F.sleepy, -10) + head(74, 56, 21, F.soft, 14, 1) + arm([[100, 92], [82, 80], [62, 82]]) +
       blanket('M6 98Q8 76 34 80Q78 66 122 80Q128 100 120 118H10Q2 112 6 98z') + '<path d="M18 92q44-16 98-6" stroke="#fff" stroke-opacity=".4" stroke-width="2.6" fill="none"/>' + hrt(98, 16, .6),
     // --- sexy
-    ontop: () => leg([[88, 94], [102, 70], [110, 54]]) + body([[38, 98], [88, 98]], 30) + head(18, 94, 18, F.uff, -16, 1) + leg([[94, 98], [114, 84], [122, 66]]) +
+    ontop: () => hleg([[88, 94], [102, 70], [110, 54]]) + hbody([[38, 98], [88, 98]]) + head(18, 94, 18, F.uff, -16, 1) + hleg([[94, 98], [114, 84], [122, 66]]) +
       leg([[94, 80], [120, 90]]) + body([[46, 76], [96, 80]], 30) + arm([[44, 82], [40, 106]]) + head(28, 62, 18, F.strain, -10) + hrt(64, 24, .5),
-    cowgirl: () => leg([[98, 104], [124, 102]]) + body([[34, 104], [96, 104]], 30) + head(16, 96, 17, F.drool, -14) + leg([[66, 92], [58, 108]]) + leg([[86, 92], [96, 108]]) +
-      body([[76, 86], [75, 52]], 32) + head(75, 30, 20, F.happy, 0, 1) + arm([[66, 54], [52, 26]]) + arm([[84, 54], [100, 26]]),
-    behind: () => arm([[28, 76], [26, 106]]) + leg([[72, 82], [72, 106]]) + leg([[80, 84], [84, 106]]) + body([[30, 72], [76, 76]], 30) + head(18, 56, 18, F.cheeky, -8, 1) +
+    cowgirl: () => leg([[98, 104], [124, 102]]) + body([[34, 104], [96, 104]], 30) + head(16, 96, 17, F.drool, -14) + hleg([[66, 92], [58, 108]]) + hleg([[86, 92], [96, 108]]) +
+      hbody([[76, 86], [75, 52]], 32) + head(75, 30, 20, F.happy, 0, 1) + harm([[66, 54], [52, 26]]) + harm([[84, 54], [100, 26]]),
+    behind: () => harm([[28, 76], [26, 106]]) + hleg([[72, 82], [72, 106]]) + hleg([[80, 84], [84, 106]]) + hbody([[30, 72], [76, 76]]) + head(18, 56, 18, F.cheeky, -8, 1) +
       leg([[96, 90], [92, 108], [106, 112]]) + body([[102, 50], [100, 86]], 30) + head(104, 28, 19, F.cool, 4) + arm([[92, 60], [80, 70]]) + arm([[106, 60], [88, 76]]),
     spoon: () => body([[50, 68], [112, 70]], 30) + leg([[112, 72], [126, 80]]) + head(32, 56, 19, F.soft, -12) +
-      body([[40, 94], [104, 96]], 30) + leg([[104, 96], [124, 104]]) + head(20, 86, 19, F.smirk, -6, 1) + arm([[62, 70], [70, 86], [82, 94]]),
-    standing: () => body([[38, 52], [40, 86]], 30) + head(34, 30, 20, F.moan, 10, 1) + legs(86) + body([[86, 58], [86, 96]], 32) + leg([[44, 88], [84, 82], [108, 92]]) + leg([[42, 92], [70, 102], [100, 100]]) +
-      head(82, 34, 20, F.kiss, -16) + arm([[76, 66], [50, 58]]) + arm([[44, 60], [64, 50]]),
-    lap: () => body([[90, 56], [90, 92]], 32) + leg([[92, 98], [62, 102], [60, 122]], 13) + leg([[84, 100], [56, 106], [52, 122]], 13) + head(90, 34, 20, F.love, -6) +
-      body([[62, 62], [66, 92]], 30) + head(58, 40, 19, F.herkiss, 14, 1) + arm([[70, 66], [86, 54], [98, 56]]) + arm([[86, 74], [72, 82]]),
-    sixtynine: () => leg([[30, 98], [6, 92]]) + body([[36, 98], [96, 98]], 30) + head(112, 94, 17, F.tongue, 0) + leg([[98, 70], [124, 60]]) + body([[36, 72], [96, 72]], 30) +
-      head(22, 76, 17, F.lick, 0, 1) + arm([[56, 80], [74, 88]]),
-    forhim: () => legs(86) + body([[86, 54], [86, 94]], 32) + head(86, 30, 20, F.bliss, 8) + leg([[36, 114], [16, 118]]) + body([[38, 88], [40, 112]], 28) +
-      head(56, 82, 18, F.lick, -14, 1) + arm([[48, 96], [74, 98]]) + dr(112, 10, .9),
-    forher: () => leg([[58, 98], [78, 66], [92, 72]]) + body([[22, 70], [52, 100]], 30) + head(18, 48, 19, F.uff, -20, 1) + body([[98, 96], [124, 100]], 26) +
-      head(84, 94, 17, { e: 'closed', m: 'lick', x: ['blush'] }, -10) + leg([[60, 104], [86, 118], [100, 112]]) + hrt(50, 10, .5),
+      hbody([[40, 94], [104, 96]]) + hleg([[104, 96], [124, 104]]) + head(20, 86, 19, F.smirk, -6, 1) + arm([[62, 70], [70, 86], [82, 94]]),
+    standing: () => hbody([[38, 52], [40, 86]]) + head(34, 30, 20, F.moan, 10, 1) + legs(86) + body([[86, 58], [86, 96]]) + hleg([[44, 88], [84, 82], [108, 92]]) + hleg([[42, 92], [70, 102], [100, 100]]) +
+      head(82, 34, 20, F.kiss, -16) + arm([[76, 66], [50, 58]]) + harm([[44, 60], [64, 50]]),
+    lap: () => body([[90, 56], [90, 92]]) + leg([[92, 98], [62, 102], [60, 122]], 13) + leg([[84, 100], [56, 106], [52, 122]], 13) + head(90, 34, 20, F.love, -6) +
+      hbody([[62, 62], [66, 92]]) + head(58, 40, 19, F.herkiss, 14, 1) + harm([[70, 66], [86, 54], [98, 56]]) + arm([[86, 74], [72, 82]]),
+    sixtynine: () => leg([[30, 98], [6, 92]]) + body([[36, 98], [96, 98]], 30) + head(112, 94, 17, F.tongue, 0) + hleg([[98, 70], [124, 60]]) + hbody([[36, 72], [96, 72]]) +
+      head(22, 76, 17, F.lick, 0, 1) + harm([[56, 80], [74, 88]]),
+    forhim: () => legs(86) + body([[86, 54], [86, 94]]) + head(86, 30, 20, F.bliss, 8) + hleg([[36, 114], [16, 118]]) + hbody([[38, 88], [40, 112]], 28) +
+      head(56, 82, 18, F.lick, -14, 1) + harm([[48, 96], [74, 98]]) + dr(112, 10, .9),
+    forher: () => hleg([[58, 98], [78, 66], [92, 72]]) + hbody([[22, 70], [52, 100]]) + head(18, 48, 19, F.uff, -20, 1) + body([[98, 96], [124, 100]], 26) +
+      head(84, 94, 17, { e: 'closed', m: 'lick', x: ['blush'] }, -10) + hleg([[60, 104], [86, 118], [100, 112]]) + hrt(50, 10, .5),
   };
   const N = {
     hugtight: 'tight hug', hugback: 'hug from behind', huglift: 'lift me up', foreheadkiss: 'forehead kiss', kissus: 'kiss', dance: 'dance with me', holdhands: 'together', piggyback: 'piggyback ride',
@@ -9003,7 +8852,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261129-174205';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261129-180513';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
