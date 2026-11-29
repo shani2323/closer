@@ -8783,7 +8783,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261129-161640';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261129-163413';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -8855,8 +8855,9 @@ function gotUpdNow() {   // the other phone asked this one to update now
 }
 function gotUpdProg(m) {
   const p = typeof m.p === 'number' ? Math.max(0, Math.min(1, m.p)) : null, msg = typeof m.msg === 'string' ? m.msg.slice(0, 30) : '';
-  updTheirsSt = { p, msg, done: !!m.done }; updPaint();
-  if (m.done || m.fail) setTimeout(() => { updTheirsSt = null; updPaint(); }, 2500);
+  clearTimeout(updTheirsSt && updTheirsSt.t); updTheirsSt = { p, msg, done: !!m.done }; updPaint();
+  if (m.done || m.fail) setTimeout(() => { updTheirsSt = null; updPaint(); }, 2500);
+  else { const st = updTheirsSt; st.t = setTimeout(() => { if (updTheirsSt === st) { updTheirsSt = null; updPaint(); } }, 45000); }   // never stuck: no word from her phone for 45 s, the card shows what it knows
 }
 
 function shellHas(v) {   // asks the phone's helper to fetch and keep version v; true when it has it (or when there is no helper: the server answers directly)
@@ -8870,6 +8871,8 @@ function shellHas(v) {   // asks the phone's helper to fetch and keep version v;
 let newerV = '', newerReady = '';
 const toyBusy = () => isRemote ? mayRun || hearing || mic : Object.values(state).some(e => e.connected);
 const reloadOk = v => kept('reloadedFor') !== v || Date.now() - (kept('reloadedAt') || 0) > 600000;   // a reload that landed on the old copy is not repeated for 10 minutes
+let keyAt = 0; $('text').addEventListener('input', () => { keyAt = Date.now(); });
+const boxIdle = () => !$('text').value.trim() && Date.now() - keyAt > 4000;   // Xed 29 Nov: an empty chat box (even with the cursor in it) does not hold the update back
 const fkBusy = () => { const i = $('fake').querySelector('.compose input'); return !!i && (!!i.value.trim() || document.activeElement === i); };   // review 29 Nov: typing in the office chat
 function updSafe(v) { return !!v && v !== APP_V && reloadOk(v) && !call && !toyBusy() && !editing && !replyTo && !vnBusy() && !imSending && !fkBusy() && ![...document.querySelectorAll('video')].some(x => !x.paused); }
 function updApply(v, why) {
@@ -8883,8 +8886,8 @@ async function checkNewer() {
     const t = (await (await fetch('v.txt?nc=' + Date.now(), { cache: 'no-store' })).text()).trim(), v = /^v-[\d-]+$/.test(t) ? t : '';   // 20 bytes, not the whole app
     if (!v || v === APP_V) return;
     if (newerV !== v) { newerV = v; shellHas(v).then(ok => { if (!ok) { if (newerV === v) newerV = ''; return; }   // not fetched this time: tried again at the next look
-      if (newerV === v) { newerReady = v; if (!document.hidden && updSafe(v) && !$('text').value && document.activeElement !== $('text')) updApply(v, 'ready'); } }); return; }   // fetched now, put in place when safe
-    if (call || document.hidden || $('text').value || document.activeElement === $('text') || fkBusy() || imSending || [...document.querySelectorAll('video')].some(x => !x.paused)) return;   // never while typing (or about to) or watching
+      if (newerV === v) { newerReady = v; if (!document.hidden && updSafe(v) && boxIdle()) updApply(v, 'ready'); } }); return; }   // fetched now, put in place when safe
+    if (call || document.hidden || !boxIdle() || fkBusy() || imSending || [...document.querySelectorAll('video')].some(x => !x.paused)) return;   // never while typing (or about to) or watching
     if (toyBusy()) { if (checkNewer.held !== v) { checkNewer.held = v; logLink(`update ${v} waits: a toy is connected`, 'update_wait', { v }); } return; }   // never while a toy is connected (Xed 15 Nov): a reload drops her toys' Bluetooth
     if (newerReady === v && updSafe(v)) updApply(v, 'idle');
   } catch {}
@@ -9300,7 +9303,7 @@ function common(m) {   // messages both phones handle the same way
   if (m.t === 'combo' && Number.isInteger(m.n) && m.n > 0) { notify(`${who()} tapped ${Math.min(m.n, 999)} in a row 🔥`); m.n >= 20 ? burst('🔥') : tap(); }
   if (m.t === 'draw') { gotDraw(m); theirFinger(m); }
   if (m.t === 'facts' && typeof m.av === 'string' && m.av !== APP_V && Date.now() - avAt > 20000) { avAt = Date.now(); checkNewer(); }
-  if (m.t === 'facts' && typeof m.av === 'string') { partnerAv = m.av; avWarn(m.av); }
+  if (m.t === 'facts' && typeof m.av === 'string') { if (updTheirsSt && partnerAv && m.av !== partnerAv) { clearTimeout(updTheirsSt.t); updTheirsSt = null; } partnerAv = m.av; avWarn(m.av); }   // Xed 29 Nov: her phone came back on its new version: his card stops saying Restarting
   if (m.t === 'updNow') gotUpdNow();
   if (m.t === 'updProg') gotUpdProg(m);   // the other phone runs a different version: get the newest now, so both play the same game
   if (m.t === 'game') gotGame(m);
