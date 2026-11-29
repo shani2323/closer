@@ -477,6 +477,28 @@
   .bdCard b { font-size: 11px; font-weight: 600; } .bdCard small { font-size: 10px; color: var(--label2); line-height: 1.2; min-height: 2.4em; }
   .bdCard .stGBar { width: 80%; height: 3px; margin: 2px 0 0; } .bdCard .stGBar i { background: var(--bc); } .bdCard em { font-style: normal; font-size: 10px; color: var(--label2); }
   .bdThem { position: absolute; top: 6px; right: 6px; font-size: 10px; color: var(--label2); }
+  /* Xed 30 Nov: calmer, even layout for the new parts */
+  .stGoals h3 { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .stMood { flex: none; padding: 3px 9px; border-radius: 999px; background: rgba(255, 255, 255, .08); font-size: 11.5px; font-weight: 600; color: var(--label); white-space: nowrap; }
+  .stWeek { grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 4px 8px; margin: 2px 0 10px; } .stWeek .stGBar { grid-column: 1 / -1; margin: 0; }
+  .stWeek small { color: var(--label2); opacity: .8; } .stWeek > b { font-variant-numeric: tabular-nums; }
+  .stGoal em { flex: none; width: 48px; text-align: right; font-variant-numeric: tabular-nums; }
+  .stLv { margin-top: 3px; } .stLv i { width: 7px; height: 7px; border-radius: 4px; }
+  .stHow { margin-top: 8px; } .stHow summary { list-style: none; cursor: pointer; font-size: 12px; color: var(--label2); } .stHow summary::-webkit-details-marker { display: none; }
+  .stHow summary::before { content: 'ⓘ '; } .stHow[open] summary { margin-bottom: 2px; }
+  .bdNext { display: flex; align-items: center; gap: 5px; white-space: nowrap; } .bdNext b { overflow: hidden; text-overflow: ellipsis; } .bdNext em { margin-left: auto; font-style: normal; color: #ff6fa5; font-weight: 600; }
+  .bdGrid { align-items: stretch; } .bdCard { grid-template-rows: auto auto 2.4em auto auto; align-content: start; } .bdCard small { min-height: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .stShopSub { margin: 2px 0 10px; }
+  .shopItem { grid-template-rows: 32px 2.6em auto 6px; align-items: center; }
+  .shopItem b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } .shopItem .shopSave { margin-top: 0; align-self: end; } .shopSave[hidden] { display: block; visibility: hidden; }
+  .shopNext b { font-size: 14px; } .shopNext .snK { display: block; font-size: 10.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #ff6fa5; }
+  .gfCashTop { display: flex; justify-content: space-between; align-items: baseline; margin-top: 12px; } .gfCashTop b { font-size: 13px; font-weight: 600; } .gfCashTop small { font-size: 12px; color: var(--label2); }
+  .gfCash { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+  .gfCash .gfBtn { display: grid; justify-items: center; gap: 1px; min-height: 52px; padding: 7px 6px; border-radius: 14px; } .gfCash .gfBtn b { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .gfCash .gfBtn small { font-size: 11px; font-weight: 500; color: var(--label2); } .gfCash .gfBtn:disabled { opacity: .4; }
+  .tgCd em, .tgMile em { display: grid; justify-items: center; min-width: 56px; line-height: 1.1; } .tgCd em b, .tgMile em b { font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+  .tgCd em small, .tgMile em small { font-size: 10.5px; font-weight: 500; color: var(--label2); }
+  .tgNote { margin: 8px 0 0 !important; font-size: 11px !important; opacity: .8; }
   body.hiding .goalToast { display: none !important; }
   @media (prefers-reduced-motion: reduce) { #chatSeen .sfx.sfIn, .goalToast, .goalToast.out, .stFlash, .rbI, .shopItem.no, .shopItem.sent, .rbI.rbHot .gring, .nmChip.nmPop { animation: none; } .rgP { transition: none; } }
   /* Xed 29 Nov: erasing: exactly the typing bubble (same size, place and grey), its dots and a line where the word sits rubbed out right to left by a small grey eraser, then back */
@@ -3154,7 +3176,7 @@ function setReply(c) {
 // ---- edit a sent message, like WhatsApp (Xed 14 Nov): your own text messages, for 15 minutes; both phones then show "Edited"
 const EDIT_MS = 900000;
 let editing = null, editOut = store.get('editOut:' + room) || {};   // editOut: edits the other phone has not confirmed yet
-const canEdit = c => c.who === 'me' && !c.vn && !c.im && !c.gif && Date.now() - c.at < EDIT_MS;
+const canEdit = c => c.who === 'me' && !c.vn && !c.im && !c.gif && Date.now() - c.at < EDIT_MS && !shopLine(String(c.text || ''));   // a gift or cash-out line is a receipt: no edits
 function setEdit(c) {
   editing = c ? c.id : null;
   if (c) setReply(null);
@@ -4238,10 +4260,10 @@ function nextBadge(v) {   // the badge you're closest to reaching (or upgrading)
 }
 function stBadgesHtml() {
   const L = loveLed(), me = badgeVals(L, 0), th = badgeVals(L, 1), U = who(), cnt = v => BADGES.reduce((t, b) => t + badgeTier(b, v[b.id]), 0);
-  return `<div class="stBadges" data-t="Badges"><div class="stShopTop"><h3>🏅 Badges</h3><span class="stWallet">You <b>${cnt(me)}</b> · ${esc(U)} <b>${cnt(th)}</b></span></div>${(n => n ? `<p class="bdNext">Next: ${n.b.ic} <b>${esc(n.b.name)} ${TIER[n.t][0]}</b> · ${n.need.toLocaleString('en-US')} more (${esc(n.b.how.toLowerCase())})</p>` : '')(nextBadge(me))}<div class="bdGrid">${BADGES.map(b => {
+  return `<div class="stBadges" data-t="Badges"><div class="stShopTop"><h3>🏅 Badges</h3><span class="stWallet">You <b>${cnt(me)}</b> · ${esc(U)} <b>${cnt(th)}</b></span></div>${(n => n ? `<p class="bdNext" title="${esc(n.b.how)}">Next ${n.b.ic} <b>${esc(n.b.name)} ${TIER[n.t][0]}</b> <em>${n.need.toLocaleString('en-US')} to go</em></p>` : '')(nextBadge(me))}<div class="bdGrid">${BADGES.map(b => {
     const t = badgeTier(b, me[b.id]), t2 = badgeTier(b, th[b.id]), nx = b.t[Math.min(t, 2)], v = me[b.id];
     return `<div class="bdCard${t ? '' : ' locked'}" style="--bc:${t ? TIER[t - 1][2] : 'rgba(255,255,255,.18)'}"><span class="bdIc">${b.ic}</span><b>${esc(b.name)}</b><small>${t ? TIER[t - 1][0] : esc(b.how)}</small>
-      <i class="stGBar"><i style="width:${t === 3 ? 100 : Math.round(Math.min(1, v / nx) * 100)}%"></i></i><em>${t === 3 ? 'Gold!' : `${Math.min(v, nx).toLocaleString('en-US')} / ${nx.toLocaleString('en-US')}`}</em><span class="bdThem" title="${esc(U)}">${esc(U.charAt(0))} ${t2 ? TIER[t2 - 1][1] : '·'}</span></div>`; }).join('')}</div></div>`;
+      <i class="stGBar"><i style="width:${t === 3 ? 100 : Math.round(Math.min(1, v / nx) * 100)}%"></i></i><em>${t === 3 ? 'Gold!' : `${Math.min(v, nx).toLocaleString('en-US')} / ${nx.toLocaleString('en-US')}`}</em>${t2 ? `<span class="bdThem" title="${esc(U)}">${esc(U.charAt(0))} ${TIER[t2 - 1][1]}</span>` : ''}</div>`; }).join('')}</div></div>`;
 }
 // Xed 29 Nov: a bought thing waits until both say it's done; before that it can be sold back for its full price; hearts can be cashed out (1 💗 = Rs HEART_RS)
 const DONE_RE = /^✅ Done: ([^\s<>&"']+) (.+)$/u, SOLD_RE = /^↩️ Sold back: ([^\s<>&"']+) (.+) \(\+(\d+) 💗\)$/u, CASH_RE = /^💵 Cash-out: ([\d,]+) 💗 = Rs ([\d,.]+)$/u, PAID_RE = /^✅ Paid: Rs ([\d,.]+)$/u, UNCASH_RE = /^↩️ Cash-out cancelled: ([\d,]+) 💗$/u, HEART_RS = 5;
@@ -4255,6 +4277,7 @@ function dayPick(list, n, salt, day) {
   return a.slice(0, n);
 }
 const dayStart = day => Date.parse(day + 'T00:00:00+05:00');
+const moodTag = m => m.x > 1 ? ` · +${Math.round((m.x - 1) * 100)}%` : m.g < 1 ? ' · easy' : '';   // the mood pill stays short; the long words are in its title
 // Xed 29 Nov: smart and adaptive everywhere. Each day has a mood (same on both phones); goals follow what you two really did in the last 7 days.
 const MOODS = [{ id: 'sweet', ic: '💗', name: 'Sweet day', say: 'a normal day', g: 1, x: 1, w: 4 }, { id: 'chill', ic: '🌙', name: 'Chill day', say: 'smaller goals', g: .8, x: 1, w: 2 },
   { id: 'spicy', ic: '🔥', name: 'Spicy day', say: 'bigger goals, +30% hearts', g: 1.3, x: 1.3, w: 2 }, { id: 'romance', ic: '💞', name: 'Romance day', say: 'love goals bigger, +20% hearts', g: 1.3, x: 1.2, w: 2, only: ['kiss', 'ily', 'love', 'hug', 'heart', 'miss'] }];
@@ -4262,10 +4285,12 @@ var MOOD_ON = true;
 function dayMood(day) { if (!MOOD_ON) return MOODS[0]; let r = rng((day || stDay(Date.now())) + 'mood')() * MOODS.reduce((t, m) => t + m.w, 0); for (const m of MOODS) if ((r -= m.w) < 0) return m; return MOODS[0]; }
 let avgCache = {};
 function adaptAvg(day) {   // the average count of each thing a day over the 7 days before this one (raw counts, so no loop through the goals)
-  const key = day + ':' + chat.length; if (avgCache[key]) return avgCache[key];
+  const key = day + ':' + chat.length; if (avgCache[key]) return avgCache[key]; const fz = store.get('avg:' + room, {}); if (fz[day]) return (avgCache[key] = fz[day]);   // worked out once a day, then kept: old messages scrolling away can't move today's targets
   const s = dayStart(day) - 7 * 864e5, tot = {}; let n = 0; for (const g of GOAL_POOL) tot[g.k] = 0;
   feed(s, dayStart(day), c => { n++; for (const k in tot) tot[k] += msgCount(c, k); });
-  for (const k in tot) tot[k] = n ? tot[k] / 7 : 0; if (Object.keys(avgCache).length > 40) avgCache = {}; return (avgCache[key] = tot);
+  for (const k in tot) tot[k] = n ? tot[k] / 7 : 0; if (Object.keys(avgCache).length > 40) avgCache = {};
+  if (day >= stDay(Date.now() - 864e5) && day <= stDay(Date.now())) { for (const d in fz) if (d < stDay(Date.now() - 3 * 864e5)) delete fz[d]; fz[day] = tot; store.set('avg:' + room, fz); }
+  return (avgCache[key] = tot);
 }
 function todayGoals(day) {   // 4 goals a day: the target follows your pace (busy week: harder; quiet week: easier) and the day's mood
   day = day || stDay(Date.now()); const md = dayMood(day), avg = GOAL_VARY ? adaptAvg(day) : null;
@@ -4300,7 +4325,7 @@ const goalState = (d, day) => todayGoals(day).map((g, i) => {   // each goal has
 });
 const WEEK_COIN = 45;
 const weekStart = day => { const t = dayStart(day), dow = new Date(t + 5 * 3600e3).getUTCDay(); return t - ((dow + 6) % 7) * 864e5; };   // Monday, Pakistan time
-function weekLevels(ws, upto) { let n = 0; for (let i = 0; i < 7; i++) { const t = ws + i * 864e5 + 12 * 3600e3; if (t > upto) break; const d = stDay(t); n += goalState(dayCounts(d), d).reduce((s, g) => s + g.lv, 0); } return n; }
+function weekLevels(ws, upto) { const days = new Set(); for (let i = 0; i < 7; i++) { const t = ws + i * 864e5 + 12 * 3600e3; if (t > upto) break; days.add(stDay(t)); } let n = 0; for (const k in loveLed().ev) { const m = /^g:(\d{4}-\d\d-\d\d):/.exec(k); if (m && days.has(m[1])) n++; } return n; }   // Xed 30 Nov (review): from the saved levels, so the count never goes backwards
 let wkCache = {};
 function weekGoal(now) {   // e.g. 14 goal levels this week; last week's result + 10%, at least 10, at most 40 (kept for a minute: it reads 14 days)
   now = now || Date.now(); const ws = weekStart(stDay(now)), key = ws + ':' + chat.length + ':' + Math.floor(now / 60000); if (wkCache.key === key) return wkCache.v; const last = weekLevels(ws - 7 * 864e5, ws - 1);
@@ -4346,8 +4371,8 @@ function stGoalsHtml() {
   const hotHtml = hot ? `<div class="stHot" data-t="Hot"><div class="stChTop"><span>🔥 Hot time · ${esc(leftTxt(hot.end - now))} left</span><span class="stCoin">+${Math.round(HOT_COIN * xMult(now))} 💗 each</span></div><b>${hot.ic} ${esc(hot.say)} together</b><i class="stGBar"><i style="width:${Math.round(hot.have / hot.n * 100)}%"></i></i><p>${hot.done ? 'Done! 🎉' : `${hot.have} of ${hot.n}`}</p></div>` : '';
   const row = (n, have, won) => `<div class="stChRow${won ? ' won' : ''}"><span>${esc(n)}</span><i class="stGBar"><i style="width:${Math.round(have / ch.n * 100)}%"></i></i><em>${have}/${ch.n}${won ? ' 🏆' : ''}</em></div>`;
   const chHtml = `<div class="stCh" data-t="Challenge"><div class="stChTop"><span>⏳ ${ch.win ? 'Done' : esc(leftTxt(ch.end - now)) + ' left'}</span><span class="stCoin">+${CH_COIN} 💗</span></div><b>${ch.ic} ${esc(ch.say)}</b><p>🏆 Prize: ${esc(ch.prize)}</p>${row(I, ch.me, ch.win === 'me')}${row(U, ch.them, ch.win === 'them')}${ch.win ? `<p class="stChWin">${ch.win === 'me' ? `You won! ${esc(U)} owes you this 😈` : `${esc(U)} won! You owe this 😉`}</p>` : ''}<small>A new challenge every 3 hours · surprise hot times pop up too</small></div>`;
-  const goals = goalState(dayCounts()).map(g => `<div class="stGoal${g.done ? ' gDone' : ''}" data-t="goal:${g.k}">${ringSvg(g.frac, g.col, g.ic, 38)}<div><b>${esc(g.name)}</b><span class="stLv">${g.L.map((_, j) => `<i class="${j < g.lv ? 'on' : ''}"></i>`).join('')}<small>${g.done ? 'All levels done' : `Level ${g.lv + 1} of ${g.L.length}${g.lv ? ' · ' + LV_NAME[g.lv - 1] : ''}`}</small></span><i class="stGBar" style="--rc:${g.col}"><i style="width:${Math.round(g.frac * 100)}%"></i></i></div><em>${g.done ? '✓' : `${g.v} / ${g.target}`}</em></div>`).join('');
-  return togetherHtml() + eventsHtml() + loveHtml + hotHtml + chHtml + `<div class="stGoals" data-t="Today"><h3>Today’s goals <small>· ${dayMood().ic} ${dayMood().name}: ${dayMood().say}</small></h3>${(w => `<div class="stWeek"><span>🗓️ This week <b>${Math.min(w.have, w.target)} / ${w.target}</b> goal levels${w.done ? ' ✓' : ` · +${WEEK_COIN} 💗 each`}</span><i class="stGBar"><i style="width:${Math.round(w.frac * 100)}%"></i></i></div>`)(weekGoal())}${goals}<p class="stFair">Fair play: one message counts at most ${PER_MSG} of a thing, quick repeats don’t count, and each of you can earn up to ${DAY_CAP.toLocaleString('en-US')} 💗 a day and ${MONTH_CAP.toLocaleString('en-US')} 💗 (Rs ${(MONTH_CAP * HEART_RS).toLocaleString('en-US')}) a month. Games pay too: a Ludo win +${LUDO_COIN}, a Tower win +${TOWER_COIN}, each truth or dare done +${TOD_COIN}.</p></div>` + stBadgesHtml() + stShopHtml();
+  const goals = goalState(dayCounts()).map(g => `<div class="stGoal${g.done ? ' gDone' : ''}" data-t="goal:${g.k}">${ringSvg(g.frac, g.col, g.ic, 38)}<div><b>${esc(g.name)}</b><span class="stLv" title="${g.done ? 'All levels done' : `Level ${g.lv + 1} of ${g.L.length}`}">${g.L.map((_, j) => `<i class="${j < g.lv ? 'on' : ''}"></i>`).join('')}</span><i class="stGBar" style="--rc:${g.col}"><i style="width:${Math.round(g.frac * 100)}%"></i></i></div><em>${g.done ? '✓' : `${g.v} / ${g.target}`}</em></div>`).join('');
+  return togetherHtml() + eventsHtml() + loveHtml + hotHtml + chHtml + `<div class="stGoals" data-t="Today"><h3>Today’s goals <span class="stMood" title="${esc(dayMood().say)}">${dayMood().ic} ${dayMood().name}${moodTag(dayMood())}</span></h3>${(w => `<div class="stWeek"><span>🗓️ This week <small>${w.done ? 'done ✓' : `+${WEEK_COIN} 💗 each`}</small></span><b>${Math.min(w.have, w.target)} / ${w.target}</b><i class="stGBar"><i style="width:${Math.round(w.frac * 100)}%"></i></i></div>`)(weekGoal())}${goals}<details class="stHow"><summary>How hearts work</summary><p class="stFair">Fair play: one message counts at most ${PER_MSG} of a thing, quick repeats don’t count, and each of you can earn up to ${DAY_CAP.toLocaleString('en-US')} 💗 a day and ${MONTH_CAP.toLocaleString('en-US')} 💗 (Rs ${(MONTH_CAP * HEART_RS).toLocaleString('en-US')}) a month. Games pay too: a Ludo win +${LUDO_COIN}, a Tower win +${TOWER_COIN}, each truth or dare done +${TOD_COIN}.</p></details></div>` + stBadgesHtml() + stShopHtml();
 }
 // Xed 29 Nov: special days. Met 17 Oct 2017; her birthday 19 April (her phone), his 8 April. Islamic days follow the Umm al-Qura moon calendar;
 // Pakistan often sees the moon a day later, so those days last 2 (Eid 3) to cover both.
@@ -4392,11 +4417,11 @@ const evKey = (e, t) => e.id + ':' + (e.h || e.chand ? hijri(t).year : stDay(t).
 function eventShop() { const u = upcoming().find(x => x.days <= 7); if (!u) return null;   // a week before a special day, its own gifts appear
   return { id: 'event', ic: u.e.ic, name: u.e.tab, items: EV_GIFTS[u.e.kind].map(([ic, name, p]) => ({ ic, name, p })) }; }
 function eventsHtml() {
-  const u = upcoming(), now = Date.now(), today = u.filter(x => !x.days), next = u.filter(x => x.days).slice(0, 5);
+  const u = upcoming(), now = Date.now(), today = u.filter(x => !x.days), next = []; if (!today.length) return '';
   const when = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: PK });
   return `<div class="stEvents${today.length ? ' evOn' : ''}" data-t="Events">${today.map(x => `<div class="evToday"><span>${x.e.ic}</span><div><b>${esc(evHi(x.e, now))}</b><small>+${EV_COIN} 💗 each today · special gifts are in the shop</small></div></div>`).join('')}
-    <h3>🎉 Special days <small>· met 17 Oct 2017</small></h3>${next.map(x => `<div class="evRow"><span>${x.e.ic}</span><b>${esc(evName(x.e, x.t))}</b><small>${esc(when(x.t))}</small><em>${x.days === 1 ? 'tomorrow' : `in ${x.days} days`}</em></div>`).join('')}
-    <p class="stFair">Islamic days follow the moon calendar; in Pakistan they can be a day later, so they show for 2 days (Eid 3).</p></div>`;
+    ${next.map(x => `<div class="evRow"><span>${x.e.ic}</span><b>${esc(evName(x.e, x.t))}</b><small>${esc(when(x.t))}</small><em>${x.days === 1 ? 'tomorrow' : `in ${x.days} days`}</em></div>`).join('')}
+    </div>`;
 }
 var shopTab = null;   // until you pick a tab: a special day's own gifts when one is near, else the deals
 function shopCats() {   // the shop changes with the season, and 3 deals a day at 30% off
@@ -4408,44 +4433,54 @@ function shopCats() {   // the shop changes with the season, and 3 deals a day a
 function stShopHtml() {
   const b = coins(), cats = shopCats(), cur = cats.find(c => c.id === shopTab) || cats[0];
   return `<div class="stShop" data-t="Shop"><div class="stShopTop"><h3>🛍️ Love shop</h3><span class="stWallet">You have <b>${b.me.toLocaleString('en-US')}</b> 💗</span></div>
-    <p class="stShopSub">Real gifts, meet-ups, trips, sweet and spicy things for each other, priced by what they really cost (1 💗 = Rs ${HEART_RS}). The bar under each one shows how close you are.</p>
+    <p class="stShopSub">Real prices · 1 💗 = Rs ${HEART_RS} · you have Rs ${(b.me * HEART_RS).toLocaleString('en-US')}</p>
     ${shopNextHtml(b.me)}<div class="shopTabs">${cats.map(c => `<button type="button" class="shopTab${c.id === cur.id ? ' on' : ''}" data-tab="${c.id}">${c.ic} ${esc(c.name)}</button>`).join('')}</div>
-    <div class="shopGrid">${cur.items.map((x, i) => `<button type="button" class="shopItem${b.me < x.p ? ' poor' : ''}${x.was ? ' deal' : ''}${x.mys ? ' mys' : ''}" data-c="${cur.id}" data-i="${i}"><span>${x.ic}</span><b>${esc(x.name)}</b><small>${x.was ? `<s>${fmtH(x.was)}</s> ` : ''}${fmtH(x.p)} 💗</small>${b.me < x.p ? `<i class="shopSave"><i style="width:${Math.round(b.me / x.p * 100)}%"></i></i>` : ''}</button>`).join('')}</div>
+    <div class="shopGrid">${cur.items.map((x, i) => `<button type="button" class="shopItem${b.me < x.p ? ' poor' : ''}${x.was ? ' deal' : ''}${x.mys ? ' mys' : ''}" data-c="${cur.id}" data-i="${i}" data-n="${esc(x.name)}"><span>${x.ic}</span><b>${esc(x.name)}</b><small>${x.was ? `<s>${fmtH(x.was)}</s> ` : ''}${fmtH(x.p)} 💗</small><i class="shopSave"${b.me < x.p ? '' : ' hidden'}><i style="width:${b.me < x.p ? Math.round(b.me / x.p * 100) : 100}%"></i></i></button>`).join('')}</div>
     ${giftsHtml()}</div>`;
 }
 function paceOf() { const L = loveLed(); let got = 0; for (let i = 1; i <= 7; i++) got += earnedOn(L, stDay(Date.now() - i * 864e5)).me; return Math.round(got / 7); }   // your hearts a day, last 7 days
 function shopNextHtml(have) {   // Xed 29 Nov: the cheapest thing still out of reach, and how many days at your pace (your last 7 days)
   const x = shopCats().filter(c => c.id !== 'deal').flatMap(c => c.items).filter(x => x.p > have).sort((a, b) => a.p - b.p)[0]; if (!x) return '';
   const need = x.p - have, pace = paceOf(), days = pace ? Math.ceil(need / pace) : 0;
-  return `<div class="shopNext"><span>${esc(x.ic)}</span><div><b>Almost there: ${esc(x.name)}</b><small>${fmtH(need)} more 💗 (Rs ${(need * HEART_RS).toLocaleString('en-US')})${pace ? ` · about ${days} day${days === 1 ? '' : 's'} at your pace` : ' · chat and play to earn'}</small></div><i class="shopSave"><i style="width:${Math.round(have / x.p * 100)}%"></i></i></div>`;
+  return `<div class="shopNext"><span>${esc(x.ic)}</span><div><small class="snK">Almost there</small><b>${esc(x.name)}</b><small>${fmtH(need)} 💗 to go${pace ? ` · about ${days} day${days === 1 ? '' : 's'}` : ' · chat and play to earn'}</small></div><i class="shopSave"><i style="width:${Math.round(have / x.p * 100)}%"></i></i></div>`;
 }
-function giftBook() {   // what was bought, what both said was done, what was sold back, and cash-outs; read from the shared chat, so both phones agree
-  const gifts = [], cash = [], back = [], num = v => +String(v).replace(/,/g, '');
-  for (const m of chat) { if (!m || m.vn || m.im || m.gif || typeof m.text !== 'string' || cleared.has(m.id)) continue; const w = m.who, t = m.text; let x;
-    if ((x = GIFT_RE.exec(t))) gifts.push({ id: m.id, from: w, ic: x[1], name: x[2], p: +x[3], at: +m.at, done: {}, sold: 0 });
-    else if ((x = DONE_RE.exec(t))) { const g = gifts.find(g => g.ic === x[1] && g.name === x[2] && !g.sold && !(g.done.me && g.done.them) && !g.done[w]); if (g) g.done[w] = +m.at; }
-    else if ((x = SOLD_RE.exec(t))) { const g = gifts.find(g => g.ic === x[1] && g.name === x[2] && !g.sold && !(g.done.me && g.done.them)); if (g) { g.sold = m.id; back.push({ id: 'rg:' + m.id, to: g.from, p: g.p, at: +m.at }); } }
-    else if ((x = CASH_RE.exec(t))) cash.push({ id: m.id, from: w, p: num(x[1]), rs: x[2], at: +m.at, paid: 0, off: 0 });
-    else if ((x = PAID_RE.exec(t))) { const c = cash.find(c => !c.paid && !c.off && c.from !== w && c.rs === x[1]); if (c) c.paid = +m.at; }
-    else if ((x = UNCASH_RE.exec(t))) { const c = cash.find(c => !c.paid && !c.off && c.from === w && c.p === num(x[1])); if (c) { c.off = 1; back.push({ id: 'rc:' + m.id, to: w, p: c.p, at: +m.at }); } }
-  }
-  return { gifts, cash, back };
+// Xed 30 Nov (review): each phone keeps its own copy of every shop line the first time it sees it, so an edit, a deleted message,
+// Clear chat or the 200-message limit can never change what was bought or paid back. Money is worked out from those copies, in time order.
+const SHOP_OWN = /^(gift|cash|rg|rc):/, shopId = k => k.slice(k.indexOf(':') + 1);
+function shopRec(L) { const sh = L.sh || (L.sh = {}); let ch = false;
+  for (const m of chat) { if (!m || m.vn || m.im || m.gif || typeof m.text !== 'string' || typeof m.id !== 'string' || sh[m.id] || !shopLine(m.text)) continue; sh[m.id] = [m.who, m.text, +m.at || 0, 0]; ch = true; }
+  return ch; }
+function giftBook(L) {   // what was bought, what both said was done, what was sold back, and cash-outs: every line in the order it was sent, the same on both phones
+  L = L || loveLed(); const sh = L.sh || {}, f = n => n.toLocaleString('en-US'), num = v => +String(v).replace(/,/g, '');
+  const ids = Object.keys(sh).sort((a, b) => sh[a][2] - sh[b][2] || (a < b ? -1 : a > b ? 1 : 0)), gifts = [], cash = [], ev = {}, bal = { me: 0, them: 0 }, two = (w, v, t) => [w === 'me' ? v : 0, w === 'me' ? 0 : v, t];
+  const base = Object.entries(L.ev).filter(([k]) => !(SHOP_OWN.test(k) && sh[shopId(k)])).map(([, a]) => a).sort((a, b) => a[2] - b[2]); let i = 0;
+  const open = g => !g.sold && !(g.done.me && g.done.them), can = (w, p) => bal[w] + (w === 'them' ? 2 * DAY_CAP : 0) >= p;   // the other phone's count of your hearts can be a little behind: a small allowance, never a big one
+  for (const id of ids) { const [w, t, at] = sh[id]; let x;
+    while (i < base.length && base[i][2] <= at) { bal.me += base[i][0]; bal.them += base[i][1]; i++; }   // what each of you had at that moment
+    if ((x = GIFT_RE.exec(t))) { const p = +x[3]; if (p > 0 && can(w, p)) { bal[w] -= p; ev['gift:' + id] = two(w, -p, at); gifts.push({ id, from: w, ic: x[1], name: x[2], p, at, done: {}, sold: 0 }); } }   // a gift nobody could pay for doesn't count
+    else if ((x = CASH_RE.exec(t))) { const p = num(x[1]); if (p > 0 && x[2] === f(p * HEART_RS) && can(w, p)) { bal[w] -= p; ev['cash:' + id] = two(w, -p, at); cash.push({ id, from: w, p, rs: x[2], at, paid: 0, off: 0 }); } }   // the rupees must match the hearts
+    else if ((x = DONE_RE.exec(t))) { const g = gifts.find(g => open(g) && g.ic === x[1] && g.name === x[2] && !g.done[w]); if (g) g.done[w] = at; }
+    else if ((x = SOLD_RE.exec(t))) { const ok = g => !g.sold && !Object.keys(g.done).length && g.ic === x[1] && g.name === x[2], g = gifts.find(g => g.from === w && ok(g)) || gifts.find(g => g.from !== w && ok(g));
+      if (g) { g.sold = id; bal[g.from] += g.p; ev['rg:' + id] = two(g.from, g.p, at); } }   // never once someone said Done; the hearts go back to whoever paid
+    else if ((x = PAID_RE.exec(t))) { const c = cash.find(c => !c.paid && !c.off && c.from !== w && c.rs === x[1]); if (c) c.paid = at; }
+    else if ((x = UNCASH_RE.exec(t))) { const c = cash.find(c => !c.paid && !c.off && c.from === w && c.p === num(x[1])); if (c) { c.off = id; bal[w] += c.p; ev['rc:' + id] = two(w, c.p, at); } } }
+  return { gifts, cash, ev };
 }
 const giftKey = g => g.from + '|' + g.ic + '|' + g.name;
 function giftsHtml() {
   const B = giftBook(), U = esc(who()), b = coins(), f = n => n.toLocaleString('en-US'), open = B.gifts.filter(g => !g.sold && !(g.done.me && g.done.them)), done = B.gifts.filter(g => g.done.me && g.done.them).length, grp = [];
   for (const g of open) { const k = giftKey(g), o = grp.find(x => x.k === k); if (o) o.n++; else grp.push({ k, g, n: 1 }); }   // bought more than once: one row, ×2
   const row = ({ k, g, n }) => `<div class="gfRow"><span>${esc(g.ic)}</span><div><b>${esc(g.name)}${n > 1 ? ` <em>×${n}</em>` : ''}</b><small>${g.from === 'me' ? 'You gave' : `From ${U}`} · ${fmtH(g.p)} 💗${g.done.me ? ` · waiting for ${U}` : g.done.them ? ` · ${U} said done` : ''}</small></div>
-    <button type="button" class="gfBtn gfDone" data-gact="done" data-k="${esc(k)}"${g.done.me ? ' disabled' : ''}>${g.done.me ? 'Waiting' : 'Done ✓'}</button><button type="button" class="gfBtn gfSell" data-gact="sell" data-k="${esc(k)}">Sell back</button></div>`;
+    <button type="button" class="gfBtn gfDone" data-gact="done" data-k="${esc(k)}"${g.done.me ? ' disabled' : ''}>${g.done.me ? 'Waiting' : 'Done ✓'}</button>${Object.keys(g.done).length ? '<span></span>' : `<button type="button" class="gfBtn gfSell" data-gact="sell" data-k="${esc(k)}">Sell back</button>`}</div>`;
   const cashRows = B.cash.filter(c => !c.paid && !c.off).map(c => `<div class="gfRow"><span>💵</span><div><b>Rs ${esc(c.rs)} cash-out</b><small>${f(c.p)} 💗 · ${c.from === 'me' ? `waiting for ${U} to pay` : 'you pay it, then tap Paid'}</small></div><span></span>${c.from === 'me'
     ? `<button type="button" class="gfBtn gfSell" data-gact="uncash" data-id="${esc(String(c.id))}">Cancel</button>` : `<button type="button" class="gfBtn gfDone" data-gact="paid" data-id="${esc(String(c.id))}">Paid ✓</button>`}</div>`).join('');
-  const opts = [100, 200, 1000, 2000].filter(v => v <= b.me);   // Rs 500, 1,000, 5,000, 10,000
-  return `<div class="gfBox"><h4>Your gifts <small>· both tap Done when it happened</small></h4>${grp.length ? grp.map(row).join('') : '<p class="gfNone">Nothing waiting. What you buy stays here until you both say it’s done.</p>'}${done ? `<p class="gfNone">${f(done)} enjoyed together 💞</p>` : ''}${cashRows}
-    <div class="gfCash"><small>💵 Cash out · 1 💗 = Rs ${HEART_RS}</small>${opts.length ? opts.map(v => `<button type="button" class="gfBtn" data-gact="cash" data-p="${v}">Rs ${f(v * HEART_RS)} · ${fmtH(v)} 💗</button>`).join('') : '<em>Earn 100 💗 (Rs 500) to cash out</em>'}</div></div>`;
+  const opts = [100, 200, 1000, 2000];   // Rs 500, 1,000, 5,000, 10,000; the ones you can't afford yet stay, greyed
+  return `<div class="gfBox"><h4>Your gifts</h4>${grp.length ? grp.map(row).join('') : '<p class="gfNone">Nothing waiting. What you buy stays here until you both say it’s done.</p>'}${done ? `<p class="gfNone">${f(done)} enjoyed together 💞</p>` : ''}${cashRows}
+    <div class="gfCashTop"><b>💵 Cash out</b><small>1 💗 = Rs ${HEART_RS}</small></div><div class="gfCash">${opts.map(v => `<button type="button" class="gfBtn" data-gact="cash" data-p="${v}"${v > b.me ? ' disabled' : ''}><b>Rs ${f(v * HEART_RS)}</b><small>${fmtH(v)} 💗</small></button>`).join('')}</div></div>`;
 }
 function giftAct(bt) {   // Done, Sell back, cash-out: each is one short line in the chat, so both phones agree
-  const a = bt.dataset.gact, B = giftBook(), g = bt.dataset.k && B.gifts.find(g => giftKey(g) === bt.dataset.k && !g.sold && !(g.done.me && g.done.them)), c = bt.dataset.id && B.cash.find(c => String(c.id) === bt.dataset.id);
-  if ((a === 'sell' || a === 'uncash') && !bt.classList.contains('arm')) { tap(); bt.classList.add('arm'); bt.textContent = 'Sure?'; setTimeout(() => { if (bt.isConnected) shopPaint(); }, 3000); return; }   // money moves: a second tap
+  goalCheck(true); const a = bt.dataset.gact, B = giftBook(), g = bt.dataset.k && B.gifts.find(g => giftKey(g) === bt.dataset.k && !g.sold && !(g.done.me && g.done.them) && (bt.dataset.gact !== 'sell' || !Object.keys(g.done).length)), c = bt.dataset.id && B.cash.find(c => String(c.id) === bt.dataset.id);
+  if ((a === 'sell' || a === 'uncash' || a === 'cash') && !bt.classList.contains('arm')) { tap(); bt.classList.add('arm'); if (a === 'cash') bt.innerHTML = '<b>Sure?</b><small>tap again</small>'; else bt.textContent = 'Sure?'; setTimeout(() => { if (bt.isConnected) shopPaint(); }, 3000); return; }   // money moves: a second tap
   if (a === 'done' && g && !g.done.me) sendChat(`✅ Done: ${g.ic} ${g.name}`);
   else if (a === 'sell' && g) sendChat(`↩️ Sold back: ${g.ic} ${g.name} (+${g.p} 💗)`);
   else if (a === 'cash' && coins().me >= +bt.dataset.p) sendChat(`💵 Cash-out: ${(+bt.dataset.p).toLocaleString('en-US')} 💗 = Rs ${(+bt.dataset.p * HEART_RS).toLocaleString('en-US')}`);
@@ -4458,7 +4493,7 @@ function shopPaint() { const s = $('statBody').querySelector('.stShop'); if (s) 
 $('statBody').addEventListener('click', ev => {   // the shop: tabs, and a gift goes to your partner as a message, the coins come off
   const tb = ev.target.closest('.shopTab'); if (tb) { tap(); shopTab = tb.dataset.tab; shopPaint(); return; }
   const gbt = ev.target.closest('[data-gact]'); if (gbt) { giftAct(gbt); return; }
-  const it = ev.target.closest('.shopItem'); if (!it) return; const c = shopCats().find(x => x.id === it.dataset.c), x = c && c.items[+it.dataset.i], b = coins(); if (!x) return;
+  const it = ev.target.closest('.shopItem'); if (!it) return; goalCheck(true); const c = shopCats().find(x => x.id === it.dataset.c), x = c && c.items[+it.dataset.i], b = coins(); if (!x || x.name !== it.dataset.n) { shopPaint(); return; }
   if (b.me < x.p) { it.classList.remove('no'); void it.offsetWidth; it.classList.add('no'); it.querySelector('small').textContent = `${fmtH(x.p - b.me)} more 💗`; return; }
   tap(); sendChat(`🎁 A gift for you: ${x.ic} ${x.name}${x.mys ? ': ' + x.mys[Math.floor(Math.random() * x.mys.length)] : ''} (${x.p} 💗)`);   // a mystery item: nobody knows what it is until the gift arrives
   setTimeout(() => { goalCheck(true); shopPaint(); const n = $('statBody').querySelector(`.shopItem[data-c="${c.id}"][data-i="${it.dataset.i}"]`); if (n) n.classList.add('sent'); }, 80);
@@ -4469,7 +4504,7 @@ function stCards(list) {   // Xed 29 Nov: a fresh set of 8 cards each day; the r
   return `<div class="stGrid">${all.filter((_, i) => pick.has(i)).join('')}</div>${more.length ? `<button type="button" class="stMoreBtn" onclick="this.hidden=true;this.nextElementSibling.hidden=false">Show all ${all.length} stats</button><div class="stGrid stMore" hidden>${more.join('')}</div>` : ''}`;
 }
 function statJump(t) {   // open on that very number, with a short glow
-  const el = [...$('statBody').querySelectorAll('.stGoal, .stGoals, .stCh, .stHot, .stLove, .stTogether, .stEvents, .stBadges, .stShop, .stTile')].find(x => x.dataset.t === t || (x.querySelector('h3') || {}).textContent === t); if (!el) return;
+  const el = [...$('statBody').querySelectorAll('.stGoal, .stGoals, .stCh, .stHot, .stLove, .stTogether, .stEvents, .stBadges, .stShop, .stTile')].find(x => x.dataset.t === t || (x.querySelector('h3') || {}).textContent === t) || (t === 'Events' && $('statBody').querySelector('.stTogether')); if (!el) return;
   const box = el.closest('.stMore'); if (box && box.hidden) { box.hidden = false; box.previousElementSibling.hidden = true; }   // a card not picked today: open the rest first
   el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   el.classList.remove('stFlash'); void el.offsetWidth; el.classList.add('stFlash'); setTimeout(() => el.classList.remove('stFlash'), 1600);
@@ -4587,14 +4622,16 @@ function togetherGrid(now) {
   const t = togetherSince(now), cell = (v, l) => `<div><b>${typeof v === 'number' && l !== 'years' && l !== 'months' && l !== 'days' ? pad2(v) : v}</b><small>${l}</small></div>`;
   const f = n => n.toLocaleString('en-US'), tot = (v, l, w) => `<div${w ? ' class="wide"' : ''}><b>${v}</b><small>${l}</small></div>`;
   return `<div class="tgWrap"><div class="tgGrid">${cell(t.y, 'years')}${cell(t.m, 'months')}${cell(t.d, 'days')}${cell(t.h, 'hours')}${cell(t.mi, 'minutes')}${cell(t.s, 'seconds')}</div>
-    ${(m => `<div class="tgMile"><span>${m.ic}</span><div><b>Next: ${m.label}</b><small>${new Date(m.t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: PK })}</small></div><em>${cdTxt(m.ms)}</em></div>`)(nextMilestone(now))}
-    <h4>Counting down</h4><div class="tgCd">${countdowns(now).map(x => `<div><span>${x.e.ic}</span><b>${esc(evName(x.e, x.t))}<small>${new Date(x.t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: PK })}</small></b><em>${x.days ? cdTxt(x.ms) : 'today 🎉'}</em></div>`).join('')}</div>
+    ${(m => `<div class="tgMile"><span>${m.ic}</span><div><b>Next: ${m.label}</b><small>${new Date(m.t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: PK })}</small></div><em>${cdBig(m.ms, calDays(m.t, now))}</em></div>`)(nextMilestone(now))}
+    <h4>Counting down</h4><div class="tgCd">${countdowns(now).map(x => `<div><span>${x.e.ic}</span><b>${esc(evName(x.e, x.t))}<small>${new Date(x.t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: PK })}</small></b><em>${cdBig(x.ms, x.days)}</em></div>`).join('')}</div>${countdowns(now).some(x => x.e.h || x.e.chand) ? '<p class="tgNote">🌙 Moon days can come a day later in Pakistan</p>' : ''}
     <h4>In total</h4><div class="tgGrid tgTot">${tot((t.secs / (365.2425 * 86400)).toFixed(2), 'years')}${tot(f(t.y * 12 + t.m), 'months')}${tot(f(t.weeks), 'weeks')}${tot(f(t.days), 'days')}${tot(f(Math.floor(t.secs / 3600)), 'hours')}${tot(f(Math.floor(t.secs / 60)), 'minutes')}${tot(f(t.secs), 'seconds', 1)}</div></div>`;
 }
 function countdowns(now) {   // Xed 29 Nov: her birthday on his phone, his birthday on hers, the anniversary, then the next special days, soonest first
   const me = myRoleNow(), u = upcoming().filter(x => !(x.e.kind === 'bday' && x.e.role === me)), key = u.filter(x => x.e.kind === 'bday' || x.e.id === 'met');
   return key.concat(u.filter(x => !key.includes(x)).slice(0, 4)).sort((a, b) => a.days - b.days).map(x => ({ ...x, ms: dayStart(stDay(x.t)) - now }));
 }
+const calDays = (t, now) => Math.round((dayStart(stDay(t)) - dayStart(stDay(now))) / 864e5);
+const cdBig = (ms, days) => !days ? (ms > 0 && ms < 864e5 ? `<b>${cdTxt(ms).split(' ')[1]}</b><small>left</small>` : '<b>Today</b><small>🎉</small>') : `<b>${days.toLocaleString('en-US')}</b><small>${days === 1 ? 'day' : 'days'}</small>`;   // Xed 30 Nov: one calm column
 const cdTxt = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 86400)}d ${pad2(Math.floor(s / 3600) % 24)}:${pad2(Math.floor(s / 60) % 60)}:${pad2(s % 60)}`; };
 function nextMilestone(now) {   // Xed 29 Nov: round and repeating numbers are worth a small party
   const s0 = Math.floor((now - MET_AT) / 1000), d0 = s0 / 86400, h0 = s0 / 3600, c = [], f = n => n.toLocaleString('en-US');
@@ -4645,11 +4682,13 @@ function goalCheck(force) {   // new levels, wins, hot times, bonuses and gifts:
     if (put('h:' + h.id, [c, c], h.done) && !quiet && !w) showToast({ left: '<span class="gtEm">🔥</span>', title: 'Hot time done!', sub: `${h.say} · +${c} 💗 each`, badge: h.ic, col: '#ff453a', jump: 'Hot', spark: h.ic }); }
   if (hot && hot.live && !hot.done) say('hot' + hot.id, { left: '<span class="gtEm">🔥</span>', title: `Hot time · ${leftTxt(hot.end - now)}`, sub: `${hot.say} together · +${Math.round(HOT_COIN * xMult(now))} 💗 each`, badge: hot.ic, col: '#ff453a', jump: 'Hot', spark: '🔥' });
   if (isBonus(now)) say('b' + today + stHour(now), { left: '<span class="gtEm">⚡</span>', title: 'Bonus hour', sub: `Every coin ×2 until ${hourTxt((stHour(now) + 1) % 24)}`, badge: '×2', col: '#ffd60a', jump: 'Level', spark: '⚡' });
-  for (const m of chat) { const x = m && !m.vn && !m.im && !m.gif && typeof m.text === 'string' && GIFT_RE.exec(m.text); if (!x || cleared.has(m.id)) continue;
-    if (put('gift:' + m.id, m.who === 'me' ? [-(+x[3]), 0] : [0, -(+x[3])], +m.at)) { L.gifts.push({ from: m.who, ic: x[1], name: x[2], at: +m.at }); if (L.gifts.length > 200) L.gifts.splice(0, L.gifts.length - 200);
-      if (!quiet && m.who === 'them') showToast({ left: '<span class="gtEm">🎁</span>', title: `${U} sent you a gift`, sub: `${x[1]} ${x[2]}`, badge: x[1], col: '#ff2d92', jump: 'Shop', spark: x[1] }); } }
+  if (shopRec(L)) ch = true;
+  { const B = giftBook(L);
+    for (const k of Object.keys(L.ev)) if (SHOP_OWN.test(k) && L.sh[shopId(k)] && !B.ev[k]) { delete L.ev[k]; ch = true; }
+    for (const k in B.ev) { const a = L.ev[k], v = B.ev[k]; if (!a || a[0] !== v[0] || a[1] !== v[1]) { L.ev[k] = v; ch = true; } }
+    for (const g of B.gifts) { const r = L.sh[g.id]; if (r[3]) continue; r[3] = 1; ch = true; L.gifts.push({ from: g.from, ic: g.ic, name: g.name, at: g.at }); if (L.gifts.length > 200) L.gifts.splice(0, L.gifts.length - 200);
+      if (!quiet && g.from === 'them') showToast({ left: '<span class="gtEm">🎁</span>', title: `${U} sent you a gift`, sub: `${g.ic} ${g.name}`, badge: g.ic, col: '#ff2d92', jump: 'Shop', spark: g.ic }); } }
   { const w = weekGoal(now); if (w.done && put('wk:' + stDay(w.ws), [WEEK_COIN, WEEK_COIN]) && !quiet) showToast({ left: '<span class="gtEm">🗓️</span>', title: 'Weekly goal done!', sub: `${w.target} goal levels this week · +${WEEK_COIN} 💗 each`, badge: '+' + WEEK_COIN, col: '#30d158', jump: 'Today', spark: '🗓️' }); }
-  const gbk = giftBook(); for (const c of gbk.cash) put('cash:' + c.id, c.from === 'me' ? [-c.p, 0] : [0, -c.p], c.at); for (const r of gbk.back) put(r.id, r.to === 'me' ? [r.p, 0] : [0, r.p], r.at);
   for (let i = 1; i <= coupleLv(L).i; i++) if (put('cl:' + i, [CL_COIN, CL_COIN]) && !quiet)   // a level-up bonus can lift you to the next level too
     showToast({ left: `<span class="gtEm">${CL[i][2]}</span>`, title: `You are now ${CL[i][1]}`, sub: `Couple level ${i + 1} · +${CL_COIN} 💗 each`, badge: String(i + 1), col: '#ff2d92', jump: 'Level', spark: CL[i][2] });
   const gs = gameNow(), gb = L.gb || (L.gb = {}), me = myRoleNow(), sideOf = (r, c) => r === me ? [c, 0] : [0, c];
@@ -8548,7 +8587,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261129-144632';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261129-153900';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
