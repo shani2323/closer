@@ -698,6 +698,7 @@
   .statBtn { flex: none; height: 30px; padding: 0 11px; border: 0; border-radius: 15px; background: linear-gradient(135deg, rgba(255, 55, 120, .28), rgba(150, 70, 230, .28)); color: #ffd1e3; font-size: 13px; font-weight: 600; }
   .statSheet { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; background: radial-gradient(120% 60% at 50% 0%, #2a1030 0%, #0b0610 55%, #000 100%); animation: stIn 320ms cubic-bezier(.2, .8, .2, 1); }
   .statSheet[hidden] { display: none; }
+  #statSheet { border-radius: 14px 14px 0 0; }   /* Xed 30 Nov: Us is a section: under the tabs, which stay */
   @keyframes stIn { from { opacity: 0; transform: translateY(24px); } }
   .stTop { display: flex; align-items: center; justify-content: space-between; padding: max(10px, env(safe-area-inset-top)) 16px 6px; }
   .stTop b { font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
@@ -4954,7 +4955,7 @@ function openStats() {
       toyTiles()])}
     ${stFun(me, th, I, U, s)}
     <p class="stFoot">Counted on your two phones only. Never sent to any server.</p>`;
-  $('statSheet').hidden = false; tap();
+  $('statSheet').hidden = false; usTop(); tap();
   const n = $('statBody').querySelector('.stScore');   // the one moment: the heart fills and the number counts up
   if (n && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const end = +n.dataset.n, t0 = performance.now(), fill = $('statBody').querySelector('.stFill');
@@ -4963,7 +4964,14 @@ function openStats() {
     requestAnimationFrame(step);
   }
 }
-const closeStats = () => { if ($('statSheet').hidden) return false; $('statSheet').hidden = true; return true; };
+const closeStats = () => { if ($('statSheet').hidden) return false; $('statSheet').hidden = true; usTop(); return true; };
+function usTop() {   // Xed 30 Nov: Us opens under the section tabs like any section; the tabs stay and switch to the others
+  const on = !$('statSheet').hidden, tb = $('tabs');
+  document.body.classList.toggle('usOpen', on);
+  $('statSheet').style.top = on && tb.offsetParent ? Math.round(tb.getBoundingClientRect().bottom + 4) + 'px' : '';
+  tb.querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', on ? b.dataset.p === 'us' : b.dataset.p === panel));
+}
+addEventListener('resize', () => { if (!$('statSheet').hidden) usTop(); });
 $('statBtn').onclick = ev => { ev.stopPropagation(); openStats(); };
 $('stSeg').onclick = ev => { const b = ev.target.closest('[data-j]'); if (!b) return; tap(); $('stSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); if (b.dataset.j === 'Together') $('statBody').scrollTo({ top: 0, behavior: 'smooth' }); else statJump(b.dataset.j); };   // Xed 30 Nov: jump straight to a part
 $('statX').onclick = () => { tap(); closeStats(); };
@@ -5263,12 +5271,45 @@ function emoHintShow() {
   h.classList.toggle('edge', over); h.style.left = (t.offsetLeft + pad + (over ? room : textW + 3)) + 'px';
 }
 $('emoHint').addEventListener('pointerdown', ev => ev.preventDefault());   // the keyboard stays as it is
-$('emoHint').onclick = ev => {
-  const t = $('text'), h = $('emoHint'), sp = ev.target.closest('span') || h.firstChild; if (h.hidden || !sp) return;
+$('emoHint').addEventListener('mousedown', ev => ev.preventDefault());
+$('emoHint').addEventListener('touchend', ev => { ev.preventDefault(); emoHintTap(ev); }, { passive: false });   // Xed 30 Nov: on iPhone the tap itself took the keyboard away; picked here, no tap follows
+$('emoHint').onclick = ev => emoHintTap(ev);
+function emoHintTap(ev) {
+  const t = $('text'), h = $('emoHint'), sp = ev.target.closest && ev.target.closest('span') || h.firstChild; if (h.hidden || !sp) return;
   const v = t.value, m = v.match(/(?:([A-Za-z-]{2,})(\s+))?([A-Za-z-]{2,}) ?$/), cut = sp.dataset.kb ? +sp.dataset.kb : !m ? v.length : m[1] && sp.dataset.two ? m.index : m.index + (m[1] ? m[1].length + m[2].length : 0);
   t.value = (v.slice(0, cut) + sp.dataset.e + ' ').slice(0, 500); emoLastIns = t.value; h.hidden = true; tap();   // Xed 29 Nov: the emoji takes the word's place (sad becomes 😔 and a space)
+  txGood = t.value; txFix = 0;
   t.dispatchEvent(new Event('input')); try { t.setSelectionRange(t.value.length, t.value.length); } catch {}
-};
+  if (document.activeElement !== t) t.focus({ preventScroll: true });
+}
+// Xed 30 Nov (video): a moment after one of our drawings was picked, the phone keyboard put its own emoji back (the hidden marks after it were dropped).
+// The box remembers its drawings; when only those marks went missing and the words before them are unchanged, they are put back.
+let txGood = '', txFix = 0;
+const txBare = v => v.replace(/[\u{E0000}-\u{E007F}\uFE0F]/gu, '');
+function txKeep() {
+  const t = $('text'), v = t.value, had = txGood.match(OUR_RE) || [], has = v.match(OUR_RE) || [];
+  if (had.length && has.length < had.length && txFix < 6) {
+    const last = [...txGood.matchAll(OUR_RE)].pop(), head = txBare(txGood.slice(0, last.index + last[0].length));
+    if (txBare(v).startsWith(head)) {
+      let out = '', i = 0;
+      for (const m of txGood.matchAll(OUR_RE)) {
+        const b = m[1].replace(/\uFE0F/g, ''); let j = v.indexOf(b, i); if (j < 0) { out = null; break; }
+        if (v.startsWith(m[0], j)) { out += v.slice(i, j + m[0].length); i = j + m[0].length; continue; }
+        let e = j + b.length; while (v[e] === '\uFE0F') e++;
+        while (e < v.length && v.codePointAt(e) >= 0xE0000 && v.codePointAt(e) <= 0xE007F) e += 2;   // a part of the marks that was left
+        out += v.slice(i, j) + m[0]; i = e;
+      }
+      if (out !== null) {
+        out += v.slice(i); const back = v.length - (t.selectionEnd == null ? v.length : t.selectionEnd);
+        txFix++; t.value = out; try { const c = Math.max(0, out.length - back); t.setSelectionRange(c, c); } catch {}
+        txGood = out; return true;
+      }
+    }
+  }
+  txGood = v; if (has.length >= had.length) txFix = 0;
+  return false;
+}
+$('text').addEventListener('input', () => { if (txKeep()) { emoHintShow(); requestAnimationFrame(txMirror); } });
 for (const e of ['input', 'keyup', 'click', 'focus']) $('text').addEventListener(e, emoHintShow);
 // Xed 29 Nov: the box showed the phone's own emoji while the chat and the hints showed ours. Now a copy of the words lies over the box with our drawings,
 // each exactly as wide as the phone's emoji under it, so the cursor stays in the right place; the box's own letters turn see-through only then.
@@ -5295,7 +5336,7 @@ function txMirror() {
 for (const e of ['input', 'keyup', 'click', 'focus', 'blur', 'scroll']) $('text').addEventListener(e, () => requestAnimationFrame(txMirror));
 document.addEventListener('selectionchange', () => { if (document.activeElement === $('text')) requestAnimationFrame(txMirror); });
 addEventListener('resize', () => requestAnimationFrame(txMirror));
-let txSeen = ''; steady(() => { const v = $('text').value; if (v !== txSeen) { txSeen = v; txMirror(); } }, 300);   // the box changed without typing (sent, edit, answer)
+let txSeen = ''; steady(() => { const v = $('text').value; if (v !== txSeen) { txKeep(); txSeen = $('text').value; txMirror(); } }, 300);   // the box changed without typing (sent, edit, answer)
 $('emoOn').checked = store.get('emoHintOn', true);
 $('lockMs').value = String([10000, 30000, 60000, 120000, 300000].includes(store.get('lockMs')) ? store.get('lockMs') : 30000);   // Xed 26 Nov: read by the lock above
 $('lockMs').onchange = ev => { tap(); store.set('lockMs', +ev.target.value); };
@@ -6494,7 +6535,7 @@ function openPanel(p, fromPartner, quiet) {
   document.body.classList.toggle('panel', p !== 'play');
   document.body.classList.toggle('watching', p === 'watch');
   $('drawPanel').hidden = p !== 'draw'; $('gamePanel').hidden = p !== 'game'; $('towerPanel').hidden = p !== 'tower'; $('watchPanel').hidden = p !== 'watch'; $('ludoPanel').hidden = p !== 'ludo';
-  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.p === p));
+  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', $('statSheet').hidden ? b.dataset.p === p : b.dataset.p === 'us'));
   if (p === 'draw') sizeBoard();
   if (p === 'tower') towerOpen();
   if (p === 'ludo') ludoOpen();
@@ -6525,7 +6566,7 @@ let ctrQ = 0; const chatTabRoomSoon = () => { if (!ctrQ) ctrQ = requestAnimation
 addEventListener('resize', chatTabRoomSoon);
 addEventListener('scroll', () => { if (scrollX) scrollTo(0, scrollY); }, { passive: true });   // Xed 27 Nov: never sideways
 new MutationObserver(ms => { if (ms.some(m => (m.oldValue === null) !== !m.target.hasAttribute('hidden'))) chatTabRoomSoon(); }).observe(document.querySelector('main'), { subtree: true, attributes: true, attributeFilter: ['hidden'], attributeOldValue: true });   // only a real change: the regular refresh sets the same value again and again   // a card above the chat came or went
-document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { if (b.dataset.p === 'us') { tap(); openStats(); return; } if (!okToLeave(b.dataset.p)) return; tap(); openPanel(b.dataset.p); });   // Us opens stats and the shop over the section you are in
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { if (b.dataset.p === 'us') { if ($('statSheet').hidden) { tap(); openStats(); } return; } if (!okToLeave(b.dataset.p)) return; tap(); closeStats(); openPanel(b.dataset.p); });   // Us opens stats and the shop under the tabs; another tab leaves it for that section
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => { if (okToLeave('chat')) openPanel('chat'); });   // Done goes home: the chat
 
 // ---- drawing: both draw and erase on the same board at once; points are 0..1 so any screen size matches
@@ -9081,7 +9122,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261129-233101';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261130-025105';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
