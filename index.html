@@ -39,6 +39,7 @@
            border: .5px solid var(--hair); box-shadow: inset 0 .5px 0 var(--edge); }
 
   .topbar { position: sticky; top: 0; z-index: 5; margin: -12px -16px 0; padding: max(6px, env(safe-area-inset-top)) 16px 8px; background: var(--bg); transition: background-color .3s; }   /* Xed 13 Nov: title + sections stay put, slim */
+  body.chatTab .topbar.small { background: var(--bg) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }   /* Xed 29 Nov: typing pushed the page up and the bar turned see-through */
   .topbar.small { background: rgba(0, 0, 0, .78); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); box-shadow: 0 .5px 0 rgba(255, 255, 255, .1); }
   header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 0 0 6px; }
   h1 { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -.025em; line-height: 1.1; white-space: nowrap; }
@@ -211,7 +212,11 @@
   .emoHint { position: absolute; top: 50%; height: 34px; padding: 0 7px; border: 0; border-radius: 17px; background: none; font-size: 20px; line-height: 34px; white-space: nowrap; opacity: .5; filter: blur(.35px) saturate(.85); transform: translateY(-50%); transition: opacity 140ms ease-out; }
   .emoHint:active { opacity: 1; filter: none; }
   .emoHint span { display: inline-block; padding: 0 3px; }
-  .emoHint.edge { background: rgba(32, 44, 51, .92); opacity: .8; filter: none; }
+  .emoHint.edge { top: auto; bottom: calc(100% + 8px); transform: none; background: rgba(32, 44, 51, .96); opacity: .95; filter: none; box-shadow: 0 4px 14px rgba(0, 0, 0, .45); }   /* Xed 29 Nov: a long line: above the box, never over the words */
+  .textMirror { position: absolute; pointer-events: none; overflow: hidden; white-space: pre; color: var(--label); box-sizing: border-box; }   /* Xed 29 Nov: the words of the box, with our own emoji drawings */
+  .textMirror .ourE { height: 1.2em; object-fit: contain; vertical-align: -.25em; }
+  #text.txMir { color: transparent; caret-color: var(--label); }
+  .txMeas { position: absolute; left: -9999px; top: 0; white-space: pre; visibility: hidden; }
   .compose { position: relative; }
   /* Shared: an iOS page sheet. It slides up over a dimmed chat, can be dragged down to close, and uses one blur material for its bars. */
   .infoSheet { position: fixed; inset: 0; z-index: 40; --ease: cubic-bezier(.32, .72, 0, 1); }
@@ -3014,7 +3019,7 @@ let sendQ = Promise.resolve();
 let hushed = false;   // set once this phone has forgotten its partner: nothing more goes out, or the other phone would think it came back
 function send(obj, viaLink = false) {   // in order: sound setup messages must not overtake each other; resolves true once sent
   if (obj.t === 'msg' && !viaLink) { setTimeout(carry, 400); setTimeout(carry, 6500); setTimeout(boxOut, 700); setTimeout(boxOut, 6600); }   // Xed 14 Nov: a message that cannot reach her app goes inside a phone alert
-  if (ghostAt && (obj.t === 'typing' || obj.t === 'buzzgot')) return sendQ;   // ghost mode: no "typing…" over there, and no "got your 💗" (a closed phone never says it either; Xed 29 Nov)
+  if (ghostAt && obj.t === 'typing') return sendQ;   // ghost mode: no "typing…" over there ("got your 💗" and Ringing still go: Xed 29 Nov, she should know)
   if (ghostAt && obj.t === 'ack' && obj.pl) { ghostHeld.add(obj.id); store.set('ghostHeld:' + room, [...ghostHeld]); obj = { ...obj, pl: false }; }   // ghost mode: played or opened still says only "arrived"
   sendQ = sendQ.then(async () => {
     const key = viaLink ? linkKey : pairKey;
@@ -5182,7 +5187,6 @@ const EMO_WORDS = new Map(); for (const row of `❤️ love luv lov pyar pyaar p
 🥹 aww awww
 🤭 oops
 🫣 sharmao`.split('\n')) { const [e, ...w] = row.split(' '); for (const x of w) { const l = EMO_WORDS.get(x) || []; l.push(e); EMO_WORDS.set(x, l); } }
-let emoMeasure = null;
 function emoFor(word) {
   let w = word.toLowerCase().replace(/[^a-z-]/g, ''); if (w.length < 2) return null;
   const tries = [w, w.replace(/(.)\1{2,}/g, '$1'), w.replace(/(.)\1+/g, '$1'), w.replace(/(.)\1{2,}/g, '$1$1'), w.replace(/s$/, '')];   // loooove, pyaaar, kisses
@@ -5211,6 +5215,7 @@ function emoPick(prev, word) {   // best first: what you two put after these wor
   const ours = (k, both) => { const o = OURS.find(x => x.k === OUR_HINT[k]); return o ? [{ e: ourText(o), two: both }] : []; };
   const pair = two && (EMO_PHRASES.get(two) || (emoLearn[two] && top(emoLearn[two], v => v >= 6).length)) ? new Set([...(EMO_PHRASES.get(two) || []), ...top(emoLearn[two], v => v >= 6)]) : new Set();
   const all = [...ours(two, true), ...ours(w, false), ...[...new Set([...own, ...((two && EMO_PHRASES.get(two)) || emoFor(word) || [])])].map(e => ({ e, two: pair.has(e) }))];
+  for (const x of all) { const o = !(OWN_BY && OWN_BY[ownKey(x.e)]) && OURS.find(y => y.k === KB_OURS[x.e.replace(/️/g, '')]); if (o) x.e = ourText(o); }   // Xed 29 Nov: our drawing, not the phone's one (it was then offered again to swap)
   const list = all.filter((x, i) => all.findIndex(y => y.e === x.e) === i).slice(0, 3);   // each hint knows if it stands for the last two words or the last one
   return list.length ? list : null;
 }
@@ -5242,7 +5247,9 @@ setTimeout(emoLearnHistory, 4000);
 const emoForget = () => { clearTimeout(emoRedoT); emoRedoT = setTimeout(() => { store.set('emoLearnHist:' + room, 0); emoLearnHistory(); }, 3000); };   // review 14 Nov: deleted words leave what was learned too
 let emoRedoT = 0; try { localStorage.removeItem('closer:emoLearn'); localStorage.removeItem('closer:emoLearnHist'); } catch {}   // after the app is up, so opening is not slowed
 const KB_OURS = { '🤗': 'hugtight', '🫂': 'hugtight', '😘': 'kissus', '💋': 'kissus', '😚': 'kissus', '😙': 'kissus', '😗': 'kissus', '💏': 'kissus', '❤': 'ilu', '😂': 'lol', '🤣': 'lol', '😴': 'sleepy', '💃': 'dance', '🕺': 'dance', '👫': 'holdhands', '🥺': 'cute' };
+let emoLastIns = '';   // the box just after one of our hints was picked: its emoji is not offered again
 function kbSwap(v, atEnd) {   // Xed 29 Nov: the phone keyboard put its own 🤗 in for "hug": offer ours in its place
+  if (emoLastIns && v.trimEnd() === emoLastIns.trimEnd()) return null;
   const q = atEnd && store.get('emoHintOn', true) && v.match(/(\p{Extended_Pictographic})️? ?$/u), o = q && OURS.find(x => x.k === KB_OURS[q[1]]);
   return o ? [{ e: ourText(o), kb: q.index }] : null;
 }
@@ -5251,18 +5258,44 @@ function emoHintShow() {
   const atEnd = t.selectionStart == null || t.selectionStart === v.length, m = atEnd && v.match(/(?:([A-Za-z-]{2,})\s+)?([A-Za-z-]{2,}) ?$/), list = m && emoPick(m[1], m[2]) || kbSwap(v, atEnd);   // right after the word, and still there after one space (Xed 13 Nov)
   if (!list) { h.hidden = true; return; }
   h.replaceChildren(...list.map(o => { const x = document.createElement('span'); x.innerHTML = ourHtml(esc(o.e)); x.dataset.e = o.e; x.dataset.two = o.two ? '1' : ''; if (o.kb != null) x.dataset.kb = o.kb; return x; })); h.hidden = false;
-  const cs = getComputedStyle(t); emoMeasure = emoMeasure || document.createElement('canvas').getContext('2d'); emoMeasure.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-  const textW = emoMeasure.measureText(v).width + parseFloat(cs.letterSpacing || 0) * v.length, pad = parseFloat(cs.paddingLeft) || 0, room = t.clientWidth - pad - h.offsetWidth - 2, over = textW + 3 > room;
+  const cs = getComputedStyle(t);
+  const textW = txWidth(v), pad = parseFloat(cs.paddingLeft) || 0, room = t.clientWidth - pad - h.offsetWidth - 2, over = textW + 3 > room;
   h.classList.toggle('edge', over); h.style.left = (t.offsetLeft + pad + (over ? room : textW + 3)) + 'px';
 }
 $('emoHint').addEventListener('pointerdown', ev => ev.preventDefault());   // the keyboard stays as it is
 $('emoHint').onclick = ev => {
   const t = $('text'), h = $('emoHint'), sp = ev.target.closest('span') || h.firstChild; if (h.hidden || !sp) return;
   const v = t.value, m = v.match(/(?:([A-Za-z-]{2,})(\s+))?([A-Za-z-]{2,}) ?$/), cut = sp.dataset.kb ? +sp.dataset.kb : !m ? v.length : m[1] && sp.dataset.two ? m.index : m.index + (m[1] ? m[1].length + m[2].length : 0);
-  t.value = (v.slice(0, cut) + sp.dataset.e + ' ').slice(0, 500); h.hidden = true; tap();   // Xed 29 Nov: the emoji takes the word's place (sad becomes 😔 and a space)
+  t.value = (v.slice(0, cut) + sp.dataset.e + ' ').slice(0, 500); emoLastIns = t.value; h.hidden = true; tap();   // Xed 29 Nov: the emoji takes the word's place (sad becomes 😔 and a space)
   t.dispatchEvent(new Event('input')); try { t.setSelectionRange(t.value.length, t.value.length); } catch {}
 };
 for (const e of ['input', 'keyup', 'click', 'focus']) $('text').addEventListener(e, emoHintShow);
+// Xed 29 Nov: the box showed the phone's own emoji while the chat and the hints showed ours. Now a copy of the words lies over the box with our drawings,
+// each exactly as wide as the phone's emoji under it, so the cursor stays in the right place; the box's own letters turn see-through only then.
+const txM = document.createElement('div'); txM.className = 'textMirror'; txM.setAttribute('aria-hidden', 'true'); txM.hidden = true; $('text').after(txM);
+let txMeasEl = null, txLast = null; const txGlyph = new Map();
+function txWidth(str) {   // how wide these words are in the box itself
+  const t = $('text'), cs = getComputedStyle(t);
+  if (!txMeasEl) { txMeasEl = document.createElement('span'); txMeasEl.className = 'txMeas'; document.body.appendChild(txMeasEl); }
+  txMeasEl.style.font = cs.font; txMeasEl.style.letterSpacing = cs.letterSpacing; txMeasEl.textContent = str;
+  return txMeasEl.getBoundingClientRect().width;
+}
+function txMirror() {
+  const t = $('text'), v = t.value; let on = false;
+  const html = v && OWN_BY ? esc(v).replace(OWN_ANY, (all, b, tg) => { const o = tg ? ourOf(tg) : OWN_BY[ownKey(b)]; if (!o) return all;
+    on = true; if (!txGlyph.has(all)) { if (txGlyph.size > 300) txGlyph.clear(); txGlyph.set(all, txWidth(all)); }
+    return `<img class="ourE" src="${o.u}" style="width:${txGlyph.get(all).toFixed(2)}px" alt="">`; }) : '';
+  t.classList.toggle('txMir', on); txM.hidden = !on; if (!on) { txLast = null; return; }
+  if (html !== txLast) { txM.innerHTML = html; txLast = html; }
+  const cs = getComputedStyle(t);
+  txM.style.font = cs.font;   // first: the font shorthand resets the line height
+  Object.assign(txM.style, { left: t.offsetLeft + 'px', top: t.offsetTop + 'px', width: t.offsetWidth + 'px', height: t.offsetHeight + 'px', lineHeight: t.clientHeight + 'px', paddingLeft: cs.paddingLeft, paddingRight: cs.paddingRight, letterSpacing: cs.letterSpacing });
+  txM.scrollLeft = t.scrollLeft;
+}
+for (const e of ['input', 'keyup', 'click', 'focus', 'blur', 'scroll']) $('text').addEventListener(e, () => requestAnimationFrame(txMirror));
+document.addEventListener('selectionchange', () => { if (document.activeElement === $('text')) requestAnimationFrame(txMirror); });
+addEventListener('resize', () => requestAnimationFrame(txMirror));
+let txSeen = ''; steady(() => { const v = $('text').value; if (v !== txSeen) { txSeen = v; txMirror(); } }, 300);   // the box changed without typing (sent, edit, answer)
 $('emoOn').checked = store.get('emoHintOn', true);
 $('lockMs').value = String([10000, 30000, 60000, 120000, 300000].includes(store.get('lockMs')) ? store.get('lockMs') : 30000);   // Xed 26 Nov: read by the lock above
 $('lockMs').onchange = ev => { tap(); store.set('lockMs', +ev.target.value); };
@@ -9048,7 +9081,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261129-225506';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261129-232445';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -11393,8 +11426,8 @@ function fkBuild() {   // copies of the real top bar, chat header and message bo
 function fkFit(now) {
   const box = $('fake'); if (!now && (box.hidden || fkMini)) return;
   const top = box.querySelector('.topbar'), dock = box.querySelector('.dock'), msgs = dock && dock.querySelector('.msgs'), rb = box.querySelector('.fkReBar');
-  if (!top || !msgs || (!now && rb && !rb.hidden)) return;
-  const h = Math.max(160, Math.round(box.getBoundingClientRect().bottom - top.getBoundingClientRect().bottom - (dock.getBoundingClientRect().height - msgs.getBoundingClientRect().height) + 4));   // Xed 29 Nov: the banner sits just under the tabs, as in the real chat (it left a 16 px gap)
+  if (!top || !msgs) return;   // Xed 29 Nov: also while answering: the answer bar is part of the box, so it is counted (the list kept its keyboard-down height and slid under the bar and tabs)
+  const h = Math.max(60, Math.round(box.getBoundingClientRect().bottom - top.getBoundingClientRect().bottom - (dock.getBoundingClientRect().height - msgs.getBoundingClientRect().height) + 4));   // Xed 29 Nov: the banner sits just under the tabs, as in the real chat (it left a 16 px gap)
   if (+msgs.dataset.h === h && msgs.style.height === h + 'px') return;
   msgs.style.maxHeight = msgs.style.height = h + 'px'; msgs.dataset.h = h;
 }
@@ -11451,7 +11484,7 @@ function fkDraw() {   // the real chat's own bubbles, times and ticks: the colle
       b.dataset.rid = m.c.id;
       if (m.c.re) { const q = document.createElement('span'), qb = document.createElement('b'), qx = document.createElement('span'); q.className = 'quote'; qb.textContent = m.c.re.w === 'me' ? 'You' : fk.name; qx.textContent = fkMask(m.c.re.id, m.c.re.w, m.c.re.x); q.append(qb, qx); b.appendChild(q); }   // an answer quotes the disguise too
     }
-    tx.className = 'fkTx'; tx.dataset.x = m.x; tx.textContent = peek ? m.c.text : m.x; b.appendChild(tx);
+    tx.className = 'fkTx'; tx.dataset.x = m.x; if (peek) tx.innerHTML = ownHtml(esc(m.c.text)); else tx.textContent = m.x; b.appendChild(tx);   // Xed 29 Nov: held, it shows our own emojis too
     meta.className = 'meta'; meta.textContent = t(m.at);
     const st = m.c ? m.c.st || 0 : 3;
     if (m.w === 'm' && st < 3) { const k = document.createElement('span'); k.className = 'tick st' + st; k.textContent = st >= 2 ? '✓✓' : st === 1 ? '✓' : '…'; meta.appendChild(k); }   // the real ticks; read = no ticks, like the real chat
@@ -11475,7 +11508,7 @@ steady(() => { if (hiding && fk && !$('fake').hidden) fkSeenPaint(); }, 500);   
 function fkPeekPaint() {   // held: that one bubble shows its real words; let go: the office line again
   for (const b of $('fake').querySelectorAll('.bubble[data-rid]')) {
     const tx = b.querySelector('.fkTx'), c = b.dataset.rid === fkPeekId && chat.find(x => x.id === fkPeekId); if (!tx) continue;
-    if (c) { if (c.text) tx.textContent = c.text; b.classList.add('fkPeek'); } else if (b.classList.contains('fkPeek')) { tx.textContent = tx.dataset.x; b.classList.remove('fkPeek'); }
+    if (c) { if (c.text) tx.innerHTML = ownHtml(esc(c.text)); b.classList.add('fkPeek'); } else if (b.classList.contains('fkPeek')) { tx.textContent = tx.dataset.x; b.classList.remove('fkPeek'); }
     const q = b.querySelector('.quote > span');   // Xed 26 Nov: an answer also shows the real message it answers
     if (q && c && c.re) { if (q.dataset.x == null) q.dataset.x = q.textContent; q.textContent = c.re.x; } else if (q && !c && q.dataset.x != null) { q.textContent = q.dataset.x; delete q.dataset.x; }
   }
@@ -11505,7 +11538,7 @@ function fkReply(c) {   // answering a real message from the office chat: the ba
   fkRe = c || null; const bar = $('fake').querySelector('.fkReBar'); if (!bar) return;
   bar.hidden = !c;
   if (c) { bar.querySelector('b').textContent = c.who === 'me' ? 'You' : fk.name; bar.querySelector('span').textContent = fkMask(c.id, c.who, c.text); }
-  const m = $('fake').querySelector('.msgs'); if (m && m.dataset.h) { const h = +m.dataset.h - (c ? bar.offsetHeight + 6 : 0); m.style.height = m.style.maxHeight = h + 'px'; }   // the chat gives the bar its room
+  const m = $('fake').querySelector('.msgs'); if (!fkMini && !$('fake').hidden) fkFit(); else if (m && m.dataset.h) { const h = +m.dataset.h - (c ? bar.offsetHeight + 6 : 0); m.style.height = m.style.maxHeight = h + 'px'; }   // the chat gives the bar its room
   if (c) { fkToEnd = true; fkDraw(); typeNow('office', $('fake').querySelector('.compose input')); }
 }
 swipeReply($('fake'), { sel: '.bubble[data-rid]', id: el => el.dataset.rid, skip: () => fkDuress(), start: () => { clearTimeout(fkHoldT); if (fkPeekId) { fkPeekId = null; fkPeekPaint(); } }, reply: c => fkReply(c), retype: () => { const i = $('fake').querySelector('.compose input'); if (i && document.activeElement !== i) i.focus({ preventScroll: true }); } });
