@@ -387,10 +387,10 @@
   .ringBar { flex: 1 1 0; min-width: 0; height: 32px; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 0; border: 0; background: none; overflow: hidden; }
   .ringBar[hidden], body.hiding .ringBar { display: none !important; }
   .ringBar { position: relative; }
-  .rbFact { position: absolute; inset: 0 0 0 2px; display: grid; align-content: center; text-align: left; opacity: 0; transform: translateY(6px) scale(.97); filter: blur(5px); pointer-events: none; transition: opacity .5s cubic-bezier(.2, .8, .2, 1), transform .5s cubic-bezier(.2, .8, .2, 1), filter .5s; }
+  .rbFact { position: absolute; inset: 0 4px; display: grid; align-content: center; text-align: center; opacity: 0; transform: translateY(6px) scale(.97); filter: blur(5px); pointer-events: none; transition: opacity .5s cubic-bezier(.2, .8, .2, 1), transform .5s cubic-bezier(.2, .8, .2, 1), filter .5s; }
   .ringBar.fct .rbFact { opacity: 1; transform: none; filter: none; } .rbFact b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 11px; line-height: 1.2; font-weight: 600; letter-spacing: -.015em; color: var(--label); }
   .rbFact small { font-size: 9px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #ff6fa5; line-height: 1.2; }
-  .hleft h1 { max-width: 7em; overflow: hidden; transition: max-width .55s cubic-bezier(.2, .8, .2, 1), opacity .35s; } header.factOn .hleft h1 { max-width: 0; opacity: 0; } header.factOn .stop { font-size: 0; gap: 0; padding: 0 11px; } .stop { transition: padding .45s cubic-bezier(.2, .8, .2, 1), font-size .3s; }   /* a fact: the title steps aside so the fact has room */
+  .hleft h1 { max-width: 7em; overflow: hidden; transition: max-width .55s cubic-bezier(.2, .8, .2, 1), opacity .35s; } header.factOn .stop { font-size: 0; gap: 0; padding: 0 11px; } .stop { transition: padding .45s cubic-bezier(.2, .8, .2, 1), font-size .3s; }   /* a fact: the title steps aside so the fact has room */
   @media (prefers-reduced-motion: reduce) { .rbFact, .hleft h1 { transition: opacity .2s; transform: none !important; filter: none !important; } }
   .rbRings, .rbClock { position: absolute; inset: 0; transition: opacity .5s cubic-bezier(.2, .8, .2, 1), transform .5s cubic-bezier(.2, .8, .2, 1), filter .5s; }
   .rbRings { display: flex; align-items: center; justify-content: center; gap: 5px; }
@@ -1328,11 +1328,11 @@
   /* Xed 29 Nov: liquid glass keys, blended into the screen: clear glass with a lit rim over a slow coloured light; a press swells and wobbles like a drop */
   .lock::before { content: ''; position: absolute; inset: -25%; pointer-events: none; background: radial-gradient(closest-side at 32% 72%, rgba(255, 55, 140, .15), transparent), radial-gradient(closest-side at 70% 84%, rgba(120, 70, 255, .17), transparent), radial-gradient(closest-side at 52% 58%, rgba(70, 150, 255, .08), transparent); animation: lockFlow 30s ease-in-out infinite alternate; }   /* Xed 29 Nov (later): softer light that moves less */
   @keyframes lockFlow { to { transform: translate(3%, -2%) rotate(5deg) scale(1.04); } }
-  .lockKeys button { width: 78px; height: 78px; border: 0; border-radius: 50%; color: rgba(255, 255, 255, .82); font: 300 34px/1 -apple-system, system-ui, sans-serif; text-shadow: 0 1px 2px rgba(0, 0, 0, .25);
-    background: linear-gradient(150deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .02) 52%, rgba(255, 255, 255, .06)); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%);
-    box-shadow: inset 0 1px 1px -.5px rgba(255, 255, 255, .38), inset 0 -1px 1px rgba(255, 255, 255, .07), inset 0 0 0 .5px rgba(255, 255, 255, .11), 0 4px 14px rgba(0, 0, 0, .14);
+  .lockKeys button { width: 78px; height: 78px; border: 0; border-radius: 50%; color: rgba(255, 255, 255, .26); font: 300 34px/1 -apple-system, system-ui, sans-serif; text-shadow: none;   /* Xed 29 Nov: keys and numbers see-through, only just visible, so someone peeking can't read the code */
+    background: linear-gradient(150deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .01) 52%, rgba(255, 255, 255, .03)); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%);
+    box-shadow: inset 0 1px 1px -.5px rgba(255, 255, 255, .2), inset 0 -1px 1px rgba(255, 255, 255, .04), inset 0 0 0 .5px rgba(255, 255, 255, .06), 0 4px 14px rgba(0, 0, 0, .07);
     transition: transform .28s cubic-bezier(.2, .9, .3, 1.1), background .25s, box-shadow .25s, color .25s; -webkit-tap-highlight-color: transparent; }
-  .lockKeys button:not(.word):active { transform: scale(1.04); color: #fff; background: linear-gradient(150deg, rgba(255, 255, 255, .26), rgba(255, 255, 255, .08) 55%, rgba(255, 255, 255, .14)); box-shadow: inset 0 1px 1px -.5px rgba(255, 255, 255, .6), inset 0 0 12px rgba(255, 255, 255, .12), 0 0 14px rgba(255, 120, 200, .12); transition: transform .08s, background .05s, box-shadow .05s; }
+  .lockKeys button:not(.word):active { transform: scale(1.04); color: rgba(255, 255, 255, .4); background: linear-gradient(150deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, .03) 55%, rgba(255, 255, 255, .06)); box-shadow: inset 0 1px 1px -.5px rgba(255, 255, 255, .3), inset 0 0 0 .5px rgba(255, 255, 255, .08); transition: transform .08s, background .05s, box-shadow .05s; }
   .lockKeys button.drop { animation: ldrop .3s cubic-bezier(.3, .8, .4, 1); }
   @keyframes ldrop { 40% { border-radius: 48% 52% 51% 49% / 52% 48% 52% 48%; } }
   @media (prefers-reduced-motion: reduce) { .lock::before, .lockKeys button.drop { animation: none; } .lockKeys button:not(.word):active { transform: none; } }
@@ -4587,9 +4587,21 @@ function seenFacts() {   // Xed 29 Nov: only romantic, useful, good-to-know fact
   if (me.kiss + th.kiss > 4) add('kt', 'Kisses sent', `💋 ${stDur((me.kiss + th.kiss) * 2000)} of kissing, if each kiss lasted 2 seconds`);
   if (me.gm + th.gm > 1) add('gm', 'Good mornings', `🌅 ${fmt(me.gm + th.gm)} good mornings so far`);
   if (me.gn + th.gn > 1) add('gn', 'Good nights', `🌃 ${fmt(me.gn + th.gn)} good nights so far`);
+  const tot = k => me[k] + th[k], span = stats.since ? Math.max(1, Math.round((now - stats.since) / 864e5) + 1) : 1;   // Xed 29 Nov: your own numbers, measured against real things
+  if (tot('n') >= 20 && span > 1) add('cn', '', `💬 ${fmt(Math.round(tot('n') / span))} messages a day, on average`);
+  if (tot('w') >= 9000) add('cw', '', `📚 Your words fill ${(tot('w') / 90000).toFixed(1)} novels`);   // a novel is about 90,000 words
+  if (tot('w') >= 500) add('ct', '', `⌨️ ${stDur(tot('w') / 36 * 60000)} of typing to each other`);   // about 36 words a minute on a phone
+  if (tot('ily') >= 3 && span > 1) add('ci', '“I love you”', `❤️ “I love you” every ${stDur(span * 864e5 / tot('ily'))}`);
+  if (tot('vnS') >= 210) add('cv', 'Voice notes', `🎶 Your voice notes: ${fmt(Math.floor(tot('vnS') / 210))} love songs long`);   // a song is about 3½ minutes
+  if (tot('im') >= 10) add('cp', 'Photos', `📸 ${fmt(tot('im'))} photos: ${Math.ceil(tot('im') / 36)} rolls of film`);   // 36 photos a roll
+  if (d.hug && d.hug < 12) add('ch', 'Hugs', `🤗 ${d.hug} hug${d.hug === 1 ? '' : 's'} today. 12 a day help you grow`);   // Virginia Satir: 4 to survive, 8 to keep going, 12 to grow
+  if (tot('kiss') >= 10 && span > 1) add('ck', 'Kisses sent', `💋 ${(tot('kiss') / span).toFixed(1)} kisses a day, on average`);
+  if (tot('late') >= 5) add('cl', '', `🦉 ${fmt(tot('late'))} messages after midnight`);
+  if (tot('miss') >= 5) add('cm', 'Missing you', `🥺 “Miss you” every ${stDur(span * 864e5 / tot('miss'))}`);
+  { const b = coins(L); if (b.me > 0) add('cr', 'Shop', `💗 Your ${fmt(b.me)} hearts = Rs ${fmt(b.me * HEART_RS)}`); }
   for (const m of moments()) (m.pr <= 2 ? near : out).push({ key: 'mo' + m.k, tile: 'Moments', txt: `${m.ic} ${m.t.charAt(0).toLowerCase() + m.t.slice(1)}` });
   const tz = tzThere(); if (tz) add('tz', 'Together', `🕰️ it is ${tz.replace(/^ · /, '').replace(/ there$/, '')} there`);
-  for (const x of funToday().sort(() => Math.random() - .5).slice(0, 4)) out.push({ key: 'ff' + x.k, ff: x.k, txt: x.txt });   // a few fun facts, never a number from Us, in numbers
+  { const ft = funToday().sort(() => Math.random() - .5); for (const x of [...ft.filter(x => x.tag === 'us').slice(0, 3), ...ft.filter(x => x.tag !== 'us').slice(0, 2)]) out.push({ key: 'ff' + x.k, ff: x.k, txt: x.txt }); }   // Xed 29 Nov: mostly yours; only 2 general facts each time round
   for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
   return [...near, ...out];
 }
@@ -4692,6 +4704,8 @@ function funMine() {   // yours: one-liners from your own time together
   add('u9', `🌅 ${f(D)} sunrises since day one`); add('u10', `🌍 ${big(D * 2.573e6)} km in space together`);   // about 29.8 km a second
   add('u11', `💓 ${big(D * 100800)} heartbeats since us`);   // about 70 a minute
   add('u13', `😴 ${f(D)} nights of us`); add('u14', `🫁 ${big(D * 20000)} breaths since us`);
+  add('u15', `🎵 Us = ${big(D * 1440 / 3.5)} love songs back to back`); add('u16', `🎬 Us = ${f(D * 12)} films back to back`);   // a song 3½ min, a film 2 h
+  if (D >= 365) add('u17', `☀️ ${(D / 365.25).toFixed(1)} trips round the Sun together`);
   return out;
 }
 const FUN_DAY = 8;
@@ -4772,7 +4786,7 @@ function clockTick() {   // Xed 30 Nov: the space stays clean. The rings come fo
       if (clockUntil) mode = 'clk'; }
     if (!mode && partnerShown()) {   // Xed 29 Nov: a fact, now and then, when you are both here
       if (!factUntil && now >= factNext) { const f = seenFact(); if (f) { factCur = f; factUntil = now + Math.min(14000, 6000 + f.txt.length * 70); if (f.ff) funShown(f.ff); } else factNext = now + 5000; }
-      if (factUntil && now >= factUntil) { factUntil = 0; factCur = null; factNext = now + 20000 + Math.random() * 20000; }
+      if (factUntil && now >= factUntil) { factUntil = 0; factCur = null; factNext = now + 8000 + Math.random() * 8000; }
       if (factUntil) mode = 'fct'; }
     else if (mode && factUntil) { factUntil = 0; factCur = null; factNext = now + 15000; }
   }
@@ -9021,7 +9035,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261129-205212';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261129-211324';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
