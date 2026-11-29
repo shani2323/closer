@@ -518,8 +518,8 @@
   .bdNext { display: flex; align-items: center; gap: 5px; white-space: nowrap; } .bdNext b { overflow: hidden; text-overflow: ellipsis; } .bdNext em { margin-left: auto; font-style: normal; color: #ff6fa5; font-weight: 600; }
   .bdGrid { align-items: stretch; } .bdCard { grid-template-rows: auto auto 2.4em auto auto; align-content: start; } .bdCard small { min-height: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
   .stShopSub { margin: 2px 0 10px; }
-  .shopItem { grid-template-rows: 32px 2.6em auto 6px; align-items: center; }
-  .shopItem b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } .shopItem .shopSave { margin-top: 0; align-self: end; } .shopSave[hidden] { display: block; visibility: hidden; }
+  .shopItem { grid-template-rows: 32px minmax(2.6em, auto) auto 6px; align-items: center; }
+  .shopItem b { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; } .shopItem .shopSave { margin-top: 0; align-self: end; } .shopSave[hidden] { display: block; visibility: hidden; }
   .shopNext b { font-size: 14px; } .shopNext .snK { display: block; font-size: 10.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #ff6fa5; }
   .gfCashTop { display: flex; justify-content: space-between; align-items: baseline; margin-top: 12px; } .gfCashTop b { font-size: 13px; font-weight: 600; } .gfCashTop small { font-size: 12px; color: var(--label2); }
   .gfCash { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
@@ -4414,7 +4414,7 @@ function giftBook(L) {   // what was bought, what both said was done, what was s
   const open = g => !g.sold && !(g.done.me && g.done.them), can = (w, p) => bal[w] + (w === 'them' ? 2 * DAY_CAP : 0) >= p;   // the other phone's count of your hearts can be a little behind: a small allowance, never a big one
   for (const id of ids) { const [w, t, at] = sh[id]; let x;
     while (i < base.length && base[i][2] <= at) { bal.me += base[i][0]; bal.them += base[i][1]; i++; }   // what each of you had at that moment
-    if ((x = DSALE_RE.exec(t))) { const p = +x[2]; if (!dw[x[1]] && p >= 1 && p <= 100) draws.push(dw[x[1]] = { id: x[1], seller: w, p, at, offers: [], sold: null }); continue; }
+    if ((x = DSALE_RE.exec(t))) { const p = +x[2], pc = chat.find(c => c && c.id === x[1]); if (!dw[x[1]] && p >= 1 && p <= 100 && (!pc || (isDw(pc) && pc.who === w && +pc.at <= at))) draws.push(dw[x[1]] = { id: x[1], seller: w, p, at, offers: [], sold: null }); continue; }
     if ((x = DOFFER_RE.exec(t))) { const d = dw[x[1]], p = +x[2]; if (d && !d.sold && w !== d.seller && p >= 1 && p < d.p) d.offers.push({ p, at }); continue; }
     if ((x = DSOLD_RE.exec(t) || DBUY_RE.exec(t))) { const d = dw[x[1]], p = +x[2], seller = t.startsWith('🖼️ Drawing sold'), buyer = d && (d.seller === 'me' ? 'them' : 'me');
       if (d && !d.sold && (seller ? w === d.seller && (p === d.p || d.offers.some(o => o.p === p)) : w !== d.seller && p === d.p) && can(buyer, p)) { bal[buyer] -= p; bal[d.seller] += p; ev['dw:' + id] = buyer === 'me' ? [-p, p, at] : [p, -p, at]; d.sold = { by: buyer, p, at }; }
@@ -5961,7 +5961,7 @@ function bubbleMenu(b, over) {   // over: held on a photo in the viewer or the a
   const items = [
     ['Reply', () => { openChat(); setReply(c); typeNow('menu'); }],
     [on ? 'Unpin' : 'Pin', () => setPin({ id: c.id, x: c.text.slice(0, 200), w: c.who }, !on)],
-    ...(c.im && c.im.vo ? [] : [['Send again', () => resendMsg(c)]]),
+    ...(c.im && (c.im.vo || isDw(c)) ? [] : [['Send again', () => resendMsg(c)]]),   // a drawing for sale is never sent on again
     ...(c.vn || c.im || c.gif ? [] : [['Copy', () => { if (navigator.clipboard) navigator.clipboard.writeText(c.text).then(() => notify('Copied.')).catch(() => {}); }]]),
     ...(canEdit(c) ? [['Edit', () => { openChat(); setEdit(c); typeNow('edit'); }]] : []),
     ['Delete', () => { delFor = [c.id]; showDel(); }],
@@ -8994,7 +8994,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261129-190100';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261129-190612';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
