@@ -233,8 +233,8 @@
   .infoWho b { margin-top: 12px; max-width: 100%; font-size: 28px; font-weight: 700; line-height: 1.15; letter-spacing: -.022em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .infoWho small { margin-top: 3px; font-size: 15px; letter-spacing: -.01em; color: var(--label2); } .infoWho small.live { color: var(--green); }
   .infoSeg { position: sticky; top: 54px; z-index: 2; padding: 6px 16px 10px; background: #1c1c1e; }
-  .infoTabs { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); height: 32px; padding: 2px; border-radius: 9px; background: rgba(118, 118, 128, .24); }
-  .segThumb { position: absolute; top: 2px; bottom: 2px; left: 2px; width: calc((100% - 4px) / 3); border-radius: 7px; background: #636366; box-shadow: 0 3px 8px rgba(0, 0, 0, .12), 0 3px 1px rgba(0, 0, 0, .04); transition: transform 320ms var(--ease); }
+  .infoTabs { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); height: 32px; padding: 2px; border-radius: 9px; background: rgba(118, 118, 128, .24); }
+  .segThumb { position: absolute; top: 2px; bottom: 2px; left: 2px; width: calc((100% - 4px) / 4); border-radius: 7px; background: #636366; box-shadow: 0 3px 8px rgba(0, 0, 0, .12), 0 3px 1px rgba(0, 0, 0, .04); transition: transform 320ms var(--ease); }
   .infoTabs button { position: relative; z-index: 1; border: 0; background: none; font-size: 13px; font-weight: 500; letter-spacing: -.01em; color: var(--label); transition: opacity 120ms ease; }
   .infoTabs button.on { font-weight: 600; }
   .infoTabs button:active { opacity: .5; }
@@ -1036,7 +1036,18 @@
   .undoRow svg { width: 17px; height: 17px; }
   .undoRow button:active:not(:disabled) { transform: scale(.94); transition: transform 100ms ease-out; }
   .undoRow button:disabled { opacity: .3; }
-  .boardWrap { position: relative; }
+  .boardWrap { position: relative; width: 86%; margin: 0 auto; }   /* Xed 29 Nov: a bit smaller */
+  .drHead { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin: 2px 0 8px; } .drHead button { padding: 7px 13px; border-radius: 16px; background: var(--fill); color: var(--label); font-weight: 600; font-size: 13.5px; }
+  .drHead button[aria-pressed="true"] { background: linear-gradient(135deg, #ff4f93, #bf5af2); color: #fff; } .drHead button[disabled] { opacity: .45; }
+  .drNote { text-align: center; font-size: 13px; color: var(--label2); margin: -2px 0 8px; } .drNote:empty { display: none; }
+  .drPrice { display: flex; gap: 6px; justify-content: center; margin: 0 0 8px; } .drPrice[hidden] { display: none; } .drPrice button { padding: 7px 12px; border-radius: 14px; background: var(--fill2); color: var(--label); font-weight: 700; }
+  .dwLock { display: grid; justify-items: center; gap: 3px; padding: 22px 26px; border-radius: 14px; background: linear-gradient(135deg, rgba(255, 79, 147, .22), rgba(191, 90, 242, .22)); cursor: pointer; text-align: center; } .dwLock span { font-size: 34px; } .dwLock small { color: var(--label2); font-size: 12px; }
+  .dwCard > img.dwBlur { filter: blur(10px) saturate(1.2); }
+  .dwGrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 8px 0 12px; } .dwCard { border-radius: 14px; background: var(--fill); padding: 8px; display: grid; gap: 6px; }
+  .dwCard > img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; background: #0b0b0d; } .dwCard b { font-size: 13px; } .dwCard small { color: var(--label2); font-size: 12px; }
+  .dwBtns { display: flex; gap: 5px; flex-wrap: wrap; } .dwBtns button { flex: 1 1 auto; padding: 6px 8px; border-radius: 11px; background: var(--fill2); color: var(--label); font-size: 12.5px; font-weight: 600; }
+  .dwBtns button.go { background: linear-gradient(135deg, #ff4f93, #bf5af2); color: #fff; } .dwBtns button.arm { background: #ff9f0a; color: #000; } .dwH { margin: 14px 0 2px; font-size: 15px; } .dwNone { color: var(--label2); font-size: 13px; margin: 6px 0; }
+  body.hiding .drHead, body.hiding .drPrice, body.hiding .drNote { display: none !important; }
   .theirDot { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; pointer-events: none;
               background: radial-gradient(circle, #fff 0 25%, rgba(255, 122, 184, .9) 45%, rgba(255, 122, 184, 0) 70%); transition: left 60ms linear, top 60ms linear; }
   .brushes { display: flex; gap: 6px; margin-top: 8px; overflow-x: auto; scrollbar-width: none; }
@@ -1737,6 +1748,7 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
 
   <section class="panelBox glass" id="drawPanel" hidden>
     <div class="panelHead"><b>Draw together</b><span class="undoRow"><button type="button" id="undoBtn" aria-label="Undo" title="Undo" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button type="button" id="redoBtn" aria-label="Redo" title="Redo" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button></span><button class="done" data-close>Done</button></div>
+    <div class="drHead" id="drHead"><button type="button" id="soloBtn" aria-pressed="false">✍️ Draw alone</button><button type="button" id="sellBtn" hidden>🏷️ Sell it</button></div><p class="drNote" id="drNote"></p><div class="drPrice" id="drPrice" hidden></div>
     <div class="boardWrap"><canvas id="board" aria-label="Shared drawing board"></canvas><span class="theirDot" id="theirDot" hidden></span></div>
     <div class="brushes" id="brushes"></div>
     <div class="tools" id="tools"><button class="tool" id="eraser" aria-label="Eraser"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 21h10M5.5 13.5l6-6 6 6-5 5H9z"/></svg></button><button class="tool" id="clearBtn" aria-label="Clear both boards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button><button class="tool" id="saveBtn" aria-label="Save drawing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button></div>
@@ -1915,7 +1927,7 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
   <div class="infoNav" id="infoNav"><span class="infoGrab"></span><b id="infoNavName"></b><button type="button" id="infoX">Done</button></div>
   <div class="infoScroll" id="infoScroll">
     <div class="infoWho" id="infoWho"><span class="dp huge" id="infoDp"></span><b id="infoName"></b><small id="infoSeen"></small></div>
-    <div class="infoSeg"><div class="infoTabs" id="infoTabs" role="tablist"><i class="segThumb" id="segThumb"></i><button type="button" role="tab" data-tab="im" class="on">Photos</button><button type="button" role="tab" data-tab="gif">GIFs</button><button type="button" role="tab" data-tab="ln">Links</button></div></div>
+    <div class="infoSeg"><div class="infoTabs" id="infoTabs" role="tablist"><i class="segThumb" id="segThumb"></i><button type="button" role="tab" data-tab="im" class="on">Photos</button><button type="button" role="tab" data-tab="gif">GIFs</button><button type="button" role="tab" data-tab="ln">Links</button><button type="button" role="tab" data-tab="dw">Drawings</button></div></div>
     <div class="infoBody" id="infoBody"></div>
   </div></div>
   <div class="infoAct" id="infoAct" hidden><div class="ctxLift" id="ctxLift"></div><div class="ctxMenu" id="ctxMenu" role="menu"><button type="button" role="menuitem" id="infoAgain"><span>Send again</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5l6 6-6 6"/><path d="M20 11H10a6 6 0 0 0-6 6v2"/></svg></button><button type="button" role="menuitem" id="infoShow"><span>Show in chat</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/></svg></button><button type="button" role="menuitem" id="infoCopy"><span>Copy link</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></div></div>
@@ -2064,7 +2076,7 @@ const SWAP = {   // a pattern meant for the other egg becomes this egg's closest
 };
 const fitMode = (kind, m) => SWAP[kind][m] || m;
 const HANDMADE = new Set(['sex', 'deep', 'fast', 'pound', 'shallow', 'grind', 'clit', 'nipple', 'suckle', 'bob', 'deepsuck', 'fastsuck', 'kiss', 'lick', 'licks', 'flutter', 'swirl']);   // these wander a little, the way a person does
-const EMOJI = ['😘', '😚', '😗', '😙', '🥰', '😍', '😊', '😉', '😄', '😁', '😆', '😅', '😂', '🤣', '😋', '😜', '🤪', '😇', '🥳', '🥲', '🥹', '😢', '😭', '🥺', '😔', '😩', '😳', '🫣', '🤭', '🤫', '😴', '🥱', '🙃', '😌', '😎', '🤔', '🤨', '😐', '😒', '😬', '😮‍💨', '😱', '🥴', '🫠', '🤡', '💀', '👻', '🙄', '😤', '😡', '🤯', '💔', '🤗', '🫂', '🫶', '❤️', '💕', '💖', '💗', '💓', '💘', '💝', '💞', '💌', '❤️‍🔥', '🔥', '🥵', '😈', '😏', '🤤', '💋', '🫦', '👅', '💦', '🍑', '🍆', '🍒', '🍓', '🌶️', '🍫', '🍷', '🥂', '☕', '🌹', '🌸', '🦋', '✨', '⭐', '🌙', '🌈', '🎉', '🎁', '💍', '📸', '🎶', '✈️', '🏠', '⛓️', '👀', '🙈', '🖤', '💑', '🤞', '🙏', '👍', '👌', '🫡', '🤦', '🤷', '💃', '🕺', '👏', '💪', '🤙', '👋', '💯'];
+const EMOJI = ['😘', '🥰', '😍', '😊', '😉', '😂', '🥺', '😢', '😳', '🫣', '🤭', '😴', '😏', '😈', '🥵', '🤤', '💋', '🫦', '👅', '💦', '🍑', '🍆', '🍒', '🍓', '🌶️', '🍫', '🍷', '🌹', '✨', '🌙', '🎁', '💍', '📸', '⛓️', '🙈', '🫶', '🤗', '❤️', '💕', '💖', '💗', '💞', '💌', '❤️‍🔥', '🔥', '👀', '💑', '🙏'];   // Xed 29 Nov: only the romantic and spicy ones
 const MAX_BEATS = 3.5, TICK_MS = 125, PARTNER_TIMEOUT_MS = 5000, DROP_STOP_MS = 30000;   // his settings keep running 30 s after his phone goes quiet
 
 const $ = id => document.getElementById(id);
@@ -2356,7 +2368,7 @@ function renderSeen() {   // the chat header: her name, and online or when she w
   const f = partnerShown() && !hiding ? seenFact() : null, k = f ? 'f' + f.key + '|' + f.txt + '|' + (f.bar || '') : 't' + base;   // Xed 29 Nov: online = a real fact about you two, a new one every few seconds
   if (cs.dataset.k !== k) {
     cs.dataset.k = k;
-    if (f) { cs.innerHTML = `<span class="sfx sfIn"><span class="sfm"><span class="sfOn">online</span> · ${f.bar != null ? `<i class="sfBar"><i style="width:${Math.round(f.bar * 100)}%"></i></i>` : ''}${esc(f.txt)}</span></span>`; cs.dataset.tile = f.tile; sfFit(); }
+    if (f) { cs.innerHTML = `<span class="sfx sfIn"><span class="sfm"><span class="sfOn">online</span> · ${f.bar != null ? `<i class="sfBar"><i style="width:${Math.round(f.bar * 100)}%"></i></i>` : ''}${esc(f.txt)}</span></span>`; if (f.tile) cs.dataset.tile = f.tile; else delete cs.dataset.tile; sfFit(); }
     else { cs.textContent = base; delete cs.dataset.tile; cs.classList.remove('mqOn'); }
   }
   cs.classList.toggle('live', partnerShown());
@@ -3779,6 +3791,7 @@ async function sendPhoto(p, vo, cap) {
 }
 const ONCE_IC = '<span class="onceIc" aria-hidden="true">1</span>';
 function imHtml(c, meta) {
+  if (dwLocked(c)) return `<div class="dwLock" data-dwshop="1"><span>🎨</span><b>A drawing for you</b><small>Hidden until you buy it · open the shop</small></div><div class="vnFoot">${meta}</div>`;
   const has = vnHave.has(c.id);
   if (c.im.vo) {
     const label = c.who === 'me' ? (c.st >= 3 ? 'Opened' : 'Photo') : c.pl ? 'Opened' : has ? 'Photo' : 'Photo arriving…';
@@ -3817,7 +3830,8 @@ async function imOpen(id) {
   const c = msgById(id); if (!c || !c.im) return;
   if (c.im.vo && c.who === 'me') { notify('A view-once photo cannot be opened by the one who sent it.'); return; }
   if (imSpentNow(c)) { notify('This view-once photo was already opened.'); return; }
-  imList = c.im.vo ? [id] : chatAll().filter(x => x.im && !x.im.vo).map(x => x.id);   // Xed 26 Nov: swipe through every photo in the chat (28 Nov: older ones too; an old photo opened as another one)
+  if (dwLocked(c)) return;
+  imList = c.im.vo ? [id] : chatAll().filter(x => x.im && !x.im.vo && !dwLocked(x)).map(x => x.id);   // Xed 26 Nov: swipe through every photo in the chat (28 Nov: older ones too; an old photo opened as another one)
   $('imStrip').dataset.shown = ''; clearTimeout(imOutT);   // review 29 Nov: opened again during the close fade: the fade's clean-up must not hide it
   if (!(await imShowAt(Math.max(0, imList.indexOf(id))))) return;
   $('imView').classList.remove('out'); $('imView').hidden = false; document.body.classList.add('imOn'); tap();
@@ -4231,16 +4245,27 @@ const SHOP_BASE = [   // Xed 29 Nov: only things worth earning, none that repeat
     ['📸', 'Couple photo shoot', 3000], ['🏨', 'A night together in a hotel', 4000], ['🏔️', 'A weekend away, just us', 10000], ['💑', 'Honeymoon trip', 120000]] },
   { id: 'gift', ic: '🎁', name: 'Gifts', items: [['💌', 'Handwritten love letter', 60], ['🌹', 'Roses', 400], ['🍫', 'Chocolates', 400], ['🧸', 'Teddy', 600], ['❓', 'Mystery gift', 500, ['a surprise letter 💌', 'a bunch of flowers 💐', 'a box of chocolates 🍫', 'a little piece of jewellery ✨', 'something handmade 🎨', 'a cute plushie 🧸']], ['📸', 'Polaroid album of us', 800],
     ['🧴', 'Perfume', 1600], ['📿', 'Bracelet', 1200], ['🔤', 'Name necklace', 2400], ['✨', 'Earrings', 3000], ['👗', 'A dress, your pick', 3000], ['💍', 'Ring', 12000]] },
-  { id: 'fantasy', ic: '😈', name: 'Spicy', items: [['🙈', 'Silk blindfold', 300], ['🪶', 'Feather tickler', 400], ['⛓️', 'Fluffy handcuffs', 600], ['🫒', 'Warming massage oil', 600], ['🍫', 'Chocolate body paint', 600],
-    ['💆', 'A sensual massage when we meet', 1200], ['🖤', 'Sexy nightwear', 1200], ['👙', 'Lace lingerie set', 1600], ['😈', 'Your fantasy, your rules, one night', 2000],
-    ['🥚', 'A new remote toy', 3000], ['🛁', 'A bubble bath for two', 4000], ['🏨', 'A honeymoon-suite night', 10000]] },
+  { id: 'fantasy', ic: '😈', name: 'Spicy', items: [   // Xed 29 Nov: exactly his list, his words
+    ['🦋', 'A photo of your belly', 150], ['🍒', 'A close photo of your nipple', 250], ['🍑', 'A photo of your sweet chest', 300], ['💧', 'A photo of your feelings, wet on your underwear or trousers', 350],
+    ['✍️', 'My name written on your chest, with a photo', 450], ['🖊️', 'Her name written on his part, with a photo', 450], ['🌸', 'Suraki ki photo', 500]] },
 ];
 // Xed 29 Nov: badges are day to day: each goal level you two reach today is a badge (Sweet, Warm, Hot, On fire, Legend)
 const dayBadges = day => { const out = []; for (const g of goalState(dayCounts(day), day)) for (let l = 1; l <= g.lv; l++) out.push({ ic: g.ic, name: LV_NAME[l - 1], col: g.col, what: g.many }); return out; };
 function stBadgesHtml() { const b = dayBadges(); return `<div class="stGoals stBadges" data-t="Badges"><h3>Today’s badges 🏅</h3>${b.length ? `<div class="bdDay">${b.map(x => `<span style="--bc:${x.col}">${x.ic} ${esc(x.name)}</span>`).join('')}</div>` : '<p class="gfNone">Reach a goal level today and its badge shows here. New day, new badges.</p>'}</div>`; }
 // Xed 29 Nov: a bought thing waits until both say it's done; before that it can be sold back for its full price; hearts can be cashed out (1 💗 = Rs HEART_RS)
 const DONE_RE = /^✅ Done: ([^\s<>&"']+) (.+)$/u, SOLD_RE = /^↩️ Sold back: ([^\s<>&"']+) (.+) \(\+(\d+) 💗\)$/u, CASH_RE = /^💵 Cash-out: ([\d,]+) 💗 = Rs ([\d,.]+)$/u, PAID_RE = /^✅ Paid: Rs ([\d,.]+)$/u, UNCASH_RE = /^↩️ Cash-out cancelled: ([\d,]+) 💗$/u, HEART_RS = 5;
-const shopLine = x => GIFT_RE.test(x) || DONE_RE.test(x) || SOLD_RE.test(x) || CASH_RE.test(x) || PAID_RE.test(x) || UNCASH_RE.test(x), isRefund = k => k.startsWith('rg:') || k.startsWith('rc:');   // money back is not earning
+const DSALE_RE = /^🎨 Drawing for sale: ([\w-]{4,24}) \((\d+) 💗\)$/u, DOFFER_RE = /^🤝 Offer for drawing ([\w-]{4,24}): (\d+) 💗$/u, DSOLD_RE = /^🖼️ Drawing sold: ([\w-]{4,24}) \((\d+) 💗\)$/u, DBUY_RE = /^🖼️ Drawing bought: ([\w-]{4,24}) \((\d+) 💗\)$/u;
+const DW_CAP = '🎨 My drawing, for you to buy', isDw = c => !!(c && c.im && c.im.c === DW_CAP);   // Xed 29 Nov: a drawing for sale stays hidden from the buyer until it is bought
+let dwLk = { t: 0, s: new Set() };
+function dwLocked(c) {   // from the other phone, not bought by you yet
+  if (!isDw(c) || c.who === 'me') return false;
+  if (Date.now() - dwLk.t > 400) { const s = new Set(); try { for (const d of giftBook().draws) if (d.sold && d.sold.by === 'me') s.add(d.id); } catch (e) {} dwLk = { t: Date.now(), s }; }
+  return !dwLk.s.has(c.id);
+}
+const dwShow = t => { let x; t = String(t || '');   // the drawing lines carry the drawing's code for both phones; people see plain words
+  if ((x = DSALE_RE.exec(t))) return `🎨 My drawing is for sale · ${x[2]} 💗`; if ((x = DOFFER_RE.exec(t))) return `🤝 I offer ${x[2]} 💗 for your drawing`;
+  if ((x = DSOLD_RE.exec(t))) return `🖼️ Deal! The drawing is yours for ${x[2]} 💗`; if ((x = DBUY_RE.exec(t))) return `🖼️ I bought your drawing for ${x[2]} 💗`; return t; };
+const shopLine = x => DSALE_RE.test(x) || DOFFER_RE.test(x) || DSOLD_RE.test(x) || DBUY_RE.test(x) || GIFT_RE.test(x) || DONE_RE.test(x) || SOLD_RE.test(x) || CASH_RE.test(x) || PAID_RE.test(x) || UNCASH_RE.test(x), isRefund = k => k.startsWith('rg:') || k.startsWith('rc:') || k.startsWith('dw:');   // a drawing sale only moves hearts between you: not earning   // money back is not earning
 const GIFT_RE = /^🎁 A gift for you: ([^\s<>&"']+) (.+) \((\d+) 💗\)$/u, LAUGH_RE = /\b(?:(?:ha){2,}h?|(?:he){2,}|lo+l+|lmao+|rofl)\b|😂|🤣/i;
 function seedOf(str) { let h = 2166136261; for (const c of String(room) + str) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; }
 function rng(str) { let h = seedOf(str); return () => (h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0) / 4294967296; }   // the same "random" numbers on both phones
@@ -4363,11 +4388,11 @@ function eventsHtml() {
 var shopTab = null;
 function shopCats() { return SHOP_BASE.map(c => ({ ...c, items: c.items.map(([ic, name, p, mys]) => ({ ic, name, p, mys })) })); }
 function stShopHtml() {
-  const b = coins(), cats = shopCats(), cur = cats.find(c => c.id === shopTab) || cats[0];
+  const b = coins(), cats = shopCats().concat([{ id: 'draw', ic: '🎨', name: 'Drawings', items: [] }]), cur = cats.find(c => c.id === shopTab) || cats[0];
   return `<div class="stShop" data-t="Shop"><div class="stShopTop"><h3>🛍️ Love shop</h3><span class="stWallet">You have <b>${b.me.toLocaleString('en-US')}</b> 💗</span></div>
     <p class="stShopSub">Real prices · 1 💗 = Rs ${HEART_RS} · you have Rs ${(b.me * HEART_RS).toLocaleString('en-US')}</p>
     ${shopNextHtml(b.me)}<div class="shopTabs">${cats.map(c => `<button type="button" class="shopTab${c.id === cur.id ? ' on' : ''}" data-tab="${c.id}">${c.ic} ${esc(c.name)}</button>`).join('')}</div>
-    <div class="shopGrid">${cur.items.map((x, i) => `<button type="button" class="shopItem${b.me < x.p ? ' poor' : ''}${x.was ? ' deal' : ''}${x.mys ? ' mys' : ''}" data-c="${cur.id}" data-i="${i}" data-n="${esc(x.name)}"><span>${x.ic}</span><b>${esc(x.name)}</b><small>${x.was ? `<s>${fmtH(x.was)}</s> ` : ''}${fmtH(x.p)} 💗</small><i class="shopSave"${b.me < x.p ? '' : ' hidden'}><i style="width:${b.me < x.p ? Math.round(b.me / x.p * 100) : 100}%"></i></i></button>`).join('')}</div>
+    ${cur.id === 'draw' ? drawsHtml() : ''}<div class="shopGrid">${cur.items.map((x, i) => `<button type="button" class="shopItem${b.me < x.p ? ' poor' : ''}${x.was ? ' deal' : ''}${x.mys ? ' mys' : ''}" data-c="${cur.id}" data-i="${i}" data-n="${esc(x.name)}"><span>${x.ic}</span><b>${esc(x.name)}</b><small>${x.was ? `<s>${fmtH(x.was)}</s> ` : ''}${fmtH(x.p)} 💗</small><i class="shopSave"${b.me < x.p ? '' : ' hidden'}><i style="width:${b.me < x.p ? Math.round(b.me / x.p * 100) : 100}%"></i></i></button>`).join('')}</div>
     ${giftsHtml()}</div>`;
 }
 function paceOf() { const L = loveLed(); let got = 0; for (let i = 1; i <= 7; i++) got += earnedOn(L, stDay(Date.now() - i * 864e5)).me; return Math.round(got / 7); }   // your hearts a day, last 7 days
@@ -4378,17 +4403,22 @@ function shopNextHtml(have) {   // Xed 29 Nov: the cheapest thing still out of r
 }
 // Xed 30 Nov (review): each phone keeps its own copy of every shop line the first time it sees it, so an edit, a deleted message,
 // Clear chat or the 200-message limit can never change what was bought or paid back. Money is worked out from those copies, in time order.
-const SHOP_OWN = /^(gift|cash|rg|rc):/, shopId = k => k.slice(k.indexOf(':') + 1);
+const SHOP_OWN = /^(gift|cash|rg|rc|dw):/, shopId = k => k.slice(k.indexOf(':') + 1);
 function shopRec(L) { const sh = L.sh || (L.sh = {}); let ch = false;
   for (const m of chat) { if (!m || m.vn || m.im || m.gif || typeof m.text !== 'string' || typeof m.id !== 'string' || sh[m.id] || !shopLine(m.text)) continue; sh[m.id] = [m.who, m.text, +m.at || 0, 0]; ch = true; }
   return ch; }
 function giftBook(L) {   // what was bought, what both said was done, what was sold back, and cash-outs: every line in the order it was sent, the same on both phones
   L = L || loveLed(); const sh = L.sh || {}, f = n => n.toLocaleString('en-US'), num = v => +String(v).replace(/,/g, '');
-  const ids = Object.keys(sh).sort((a, b) => sh[a][2] - sh[b][2] || (a < b ? -1 : a > b ? 1 : 0)), gifts = [], cash = [], ev = {}, bal = { me: 0, them: 0 }, two = (w, v, t) => [w === 'me' ? v : 0, w === 'me' ? 0 : v, t];
+  const ids = Object.keys(sh).sort((a, b) => sh[a][2] - sh[b][2] || (a < b ? -1 : a > b ? 1 : 0)), gifts = [], cash = [], draws = [], dw = {}, ev = {}, bal = { me: 0, them: 0 }, two = (w, v, t) => [w === 'me' ? v : 0, w === 'me' ? 0 : v, t];
   const base = Object.entries(L.ev).filter(([k]) => !(SHOP_OWN.test(k) && sh[shopId(k)])).map(([, a]) => a).sort((a, b) => a[2] - b[2]); let i = 0;
   const open = g => !g.sold && !(g.done.me && g.done.them), can = (w, p) => bal[w] + (w === 'them' ? 2 * DAY_CAP : 0) >= p;   // the other phone's count of your hearts can be a little behind: a small allowance, never a big one
   for (const id of ids) { const [w, t, at] = sh[id]; let x;
     while (i < base.length && base[i][2] <= at) { bal.me += base[i][0]; bal.them += base[i][1]; i++; }   // what each of you had at that moment
+    if ((x = DSALE_RE.exec(t))) { const p = +x[2]; if (!dw[x[1]] && p >= 1 && p <= 100) draws.push(dw[x[1]] = { id: x[1], seller: w, p, at, offers: [], sold: null }); continue; }
+    if ((x = DOFFER_RE.exec(t))) { const d = dw[x[1]], p = +x[2]; if (d && !d.sold && w !== d.seller && p >= 1 && p < d.p) d.offers.push({ p, at }); continue; }
+    if ((x = DSOLD_RE.exec(t) || DBUY_RE.exec(t))) { const d = dw[x[1]], p = +x[2], seller = t.startsWith('🖼️ Drawing sold'), buyer = d && (d.seller === 'me' ? 'them' : 'me');
+      if (d && !d.sold && (seller ? w === d.seller && (p === d.p || d.offers.some(o => o.p === p)) : w !== d.seller && p === d.p) && can(buyer, p)) { bal[buyer] -= p; bal[d.seller] += p; ev['dw:' + id] = buyer === 'me' ? [-p, p, at] : [p, -p, at]; d.sold = { by: buyer, p, at }; }
+      continue; }
     if ((x = GIFT_RE.exec(t))) { const p = +x[3]; if (p > 0 && can(w, p)) { bal[w] -= p; ev['gift:' + id] = two(w, -p, at); gifts.push({ id, from: w, ic: x[1], name: x[2], p, at, done: {}, sold: 0 }); } }   // a gift nobody could pay for doesn't count
     else if ((x = CASH_RE.exec(t))) { const p = num(x[1]); if (p > 0 && x[2] === f(p * HEART_RS) && can(w, p)) { bal[w] -= p; ev['cash:' + id] = two(w, -p, at); cash.push({ id, from: w, p, rs: x[2], at, paid: 0, off: 0 }); } }   // the rupees must match the hearts
     else if ((x = DONE_RE.exec(t))) { const g = gifts.find(g => open(g) && g.ic === x[1] && g.name === x[2] && !g.done[w]); if (g) g.done[w] = at; }
@@ -4396,7 +4426,7 @@ function giftBook(L) {   // what was bought, what both said was done, what was s
       if (g) { g.sold = id; bal[g.from] += g.p; ev['rg:' + id] = two(g.from, g.p, at); } }   // never once someone said Done; the hearts go back to whoever paid
     else if ((x = PAID_RE.exec(t))) { const c = cash.find(c => !c.paid && !c.off && c.from !== w && c.rs === x[1]); if (c) c.paid = at; }
     else if ((x = UNCASH_RE.exec(t))) { const c = cash.find(c => !c.paid && !c.off && c.from === w && c.p === num(x[1])); if (c) { c.off = id; bal[w] += c.p; ev['rc:' + id] = two(w, c.p, at); } } }
-  return { gifts, cash, ev };
+  return { gifts, cash, ev, draws };
 }
 const giftKey = g => g.from + '|' + g.ic + '|' + g.name;
 function giftsHtml() {
@@ -4421,16 +4451,39 @@ function giftAct(bt) {   // Done, Sell back, cash-out: each is one short line in
   else return;
   tap(); setTimeout(() => { goalCheck(true); shopPaint(); }, 80);
 }
-function shopPaint() { const s = $('statBody').querySelector('.stShop'); if (s) s.outerHTML = stShopHtml(); ownDom($('statBody')); }
+const dwUrls = new Map();
+function drawsHtml() {   // Xed 29 Nov: sell a drawing (up to 100 💗); the other buys it or makes an offer; the seller accepts; it goes to the buyer's collection
+  const B = giftBook(), U = esc(who()), b = coins(), open = B.draws.filter(d => !d.sold).reverse(), mine = B.draws.filter(d => d.sold && d.sold.by === 'me').reverse(), sold = B.draws.filter(d => d.sold && d.seller === 'me').length;
+  const pic = d => `<img${d.seller === 'me' || (d.sold && d.sold.by === 'me') ? ` data-dw="${esc(d.id)}"` : ' class="dwBlur"'} alt="Drawing"${(() => { const c = chat.find(c => c.id === d.id); const t = c && c.im && typeof c.im.t === 'string' && /^[A-Za-z0-9+/=]{1,20000}$/.test(c.im.t) ? c.im.t : ''; return t ? ` src="data:image/jpeg;base64,${t}"` : ''; })()}>`;   // only plain picture code from the other phone
+  const card = d => { const lo = [...new Set([Math.round(d.p / 2), Math.round(d.p * .75)])].filter(v => v >= 1 && v < d.p), last = d.offers[d.offers.length - 1];
+    const btns = d.seller === 'me' ? (last ? `<button type="button" class="go" data-dact="accept" data-id="${esc(d.id)}" data-p="${last.p}">Accept ${last.p} 💗</button>` : '') + `<small>${last ? `${U} offered ${last.p} 💗` : 'Waiting for an offer'}</small>`
+      : `<button type="button" class="go" data-dact="buy" data-id="${esc(d.id)}" data-p="${d.p}"${b.me < d.p ? ' disabled' : ''}>Buy ${d.p} 💗</button>${lo.map(v => `<button type="button" data-dact="offer" data-id="${esc(d.id)}" data-p="${v}"${b.me < v || d.offers.some(o => o.p === v) ? ' disabled' : ''}>Offer ${v}</button>`).join('')}`;
+    return `<div class="dwCard">${pic(d)}<b>${d.seller === 'me' ? 'Yours' : `By ${U}`} · ${d.p} 💗</b><div class="dwBtns">${btns}</div></div>`; };
+  return `<h4 class="dwH">🎨 For sale</h4>${open.length ? `<div class="dwGrid">${open.map(card).join('')}</div>` : '<p class="dwNone">Nothing for sale. In Draw, tap Draw alone, draw, then Sell it (up to 100 💗).</p>'}
+    <h4 class="dwH">🖼️ Your collection</h4>${mine.length ? `<div class="dwGrid">${mine.map(d => `<div class="dwCard">${pic(d)}<small>By ${U} · ${d.sold.p} 💗</small></div>`).join('')}</div>` : '<p class="dwNone">Drawings you buy stay here.</p>'}${sold ? `<p class="dwNone">You sold ${sold} drawing${sold === 1 ? '' : 's'} 💞</p>` : ''}`;
+}
+function drawsFill() { for (const im of $('statBody').querySelectorAll('img[data-dw]')) { const id = im.dataset.dw; if (dwUrls.has(id)) { im.src = dwUrls.get(id); continue; }
+  vnLoad(id).then(v => { if (!v || !v.b) return; if (!dwUrls.has(id)) dwUrls.set(id, URL.createObjectURL(v.b)); for (const x of $('statBody').querySelectorAll(`img[data-dw="${CSS.escape(id)}"]`)) x.src = dwUrls.get(id); }).catch(() => {}); } }
+function drawAct(bt) {
+  goalCheck(true); const a = bt.dataset.dact, id = bt.dataset.id, p = +bt.dataset.p, d = giftBook().draws.find(d => d.id === id && !d.sold); if (!d || !(p >= 1)) { shopPaint(); return; }
+  if ((a === 'buy' || a === 'accept') && !bt.classList.contains('arm')) { tap(); bt.classList.add('arm'); bt.textContent = 'Sure?'; setTimeout(() => { if (bt.isConnected) shopPaint(); }, 3000); return; }
+  if (a === 'buy' && d.seller === 'them' && coins().me >= p) sendChat(`🖼️ Drawing bought: ${id} (${p} 💗)`);
+  else if (a === 'offer' && d.seller === 'them' && coins().me >= p) sendChat(`🤝 Offer for drawing ${id}: ${p} 💗`);
+  else if (a === 'accept' && d.seller === 'me') sendChat(`🖼️ Drawing sold: ${id} (${p} 💗)`);
+  else return;
+  tap(); setTimeout(() => { goalCheck(true); shopPaint(); }, 80);
+}
+function shopPaint() { const s = $('statBody').querySelector('.stShop'); if (s) s.outerHTML = stShopHtml(); ownDom($('statBody')); drawsFill(); }
 function ownDom(root) {   // Xed 30 Nov: faces and hearts already on the page become our drawings (text only; the page's buttons and taps stay as they are)
   if (!OWN_BY || !root) return; const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), list = [];
   for (let n; (n = w.nextNode());) { const pe = n.parentElement; if (!pe || pe.closest('svg, textarea, input, script, style')) continue; const e = esc(n.data); if (ownHtml(e) !== e) list.push(n); }
   for (const n of list) { const t = document.createElement('template'); t.innerHTML = ownHtml(esc(n.data)); n.replaceWith(t.content); }
 }
-{ const o = openStats; openStats = function () { const r = o.apply(this, arguments); ownDom($('statBody')); return r; }; }
+{ const o = openStats; openStats = function () { const r = o.apply(this, arguments); ownDom($('statBody')); drawsFill(); return r; }; }
 $('statBody').addEventListener('click', ev => {   // the shop: tabs, and a gift goes to your partner as a message, the coins come off
   const tb = ev.target.closest('.shopTab'); if (tb) { tap(); shopTab = tb.dataset.tab; shopPaint(); return; }
   const gbt = ev.target.closest('[data-gact]'); if (gbt) { giftAct(gbt); return; }
+  const dbt = ev.target.closest('[data-dact]'); if (dbt) { drawAct(dbt); return; }
   const it = ev.target.closest('.shopItem'); if (!it) return; goalCheck(true); const c = shopCats().find(x => x.id === it.dataset.c), x = c && c.items[+it.dataset.i], b = coins(); if (!x || x.name !== it.dataset.n) { shopPaint(); return; }
   if (b.me < x.p) { it.classList.remove('no'); void it.offsetWidth; it.classList.add('no'); it.querySelector('small').textContent = `${fmtH(x.p - b.me)} more 💗`; return; }
   tap(); sendChat(`🎁 A gift for you: ${x.ic} ${x.name}${x.mys ? ': ' + x.mys[Math.floor(Math.random() * x.mys.length)] : ''} (${x.p} 💗)`);   // a mystery item: nobody knows what it is until the gift arrives
@@ -4493,14 +4546,72 @@ function seenFacts() {   // Xed 29 Nov: only romantic, useful, good-to-know fact
   if (me.gn + th.gn > 1) add('gn', 'Good nights', `🌃 ${fmt(me.gn + th.gn)} good nights so far`);
   for (const m of moments()) (m.pr <= 2 ? near : out).push({ key: 'mo' + m.k, tile: 'Moments', txt: `${m.ic} ${m.t.charAt(0).toLowerCase() + m.t.slice(1)}` });
   const tz = tzThere(); if (tz) add('tz', 'Together', `🕰️ it is ${tz.replace(/^ · /, '').replace(/ there$/, '')} there`);
+  for (const x of funToday().sort(() => Math.random() - .5).slice(0, 3)) out.push({ key: 'ff' + x.k, ff: x.k, txt: x.txt });   // a few fun facts, never a number from Us, in numbers
   for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
   return [...near, ...out];
 }
+// Xed 29 Nov: fun facts in the line under her name, only when you are both here: real-world facts, many worked out from your own numbers.
+// A fresh set each day, ranked by what you two did (kisses, hugs, the time of night); each one shows at most 2 times a day; never in Us, in numbers.
+// Facts come from known studies and figures (sources in the comments), so nothing made up is shown.
+function funFacts() {
+  const me = stats.p.me, th = stats.p.them, D = togetherSince(Date.now()).days + 1, K = me.kiss + th.kiss, H = me.hug + th.hug, I = me.ily + th.ily, V = me.vnS + th.vnS, d = dayCounts();
+  const f = n => Math.round(n).toLocaleString('en-US'), big = n => n >= 1e9 ? (n / 1e9).toFixed(1) + ' billion' : n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + ' million' : f(n), out = [], add = (k, tag, txt) => txt && out.push({ k, tag, txt });
+  // ---- yours, worked out from your numbers
+  if (D > 1) {
+    add('u1', 'us', `🌗 ${f(D)} days and ${f(D)} nights of us: ${f(D * 24)} hours, ${big(D * 1440)} minutes`);
+    add('u2', 'us', `⏱️ ${big(D * 86400)} seconds of us, and counting`);
+    if (D >= 30) add('u3', 'us', `🌕 ${f(D)} days of us = ${f(D / 29.53)} full moons over you both`);   // a lunar month is 29.53 days
+    add('u4', 'us', `🌍 Since day one, Earth has carried you ${big(D * 2.573e6)} km around the Sun`);   // Earth's orbit: about 29.8 km a second
+    add('u5', 'us', `💓 In ${f(D)} days, each of your hearts beat about ${big(D * 100800)} times`);   // about 70 beats a minute
+    if (D >= 14) add('u6', 'us', `📆 ${f(D / 7)} weeks of us · ${(D / 365.25).toFixed(1)} years`);
+  }
+  if (K >= 20) add('k1', 'kiss', `💋 Your ${f(K)} kisses, 10 seconds each, burned about ${f(K * 10 / 60 * 2.5)} calories`);   // a passionate kiss: about 2 to 3 calories a minute
+  if (K >= 5) add('k2', 'kiss', `🏆 The longest kiss ever lasted 58 h 35 min (Thailand, 2013). Your ${f(K)} kisses at 2 s each: ${stDur(K * 2000)}`);   // Guinness World Records
+  if (K >= 10) add('k3', 'kiss', `🦠 A 10-second kiss shares about 80 million tiny bacteria. Your ${f(K)} kisses: ${big(K * 8e7)}`);   // Kort et al., Microbiome, 2014
+  if (H >= 5) add('h1', 'love', `🤗 ${f(H)} hugs × 20 seconds = ${stDur(H * 20000)} of hugging. A 20-second hug can lower blood pressure`);   // Grewen et al., 2005
+  if (I >= 5) add('i1', 'love', `❤️ ${f(I)} “I love you”s. As steps toward each other, that’s ${(I * .75 / 1000).toFixed(I * .75 >= 1000 ? 1 : 2)} km`);   // a step is about 75 cm
+  if (V >= 210) add('v1', 'love', `🎵 ${stDur(V * 1000)} of your voices = about ${f(V / 210)} love songs`);   // a song is about 3.5 minutes
+  // ---- kissing
+  add('kf1', 'kiss', '💋 A kiss can use up to 34 face muscles');
+  add('kf2', 'kiss', '💋 About two in three people tilt their head to the right to kiss');   // Güntürkün, Nature, 2003
+  add('kf3', 'kiss', '💋 The science of kissing has a name: philematology');
+  add('kf4', 'kiss', '💋 Kissing releases oxytocin, the hormone that makes you feel close');
+  add('kf5', 'kiss', '💋 People spend about two weeks of their lives kissing');
+  add('kf6', 'kiss', '💋 Lips have more nerve endings than almost anywhere else on the body');
+  // ---- love
+  add('lf1', 'love', '🤝 Holding your partner’s hand can calm the brain’s response to stress');   // Coan et al., 2006
+  add('lf2', 'love', '💞 Couples sitting together can fall into the same heartbeat rhythm');   // Helm et al., 2012
+  add('lf3', 'love', '👀 Looking into each other’s eyes for 4 minutes can make two people feel closer');   // Aron et al., 1997
+  add('lf4', 'love', '🦋 Butterflies in your tummy are adrenaline: your body is excited to see them');
+  add('lf5', 'love', '📞 Hearing a loved one’s voice can lower stress hormones, a bit like a hug');   // Seltzer et al., 2010
+  add('lf6', 'love', '🧠 Falling in love lights up the brain’s reward centre with dopamine');   // Fisher et al., 2005
+  add('lf7', 'love', '💬 Men often say “I love you” first, studies found');   // Ackerman et al., 2011
+  add('lf8', 'love', '😴 Partners who sleep close fall into deeper sleep together');
+  // ---- spicy, in soft words
+  add('sf1', 'spicy', '🔥 Making love burns about 3 calories a minute');   // Frappier et al., 2013
+  add('sf2', 'spicy', '😴 Feeling sleepy after loving is real: oxytocin and prolactin calm the body');
+  add('sf3', 'spicy', '🌸 Her most sensitive spot has about 8,000 nerve endings');
+  add('sf4', 'spicy', '🌅 His desire is highest in the morning, when testosterone peaks');
+  add('sf5', 'spicy', '💋 For many women, a good kiss decides whether there will be more');   // Wlodarski & Dunbar, 2013
+  add('sf6', 'spicy', '🍒 A gentle touch on the chest lights up the same part of her brain as touching below');   // Komisaruk et al., 2011
+  add('sf7', 'spicy', '⏳ The average love-making lasts about 5 and a half minutes');   // Waldinger et al., 2005
+  if (d.kiss) out.forEach(x => { if (x.tag === 'kiss') x.r = 2; });
+  return out;
+}
+function funToday() {   // today's set: the same on both phones (picked by the day), ranked by what you two did; at most 2 showings each
+  const day = stDay(Date.now()), hr = new Date().getHours(), night = hr >= 22 || hr < 4, d = dayCounts(), seen = store.get('ff:' + room, {});
+  if (seen.day !== day) { seen.day = day; seen.n = {}; store.set('ff:' + room, seen); }
+  const rnd = k => { let h = 2166136261; for (const ch of day + k) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; };
+  const score = x => rnd(x.k) * 3 + (x.tag === 'us' ? 2 : 0) + (x.r || 0) + (x.tag === 'love' && (d.ily || d.hug) ? 1 : 0) + (x.tag === 'spicy' ? (night ? 2.5 : -.5) : 0);
+  const per = {}, pick = funFacts().map(x => ({ ...x, s: score(x) })).sort((a, b) => b.s - a.s).filter(x => (per[x.tag] = (per[x.tag] || 0) + 1) <= 3).slice(0, 10);   // at most 3 of a kind, for variety
+  return pick.filter(x => (seen.n[x.k] || 0) < 2);
+}
+function funShown(k) { const v = store.get('ff:' + room, {}); if (v.day !== stDay(Date.now())) return; v.n = v.n || {}; v.n[k] = (v.n[k] || 0) + 1; store.set('ff:' + room, v); }
 var sfQ = [], sfCur = null, sfOnAt = 0, sfNext = 0, SF_WAIT = 300000;
 function seenFact() {   // Xed 29 Nov: facts only once you have both been here 5 minutes; then a new one every 11 s (30 Nov: was 7 s, too quick to read)
   const now = Date.now();
   if (!sfOnAt) { sfOnAt = now; sfNext = now + SF_WAIT; }
-  if (now >= sfNext) { if (!sfQ.length) sfQ = seenFacts(); sfCur = sfQ.shift() || null; sfNext = now + 11000; }
+  if (now >= sfNext) { if (!sfQ.length) sfQ = seenFacts(); sfCur = sfQ.shift() || null; sfNext = now + 11000; if (sfCur && sfCur.ff && now - sfOnAt >= SF_WAIT) funShown(sfCur.ff); }
   return now - sfOnAt < SF_WAIT ? null : sfCur;
 }
 function sfFit() {   // a little too long: it glides along in the same space, then back
@@ -4625,7 +4736,7 @@ function goalCheck(force) {   // new levels, wins, hot times, bonuses and gifts:
   }
   const yd = earnedOn(L, yday); if ((ledOk || performance.now() > 120000) && yd.me !== yd.them && put('w:' + yday, yd.me > yd.them ? [DAY_WIN, 0] : [0, DAY_WIN], dayStart(today) - 1));   // yesterday's champion: hearts, no pop-up (Xed 29 Nov: fewer pop-ups)
   const sk = stStreaks().cur; if (sk >= 7 && sk % 7 === 0 && put(`sk:${today}:${sk}`, [STREAK_COIN, STREAK_COIN]) && !quiet) showToast({ left: '<span class="gtEm">🔥</span>', title: `${sk}-day streak!`, sub: `+${STREAK_COIN} 💗 each`, badge: '+' + STREAK_COIN, col: '#ff9f0a', jump: 'Streak', spark: '🔥' });
-  if (shopRec(L)) ch = true;
+  if (shopRec(L)) { ch = true; setTimeout(renderPins, 0); }
   { const B = giftBook(L);
     for (const k of Object.keys(L.ev)) if (SHOP_OWN.test(k) && L.sh[shopId(k)] && !B.ev[k]) { delete L.ev[k]; ch = true; }
     for (const k in B.ev) { const a = L.ev[k], v = B.ev[k]; if (!a || a[0] !== v[0] || a[1] !== v[1]) { L.ev[k] = v; ch = true; } }
@@ -4748,7 +4859,7 @@ function closeInfo(now) {
   return true;
 }
 function infoDraw() {
-  const tabs = ['im', 'gif', 'ln'];
+  const tabs = ['im', 'gif', 'ln', 'dw'];
   for (const b of $('infoTabs').querySelectorAll('button')) { b.classList.toggle('on', b.dataset.tab === infoTab); b.setAttribute('aria-selected', b.dataset.tab === infoTab); }
   $('segThumb').style.transform = `translateX(${tabs.indexOf(infoTab) * 100}%)`;
   infoSeen.disconnect(); const body = $('infoBody');
@@ -4761,7 +4872,8 @@ function infoDraw() {
     body.innerHTML = rows.length ? `<div class="infoList">${rows.map(([c, u]) => `<a class="infoLink" data-id="${esc(c.id)}" data-u="${esc(u)}" href="${esc(u)}" target="_blank" rel="noopener noreferrer"><i>${INFO_IC.globe}</i><div><b>${esc(host(u))}</b><small>${c.who === 'me' ? 'You' : esc(who())}, ${day(c.at)} · ${esc(u.replace(/^https?:\/\/(www\.)?/, ''))}</small></div>${INFO_IC.chev}</a>`).join('')}</div>` : empty('ln', 'No Links', 'Links you send each other in the chat appear here.');
     return;
   }
-  const list = infoAll.filter(c => infoTab === 'im' ? c.im && !c.im.vo : c.gif);
+  const list = infoAll.filter(c => infoTab === 'dw' ? isDw(c) && !dwLocked(c) : infoTab === 'im' ? c.im && !c.im.vo && !isDw(c) : c.gif);   // Drawings: the ones you bought and the ones you made
+  if (!list.length && infoTab === 'dw') { body.innerHTML = empty('im', 'No Drawings', 'Drawings you buy, and the ones you sell, appear here.'); return; }
   if (!list.length) { body.innerHTML = infoTab === 'im' ? empty('im', 'No Photos', 'Photos you send each other appear here. View-once photos never do.') : empty('gif', 'No GIFs', 'GIFs you send each other appear here.'); return; }
   let h = '', last = '';
   for (const c of list) {
@@ -4783,6 +4895,7 @@ $('chatWho').onclick = ev => {   // one tap: Shared. A quick second tap still ma
 };
 $('infoX').onclick = () => { tap(); closeInfo(); };
 $('infoScrim').onclick = () => closeInfo();
+$('msgs').addEventListener('click', ev => { if (ev.target.closest('.dwLock')) { tap(); shopTab = 'draw'; openStats(); statJump('Shop'); } });   // a hidden drawing: to the shop, to buy it
 $('infoTabs').onclick = ev => { const b = ev.target.closest('button'); if (!b || b.dataset.tab === infoTab) return; tap(); infoTab = b.dataset.tab; infoDraw(); };
 $('infoScroll').addEventListener('scroll', () => { clearTimeout(infoHold); $('infoNav').classList.toggle('solid', $('infoScroll').scrollTop > 150); }, { passive: true });
 { // drag the top of the sheet down to close it: it follows the finger, and a flick carries it the rest of the way
@@ -5368,7 +5481,7 @@ function renderChat() {
   for (const c of view) lpWant(c);
   const tpEl = $('typing'); tpEl.remove();   // the typing bubble lives right under the last message
   imAlb = imAlbums(view);   // Xed 26 Nov: photo albums
-  box.innerHTML = '<button type="button" class="e2e" id="e2eNote">🔒 Messages are end-to-end encrypted. Only you two can read them. Tap to see your security code.</button>' + callMix(view, c => { if (imAlb.skip.has(c.id)) return ''; const r = imAlb.first.has(c.id) ? '' : rxs(c); return `<div class="bubble ${c.who === 'me' ? 'mine' : ''} ${!c.vn && !c.im && !c.gif && emojiOnly(c.text) && !c.re ? 'big' : ''} ${c.vn ? 'voice' : c.im ? 'photo' : c.gif ? 'gifb' : ''} ${r ? 'rxd' : ''} ${faces.has(c.id) ? 'dpd' : ''} ${c.id === seenId ? 'seenOn' : ''}" data-id="${esc(c.id)}">${face(c)}${quote(c.re)}${c.vn || c.im || c.gif ? (c.vn ? vnHtml : c.im ? imHtml : gifHtml)(c, `<span class="meta">${pins[c.id] && pins[c.id].on ? PIN_SVG : ''}${time(c.at)}${c.who === 'me' ? ticks(c.st || 0) : ''}</span>`) : `${lpHtml(c)}${linky(c.text)}<span class="meta">${pins[c.id] && pins[c.id].on ? PIN_SVG : ''}${c.ed ? '<i class="ed">Edited</i>' : ''}${time(c.at)}${c.who === 'me' ? ticks(c.st || 0) : ''}</span>`}${r}${c.id === seenId ? seenEl() : ''}</div>`; });
+  box.innerHTML = '<button type="button" class="e2e" id="e2eNote">🔒 Messages are end-to-end encrypted. Only you two can read them. Tap to see your security code.</button>' + callMix(view, c => { if (imAlb.skip.has(c.id)) return ''; const r = imAlb.first.has(c.id) ? '' : rxs(c); return `<div class="bubble ${c.who === 'me' ? 'mine' : ''} ${!c.vn && !c.im && !c.gif && emojiOnly(c.text) && !c.re ? 'big' : ''} ${c.vn ? 'voice' : c.im ? 'photo' : c.gif ? 'gifb' : ''} ${r ? 'rxd' : ''} ${faces.has(c.id) ? 'dpd' : ''} ${c.id === seenId ? 'seenOn' : ''}" data-id="${esc(c.id)}">${face(c)}${quote(c.re)}${c.vn || c.im || c.gif ? (c.vn ? vnHtml : c.im ? imHtml : gifHtml)(c, `<span class="meta">${pins[c.id] && pins[c.id].on ? PIN_SVG : ''}${time(c.at)}${c.who === 'me' ? ticks(c.st || 0) : ''}</span>`) : `${lpHtml(c)}${linky(dwShow(c.text))}<span class="meta">${pins[c.id] && pins[c.id].on ? PIN_SVG : ''}${c.ed ? '<i class="ed">Edited</i>' : ''}${time(c.at)}${c.who === 'me' ? ticks(c.st || 0) : ''}</span>`}${r}${c.id === seenId ? seenEl() : ''}</div>`; });
   box.appendChild(tpEl);
   box.scrollTop = toEnd ? box.scrollHeight : keep;
   seenWas = seenId;
@@ -5770,7 +5883,14 @@ function burst(text) {   // full-screen moment: the emoji pops big in the middle
 const PIN_SVG = '<svg class="pinMark" viewBox="0 0 24 24" fill="currentColor" aria-label="Pinned"><path d="M15 3l6 6-2.5 1.2-3.9 3.9.7 4.4-1.6 1.6-3.8-3.8L5 21.2 3.8 20l4.9-4.9-3.8-3.8 1.6-1.6 4.4.7 3.9-3.9z"/></svg>';
 let sel = null;   // Xed 22 Nov: the ids ticked in select mode (null: not selecting)
 let pins = store.get('pins:' + room) || {}, pinAt = 0, menuFor = null, menuAt = 0, pressT = 0, pressAt = null;   // pins: id -> { x: text, w: whose, on, at: when changed }
-const pinList = () => Object.entries(pins).filter(([, p]) => p.on).sort((a, b) => b[1].at - a[1].at).map(([id, p]) => ({ id, ...p }));
+const pinList = () => Object.entries(pins).filter(([, p]) => p.on).sort((a, b) => b[1].at - a[1].at).map(([id, p]) => ({ id, ...p })).concat(todoList());
+function todoList() {   // Xed 29 Nov: a gift, a cash-out or a drawing offer stays at the top of the chat until both of you settle it
+  if (hiding) return []; let B; try { B = giftBook(); } catch (e) { return []; } const U = who(), out = [];
+  for (const g of B.gifts) if (!g.sold && !(g.done.me && g.done.them)) out.push({ id: g.id, todo: 1, at: g.at, w: g.from, h: '🎁 Gift to enjoy', x: `${g.ic} ${g.name}${g.done.me ? ` · waiting for ${U}` : ' · tap Done in the shop when it’s done'}` });
+  for (const c of B.cash) if (!c.paid && !c.off) out.push({ id: c.id, todo: 1, at: c.at, w: c.from, h: '💵 Cash-out', x: c.from === 'me' ? `Rs ${c.rs} · waiting for ${U} to pay` : `Rs ${c.rs} · pay it, then tap Paid in the shop` });
+  for (const d of B.draws) if (!d.sold && d.seller === 'me' && d.offers.length) out.push({ id: d.id, todo: 1, at: d.offers[d.offers.length - 1].at, w: 'them', h: '🎨 Offer for your drawing', x: `${U} offered ${d.offers[d.offers.length - 1].p} 💗` });
+  return out.sort((a, b) => b.at - a.at);
+}
 const pinLast = () => Math.max(0, ...Object.values(pins).map(p => p.at));
 function savePins() { store.set('pins:' + room, pins); renderPins(); renderChat(); }
 function setPin(c, on) {   // c: { id, x, w }; the newest change to each message wins on both phones
@@ -5790,8 +5910,8 @@ function renderPins() {
   if (!list.length) $('pinText').textContent = '';   // nothing pinned: no old words left behind in the hidden bar
   if (list.length) {
     pinAt %= list.length; const p = list[pinAt];
-    $('pinHead').textContent = list.length > 1 ? `Pinned message ${pinAt + 1} of ${list.length}` : 'Pinned message';
-    $('pinText').innerHTML = ownHtml(esc(`${p.w === 'me' ? 'You' : who()}: ${p.x}`));
+    $('pinHead').textContent = (p.todo ? p.h : 'Pinned message') + (list.length > 1 ? ` · ${pinAt + 1} of ${list.length}` : '');
+    $('pinText').innerHTML = ownHtml(esc(p.todo ? p.x : `${p.w === 'me' ? 'You' : who()}: ${p.x}`));
     $('pinTicks').innerHTML = list.length > 1 ? list.slice(0, 5).map((_, i) => `<i class="${i === Math.min(pinAt, 4) ? 'on' : ''}"></i>`).join('') : '';
   }
   fitDock();
@@ -5965,13 +6085,13 @@ const swipeReply = (() => {
 })();
 swipeReply($('msgs'), { sel: '.bubble', id: (el, ev) => { const t = ev && ev.target.closest('.imAlb .imT[data-id]'); return t ? t.dataset.id : el.dataset.id; }, skip: () => sel, reply: c => { openChat(); setReply(c); typeNow('swipe'); }, retype: () => { if (document.activeElement !== $('text')) $('text').focus({ preventScroll: true }); } });
 holdToOpen($('pinBar'), () => $('pinBar'), bar => {
-  const p = pinList()[pinAt]; if (!p) return;
+  const p = pinList()[pinAt]; if (!p || p.todo) return;
   openMsgMenu(bar, [['Go to message', () => jumpTo(p.id)], ['Unpin', () => setPin(p, false)]]);
 });
 $('pinBar').onclick = () => {   // jump to the pinned message; the next tap goes to the next one
   if (Date.now() - menuAt < 700) return;
   const list = pinList(); if (!list.length) return;
-  tap(); jumpTo(list[pinAt % list.length].id);
+  const it = list[pinAt % list.length]; tap(); if (it.todo) { shopTab = it.h.startsWith('🎨') ? 'draw' : shopTab; openStats(); statJump('Shop'); } else jumpTo(it.id);
   pinAt = (pinAt + 1) % list.length; renderPins();
 };
 addEventListener('pointerdown', ev => { if (!$('msgMenu').hidden && !ev.target.closest('#msgMenu')) closeMsgMenu(); }, true);
@@ -6328,6 +6448,7 @@ const board = $('board'), bctx = board.getContext('2d');
 const COLORS = ['#ffffff', '#ff7ab8', '#bf5af2', '#ff453a', '#0a84ff', '#30d158'];
 let strokes = [], pen = { c: '#ff7ab8', w: 4, e: false, b: 'pen', m: false, x: '😘' }, drawing = null;
 const BRUSHES = { __proto__: null, pen: ['✏️', 'Pen'], neon: ['✨', 'Neon'], rainbow: ['🌈', 'Rainbow'], hearts: ['❤️', 'Hearts'], stars: ['⭐', 'Stars'], spray: ['💨', 'Spray'], sparkle: ['💫', 'Sparkle'], fire: ['🔥', 'Fire'], glitter: ['🌟', 'Glitter'], ribbon: ['🎀', 'Ribbon'], petals: ['🌸', 'Rose petals'], emoji: ['😘', 'Emoji stickers'] };   // Xed 29 Nov: fire, glitter, ribbon and rose petals   // Xed 17 Nov: spray, sparkle and emoji stickers
+const PANEL_SKIP = new Set('dead roll palm shrug hmph boom wait fphew fangel fstar fthink fbrow fmeh fblank funamused froll fgrimace frelief fpensive fyawn fwoozy fcool fparty fconfused fworried fshock ffear fanx fscream fupset fweary fhuff frage fmad fcurse fimp fupside fsmiletear fexhale fsick fcrazy fsquintt fshush fgrin fhappy fbeam flaughx hbroken hblack hblue hpurple hwhite'.split(' '));   // Xed 29 Nov: off the panel (old messages still show them)
 const EMOJIS = ['😘', '🥰', '😍', '💋', '❤️', '💕', '🔥', '😈', '🌹', '🌸', '🦋', '⭐', '✨', '🍓', '🍒', '🍑', '💦', '👅', '🎀', '👑'];
 // Xed 29 Nov: the stickers are our own 3D faces (the desi feelings first), then the other emojis; one of ours is sent as o:<its name>
 const ourK = k => OURS.find(o => o.k === k), STICK_OWN = OWN_FACES.filter(o => o.nb).map(o => 'o:' + o.k).concat(Object.keys(OWN_BODIES).map(k => 'o:' + k), ['o:fkissw', 'o:finlove', 'o:fheart', 'o:fdevil', 'o:fhot', 'o:fjoy', 'o:fplead', 'o:hred', 'o:htwo', 'o:hfire']);
@@ -6528,6 +6649,7 @@ async function gotBoard(text) {   // the copy kept on the relay: add what this p
 }
 const point = e => { const r = board.getBoundingClientRect(); return [+((e.clientX - r.left) / r.width).toFixed(4), +((e.clientY - r.top) / r.height).toFixed(4)]; };
 board.onpointerdown = e => {
+  if (soloThem()) { notify(`${who()} is drawing alone. Just watch ✨`, 2500); return; }
   board.setPointerCapture(e.pointerId);
   drawing = { id: b64url(rand(6)), c: pen.c, w: pen.w, e: pen.e, b: pen.b, m: pen.m, x: pen.b === 'emoji' ? pen.x : undefined, t: Math.max(Date.now(), boardCut + 1), pts: [point(e)], sent: 0 };
   drawing.hid = hiding; strokes.push(drawing); seg(drawing, 0);
@@ -6591,7 +6713,9 @@ function gotDraw(m, quiet) {
   if (!quiet) markBoard(false);
 }
 $('tools').insertAdjacentHTML('afterbegin', COLORS.map(c => `<button class="sw" style="background:${c}" data-c="${c}" aria-label="Colour ${c}"></button>`).join(''));
-$('brushes').innerHTML = Object.keys(BRUSHES).map(b => `<button type="button" data-b="${b}" aria-label="${BRUSHES[b][1]}" title="${BRUSHES[b][1]}">${BRUSHES[b][0]}</button>`).join('')
+const BR_OFF = new Set(['emoji', 'sparkle']);   // Xed 29 Nov: no emoji stickers; sparkle was the same as glitter (old lines still draw)
+if (BR_OFF.has(pen.b)) pen.b = 'pen';
+$('brushes').innerHTML = Object.keys(BRUSHES).filter(b => !BR_OFF.has(b)).map(b => `<button type="button" data-b="${b}" aria-label="${BRUSHES[b][1]}" title="${BRUSHES[b][1]}">${BRUSHES[b][0]}</button>`).join('')
   + '<button type="button" id="mirrorBtn" aria-label="Mirror" title="Mirror: draws both sides">🪞</button><button type="button" id="sizeBtn" aria-label="Brush size" title="Brush size"><i></i></button>';
 $('brushes').insertAdjacentHTML('afterend', '<div class="brushes emojiRow" id="emojiRow" aria-label="Emoji stickers" hidden>' + STICKERS.map(x => `<button type="button" data-x="${x}" aria-label="Sticker ${x.startsWith('o:') ? ourK(x.slice(2)).n : x}">${stkHtml(x)}</button>`).join('') + '</div>');
 $('tools').querySelector('.tool').insertAdjacentHTML('beforebegin', '<label class="sw swAny" aria-label="Any colour"><input type="color" id="anyColor" value="#ffd60a"></label>');   // any colour at all (17 Nov)
@@ -6600,7 +6724,7 @@ function renderTools() {
   document.querySelector('.swAny').setAttribute('aria-pressed', !pen.e && !COLORS.includes(pen.c));
   $('emojiRow').hidden = pen.e || pen.b !== 'emoji';
   document.querySelectorAll('#emojiRow [data-x]').forEach(b => b.setAttribute('aria-pressed', b.dataset.x === pen.x));
-  document.querySelector('#brushes [data-b="emoji"]').innerHTML = stkHtml(pen.x);   // the sticker button shows the chosen sticker
+  { const eb = document.querySelector('#brushes [data-b="emoji"]'); if (eb) eb.innerHTML = stkHtml(pen.x); }   // the sticker button shows the chosen sticker
   $('eraser').setAttribute('aria-pressed', pen.e);
   document.querySelectorAll('#brushes [data-b]').forEach(b => b.setAttribute('aria-pressed', !pen.e && b.dataset.b === pen.b));
   $('mirrorBtn').setAttribute('aria-pressed', pen.m);
@@ -6613,6 +6737,28 @@ document.querySelectorAll('.sw[data-c]').forEach(b => b.onclick = () => { pen.c 
 document.querySelectorAll('#emojiRow [data-x]').forEach(b => b.onclick = () => { tap(); pen.x = b.dataset.x; pen.b = 'emoji'; pen.e = false; renderTools(); });
 $('anyColor').oninput = () => { if (/^#[0-9a-f]{6}$/i.test($('anyColor').value)) { pen.c = $('anyColor').value; pen.e = false; renderTools(); } };
 $('eraser').onclick = () => { pen.e = !pen.e; renderTools(); };
+let soloMe = false, soloThemAt = 0, soloPing = 0;   // Xed 29 Nov: one of you draws alone, the other watches it live
+const soloThem = () => soloThemAt && Date.now() - soloThemAt < 45000;
+function soloPaint() {
+  const t = soloThem(); if (t && soloMe) soloMe = false;
+  $('soloBtn').setAttribute('aria-pressed', soloMe); $('soloBtn').disabled = !!t; $('soloBtn').textContent = soloMe ? '✍️ Drawing alone' : '✍️ Draw alone';
+  $('sellBtn').hidden = !soloMe; if (!soloMe) $('drPrice').hidden = true;
+  $('drNote').textContent = t ? `${who()} is drawing alone. Watch it come to life ✨` : soloMe ? `${who()} sees every line live. Done? Sell it for up to 100 💗` : '';
+}
+function soloSend() { send({ t: 'solo', on: soloMe }); clearInterval(soloPing); if (soloMe) soloPing = setInterval(() => { if (soloMe) send({ t: 'solo', on: true }); else clearInterval(soloPing); }, 20000); }
+$('soloBtn').onclick = () => { if (soloThem()) return; tap(); soloMe = !soloMe; soloSend(); soloPaint(); };
+setInterval(() => { if (soloThemAt && !soloThem()) { soloThemAt = 0; soloPaint(); } }, 5000);
+$('sellBtn').onclick = () => { tap(); const pr = $('drPrice'); pr.hidden = !pr.hidden; pr.innerHTML = [25, 50, 75, 100].map(v => `<button type="button" data-p="${v}">${v} 💗</button>`).join(''); };
+$('drPrice').onclick = async ev => {
+  const b = ev.target.closest('[data-p]'); if (!b) return; const price = +b.dataset.p; if (!(price >= 1 && price <= 100)) return;
+  if (!strokes.some(x => !x.e)) { notify('Draw something first ✍️', 2500); return; }
+  tap(); $('drPrice').hidden = true;
+  const cv = document.createElement('canvas'); cv.width = board.width; cv.height = board.height; const g = cv.getContext('2d'); g.fillStyle = '#0b0b0d'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(board, 0, 0);
+  const ph = await imSquash(cv); if (!ph) return; await sendPhoto(ph, false, DW_CAP);
+  const last = chat[chat.length - 1]; if (!last || !last.im || last.who !== 'me') return;
+  sendChat(`🎨 Drawing for sale: ${last.id} (${price} 💗)`); clearBoard(); undoes = []; redoes = []; renderUndo(); notify(`Up for sale at ${price} 💗. ${who()} can buy it or make an offer.`, 3500);
+  soloMe = false; soloSend(); soloPaint();
+};
 $('clearBtn').onclick = () => { if (strokes.length) { undoes.push({ k: 'cut', lines: strokes.slice() }); redoes = []; } clearBoard(); renderUndo(); };   // Undo brings it all back
 $('saveBtn').onclick = () => {   // downloads a picture; Android's gallery shows the Downloads folder
   const c = document.createElement('canvas'); c.width = board.width; c.height = board.height;
@@ -8848,7 +8994,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261129-181601';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261129-190100';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -9393,6 +9539,7 @@ function common(m) {   // messages both phones handle the same way
   if (m.t === 'pushdead') checkPush(true);   // the other phone found this phone's alert address dead: make a new one
   if (m.t === 'resync') resync();
   if (m.t === 'stroke' && m.s) gotWhole(m.s);
+  if (m.t === 'solo') { soloThemAt = m.on === true ? Date.now() : 0; soloPaint(); }
   if (m.t === 'vidfail') carryFor(m.id);
   if (m.t === 'vidcarry') {
     carryAnswer.set(m.id, !!m.yes);
@@ -10778,7 +10925,7 @@ checkPush(); document.addEventListener('visibilitychange', () => { if (!document
 $('buzzBtn').onclick = () => sendBuzz();
 
 // ---- start
-$('quick').innerHTML = OURS.map(o => `<button type="button" class="ourB" data-e="${ourText(o)}" aria-label="Send ${o.n}"><img class="ourE${o.p ? ' ourP' : ''}" src="${o.u}" alt=""></button>`).join('') + EMOJI.filter(e => !OWN_BY[ownKey(e)]).map(e => `<button type="button" aria-label="Send ${e}">${e}</button>`).join('');
+$('quick').innerHTML = OURS.filter(o => !PANEL_SKIP.has(o.k)).map(o => `<button type="button" class="ourB" data-e="${ourText(o)}" aria-label="Send ${o.n}"><img class="ourE${o.p ? ' ourP' : ''}" src="${o.u}" alt=""></button>`).join('') + EMOJI.filter(e => !OWN_BY[ownKey(e)]).map(e => `<button type="button" aria-label="Send ${e}">${e}</button>`).join('');
 // Pressing Send or an emoji must not take the cursor out of the message box, or the phone closes its keyboard.
 const KEEPS_KEYBOARD = '#sendBtn, #micBtn, #vnDel, #emojiBtn, #gifBtn, #findQ, #quick button, #buzzBtn, .bubble, #replyX, #editX, #toEnd';
 let wasTyping = false;
