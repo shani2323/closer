@@ -313,19 +313,14 @@
   .bubble { max-width: 80%; padding: 6px 8px 5px 10px; border-radius: 10px 10px 10px 3px; font-size: 16px; line-height: 1.32; letter-spacing: -.01em;
             align-self: flex-start; overflow-wrap: anywhere; white-space: pre-wrap; background: #202c33; color: #e9edef; }
   .bubble.mine { align-self: flex-end; border-radius: 10px 10px 3px 10px; background: #005c4b; }
-  .bubble.shopb { flex: none; width: min(250px, 74%); padding: 0; border-radius: 20px; overflow: hidden; background: #1c1c1e; box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .12), 0 6px 20px rgba(0, 0, 0, .35); }
-  .bubble.shopb.mine { border-radius: 20px; background: #1c1c1e; }
-  .sc { --sc: #ff375f; position: relative; padding: 12px 14px 4px; background: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--sc) 38%, transparent), transparent 70%), linear-gradient(180deg, rgba(255, 255, 255, .06), transparent 60%); cursor: pointer; transition: transform .12s ease-out; }
-  .sc:active { transform: scale(.98); }
-  .sc.cash { --sc: #30d158; } .sc.ok { --sc: #34c759; } .sc.draw { --sc: #bf5af2; } .sc.offer { --sc: #ff9f0a; } .sc.back { --sc: #64d2ff; } .sc.off { --sc: #8e8e93; }
-  .scTop { display: flex; align-items: center; gap: 7px; } .scIc { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: color-mix(in srgb, var(--sc) 30%, rgba(255, 255, 255, .06)); font-size: 14px; }
-  .scKind { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: color-mix(in srgb, var(--sc) 70%, #fff); }
-  .scRow { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 10px; }
-  .scRow b { font-size: 17px; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; color: #fff; overflow-wrap: anywhere; } .scRow b.scBig { font-size: 26px; font-weight: 700; letter-spacing: -.03em; }
-  .scAmt { flex: none; font-size: 15px; font-weight: 600; color: color-mix(in srgb, var(--sc) 55%, #fff); font-variant-numeric: tabular-nums; } .scAmt i, .scRow b i { font-style: normal; font-size: .8em; }
-  .scSub { margin-top: 4px; font-size: 12.5px; color: rgba(235, 235, 245, .6); }
-  .bubble.shopb .meta { display: block; padding: 2px 12px 8px; text-align: right; }
-  @media (prefers-reduced-motion: reduce) { .sc { transition: none; } .sc:active { transform: none; opacity: .8; } }
+  .bubble.shopb { flex: none; --sc: #ff375f; background: linear-gradient(100deg, color-mix(in srgb, var(--sc) 26%, #202c33), #202c33 70%); }   /* Xed 29 Nov: a shop message is no bigger than a message, only tinted by kind */
+  .bubble.shopb.mine { background: linear-gradient(100deg, color-mix(in srgb, var(--sc) 30%, #005c4b), #005c4b 70%); }
+  .bubble.shopb:has(.sc.cash), .bubble.shopb:has(.sc.ok) { --sc: #30d158; } .bubble.shopb:has(.sc.draw) { --sc: #bf5af2; } .bubble.shopb:has(.sc.offer) { --sc: #ff9f0a; } .bubble.shopb:has(.sc.back) { --sc: #64d2ff; } .bubble.shopb:has(.sc.off) { --sc: #8e8e93; }
+  .sc { display: inline-flex; align-items: center; gap: 8px; vertical-align: middle; cursor: pointer; }
+  .scIc { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: color-mix(in srgb, var(--sc) 35%, rgba(255, 255, 255, .06)); font-size: 16px; }
+  .scTx { display: grid; min-width: 0; line-height: 1.2; } .scTx small { font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: color-mix(in srgb, var(--sc) 65%, #fff); }
+  .scTx b { font-size: 15px; font-weight: 600; letter-spacing: -.01em; color: #fff; } .scTx em { font-style: normal; font-weight: 600; color: color-mix(in srgb, var(--sc) 50%, #fff); } .scTx i { font-style: normal; font-size: .85em; }
+  .bubble.shopb:active { transform: scale(.98); transition: transform .1s ease-out; }
   .grab { display: block; width: 120px; height: 28px; margin: -16px auto -8px; padding: 0; border: 0; background: none; position: relative; touch-action: none; }   /* Xed 27 Nov: a bigger handle, dragged up or down */
   .dock:not(.open) .peek { touch-action: none; }
   body.chatSized:not(.chatTab) .dock:not(.open) .msgs { height: var(--chatH); max-height: var(--chatH) !important; min-height: 0; overflow-y: auto !important; transition: none;
@@ -1066,12 +1061,9 @@
   .drSeg.alone .drThumb { transform: translateX(100%); background: linear-gradient(135deg, #ff4f93, #bf5af2); } .drSeg.alone #soloBtn { color: #fff; }
   .drSeg.locked #soloBtn { opacity: .4; } .drSeg button:active { transform: scale(.96); }
   .drT { display: none; } body.hiding .drT { display: inline; } body.hiding .drSeg { display: none !important; }
-  @media (prefers-reduced-motion: reduce) { .drThumb { transition: none; } .drNote.show { animation-name: drNoteFade; } .drPrice { animation: none; } } @keyframes drNoteFade { 0% { opacity: 0; } 8%, 80% { opacity: 1; } 100% { opacity: 0; } }
-  .drHead { position: absolute; top: 10px; right: 10px; margin: 0; } .drHead button { padding: 7px 13px; border: 0; border-radius: 16px; background: linear-gradient(135deg, rgba(255, 79, 147, .9), rgba(191, 90, 242, .9)); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 4px 14px rgba(0, 0, 0, .35); color: #fff; font: inherit; font-weight: 700; font-size: 13.5px; } .drHead button:active { transform: scale(.96); }
-  .drHead button[aria-pressed="true"] { background: linear-gradient(135deg, #ff4f93, #bf5af2); color: #fff; } .drHead button[disabled] { opacity: .45; }
-  .drNote { position: absolute; top: 10px; left: 10px; max-width: calc(100% - 110px); margin: 0; padding: 6px 11px; border-radius: 14px; background: rgba(28, 28, 30, .72); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .12); font-size: 12.5px; font-weight: 600; color: rgba(235, 235, 245, .85); pointer-events: none; opacity: 0; } .drNote:empty { display: none; }
-  .drNote.show { animation: drNoteIn 4.5s cubic-bezier(.2, .8, .2, 1) forwards; } @keyframes drNoteIn { 0% { opacity: 0; transform: translateY(-4px); } 8%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; } }
-  .drPrice { position: absolute; top: 48px; right: 10px; display: flex; flex-direction: column; gap: 4px; padding: 5px; border-radius: 16px; background: rgba(28, 28, 30, .78); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .12), 0 8px 24px rgba(0, 0, 0, .4); transform-origin: top right; animation: drPop .28s cubic-bezier(.2, .9, .25, 1); } .drPrice[hidden] { display: none; } .drPrice button { padding: 8px 14px; border: 0; border-radius: 11px; background: rgba(255, 255, 255, .08); color: var(--label); font: inherit; font-size: 14px; font-weight: 700; }
+  .brushes .sellB { background: linear-gradient(135deg, #ff4f93, #bf5af2); } .brushes .sellB[hidden] { display: none; } body.hiding .sellB { display: none !important; }
+  @media (prefers-reduced-motion: reduce) { .drThumb { transition: none; } .drPrice { animation: none; } }
+  .drPrice { position: absolute; bottom: 10px; left: 10px; display: flex; gap: 4px; padding: 5px; border-radius: 16px; background: rgba(28, 28, 30, .78); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .12), 0 8px 24px rgba(0, 0, 0, .4); transform-origin: bottom left; animation: drPop .28s cubic-bezier(.2, .9, .25, 1); } .drPrice[hidden] { display: none; } .drPrice button { padding: 8px 14px; border: 0; border-radius: 11px; background: rgba(255, 255, 255, .08); color: var(--label); font: inherit; font-size: 14px; font-weight: 700; }
   @keyframes drPop { from { opacity: 0; transform: scale(.9); } } .drPrice button:active { transform: scale(.96); }
   .dwLock { display: grid; justify-items: center; gap: 3px; padding: 22px 26px; border-radius: 14px; background: linear-gradient(135deg, rgba(255, 79, 147, .22), rgba(191, 90, 242, .22)); cursor: pointer; text-align: center; } .dwLock span { font-size: 34px; } .dwLock small { color: var(--label2); font-size: 12px; }
   .dwCard > img.dwBlur { filter: blur(10px) saturate(1.2); }
@@ -1079,7 +1071,7 @@
   .dwCard > img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; background: #0b0b0d; } .dwCard b { font-size: 13px; } .dwCard small { color: var(--label2); font-size: 12px; }
   .dwBtns { display: flex; gap: 5px; flex-wrap: wrap; } .dwBtns button { flex: 1 1 auto; padding: 6px 8px; border-radius: 11px; background: var(--fill2); color: var(--label); font-size: 12.5px; font-weight: 600; }
   .dwBtns button.go { background: linear-gradient(135deg, #ff4f93, #bf5af2); color: #fff; } .dwBtns button.arm { background: #ff9f0a; color: #000; } .dwH { margin: 14px 0 2px; font-size: 15px; } .dwNone { color: var(--label2); font-size: 13px; margin: 6px 0; }
-  body.hiding .drHead, body.hiding .drPrice, body.hiding .drNote { display: none !important; }
+  body.hiding .drPrice { display: none !important; }
   .theirDot { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; pointer-events: none;
               background: radial-gradient(circle, #fff 0 25%, rgba(255, 122, 184, .9) 45%, rgba(255, 122, 184, 0) 70%); transition: left 60ms linear, top 60ms linear; }
   .brushes { display: flex; gap: 6px; margin-top: 8px; overflow-x: auto; scrollbar-width: none; }
@@ -1780,7 +1772,7 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
 
   <section class="panelBox glass" id="drawPanel" hidden>
     <div class="panelHead"><b class="drT">Draw together</b><span class="drSeg" id="drSeg" role="group" aria-label="How you draw"><i class="drThumb" aria-hidden="true"></i><button type="button" id="togBtn" aria-pressed="true">Together</button><button type="button" id="soloBtn" aria-pressed="false">Alone</button></span><span class="undoRow"><button type="button" id="undoBtn" aria-label="Undo" title="Undo" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button type="button" id="redoBtn" aria-label="Redo" title="Redo" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button></span><button class="done" data-close>Done</button></div>
-    <div class="boardWrap"><canvas id="board" aria-label="Shared drawing board"></canvas><p class="drNote" id="drNote" aria-live="polite"></p><div class="drHead" id="drHead"><button type="button" id="sellBtn" hidden>🏷️ Sell</button></div><div class="drPrice" id="drPrice" hidden></div><span class="theirDot" id="theirDot" hidden></span></div>
+    <div class="boardWrap"><canvas id="board" aria-label="Shared drawing board"></canvas><div class="drPrice" id="drPrice" hidden></div><span class="theirDot" id="theirDot" hidden></span></div>
     <div class="brushes" id="brushes"></div>
     <div class="tools" id="tools"><button class="tool" id="eraser" aria-label="Eraser"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 21h10M5.5 13.5l6-6 6 6-5 5H9z"/></svg></button><button class="tool" id="clearBtn" aria-label="Clear both boards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button><button class="tool" id="saveBtn" aria-label="Save drawing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button></div>
   </section>
@@ -4304,19 +4296,19 @@ function shopCard(c) {   // Xed 29 Nov: shop, drawing and cash-out messages are 
   if (hiding || c.vn || c.im || c.gif || typeof c.text !== 'string') return null;
   const t = c.text, me = c.who === 'me', h = n => `${(+String(n).replace(/,/g, '')).toLocaleString('en-US')} <i>💗</i>`, rs = n => `Rs ${esc(n)}`, tabOf = name => { const k = shopCats().find(g => g.items.some(i => i.name === name)); return k ? k.id : 'gift'; };
   let x, o = null;
-  if ((x = GIFT_RE.exec(t))) o = { cl: 'gift', kind: 'Gift', ic: x[1], name: x[2], amt: h(x[3]), sub: me ? 'You sent this gift' : 'For you · tap to see it', tab: tabOf(x[2]) };
-  else if ((x = DONE_RE.exec(t))) o = { cl: 'ok', kind: 'Done', ic: x[1], name: x[2], amt: '✓', sub: me ? 'You marked it done' : 'Marked done' };
-  else if ((x = SOLD_RE.exec(t))) o = { cl: 'back', kind: 'Sold back', ic: x[1], name: x[2], amt: '+' + h(x[3]), sub: me ? 'Hearts back to you' : 'Hearts went back' };
-  else if ((x = CASH_RE.exec(t))) o = { cl: 'cash', kind: 'Cash-out', ic: '💵', name: rs(x[2]), big: 1, raw: 1, amt: h(x[1]), sub: me ? 'Asked for · waiting' : 'To pay · tap Paid in the shop' };
-  else if ((x = PAID_RE.exec(t))) o = { cl: 'ok', kind: 'Paid', ic: '✅', name: rs(x[1]), big: 1, raw: 1, amt: '✓', sub: me ? 'You paid it' : 'Paid to you' };
+  if ((x = GIFT_RE.exec(t))) o = { cl: 'gift', kind: 'Gift', ic: x[1], name: x[2], amt: h(x[3]), sub: me ? 'Sent' : 'For you', tab: tabOf(x[2]) };
+  else if ((x = DONE_RE.exec(t))) o = { cl: 'ok', kind: 'Done', ic: x[1], name: x[2], amt: '✓', sub: '' };
+  else if ((x = SOLD_RE.exec(t))) o = { cl: 'back', kind: 'Sold back', ic: x[1], name: x[2], amt: '+' + h(x[3]), sub: '' };
+  else if ((x = CASH_RE.exec(t))) o = { cl: 'cash', kind: 'Cash-out', ic: '💵', name: rs(x[2]), big: 1, raw: 1, amt: '· ' + h(x[1]), sub: me ? 'Waiting' : 'Tap to pay' };
+  else if ((x = PAID_RE.exec(t))) o = { cl: 'ok', kind: 'Paid', ic: '✅', name: rs(x[1]), big: 1, raw: 1, amt: '✓', sub: me ? 'You paid' : 'To you' };
   else if ((x = UNCASH_RE.exec(t))) o = { cl: 'off', kind: 'Cash-out cancelled', ic: '↩️', name: h(x[1]), big: 1, raw: 1, amt: '', sub: 'Hearts back' };
-  else if ((x = DSALE_RE.exec(t))) o = { cl: 'draw', kind: 'Drawing for sale', ic: '🎨', name: me ? 'My drawing' : 'A drawing for you', amt: h(x[2]), sub: me ? 'Waiting for a buyer' : 'Tap to see and buy it', tab: 'draw' };
-  else if ((x = DOFFER_RE.exec(t))) o = { cl: 'offer', kind: 'Offer', ic: '🤝', name: me ? 'For your drawing' : 'For my drawing', amt: h(x[2]), sub: me ? 'Waiting for an answer' : 'Tap to accept or wait', tab: 'draw' };
-  else if ((x = DSOLD_RE.exec(t))) o = { cl: 'ok', kind: 'Drawing sold', ic: '🖼️', name: me ? 'Deal! It’s yours' : 'Deal! It’s mine', amt: h(x[2]), sub: 'In the collection', tab: 'draw' };
-  else if ((x = DBUY_RE.exec(t))) o = { cl: 'ok', kind: 'Drawing bought', ic: '🖼️', name: me ? 'I bought your drawing' : 'Your drawing was bought', amt: h(x[2]), sub: 'In the collection', tab: 'draw' };
+  else if ((x = DSALE_RE.exec(t))) o = { cl: 'draw', kind: 'Drawing for sale', ic: '🎨', name: me ? 'My drawing' : 'A drawing for you', amt: h(x[2]), sub: me ? 'Waiting' : 'Tap to buy', tab: 'draw' };
+  else if ((x = DOFFER_RE.exec(t))) o = { cl: 'offer', kind: 'Offer', ic: '🤝', name: me ? 'For your drawing' : 'For my drawing', amt: h(x[2]), sub: me ? 'Waiting' : 'Tap to answer', tab: 'draw' };
+  else if ((x = DSOLD_RE.exec(t))) o = { cl: 'ok', kind: 'Drawing sold', ic: '🖼️', name: me ? 'Deal! It’s yours' : 'Deal! It’s mine', amt: h(x[2]), sub: '', tab: 'draw' };
+  else if ((x = DBUY_RE.exec(t))) o = { cl: 'ok', kind: 'Drawing bought', ic: '🖼️', name: me ? 'I bought your drawing' : 'Your drawing was bought', amt: h(x[2]), sub: '', tab: 'draw' };
   if (!o) return null;
   const nm = o.raw ? o.name : esc(o.name);   // only our own number markup goes in as it is; every name from a message is escaped
-  return `<div class="sc ${o.cl}"${o.tab ? ` data-tab="${o.tab}"` : ''}><div class="scTop"><span class="scIc">${esc(o.ic)}</span><span class="scKind">${o.kind}</span></div><div class="scRow"><b class="${o.big ? 'scBig' : ''}">${nm}</b>${o.amt ? `<span class="scAmt">${o.amt}</span>` : ''}</div><div class="scSub">${o.sub}</div></div>`;
+  return `<span class="sc ${o.cl}"${o.tab ? ` data-tab="${o.tab}"` : ''}><span class="scIc">${esc(o.ic)}</span><span class="scTx"><small>${o.kind}${o.sub ? ` · ${o.sub}` : ''}</small><b>${nm}${o.amt ? ` <em>${o.amt}</em>` : ''}</b></span></span>`;   // Xed 29 Nov: as small as a message
 }
 const GIFT_RE = /^🎁 A gift for you: ([^\s<>&"']+) (.+) \((\d+) 💗\)$/u, LAUGH_RE = /\b(?:(?:ha){2,}h?|(?:he){2,}|lo+l+|lmao+|rofl)\b|😂|🤣/i;
 function seedOf(str) { let h = 2166136261; for (const c of String(room) + str) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; }
@@ -6748,7 +6740,7 @@ function gotDraw(m, quiet) {
 $('tools').insertAdjacentHTML('afterbegin', COLORS.map(c => `<button class="sw" style="background:${c}" data-c="${c}" aria-label="Colour ${c}"></button>`).join(''));
 const BR_OFF = new Set(['emoji', 'sparkle']);   // Xed 29 Nov: no emoji stickers; sparkle was the same as glitter (old lines still draw)
 if (BR_OFF.has(pen.b)) pen.b = 'pen';
-$('brushes').innerHTML = Object.keys(BRUSHES).filter(b => !BR_OFF.has(b)).map(b => `<button type="button" data-b="${b}" aria-label="${BRUSHES[b][1]}" title="${BRUSHES[b][1]}">${BRUSHES[b][0]}</button>`).join('')
+$('brushes').innerHTML = '<button type="button" id="sellBtn" class="sellB" aria-label="Sell this drawing" title="Sell" hidden>🏷️</button>' + Object.keys(BRUSHES).filter(b => !BR_OFF.has(b)).map(b => `<button type="button" data-b="${b}" aria-label="${BRUSHES[b][1]}" title="${BRUSHES[b][1]}">${BRUSHES[b][0]}</button>`).join('')
   + '<button type="button" id="mirrorBtn" aria-label="Mirror" title="Mirror: draws both sides">🪞</button><button type="button" id="sizeBtn" aria-label="Brush size" title="Brush size"><i></i></button>';
 $('brushes').insertAdjacentHTML('afterend', '<div class="brushes emojiRow" id="emojiRow" aria-label="Emoji stickers" hidden>' + STICKERS.map(x => `<button type="button" data-x="${x}" aria-label="Sticker ${x.startsWith('o:') ? ourK(x.slice(2)).n : x}">${stkHtml(x)}</button>`).join('') + '</div>');
 $('tools').querySelector('.tool').insertAdjacentHTML('beforebegin', '<label class="sw swAny" aria-label="Any colour"><input type="color" id="anyColor" value="#ffd60a"></label>');   // any colour at all (17 Nov)
@@ -6776,8 +6768,8 @@ function soloPaint() {
   const t = soloThem(); if (t && soloMe) soloMe = false;
   $('soloBtn').setAttribute('aria-pressed', soloMe); $('soloBtn').disabled = !!t; $('togBtn').setAttribute('aria-pressed', !soloMe); $('drSeg').classList.toggle('alone', !!soloMe); $('drSeg').classList.toggle('locked', !!t);
   $('sellBtn').hidden = !soloMe; if (!soloMe) $('drPrice').hidden = true;
-  const nt = t ? `${who()} is drawing alone ✨` : soloMe ? `${who()} sees every line live` : '', n = $('drNote');
-  if (n.textContent !== nt) { n.textContent = nt; n.classList.remove('show'); void n.offsetWidth; if (nt) n.classList.add('show'); }   // Xed 29 Nov: a short note on the board that fades away, so the board keeps its space
+  const nt = t ? `${who()} is drawing alone ✨` : soloMe ? `${who()} sees every line live` : '';
+  if (nt !== soloPaint.nt) { soloPaint.nt = nt; if (nt && panel === 'draw') notify(nt, 2500); }   // Xed 29 Nov: just a toast
 }
 function soloSend() { send({ t: 'solo', on: soloMe }); clearInterval(soloPing); if (soloMe) soloPing = setInterval(() => { if (soloMe) send({ t: 'solo', on: true }); else clearInterval(soloPing); }, 20000); }
 $('soloBtn').onclick = () => { if (soloThem() || soloMe) return; tap(); soloMe = true; soloSend(); soloPaint(); };
@@ -9029,7 +9021,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261129-204647';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261129-205212';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
