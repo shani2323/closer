@@ -17,7 +17,7 @@
     --bg: #000; --label: #f5f5f7; --label2: rgba(235, 235, 245, .62); --label3: rgba(235, 235, 245, .32);
     --fill: rgba(118, 118, 128, .24); --fill2: rgba(118, 118, 128, .36);
     --glass: rgba(28, 28, 30, .58); --glass-strong: rgba(22, 22, 24, .78); --hair: rgba(255, 255, 255, .1); --edge: rgba(255, 255, 255, .14);
-    --blue: #0a84ff; --green: #30d158; --red: #ff453a; --glow: 191, 90, 242;
+    --blue: #0a84ff; --green: #30d158; --greenSoft: rgba(48, 209, 88, .6);   /* Xed 29 Nov: online and call buttons less strong */ --red: #ff453a; --glow: 191, 90, 242;
     --dock: 76px;
     font-family: -apple-system, "SF Pro Text", Inter, system-ui, sans-serif;
   }
@@ -231,7 +231,7 @@
   .infoWho { display: grid; justify-items: center; padding: 62px 20px 18px; }
   .dp.huge { width: 104px; height: 104px; font-size: 42px; background: linear-gradient(180deg, #a5abb8, #858994); color: #fff; box-shadow: none; }
   .infoWho b { margin-top: 12px; max-width: 100%; font-size: 28px; font-weight: 700; line-height: 1.15; letter-spacing: -.022em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .infoWho small { margin-top: 3px; font-size: 15px; letter-spacing: -.01em; color: var(--label2); } .infoWho small.live { color: var(--green); }
+  .infoWho small { margin-top: 3px; font-size: 15px; letter-spacing: -.01em; color: var(--label2); } .infoWho small.live { color: var(--greenSoft); }
   .infoSeg { position: sticky; top: 54px; z-index: 2; padding: 6px 16px 10px; background: #1c1c1e; }
   .infoTabs { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); height: 32px; padding: 2px; border-radius: 9px; background: rgba(118, 118, 128, .24); }
   .segThumb { position: absolute; top: 2px; bottom: 2px; left: 2px; width: calc((100% - 4px) / 4); border-radius: 7px; background: #636366; box-shadow: 0 3px 8px rgba(0, 0, 0, .12), 0 3px 1px rgba(0, 0, 0, .04); transition: transform 320ms var(--ease); }
@@ -284,7 +284,7 @@
   @media (prefers-reduced-transparency: reduce) { .infoNav.solid { background: #1c1c1e; -webkit-backdrop-filter: none; backdrop-filter: none; } .infoAct { background: rgba(0, 0, 0, .8); -webkit-backdrop-filter: none; backdrop-filter: none; } .ctxMenu { background: #2c2c2e; -webkit-backdrop-filter: none; backdrop-filter: none; } }
   .chatWhoT b { display: block; font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .chatWhoT small { display: block; font-size: 12px; color: var(--label2); }
-  .chatWhoT small.live { color: var(--green); }
+  .chatWhoT small.live { color: var(--greenSoft); }
   #clearSheet, #askSheet, #newSheet, #delSheet, #forgetSheet { z-index: 12; }
   .msgMenu button.danger { color: #ff453a; }
   /* the end of a game: the loser and the winner each see where it goes next; taps pass through, so Stop always works */
@@ -344,12 +344,12 @@
   @keyframes tpDot { 0%, 60%, 100% { opacity: .3; transform: translateY(0); } 30% { opacity: .85; transform: translateY(-2px); } }
   @keyframes tpIn { from { opacity: 0; transform: translateY(2px) scale(.85); } }
   @media (prefers-reduced-motion: reduce) { .tp, .tp .dots i { animation: none; } .tp .dots i { opacity: .7; } }
-  #chatSeen.typingNow { color: #34c759; }
+  #chatSeen.typingNow { color: var(--greenSoft); }
   /* Xed 29 Nov: the header line: a real fact while online; a little too long glides in the same space; a tap opens Stats there */
   #chatSeen { white-space: nowrap; overflow: hidden; max-height: 1.35em; } #chatSeen .sfx, #chatSeen .sfm { vertical-align: top; }
   #chatSeen[data-tile] { cursor: pointer; }
   #chatSeen .sfx { display: inline-block; max-width: none; } #chatSeen .sfx.sfIn { animation: sfIn .34s cubic-bezier(.2, .8, .2, 1) both; }
-  #chatSeen .sfm { display: inline-block; white-space: nowrap; } #chatSeen .sfm { color: var(--label2); } #chatSeen .sfOn { color: var(--green); }
+  #chatSeen .sfm { display: inline-block; white-space: nowrap; } #chatSeen .sfm { color: var(--label2); } #chatSeen .sfOn { color: var(--greenSoft); }
   #chatSeen .sfm.mq { animation: sfMq var(--mqT, 6s) ease-in-out .9s infinite; }
   #chatSeen.mqOn { -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); }
   @keyframes sfIn { from { opacity: 0; transform: translateY(5px); filter: blur(2px); } }
@@ -1443,7 +1443,7 @@
   @media (prefers-reduced-transparency: reduce) { .glass, .toast, .sheet form, .bubble { background: #1c1c1e; -webkit-backdrop-filter: none; backdrop-filter: none; } }
   /* Xed 26 Nov: voice call. The green phone in the chat banner; a call lives in a bar at the top (Loveline stays usable under it) or on its own
      full screen. Everything sits on one centre line: the face, the name, the time, and the buttons in rows of equal circles. */
-  .callBtn { flex: none; display: grid; place-items: center; width: 30px; height: 30px; margin-right: 6px; padding: 0; border: 0; border-radius: 50%; background: rgba(48, 209, 88, .16); color: var(--green); transition: transform .1s ease-out; }
+  .callBtn { flex: none; display: grid; place-items: center; width: 30px; height: 30px; margin-right: 6px; padding: 0; border: 0; border-radius: 50%; background: rgba(48, 209, 88, .08); color: var(--greenSoft); transition: transform .1s ease-out; }
   .callBtn:active { transform: scale(.88); }
   .callBtn svg { width: 16px; height: 16px; }
   .callBtn.rpt svg { width: 18px; height: 18px; }
@@ -4792,7 +4792,7 @@ function clockTick() {   // Xed 30 Nov: the space stays clean. The rings come fo
   }
   const on = mode === 'clk', t = togetherSince(now);
   bar.classList.toggle('clk', on); bar.classList.toggle('rng', mode === 'rng'); bar.classList.toggle('fct', mode === 'fct'); bar.closest('header').classList.toggle('factOn', mode === 'fct');
-  if (mode === 'fct' && $('rbFact').dataset.k !== factCur.key + factCur.txt) { $('rbFact').dataset.k = factCur.key + factCur.txt; $('rbFact').innerHTML = `<b>${esc(factCur.txt)}</b>`; ownDom($('rbFact')); }
+  if (mode === 'fct' && $('rbFact').dataset.k !== factCur.key + factCur.txt) { $('rbFact').dataset.k = factCur.key + factCur.txt; $('rbFact').innerHTML = `<b>${esc(factCur.txt.replace(/^(?:💗|💞|💓|❤️?|💖|💕|💘|💝|🩷|💌|🥰|😍)️?\s*/u, ''))}</b>`;   /* Xed 29 Nov: no heart on a fact, the Thinking-of-you heart is right beside it */ ownDom($('rbFact')); }
   if (on) { const f = n => n.toLocaleString('en-US'), md = Math.max(0, clockMode), cd = md === 4 ? countdowns(now)[0] : null, line = (a, b) => `<span class="tcTop">${a}</span><span class="tcBot">${b}</span>`;
     $('rbClock').innerHTML = cd ? line(`${cd.e.ic} ${cd.e.kind === 'bday' ? `${esc(who())}’s birthday` : esc(cd.e.tab)}`, cd.days ? cdTxt(cd.ms) : 'today 🎉') : md === 8 ? (m => m.ms < 30 * 864e5 ? line(`${m.ic} ${m.short}`, cdTxt(m.ms)) : line(`${t.y}<small>y</small> ${t.m}<small>m</small> ${t.d}<small>d</small>`, `${pad2(t.h)}<i>:</i>${pad2(t.mi)}<i>:</i>${pad2(t.s)}`))(nextMilestone(now)) : md === 5 ? line(`🌕 ${f(Math.floor(t.days / 29.530589))} <small>full moons</small>`, `${f(t.days)} sunrises`) : md === 6 ? line(`💓 ${f(Math.floor(t.secs * 70 / 60))}`, 'heartbeats 💗') : md === 7 ? line(`🗓️ ${f(t.weeks)} <small>weekends</small>`, `${f(Math.floor(t.days / 91.3106))} seasons`)
       : md === 1 ? line(`${f(t.days)} <small>days</small>`, `${f(Math.floor(t.secs / 3600))} hours`) : md === 2 ? line(`${f(t.weeks)} <small>weeks</small>`, `${f(Math.floor(t.secs / 60))} min`) : md === 3 ? line(`${f(t.y * 12 + t.m)} <small>months</small>`, `${f(t.secs)} s`)
@@ -9035,7 +9035,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261129-211324';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261129-211822';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
