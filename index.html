@@ -3014,7 +3014,7 @@ let sendQ = Promise.resolve();
 let hushed = false;   // set once this phone has forgotten its partner: nothing more goes out, or the other phone would think it came back
 function send(obj, viaLink = false) {   // in order: sound setup messages must not overtake each other; resolves true once sent
   if (obj.t === 'msg' && !viaLink) { setTimeout(carry, 400); setTimeout(carry, 6500); setTimeout(boxOut, 700); setTimeout(boxOut, 6600); }   // Xed 14 Nov: a message that cannot reach her app goes inside a phone alert
-  if (ghostAt && obj.t === 'typing') return sendQ;   // ghost mode: no "typing…" over there
+  if (ghostAt && (obj.t === 'typing' || obj.t === 'buzzgot')) return sendQ;   // ghost mode: no "typing…" over there, and no "got your 💗" (a closed phone never says it either; Xed 29 Nov)
   if (ghostAt && obj.t === 'ack' && obj.pl) { ghostHeld.add(obj.id); store.set('ghostHeld:' + room, [...ghostHeld]); obj = { ...obj, pl: false }; }   // ghost mode: played or opened still says only "arrived"
   sendQ = sendQ.then(async () => {
     const key = viaLink ? linkKey : pairKey;
@@ -9048,7 +9048,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261129-215709';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261129-225506';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
