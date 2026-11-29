@@ -328,6 +328,7 @@
   .big .meta { float: none; display: block; text-align: right; margin: 0; }
   .tick { margin-left: 3px; letter-spacing: -3px; }
   .tick.st3 { color: #53bdeb; }
+  .typing, .fake .typing { display: none !important; }   /* Xed 30 Nov: no typing pill; the header says it */
   .typing { position: relative; z-index: 2; flex: none; height: 0; padding: 0; overflow: visible; pointer-events: none; }   /* Xed 14 Nov: sits in a slot kept free under the last message, so nothing jumps and nothing overlaps */
   .msgs { padding-bottom: 36px !important; }
   .tp { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 12px 0 11px; border-radius: 15px; transform: translateY(2px); background: var(--glass); -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%); border: .5px solid var(--hair); box-shadow: inset 0 .5px 0 var(--edge); color: var(--label2); font-size: 13px; letter-spacing: -.01em; transform-origin: 0 100%; animation: tpIn 220ms cubic-bezier(.2, .9, .3, 1); }   /* Xed 14 Nov: the same glass as the message box */
@@ -379,7 +380,8 @@
   .rbRings, .rbClock { position: absolute; inset: 0; transition: opacity .5s cubic-bezier(.2, .8, .2, 1), transform .5s cubic-bezier(.2, .8, .2, 1), filter .5s; }
   .rbRings { display: flex; align-items: center; justify-content: center; gap: 5px; }
   .rbClock { display: grid; place-content: center; justify-items: center; gap: 1px; line-height: 1.05; font-variant-numeric: tabular-nums; opacity: 0; transform: scale(1.12); filter: blur(5px); pointer-events: none; }
-  .ringBar.clk .rbRings { opacity: 0; transform: scale(.85); filter: blur(5px); pointer-events: none; } .ringBar.clk .rbClock { opacity: 1; transform: none; filter: none; }
+  .ringBar:not(.rng) .rbRings { opacity: 0; transform: scale(.85); filter: blur(5px); pointer-events: none; } .ringBar.clk .rbClock { opacity: 1; transform: none; filter: none; }
+  .ringBar:not(.rng):not(.clk) { pointer-events: none; }
   .tcTop { font-size: 12px; font-weight: 700; letter-spacing: -.01em; color: var(--label); white-space: nowrap; } .tcTop small { margin: 0 2px 0 1px; font-size: 9px; font-weight: 600; color: var(--label2); }
   .tcBot { font-size: 11px; font-weight: 600; letter-spacing: .03em; color: #ff6fa5; white-space: nowrap; } .tcBot i { font-style: normal; opacity: .55; }
   .stTogether { margin: 12px 0; padding: 14px; border-radius: 20px; text-align: center; background: radial-gradient(110% 90% at 50% 0%, rgba(255, 45, 146, .28), transparent 65%), var(--fill); }
@@ -477,6 +479,29 @@
   .bdCard b { font-size: 11px; font-weight: 600; } .bdCard small { font-size: 10px; color: var(--label2); line-height: 1.2; min-height: 2.4em; }
   .bdCard .stGBar { width: 80%; height: 3px; margin: 2px 0 0; } .bdCard .stGBar i { background: var(--bc); } .bdCard em { font-style: normal; font-size: 10px; color: var(--label2); }
   .bdThem { position: absolute; top: 6px; right: 6px; font-size: 10px; color: var(--label2); }
+  /* Xed 30 Nov: smaller, calmer top bar and chat bar in every mode, more room for the chat and the facts */
+  header { margin: 0 0 4px; gap: 8px; } h1 { font-size: 20px; letter-spacing: -.02em; }
+  .me { min-height: 28px; padding: 0 10px; border-radius: 15px; font-size: 13px; } .stop { height: 28px; padding: 0 11px 0 10px; gap: 6px; font-size: 13px; } .stop::before { width: 8px; height: 8px; }
+  .tabs { border-radius: 9px; } .tabs button { height: 30px; border-radius: 7px; font-size: clamp(10.5px, 3.1vw, 12.5px); }
+  .tabs .usTab { color: #ff8fbd; font-weight: 600; } .tabs .usTab::before { content: '💞'; margin-right: 3px; font-size: .9em; }
+  .chatTop { gap: 4px; margin-bottom: 2px; } .chatTop .dp { width: 30px; height: 30px; font-size: 13px; } .chatWho { gap: 8px; } .chatWho b { font-size: 15px; } .chatWho small { font-size: 12px; }
+  .callBtn, .findBtn { width: 28px; height: 28px; margin-right: 4px; } .callBtn svg { width: 14px; height: 14px; } .callBtn.rpt svg { width: 16px; height: 16px; }
+  #statBtn, .fake .statBtn, .fake .callBtn { display: none !important; }   /* stats live in the Us section now; no call buttons in disguise */
+  body.hiding .tabs [data-p=us], body.duress .tabs [data-p=us], .fake .tabs [data-p=us] { display: none !important; }
+  .stSeg { display: flex; gap: 2px; margin: 0 16px 6px; padding: 2px; border-radius: 9px; background: rgba(255, 255, 255, .08); }
+  .stSeg button { flex: 1; height: 28px; border: 0; border-radius: 7px; background: none; color: var(--label); font: inherit; font-size: 12.5px; font-weight: 500; }
+  .stSeg button.on { background: rgba(255, 255, 255, .18); font-weight: 600; }
+  /* Xed 30 Nov: AMOLED black everywhere with a soft red glow, the same strength as the old purple one (the office and fake chats keep their own look) */
+  body::before { background: radial-gradient(60% 40% at 15% 8%, rgba(255, 45, 85, .30), transparent 70%), radial-gradient(55% 35% at 90% 30%, rgba(255, 59, 48, .22), transparent 70%), radial-gradient(70% 45% at 40% 95%, rgba(255, 55, 95, .14), transparent 70%), #000; }
+  html body.trio::after { box-shadow: inset 0 0 26px 1px rgba(255, 45, 85, .38); }
+  body .statSheet { background: radial-gradient(120% 60% at 50% 0%, #380814 0%, #0a0204 55%, #000 100%); }
+  .statSheet .stGoals, .statSheet .stBadges, .statSheet .stShop, .statSheet .stTogether, .statSheet .stLove, .statSheet .stEvents:not(.evOn), .statSheet .stMoments, .statSheet .stTile, .statSheet .stCh {
+    background: radial-gradient(120% 80% at 50% 0%, rgba(255, 45, 85, .12), transparent 60%), #000; box-shadow: inset 0 0 0 .5px rgba(255, 90, 120, .22); }
+  .statSheet .shopItem, .statSheet .tgGrid div, .statSheet .bdCard, .statSheet .gfRow, .statSheet .gfCash .gfBtn, .statSheet .tgCd div, .statSheet .shopTab:not(.on), .statSheet .tgMile { background: #0c0c0d; box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .07); }
+  .statSheet .shopItem.mys { background: radial-gradient(100% 100% at 50% 0%, rgba(255, 45, 85, .22), transparent 70%), #0c0c0d; } .statSheet .stSeg { background: #0c0c0d; }
+  .stMoments { margin: 12px 0; padding: 14px; border-radius: 20px; background: var(--fill); } .stMoments h3 { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--label2); }
+  .moRow { display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: center; gap: 8px; padding: 6px 0; border-top: .5px solid rgba(255, 255, 255, .07); } .moRow:first-of-type { border-top: 0; }
+  .moRow > span { font-size: 19px; text-align: center; } .moRow b { font-size: 13.5px; font-weight: 500; line-height: 1.3; } .moRow.mHi b { font-weight: 600; color: #ff8fab; }
   /* Xed 30 Nov: calmer, even layout for the new parts */
   .stGoals h3 { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .stMood { flex: none; padding: 3px 9px; border-radius: 999px; background: rgba(255, 255, 255, .08); font-size: 11.5px; font-weight: 600; color: var(--label); white-space: nowrap; }
@@ -564,6 +589,7 @@
   .quick { display: grid; grid-template-rows: repeat(2, 44px); grid-auto-flow: column; grid-auto-columns: 44px; gap: 2px; overflow-x: auto; margin-bottom: 8px; padding: 6px; border-radius: 26px; scrollbar-width: none; }
   @media (min-height: 700px) { .quick { grid-template-rows: repeat(4, 44px); } }   /* Xed 29 Nov: use the room: four rows on taller phones */
   .quick button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; font-size: 26px; line-height: 1; }
+  .gring i .ourE, .gtSide .ourE { width: 1.15em; height: 1.15em; vertical-align: middle; } .gtEm .ourE { width: 1em; height: 1em; }
   .ourE { width: 1.2em; height: 1.2em; vertical-align: -.28em; -webkit-user-drag: none; }   /* our own emojis: the size of a normal one */
   .quick .ourB .ourE { width: 30px; height: 30px; vertical-align: middle; }
   .bubble.big .ourE { width: 1.6em; height: 1.6em; }   /* Xed 29 Nov: a name or love-word sticker sent alone is big enough to read */
@@ -1673,7 +1699,7 @@
       <button class="me glass" id="meBtn" aria-label="Change your name">You</button>
     </div>
   </header>
-  <nav class="tabs" id="tabs" role="tablist"><button role="tab" data-p="chat" aria-selected="false">Chat</button><button role="tab" data-p="play" aria-selected="true">Play</button><button role="tab" data-p="draw">Draw</button><button role="tab" data-p="game" aria-label="Truth or Dare"><span class="tdl">Truth or </span>Dare</button><button role="tab" data-p="tower">Tower</button><button role="tab" data-p="ludo">Ludo</button><button role="tab" data-p="watch">Watch</button></nav></div>
+  <nav class="tabs" id="tabs" role="tablist"><button role="tab" data-p="chat" aria-selected="false">Chat</button><button role="tab" data-p="us" class="usTab" aria-label="Us: stats and shop">Us</button><button role="tab" data-p="play" aria-selected="true">Play</button><button role="tab" data-p="draw">Draw</button><button role="tab" data-p="game" aria-label="Truth or Dare">T/D</button><button role="tab" data-p="tower">Tower</button><button role="tab" data-p="ludo">Ludo</button><button role="tab" data-p="watch">Watch</button></nav></div>
   <ul class="status" id="status" aria-label="Who and what is connected"></ul>
   <section class="hero glass" id="hero" hidden>
     <div class="heroFaces" aria-hidden="true"><span id="heroF1"></span><span id="heroF2"></span></div>
@@ -1871,7 +1897,7 @@
 <div class="fake" id="fake" hidden></div>
 <input type="file" id="imFile" accept="image/*" multiple hidden><input type="file" id="camFile" accept="image/*" capture="environment" hidden>
 <div class="statSheet" id="findSheet" hidden role="dialog" aria-label="Search messages"><div class="stTop findTop"><input id="findQ" type="search" placeholder="Search all messages" autocomplete="off" enterkeyhint="search" aria-label="Search all messages"><button type="button" id="findX" aria-label="Close search">✕</button></div><div class="statBody" id="findBody"></div></div>
-<div class="statSheet" id="statSheet" hidden role="dialog" aria-label="Our stats"><div class="stTop"><b>Us, in numbers</b><button type="button" id="statX" aria-label="Close the stats">✕</button></div><div class="statBody" id="statBody"></div></div>
+<div class="statSheet" id="statSheet" hidden role="dialog" aria-label="Our stats"><div class="stTop"><b>Us, in numbers</b><button type="button" id="statX" aria-label="Close the stats">✕</button></div><div class="stSeg" id="stSeg"><button type="button" data-j="Together" class="on">Together</button><button type="button" data-j="Today">Goals</button><button type="button" data-j="Badges">Badges</button><button type="button" data-j="Shop">Shop</button></div><div class="statBody" id="statBody"></div></div>
 <div class="infoSheet" id="infoSheet" hidden role="dialog" aria-modal="true" aria-label="Shared photos, GIFs and links"><div class="infoScrim" id="infoScrim"></div><div class="infoCard" id="infoCard">
   <div class="infoNav" id="infoNav"><span class="infoGrab"></span><b id="infoNavName"></b><button type="button" id="infoX">Done</button></div>
   <div class="infoScroll" id="infoScroll">
@@ -3170,7 +3196,7 @@ function setReply(c) {
   replyTo = c ? { id: c.id, x: (c.im && c.im.c ? '📷 ' + c.im.c : c.text).slice(0, 100), w: c.who } : null;
   $('replyBar').hidden = !replyTo;
   const rim = c && c.im && !c.im.vo ? (imUrls.get(c.id) || (c.im.t ? `data:image/jpeg;base64,${c.im.t}` : '')) : ''; $('replyIm').hidden = !rim; if (rim) $('replyIm').src = rim; else $('replyIm').removeAttribute('src');   // Xed 28 Nov: which photo
-  if (replyTo) { $('replyWho').textContent = c.who === 'me' ? 'You' : who(); $('replyText').textContent = replyTo.x; $('replyPin').textContent = pins[c.id] && pins[c.id].on ? 'Unpin' : 'Pin'; }
+  if (replyTo) { $('replyWho').textContent = c.who === 'me' ? 'You' : who(); $('replyText').innerHTML = ownHtml(esc(replyTo.x)); $('replyPin').textContent = pins[c.id] && pins[c.id].on ? 'Unpin' : 'Pin'; }
   fitDock();
 }
 // ---- edit a sent message, like WhatsApp (Xed 14 Nov): your own text messages, for 15 minutes; both phones then show "Edited"
@@ -4079,6 +4105,12 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) imClo
 // leave the chat (it keeps the newest 200). Nothing here is ever sent anywhere.
 const ST_LOVE = /\b(love|luv|lov|jaan|jan|janu|jaanu|jani|pyar|pyaar|piyar|ishq|mohabbat|darling|sweetheart|baby|babe|babu|hubby|husband|husbnd|wifey|wife|cutie|honey|sona|shona)\b/gi;
 const ST_ILY = /(\b(lo+ve?|luv)\s*(u+|you+|yu|ya)\b|\bily\b|pya+r\s*(kart|krt))/gi;
+// Xed 30 Nov: words for the romantic goals (English and Roman Urdu)
+const ST_PET = /\b(jaan|jaanu|janu|jaani|jan|baby|babe|babu|shona|sona|shahzadi|shehzadi|shahzada|princess|queen|king|sweetheart|darling|cutie|hubby|wifey|meri\s+jaan|my\s+love)\b/gi;
+const ST_COMPL = /\b(beautiful|pretty|gorgeous|handsome|stunning|lovely|cute|sexy|hot|khoobsurat|khubsurat|pyari|pyaari|pyara|pyaara|haseen|kamal|kamaal|perfect|amazing|smart)\b/gi;
+const ST_DREAM = /\b(when we meet|jab (hum )?mil(e|ein|enge|ain)|milenge|milna|shaadi|shadi|marry|married|honeymoon|forever|hamesha|future|ek din|one day|our (home|house|kids|life)|saath (rahen|rahenge|hon|honge)|together)\b/i;
+const ST_FLIRT = /😏|🔥|😈|🫦|🥵|\b(sexy|naughty|bed|touch|bite|lick|cuddle|tight|neck|lips|body|choo|chhoo|kiss me|aa jao|come here)\b/gi;
+const ST_KISSME = /\b(kiss me|kiss do|kissi do|ek kiss|chummi do|chumma do|pappi do|mwah do)\b/i;
 const ST_KISS = /😘|💋|😚|😙|\bkiss|\bmwa+h?\b|\bmua+h?\b|\bchumm?i/gi;
 const ST_MISS = /\bmiss(ing)?\s*(u+|you|ya)\b|\byaad\b/gi;
 const ST_HUG = /🤗|🫂|\bhugs?\b|\bjhappi/gi;
@@ -4179,21 +4211,23 @@ function stFun(me, th, I, U, s) {   // Awards and Just for fun (Xed 13 Nov): one
 // Xed 29 Nov: daily goals with 5 levels, bonus hours, surprise hot times, a 3-hour race, couple levels, love coins and a love shop,
 // a slow-down guard so it stays real, real facts in the header, and who is ahead today next to her name
 var GOAL_POOL = [{ k: 'kiss', n: 10, ic: '💋', one: 'kiss', many: 'kisses', name: '10 kisses today', t: 'Kisses sent' }, { k: 'ily', n: 5, ic: '❤️', one: '“I love you”', many: '“I love you”s', name: '5 “I love you” today', t: '“I love you”' },
-  { k: 'hug', n: 5, ic: '🤗', one: 'hug', many: 'hugs', name: '5 hugs today', t: 'Hugs' }, { k: 'vn', n: 2, ic: '🎤', one: 'voice note', many: 'voice notes', name: '2 voice notes today', t: 'Voice notes', L: [1, 2, 3, 4] },
-  { k: 'im', n: 3, ic: '📷', one: 'photo', many: 'photos', name: '3 photos today', t: 'Photos', L: [1, 2, 3, 5] }, { k: 'miss', n: 3, ic: '🥺', one: '“miss you”', many: '“miss you”s', name: 'Say “miss you” 3 times', t: 'Missing you', L: [1, 2, 3, 4] },
+  { k: 'hug', n: 5, ic: '🤗', one: 'hug', many: 'hugs', name: '5 hugs today', t: 'Hugs' }, { k: 'vn', n: 2, ic: '🎤', one: 'voice note', many: 'voice notes', name: '2 sweet voice notes today', t: 'Voice notes', L: [1, 2, 3, 4] },
+  { k: 'im', n: 3, ic: '📷', one: 'photo', many: 'photos', name: '3 photos of you today', t: 'Photos', L: [1, 2, 3, 5] }, { k: 'miss', n: 3, ic: '🥺', one: '“miss you”', many: '“miss you”s', name: 'Say “miss you” 3 times', t: 'Missing you', L: [1, 2, 3, 4] },
   { k: 'heart', n: 15, ic: '💖', one: 'heart', many: 'hearts', name: '15 hearts today', t: 'Hearts sent' }, { k: 'gm', n: 2, ic: '🌅', one: 'good morning', many: 'good mornings', name: 'Good morning, both of you', t: 'Good mornings', L: [1] },
-  { k: 'gn', n: 2, ic: '🌃', one: 'good night', many: 'good nights', name: 'Good night, both of you', t: 'Good nights', L: [1] }, { k: 'ha', n: 5, ic: '😂', one: 'laugh', many: 'laughs', name: 'Make each other laugh 5 times', t: 'Laughs' },
-  { k: 'love', n: 12, ic: '🥰', one: 'sweet word', many: 'sweet words', name: '12 sweet words today', t: 'Sweet words' }, { k: 'n', n: 60, ic: '💬', one: 'message', many: 'messages', name: '60 messages today', t: 'Messages', L: [1, 2, 3] },
-  { k: 'gif', n: 3, ic: '🎞️', one: 'GIF', many: 'GIFs', name: '3 funny GIFs today', t: 'GIFs', L: [1, 2, 3] }, { k: 'q', n: 5, ic: '❓', one: 'question', many: 'questions', name: 'Ask each other 5 questions', t: 'Questions', L: [1, 2, 4] }];
+  { k: 'gn', n: 2, ic: '🌃', one: 'good night', many: 'good nights', name: 'Good night, both of you', t: 'Good nights', L: [1] }, { k: 'kissme', n: 3, ic: '😘', one: '“kiss me”', many: '“kiss me”s', name: 'Ask for a kiss 3 times', t: 'Kiss requests', L: [1, 2, 3, 4] },
+  { k: 'love', n: 12, ic: '🥰', one: 'sweet word', many: 'sweet words', name: '12 sweet words today', t: 'Sweet words' },
+  { k: 'pet', n: 8, ic: '💞', one: 'sweet name', many: 'sweet names', name: 'Call each other jaan 8 times', t: 'Sweet names' }, { k: 'compl', n: 5, ic: '😍', one: 'compliment', many: 'compliments', name: '5 compliments for each other', t: 'Compliments' },
+  { k: 'dream', n: 3, ic: '💍', one: 'dream together', many: 'dreams together', name: 'Dream about us 3 times', t: 'Dreams together', L: [1, 2, 3, 4] }, { k: 'flirt', n: 4, ic: '😏', one: 'flirt', many: 'flirts', name: 'Flirt with each other 4 times', t: 'Flirts' },
+  { k: 'ours', n: 6, ic: '💗', one: 'of our emojis', many: 'of our emojis', name: 'Send 6 of our own emojis', t: 'Our emojis' }];
 const GOAL_COL = ['#ff375f', '#30d158', '#0a84ff', '#ff9f0a'], LV_DEF = [1, 2, 3, 5, 8], LV_COIN = [4, 9, 13, 22, 35], LV_NAME = ['Sweet', 'Warm', 'Hot', 'On fire', 'Legend'];
 const CH_W = 3 * 3600e3, CH_COIN = 9, HOT_COIN = 13, DAY_CAP = 130, MONTH_CAP = 4000, DAY_WIN = 9, TOG_COIN = 4, STREAK_COIN = 45, CL_COIN = 20, LUDO_COIN = 9, TOWER_COIN = 7, TOD_COIN = 2, EV_COIN = 15;   // Xed 29 Nov: 1 💗 = Rs 5; at most Rs 20,000 a month; a Rs 15,000 dress (3,000 💗) takes 3-4 weeks
 var PER_MSG = 2, SPAM_GAP = 4000, GOAL_VARY = true;   // the slow-down guard: one message counts at most 2 of a thing; a message within 4 s of your last one counts for nothing
 const CH_POOL = [{ k: 'kiss', n: 5, ic: '💋', say: 'First to send 5 kisses wins' }, { k: 'ily', n: 3, ic: '❤️', say: 'First to say “I love you” 3 times wins' }, { k: 'hug', n: 3, ic: '🤗', say: 'First to send 3 hugs wins' },
   { k: 'heart', n: 8, ic: '💖', say: 'First to send 8 hearts wins' }, { k: 'vn', n: 1, ic: '🎤', say: 'First to send a voice note wins' }, { k: 'im', n: 1, ic: '📷', say: 'First to send a photo wins' },
-  { k: 'miss', n: 2, ic: '🥺', say: 'First to say “miss you” twice wins' }, { k: 'love', n: 6, ic: '🥰', say: 'First to use 6 sweet words wins' }, { k: 'ha', n: 3, ic: '😂', say: 'First to laugh 3 times wins' }, { k: 'q', n: 3, ic: '❓', say: 'First to ask 3 questions wins' }];
+  { k: 'miss', n: 2, ic: '🥺', say: 'First to say “miss you” twice wins' }, { k: 'love', n: 6, ic: '🥰', say: 'First to use 6 sweet words wins' }, { k: 'compl', n: 3, ic: '😍', say: 'First to give 3 compliments wins' }, { k: 'pet', n: 4, ic: '💞', say: 'First to call the other jaan 4 times wins' }, { k: 'flirt', n: 2, ic: '😏', say: 'First to flirt twice wins' }];
 const HOT_POOL = [{ k: 'kiss', n: 3, ic: '💋', say: 'Send 3 kisses' }, { k: 'vn', n: 1, ic: '🎤', say: 'Send a voice note' }, { k: 'im', n: 1, ic: '🤳', say: 'Send a selfie' }, { k: 'ily', n: 2, ic: '❤️', say: 'Say “I love you” twice' },
-  { k: 'hug', n: 2, ic: '🤗', say: 'Send 2 hugs' }, { k: 'heart', n: 5, ic: '💖', say: 'Send 5 hearts' }, { k: 'q', n: 2, ic: '❓', say: 'Ask each other 2 questions' }, { k: 'gif', n: 1, ic: '🎞️', say: 'Send a funny GIF' },
-  { k: 'ha', n: 2, ic: '😂', say: 'Make each other laugh twice' }, { k: 'love', n: 3, ic: '🥰', say: 'Use 3 sweet words' }, { k: 'miss', n: 1, ic: '🥺', say: 'Say “miss you”' }];
+  { k: 'hug', n: 2, ic: '🤗', say: 'Send 2 hugs' }, { k: 'heart', n: 5, ic: '💖', say: 'Send 5 hearts' }, { k: 'compl', n: 2, ic: '😍', say: 'Give each other a compliment' }, { k: 'flirt', n: 2, ic: '😏', say: 'Flirt with each other' },
+  { k: 'dream', n: 2, ic: '💍', say: 'Dream about your future together' }, { k: 'love', n: 3, ic: '🥰', say: 'Use 3 sweet words' }, { k: 'ours', n: 3, ic: '💗', say: 'Send 3 of our own emojis' }, { k: 'miss', n: 1, ic: '🥺', say: 'Say “miss you”' }];
 const PRIZES = ['a tight hug 🤗', '10 kisses on the neck 💋', 'a kiss and a lick wherever the winner chooses 😈', 'a long back massage 💆', 'breakfast in bed 🍳', 'a slow dance together 💃', 'a handwritten love note ✍️',
   'a cuddle movie night 🎬', 'a cheeky selfie just for the winner 📸', 'a soft bite on the lip 🫦', '10 minutes of whatever the winner wants 😏', 'a foot massage 🦶', 'a surprise date 🌹', 'the winner’s favourite dessert 🍰', 'a voice note saying why they are loved 🎤'];
 const CL = [[0, 'New crush', '🌱'], [130, 'Sweethearts', '💕'], [350, 'Lovebirds', '🕊️'], [800, 'Hearts on fire', '🔥'], [1600, 'Partners in crime', '😈'], [3000, 'Soulmates', '💍'], [5200, 'Power couple', '👑'], [8700, 'Legends', '🌟'], [14000, 'Forever', '♾️'], [22000, 'Beyond forever', '🌌']];
@@ -4296,13 +4330,15 @@ function todayGoals(day) {   // 4 goals a day: the target follows your pace (bus
   day = day || stDay(Date.now()); const md = dayMood(day), avg = GOAL_VARY ? adaptAvg(day) : null;
   return dayPick(GOAL_POOL, 4, 'goals', day).map(g => { const L = g.L || LV_DEF; if (!GOAL_VARY || L.length === 1) return g;
     const a = avg[g.k] || 0, pace = a ? Math.min(1.6 * g.n, Math.max(.6 * g.n, .5 * g.n + .55 * a)) : .8 * g.n, mf = !md.only || md.only.includes(g.k) ? md.g : 1;
-    const n = Math.max(1, Math.round(pace * mf * (.9 + rng(day + g.k)() * .2))); return { ...g, n, name: g.name.replace(/\d+/, n) }; });
+    const n = Math.max(1, Math.round(pace * mf * (.9 + rng(day + g.k)() * .2))); return { ...g, n, name: (n === 1 ? g.name.replace(g.many, g.one) : g.name).replace(/\d+/, n).replace(/\b1 times\b/, 'once') }; });   // 1 voice note, not 1 voice notes
 }
 function msgCount(c, k) {   // how much of one thing a message holds (at most PER_MSG); a gift message counts for nothing
   if (k === 'n') return shopLine(String(c.text || '')) ? 0 : 1; if (c.vn) return k === 'vn' ? 1 : 0; if (c.im) return k === 'im' ? 1 : 0; if (c.gif) return k === 'gif' ? 1 : 0;
   const x = String(c.text || ''); if (shopLine(x)) return 0; let v;
   switch (k) { case 'kiss': v = stCount(ST_KISS, x); break; case 'ily': v = stCount(ST_ILY, x); break; case 'hug': v = stCount(ST_HUG, x); break; case 'miss': v = stCount(ST_MISS, x); break; case 'heart': v = stCount(ST_HEART, x); break;
-    case 'love': v = stCount(ST_LOVE, x); break; case 'gm': v = ST_GM.test(x) ? 1 : 0; break; case 'gn': v = ST_GN.test(x) ? 1 : 0; break; case 'ha': v = LAUGH_RE.test(x) ? 1 : 0; break; case 'q': v = x.includes('?') ? 1 : 0; break; default: v = 0; }
+    case 'love': v = stCount(ST_LOVE, x); break; case 'gm': v = ST_GM.test(x) ? 1 : 0; break; case 'gn': v = ST_GN.test(x) ? 1 : 0; break; case 'ha': v = LAUGH_RE.test(x) ? 1 : 0; break; case 'q': v = x.includes('?') ? 1 : 0; break;
+    case 'pet': v = stCount(ST_PET, x); break; case 'compl': v = stCount(ST_COMPL, x); break; case 'dream': v = ST_DREAM.test(x) ? 1 : 0; break; case 'flirt': v = stCount(ST_FLIRT, x); break; case 'kissme': v = ST_KISSME.test(x) ? 1 : 0; break;
+    case 'ours': OUR_RE.lastIndex = 0; v = (x.match(OUR_RE) || []).length + ownCount(x); OUR_RE.lastIndex = 0; break; default: v = 0; }
   return Math.min(v, PER_MSG);
 }
 function feed(start, end, fn) {   // the messages between two times, oldest first, without the too-fast ones
@@ -4359,7 +4395,7 @@ function coupleLv(L) { let xp = 0; for (const [k, a] of Object.entries((L || lov
   const nx = CL[i + 1]; return { i, xp, name: CL[i][1], ic: CL[i][2], next: nx && nx[0], nextName: nx && nx[1], frac: nx ? (xp - CL[i][0]) / (nx[0] - CL[i][0]) : 1 }; }
 function ringSvg(frac, col, ic, sz) {   // an Apple-Activity-style ring with the goal's emoji inside
   const r = 10.5, C = 2 * Math.PI * r;
-  return `<span class="gring" style="--rc:${col};width:${sz}px;height:${sz}px;font-size:${Math.round(sz * .42)}px"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="${r}" class="rgT"/><circle cx="13" cy="13" r="${r}" class="rgP" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${(C * (1 - Math.max(0, Math.min(1, frac)))).toFixed(2)}"/></svg><i>${ic}</i></span>`;
+  return `<span class="gring" style="--rc:${col};width:${sz}px;height:${sz}px;font-size:${Math.round(sz * .42)}px"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="${r}" class="rgT"/><circle cx="13" cy="13" r="${r}" class="rgP" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${(C * (1 - Math.max(0, Math.min(1, frac)))).toFixed(2)}"/></svg><i>${ownHtml(ic)}</i></span>`;
 }
 function stGoalsHtml() {
   const ch = challenge(), hot = hotNow(), I = myName || 'You', U = who(), L = loveLed(), cl = coupleLv(L), b = coins(L), td = earnedOn(L, stDay(Date.now())), bh = bonusHours(), now = Date.now();
@@ -4372,7 +4408,7 @@ function stGoalsHtml() {
   const row = (n, have, won) => `<div class="stChRow${won ? ' won' : ''}"><span>${esc(n)}</span><i class="stGBar"><i style="width:${Math.round(have / ch.n * 100)}%"></i></i><em>${have}/${ch.n}${won ? ' 🏆' : ''}</em></div>`;
   const chHtml = `<div class="stCh" data-t="Challenge"><div class="stChTop"><span>⏳ ${ch.win ? 'Done' : esc(leftTxt(ch.end - now)) + ' left'}</span><span class="stCoin">+${CH_COIN} 💗</span></div><b>${ch.ic} ${esc(ch.say)}</b><p>🏆 Prize: ${esc(ch.prize)}</p>${row(I, ch.me, ch.win === 'me')}${row(U, ch.them, ch.win === 'them')}${ch.win ? `<p class="stChWin">${ch.win === 'me' ? `You won! ${esc(U)} owes you this 😈` : `${esc(U)} won! You owe this 😉`}</p>` : ''}<small>A new challenge every 3 hours · surprise hot times pop up too</small></div>`;
   const goals = goalState(dayCounts()).map(g => `<div class="stGoal${g.done ? ' gDone' : ''}" data-t="goal:${g.k}">${ringSvg(g.frac, g.col, g.ic, 38)}<div><b>${esc(g.name)}</b><span class="stLv" title="${g.done ? 'All levels done' : `Level ${g.lv + 1} of ${g.L.length}`}">${g.L.map((_, j) => `<i class="${j < g.lv ? 'on' : ''}"></i>`).join('')}</span><i class="stGBar" style="--rc:${g.col}"><i style="width:${Math.round(g.frac * 100)}%"></i></i></div><em>${g.done ? '✓' : `${g.v} / ${g.target}`}</em></div>`).join('');
-  return togetherHtml() + eventsHtml() + loveHtml + hotHtml + chHtml + `<div class="stGoals" data-t="Today"><h3>Today’s goals <span class="stMood" title="${esc(dayMood().say)}">${dayMood().ic} ${dayMood().name}${moodTag(dayMood())}</span></h3>${(w => `<div class="stWeek"><span>🗓️ This week <small>${w.done ? 'done ✓' : `+${WEEK_COIN} 💗 each`}</small></span><b>${Math.min(w.have, w.target)} / ${w.target}</b><i class="stGBar"><i style="width:${Math.round(w.frac * 100)}%"></i></i></div>`)(weekGoal())}${goals}<details class="stHow"><summary>How hearts work</summary><p class="stFair">Fair play: one message counts at most ${PER_MSG} of a thing, quick repeats don’t count, and each of you can earn up to ${DAY_CAP.toLocaleString('en-US')} 💗 a day and ${MONTH_CAP.toLocaleString('en-US')} 💗 (Rs ${(MONTH_CAP * HEART_RS).toLocaleString('en-US')}) a month. Games pay too: a Ludo win +${LUDO_COIN}, a Tower win +${TOWER_COIN}, each truth or dare done +${TOD_COIN}.</p></details></div>` + stBadgesHtml() + stShopHtml();
+  return togetherHtml() + momentsHtml() + eventsHtml() + loveHtml + hotHtml + chHtml + `<div class="stGoals" data-t="Today"><h3>Today’s goals <span class="stMood" title="${esc(dayMood().say)}">${dayMood().ic} ${dayMood().name}${moodTag(dayMood())}</span></h3>${(w => `<div class="stWeek"><span>🗓️ This week <small>${w.done ? 'done ✓' : `+${WEEK_COIN} 💗 each`}</small></span><b>${Math.min(w.have, w.target)} / ${w.target}</b><i class="stGBar"><i style="width:${Math.round(w.frac * 100)}%"></i></i></div>`)(weekGoal())}${goals}<details class="stHow"><summary>How hearts work</summary><p class="stFair">Fair play: one message counts at most ${PER_MSG} of a thing, quick repeats don’t count, and each of you can earn up to ${DAY_CAP.toLocaleString('en-US')} 💗 a day and ${MONTH_CAP.toLocaleString('en-US')} 💗 (Rs ${(MONTH_CAP * HEART_RS).toLocaleString('en-US')}) a month. Games pay too: a Ludo win +${LUDO_COIN}, a Tower win +${TOWER_COIN}, each truth or dare done +${TOD_COIN}.</p></details></div>` + stBadgesHtml() + stShopHtml();
 }
 // Xed 29 Nov: special days. Met 17 Oct 2017; her birthday 19 April (her phone), his 8 April. Islamic days follow the Umm al-Qura moon calendar;
 // Pakistan often sees the moon a day later, so those days last 2 (Eid 3) to cover both.
@@ -4489,7 +4525,13 @@ function giftAct(bt) {   // Done, Sell back, cash-out: each is one short line in
   else return;
   tap(); setTimeout(() => { goalCheck(true); shopPaint(); }, 80);
 }
-function shopPaint() { const s = $('statBody').querySelector('.stShop'); if (s) s.outerHTML = stShopHtml(); const b = $('statBody').querySelector('.stBadges'); if (b) b.outerHTML = stBadgesHtml(); }
+function shopPaint() { const s = $('statBody').querySelector('.stShop'); if (s) s.outerHTML = stShopHtml(); const b = $('statBody').querySelector('.stBadges'); if (b) b.outerHTML = stBadgesHtml(); ownDom($('statBody')); }
+function ownDom(root) {   // Xed 30 Nov: faces and hearts already on the page become our drawings (text only; the page's buttons and taps stay as they are)
+  if (!OWN_BY || !root) return; const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), list = [];
+  for (let n; (n = w.nextNode());) { const pe = n.parentElement; if (!pe || pe.closest('svg, textarea, input, script, style')) continue; const e = esc(n.data); if (ownHtml(e) !== e) list.push(n); }
+  for (const n of list) { const t = document.createElement('template'); t.innerHTML = ownHtml(esc(n.data)); n.replaceWith(t.content); }
+}
+{ const o = openStats; openStats = function () { const r = o.apply(this, arguments); ownDom($('statBody')); return r; }; }
 $('statBody').addEventListener('click', ev => {   // the shop: tabs, and a gift goes to your partner as a message, the coins come off
   const tb = ev.target.closest('.shopTab'); if (tb) { tap(); shopTab = tb.dataset.tab; shopPaint(); return; }
   const gbt = ev.target.closest('[data-gact]'); if (gbt) { giftAct(gbt); return; }
@@ -4504,11 +4546,42 @@ function stCards(list) {   // Xed 29 Nov: a fresh set of 8 cards each day; the r
   return `<div class="stGrid">${all.filter((_, i) => pick.has(i)).join('')}</div>${more.length ? `<button type="button" class="stMoreBtn" onclick="this.hidden=true;this.nextElementSibling.hidden=false">Show all ${all.length} stats</button><div class="stGrid stMore" hidden>${more.join('')}</div>` : ''}`;
 }
 function statJump(t) {   // open on that very number, with a short glow
-  const el = [...$('statBody').querySelectorAll('.stGoal, .stGoals, .stCh, .stHot, .stLove, .stTogether, .stEvents, .stBadges, .stShop, .stTile')].find(x => x.dataset.t === t || (x.querySelector('h3') || {}).textContent === t) || (t === 'Events' && $('statBody').querySelector('.stTogether')); if (!el) return;
+  const el = [...$('statBody').querySelectorAll('.stGoal, .stGoals, .stCh, .stHot, .stLove, .stTogether, .stEvents, .stMoments, .stBadges, .stShop, .stTile')].find(x => x.dataset.t === t || (x.querySelector('h3') || {}).textContent === t) || (t === 'Events' && $('statBody').querySelector('.stTogether')); if (!el) return;
   const box = el.closest('.stMore'); if (box && box.hidden) { box.hidden = false; box.previousElementSibling.hidden = true; }   // a card not picked today: open the rest first
   el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   el.classList.remove('stFlash'); void el.offsetWidth; el.classList.add('stFlash'); setTimeout(() => el.classList.remove('stFlash'), 1600);
 }
+// Xed 30 Nov: moments — small true things about today and this week, worked out from what you two really did; the ones that matter most right now come first
+let momC = { at: 0, n: -1, v: [] };
+function moments() {
+  const now = Date.now(); if (now - momC.at < 30000 && momC.n === chat.length) return momC.v;
+  const U = who(), today = stDay(now), t0 = dayStart(today), out = [], f = n => n.toLocaleString('en-US'), tm = t => new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: PK });
+  const add = (k, ic, t, pr, hi) => out.push({ k, ic, t, pr, hi });
+  const real = chat.filter(c => c && !cleared.has(c.id) && +c.at && !shopLine(String(c.text || ''))), td = real.filter(c => c.at >= t0), per = {};
+  for (const c of real) { const d = stDay(c.at); per[d] = (per[d] || 0) + 1; }
+  const h = stHour(now), dc = dayCounts(), gs = goalState(dc), dn = gs.filter(g => g.done).length;
+  if ((h >= 22 || h < 2) && !dc.gn) add('mn', '🌃', 'It’s late, and no good night yet', 1, 1);
+  else if (h >= 6 && h < 11 && !dc.gm) add('mm', '🌅', 'No good morning yet today', 1, 1);
+  const prev = []; for (let i = 1; i <= 7; i++) { const d = stDay(now - i * 864e5); if (per[d]) prev.push(per[d]); }
+  const avg = prev.length >= 3 ? prev.reduce((a, b) => a + b, 0) / prev.length : 0;
+  if (avg && td.length >= 10 && td.length > avg * 1.25) add('mb', '💬', `A busy day: ${f(td.length)} messages, you usually have ${f(Math.round(avg))}`, 2, 1);
+  let run = 0; for (let i = 0; i < 30; i++) { const s0 = dayStart(stDay(now - i * 864e5)); if (real.some(c => c.at >= s0 && c.at < s0 + 864e5 && msgCount(c, 'ily'))) run++; else if (i) break; }
+  if (run >= 3) add('mr', '❤️', `“I love you” ${run} days in a row`, 2, 1);
+  const ws = weekStart(today), cnt = (a, b, k) => real.filter(c => c.at >= a && c.at < b).reduce((t, c) => t + msgCount(c, k), 0), kw = cnt(ws, now, 'kiss'), kl = cnt(ws - 7 * 864e5, now - 7 * 864e5, 'kiss');
+  if (kw >= 5 && kl && kw > kl) add('mk', '💋', `${f(kw)} kisses this week, ${Math.round(kw / kl * 100 - 100)}% more than by now last week`, 3);
+  if (dn === gs.length && gs.length) add('mg', '🏆', 'Every goal done today!', 2, 1); else if (dn) add('mg', '🎯', `${dn} of ${gs.length} goals done today`, 4);
+  if (td.length) add('mf', '☀️', `${td[0].who === 'me' ? 'You' : U} wrote first today, at ${tm(td[0].at)}`, 5);
+  const late = real.filter(c => c.at >= t0 && c.at < t0 + 5 * 3600e3).pop(); if (late) add('ml', '🌙', `Last night you talked until ${tm(late.at)}`, 5);
+  let fast = 0; for (let i = 1; i < td.length; i++) if (td[i].who !== td[i - 1].who) { const g = td[i].at - td[i - 1].at; if (g > 0 && (!fast || g < fast)) fast = g; }
+  if (fast && td.length >= 6) add('mq', '⚡', `Fastest answer today: ${stDur(fast)}`, 6);
+  const lw = td.reduce((m, c) => Math.max(m, String(c.text || '').split(/\s+/).filter(Boolean).length), 0); if (lw >= 25) add('mw', '💌', `Longest message today: ${lw} words`, 6);
+  const lastOf = fn => { for (let i = real.length - 1; i >= 0; i--) if (fn(real[i])) return real[i].at; return 0; }, ago = t => Math.floor((now - t) / 864e5), vn = lastOf(c => c.vn), im = lastOf(c => c.im);
+  if (vn && ago(vn) >= 2) add('mv', '🎤', `${ago(vn)} days since a voice note`, 3);
+  if (im && ago(im) >= 2) add('mi', '📸', `${ago(im)} days since a photo of you`, 3);
+  const tg = togetherSince(now), dnum = tg.days + 1; add('md', '💞', `Day ${f(dnum)} of us`, dnum % 100 === 0 || dnum % 1111 === 0 ? 1 : 7, dnum % 100 === 0);
+  out.sort((a, b) => a.pr - b.pr); momC = { at: now, n: chat.length, v: out }; return out;
+}
+function momentsHtml() { const m = moments(); return m.length ? `<div class="stMoments" data-t="Moments"><h3>✨ Moments</h3>${m.slice(0, 6).map(x => `<div class="moRow${x.hi ? ' mHi' : ''}"><span>${x.ic}</span><b>${esc(x.t)}</b></div>`).join('')}</div>` : ''; }
 function seenFacts() {   // only real numbers, never a zero; hot time, the race and a goal nearly reached come first, the rest in a new random order each round
   stSync();
   const me = stats.p.me, th = stats.p.them, U = who(), s = stStreaks(), d = dayCounts(), out = [], add = (key, tile, txt) => out.push({ key, tile, txt });
@@ -4552,15 +4625,16 @@ function seenFacts() {   // only real numbers, never a zero; hot time, the race 
   if (me.gn + th.gn > 1) add('gn', 'Good nights', `🌃 ${fmt(me.gn + th.gn)} good nights so far`);
   if (fav(th)) add('fe', 'Favourite emoji', `${fav(th)} is ${U}’s favourite emoji`);
   if (stats.hours.some(Boolean)) add('hr', 'Your hour', `🕰️ you two talk most at ${stHourName(stats.hours.indexOf(Math.max(...stats.hours)))}`);
+  for (const m of moments()) (m.pr <= 2 ? near : out).push({ key: 'mo' + m.k, tile: 'Moments', txt: `${m.ic} ${m.t.charAt(0).toLowerCase() + m.t.slice(1)}` });
   const tz = tzThere(); if (tz) add('tz', 'Your hour', `🕰️ it is ${tz.replace(/^ · /, '').replace(/ there$/, '')} there`);
   for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
   return [...near, ...out];
 }
 var sfQ = [], sfCur = null, sfOnAt = 0, sfNext = 0, SF_WAIT = 300000;
-function seenFact() {   // Xed 29 Nov: facts only once you have both been here 5 minutes; then a new one every 7 s
+function seenFact() {   // Xed 29 Nov: facts only once you have both been here 5 minutes; then a new one every 11 s (30 Nov: was 7 s, too quick to read)
   const now = Date.now();
   if (!sfOnAt) { sfOnAt = now; sfNext = now + SF_WAIT; }
-  if (now >= sfNext) { if (!sfQ.length) sfQ = seenFacts(); sfCur = sfQ.shift() || null; sfNext = now + 7000; }
+  if (now >= sfNext) { if (!sfQ.length) sfQ = seenFacts(); sfCur = sfQ.shift() || null; sfNext = now + 11000; }
   return now - sfOnAt < SF_WAIT ? null : sfCur;
 }
 function sfFit() {   // a little too long: it glides along in the same space, then back
@@ -4588,7 +4662,11 @@ function renderRings() {   // the empty space in the top bar: hot time, the race
   if (b.dataset.k !== shape) { b.dataset.k = shape; b.innerHTML = items.map(x => `<span class="rbI${x.id === 'hot' ? ' rbHot' : ''}" data-id="${x.id}">${ringSvg(x.frac, x.col, x.ic, 24)}</span>`).join(''); }
   const C = 2 * Math.PI * 10.5; items.forEach(x => { const p = b.querySelector(`.rbI[data-id="${x.id}"] .rgP`); if (p) p.setAttribute('stroke-dashoffset', (C * (1 - Math.max(0, Math.min(1, x.frac)))).toFixed(2)); });
   $('ringBar').hidden = false; const fit = Math.max(1, Math.floor((b.clientWidth + 5) / 29)); [...b.children].forEach((x, i) => { x.style.display = i < fit ? '' : 'none'; });   // only whole rings: as many as the space holds
-  ringItems = items.map(x => x.t); clockTick();
+  ringItems = items.map(x => x.t); ringHot = !!(hot && !hot.done);
+  const sigP = items.filter(x => x.id !== 'ch').map(x => x.id + Math.round(x.frac * 20)).join();   // a goal moved: the rings come to show it
+  if (!ringReady && gSig) { ringReady = now + 1200; ringShow = ringReady + RING_ON; ringNext = ringShow + 60000 + Math.random() * 60000; clockNext = ringShow + 15000 + Math.random() * 25000; }   // first all the sums, then all the rings at once
+  else if (ringReady && ringSigP && sigP !== ringSigP && now > ringReady) ringShow = now + RING_ON; ringSigP = sigP;
+  clockTick();
   nameChip();
 }
 $('ringBar').onclick = () => { tap(); openStats(); statJump($('ringBar').classList.contains('clk') ? 'Together' : hotNow() ? 'Hot' : eventsOn(Date.now()).length ? 'Events' : 'Today'); };
@@ -4603,20 +4681,27 @@ function togetherSince(now) {
   return { y, m, d, h: b.getUTCHours(), mi: b.getUTCMinutes(), s: b.getUTCSeconds(), days: Math.floor(secs / 86400), weeks: Math.floor(secs / 604800), secs };
 }
 const pad2 = n => String(n).padStart(2, '0');
-var clockMode = -1, ringItems = [], clockUntil = 0, clockNext = Date.now() + 12000 + Math.random() * 20000, CLOCK_ON = 8000;
+var clockMode = -1, ringItems = [], clockUntil = 0, clockNext = Infinity, CLOCK_ON = 8000, ringReady = 0, ringShow = 0, ringNext = 0, ringSigP = '', ringHot = false, RING_ON = 9000;
 var CLOCK_LOOKS = 9, clockPick = last => { let m; do m = Math.floor(Math.random() * CLOCK_LOOKS); while (m === last); return m; };   // a random look each time, never the same twice in a row
-function clockTick() {   // the clock comes for 8 s at a random moment (every 20-60 s), the rings come back after
-  const bar = $('ringBar'); if (!bar) return; const now = Date.now(), empty = !ringItems.length;
-  if (!clockUntil && now >= clockNext) { clockUntil = now + CLOCK_ON; clockMode = clockPick(clockMode); }   // each time a different look: the clock, then days, weeks, months in total
-  if (clockUntil && now >= clockUntil) { clockUntil = 0; clockNext = now + 20000 + Math.random() * 40000; }
-  const on = empty || !!clockUntil, t = togetherSince(now);
-  bar.classList.toggle('clk', on);
-  if (on) { const f = n => n.toLocaleString('en-US'), md = empty && !clockUntil ? Math.floor(now / CLOCK_ON) % CLOCK_LOOKS : Math.max(0, clockMode), cd = md === 4 ? countdowns(now)[0] : null, line = (a, b) => `<span class="tcTop">${a}</span><span class="tcBot">${b}</span>`;
+function clockTick() {   // Xed 30 Nov: the space stays clean. The rings come for a few seconds (once everything is worked out, when a goal moves, now and then, and all through a hot time); the clock now and then
+  const bar = $('ringBar'); if (!bar) return; const now = Date.now(), has = ringItems.length > 0, rb = $('rbRings');
+  if (rb && has) { const fit = Math.max(1, Math.floor((rb.clientWidth + 5) / 29)); [...rb.children].forEach((x, i) => { const v = i < fit ? '' : 'none'; if (x.style.display !== v) x.style.display = v; }); }   // only whole rings, measured every second (at the start the bar is still settling)
+  let mode = '';
+  if (ringReady && now >= ringReady) {
+    if (has && !clockUntil && now >= ringNext) { ringShow = now + RING_ON; ringNext = now + 90000 + Math.random() * 90000; }
+    if (has && (ringHot || now < ringShow)) mode = 'rng';
+    else { if (!clockUntil && now >= clockNext) { clockUntil = now + CLOCK_ON; clockMode = clockPick(clockMode); }
+      if (clockUntil && now >= clockUntil) { clockUntil = 0; clockNext = now + 30000 + Math.random() * 50000; }
+      if (clockUntil) mode = 'clk'; }
+  }
+  const on = mode === 'clk', t = togetherSince(now);
+  bar.classList.toggle('clk', on); bar.classList.toggle('rng', mode === 'rng');
+  if (on) { const f = n => n.toLocaleString('en-US'), md = Math.max(0, clockMode), cd = md === 4 ? countdowns(now)[0] : null, line = (a, b) => `<span class="tcTop">${a}</span><span class="tcBot">${b}</span>`;
     $('rbClock').innerHTML = cd ? line(`${cd.e.ic} ${cd.e.kind === 'bday' ? `${esc(who())}’s birthday` : esc(cd.e.tab)}`, cd.days ? cdTxt(cd.ms) : 'today 🎉') : md === 8 ? (m => m.ms < 30 * 864e5 ? line(`${m.ic} ${m.short}`, cdTxt(m.ms)) : line(`${t.y}<small>y</small> ${t.m}<small>m</small> ${t.d}<small>d</small>`, `${pad2(t.h)}<i>:</i>${pad2(t.mi)}<i>:</i>${pad2(t.s)}`))(nextMilestone(now)) : md === 5 ? line(`🌕 ${f(Math.floor(t.days / 29.530589))} <small>full moons</small>`, `${f(t.days)} sunrises`) : md === 6 ? line(`💓 ${f(Math.floor(t.secs * 70 / 60))}`, 'heartbeats 💗') : md === 7 ? line(`🗓️ ${f(t.weeks)} <small>weekends</small>`, `${f(Math.floor(t.days / 91.3106))} seasons`)
       : md === 1 ? line(`${f(t.days)} <small>days</small>`, `${f(Math.floor(t.secs / 3600))} hours`) : md === 2 ? line(`${f(t.weeks)} <small>weeks</small>`, `${f(Math.floor(t.secs / 60))} min`) : md === 3 ? line(`${f(t.y * 12 + t.m)} <small>months</small>`, `${f(t.secs)} s`)
       : line(`${t.y}<small>y</small> ${t.m}<small>m</small> ${t.d}<small>d</small>`, `${pad2(t.h)}<i>:</i>${pad2(t.mi)}<i>:</i>${pad2(t.s)}`); }
   bar.setAttribute('aria-label', `Together ${t.y} years, ${t.m} months, ${t.d} days` + (ringItems.length ? '. Today’s goals: ' + ringItems.join('; ') : ''));
-  const tg = $('statSheet').hidden ? null : $('statBody').querySelector('.tgWrap'); if (tg) tg.outerHTML = togetherGrid(now);
+  const tg = $('statSheet').hidden ? null : $('statBody').querySelector('.tgWrap'); if (tg) { tg.outerHTML = togetherGrid(now); ownDom($('statBody').querySelector('.tgWrap')); }
 }
 function togetherGrid(now) {
   const t = togetherSince(now), cell = (v, l) => `<div><b>${typeof v === 'number' && l !== 'years' && l !== 'months' && l !== 'days' ? pad2(v) : v}</b><small>${l}</small></div>`;
@@ -4650,11 +4735,11 @@ function togetherHtml() {
   return `<div class="stTogether" data-t="Together"><h3>💞 Together since 17 October 2017</h3>${togetherGrid(Date.now())}<p>Every second still counting ${t.s % 2 ? '💗' : '💞'}</p></div>`;
 }
 addEventListener('resize', () => renderRings());
-let ringAt = 0;
+let ringAt = 0, ringG = '';
 steady(() => {
   if (!partnerShown() || document.hidden) { sfOnAt = 0; sfCur = null; sfQ = []; }
   if (!document.hidden && !$('chatSeen').classList.contains('typingNow')) renderSeen();
-  goalCheck(); if (Date.now() - ringAt > 30000 && !document.hidden) { ringAt = Date.now(); renderRings(); } else if (!document.hidden) clockTick();
+  goalCheck(); if ((Date.now() - ringAt > 30000 || ringG !== gSig) && !document.hidden) { ringAt = Date.now(); ringG = gSig; renderRings(); } else if (!document.hidden) clockTick();
 }, 1000);
 var gSig = '', gtQ = [];
 function goalCheck(force) {   // new levels, wins, hot times, bonuses and gifts: coins in, one pop-up each (what happened before the app opened stays quiet)
@@ -4679,9 +4764,9 @@ function goalCheck(force) {   // new levels, wins, hot times, bonuses and gifts:
   for (let w = 0; w < 8; w++) { const c = challenge(now - w * CH_W);
     if (c.win && put('c:' + c.idx, c.win === 'me' ? [CH_COIN, 0] : [0, CH_COIN], c.winAt) && !quiet && !w) showToast({ left: '<span class="gtEm">🏆</span>', title: c.win === 'me' ? 'You won the challenge!' : `${U} won the challenge`, sub: c.win === 'me' ? `${U} owes you ${c.prize}` : `You owe ${U} ${c.prize}`, badge: '+' + CH_COIN, col: '#bf5af2', jump: 'Challenge', spark: '💗' }); }
   for (let w = 0; w < 4; w++) { const h = hotTime(now - w * 3600e3); if (!h || !h.done) continue; const c = Math.round(HOT_COIN * xMult(h.done));
-    if (put('h:' + h.id, [c, c], h.done) && !quiet && !w) showToast({ left: '<span class="gtEm">🔥</span>', title: 'Hot time done!', sub: `${h.say} · +${c} 💗 each`, badge: h.ic, col: '#ff453a', jump: 'Hot', spark: h.ic }); }
-  if (hot && hot.live && !hot.done) say('hot' + hot.id, { left: '<span class="gtEm">🔥</span>', title: `Hot time · ${leftTxt(hot.end - now)}`, sub: `${hot.say} together · +${Math.round(HOT_COIN * xMult(now))} 💗 each`, badge: hot.ic, col: '#ff453a', jump: 'Hot', spark: '🔥' });
-  if (isBonus(now)) say('b' + today + stHour(now), { left: '<span class="gtEm">⚡</span>', title: 'Bonus hour', sub: `Every coin ×2 until ${hourTxt((stHour(now) + 1) % 24)}`, badge: '×2', col: '#ffd60a', jump: 'Level', spark: '⚡' });
+    if (put('h:' + h.id, [c, c], h.done) && !quiet && !w) showToast({ long: 1, left: '<span class="gtEm">🔥</span>', title: 'Hot time done!', sub: `${h.say} · +${c} 💗 each`, badge: h.ic, col: '#ff453a', jump: 'Hot', spark: h.ic }); }
+  if (hot && hot.live && !hot.done) say('hot' + hot.id, { long: 1, left: '<span class="gtEm">🔥</span>', title: `Hot time · ${leftTxt(hot.end - now)}`, sub: `${hot.say} together · +${Math.round(HOT_COIN * xMult(now))} 💗 each`, badge: hot.ic, col: '#ff453a', jump: 'Hot', spark: '🔥' });
+  if (isBonus(now)) say('b' + today + stHour(now), { long: 1, left: '<span class="gtEm">⚡</span>', title: 'Bonus hour', sub: `Every coin ×2 until ${hourTxt((stHour(now) + 1) % 24)}`, badge: '×2', col: '#ffd60a', jump: 'Level', spark: '⚡' });
   if (shopRec(L)) ch = true;
   { const B = giftBook(L);
     for (const k of Object.keys(L.ev)) if (SHOP_OWN.test(k) && L.sh[shopId(k)] && !B.ev[k]) { delete L.ev[k]; ch = true; }
@@ -4715,15 +4800,15 @@ function gtNext() {   // its own glass capsule under the chat header: not a call
   if (hiding) { gtQ.length = 0; return; }   // never in disguise
   if (call || document.hidden) { setTimeout(gtNext, 4000); return; }
   const n = document.createElement('button'); n.type = 'button'; n.className = 'goalToast'; n.setAttribute('role', 'status'); n.style.setProperty('--tc', o.col || '#ff375f');
-  n.innerHTML = `<span class="gtSide">${o.left}</span><span class="gtTx"><b>${esc(o.title)}</b><small>${esc(o.sub)}</small></span><span class="gtSide gtBadge">${esc(o.badge)}</span>`;
+  n.innerHTML = ownHtml(`<span class="gtSide">${o.left}</span><span class="gtTx"><b>${esc(o.title)}</b><small>${esc(o.sub)}</small></span><span class="gtSide gtBadge">${esc(o.badge)}</span>`);
   n.onclick = () => { tap(); openStats(); statJump(o.jump); };
   const top = document.querySelector('.chatTop'), r = top && top.getBoundingClientRect(); if (r && r.bottom > 0 && r.bottom < innerHeight / 2) n.style.top = Math.round(r.bottom + 6) + 'px';   // just under the chat header, never over the tabs
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) for (let i = 0; i < 8; i++) {   // a little burst of the goal's emoji, out of the capsule
-    const s = document.createElement('i'), a = (i / 8) * Math.PI * 2 + Math.random() * .5, d = 46 + Math.random() * 40; s.className = 'gtSpark'; s.textContent = o.spark || '💗';
+    const s = document.createElement('i'), a = (i / 8) * Math.PI * 2 + Math.random() * .5, d = 46 + Math.random() * 40; s.className = 'gtSpark'; { const oi = ownImg(o.spark || '💗'); if (oi) s.innerHTML = oi; else s.textContent = o.spark || '💗'; }
     s.style.setProperty('--dx', Math.round(Math.cos(a) * d * 1.8) + 'px'); s.style.setProperty('--dy', Math.round(Math.sin(a) * d) + 'px'); s.style.animationDelay = (.18 + Math.random() * .12).toFixed(2) + 's'; n.appendChild(s);
   }
   document.body.appendChild(n); if (navigator.vibrate) navigator.vibrate([12, 70, 12]);
-  setTimeout(() => { n.classList.add('out'); setTimeout(() => { n.remove(); gtQ.shift(); gtNext(); }, 320); }, 3800);
+  setTimeout(() => { n.classList.add('out'); setTimeout(() => { n.remove(); gtQ.shift(); gtNext(); }, 320); }, o.long ? 9000 : 6500);   // Xed 30 Nov: long enough to read
 }
 function openStats() {
   stSync();
@@ -4782,6 +4867,7 @@ function openStats() {
 }
 const closeStats = () => { if ($('statSheet').hidden) return false; $('statSheet').hidden = true; return true; };
 $('statBtn').onclick = ev => { ev.stopPropagation(); openStats(); };
+$('stSeg').onclick = ev => { const b = ev.target.closest('[data-j]'); if (!b) return; tap(); $('stSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); if (b.dataset.j === 'Together') $('statBody').scrollTo({ top: 0, behavior: 'smooth' }); else statJump(b.dataset.j); };   // Xed 30 Nov: jump straight to a part
 $('statX').onclick = () => { tap(); closeStats(); };
 // ---- Shared: tap the chat banner for every photo, GIF and link the two of you sent (Xed 13 Nov); an iOS page sheet
 let infoTab = 'im', infoAll = [], infoPick = null, infoHold = 0, infoHeldAt = 0, infoHeldEl = null, infoShutT = 0, infoPickU = ''; const infoUrls = new Map();
@@ -5414,8 +5500,8 @@ function renderChat() {
   const ticks = st => st >= 3 ? ''   // Xed 26 Nov: read = no ticks; their tiny photo sits under the newest one they read
     : `<span class="tick st${st}">${st >= 2 ? '✓✓' : st === 1 ? '✓' : '…'}</span>`;
   const quote = r => { if (!r) return ''; const o = msgById(r.id), im = o && o.im && !o.im.vo ? (imUrls.get(o.id) || (o.im.t ? `data:image/jpeg;base64,${o.im.t}` : '')) : '';   // Xed 28 Nov: a reply to a photo shows that photo
-    return `<span class="quote${im ? ' qp' : ''}" data-re="${esc(r.id)}"><span class="qT"><b>${r.w === 'me' ? 'You' : esc(who())}</b><span>${r.x ? esc(r.x) : 'Message'}</span></span>${im ? `<img class="qIm" src="${esc(im)}" alt="">` : ''}</span>`; };
-  const rxs = c => { const l = [c.rx && c.rx.them, c.rx && c.rx.me].filter(Boolean); return !l.length ? '' : `<span class="rx" role="button" aria-label="Reactions">${l[1] && l[0] === l[1] ? esc(l[0]) + '<small>2</small>' : l.map(esc).join('')}</span>`; };
+    return `<span class="quote${im ? ' qp' : ''}" data-re="${esc(r.id)}"><span class="qT"><b>${r.w === 'me' ? 'You' : esc(who())}</b><span>${r.x ? ownHtml(esc(r.x)) : 'Message'}</span></span>${im ? `<img class="qIm" src="${esc(im)}" alt="">` : ''}</span>`; };
+  const rxs = c => { const l = [c.rx && c.rx.them, c.rx && c.rx.me].filter(Boolean); return !l.length ? '' : `<span class="rx" role="button" aria-label="Reactions">${l[1] && l[0] === l[1] ? ownHtml(esc(l[0])) + '<small>2</small>' : l.map(x => ownHtml(esc(x))).join('')}</span>`; };
   const view = chatView(), faces = new Set(), seenId = (view.findLast(x => x.who === 'me' && (x.st || 0) >= 3) || {}).id;
   for (let i = 0, last = { me: -9, them: -9 }; i < view.length; i++) {   // Xed 14 Nov: a face where a run of messages starts; in quick back-and-forth only every 6th bubble, so the chat never fills with faces
     const c = view[i], p = view[i - 1], quiet = !p || c.at - p.at > 300000; if (quiet) last = { me: -9, them: -9 };   // after 5 quiet minutes each of you gets a face again
@@ -5503,11 +5589,122 @@ const OURS = [
   { k: 'sob', b: '😭', n: 'crying', u: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3CradialGradient id=%22f%22 cx=%22.38%22 cy=%22.3%22 r=%22.8%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffe98a%22/%3E%3Cstop offset=%22.65%22 stop-color=%22%23ffc53d%22/%3E%3Cstop offset=%221%22 stop-color=%22%23f29a0c%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx=%2232%22 cy=%2233%22 r=%2227%22 fill=%22url(%23f)%22/%3E%3Cellipse cx=%2221%22 cy=%2216%22 rx=%229%22 ry=%224.5%22 fill=%22%23fff%22 opacity=%22.38%22 transform=%22rotate(-28 21 16)%22/%3E%3Cpath d=%22M16 27q5 3 10 0M38 27q5 3 10 0%22 fill=%22none%22 stroke=%22%233b2412%22 stroke-width=%223.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 /%3E%3Cpath d=%22M14 18l10 4M50 18l-10 4%22 fill=%22none%22 stroke=%22%233b2412%22 stroke-width=%222.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 /%3E%3Cpath d=%22M22 47q10-10 20 0z%22 fill=%22%235a1e0e%22/%3E%3Cpath d=%22M18 29h6v22q-3 5-6 0zM40 29h6v22q-3 5-6 0z%22 fill=%22%235ac8fa%22 opacity=%22.9%22/%3E%3C/svg%3E' },
   { k: 'wait', b: '😳', n: 'wait what', u: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3CradialGradient id=%22f%22 cx=%22.38%22 cy=%22.3%22 r=%22.8%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffe98a%22/%3E%3Cstop offset=%22.65%22 stop-color=%22%23ffc53d%22/%3E%3Cstop offset=%221%22 stop-color=%22%23f29a0c%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx=%2232%22 cy=%2233%22 r=%2227%22 fill=%22url(%23f)%22/%3E%3Cellipse cx=%2221%22 cy=%2216%22 rx=%229%22 ry=%224.5%22 fill=%22%23fff%22 opacity=%22.38%22 transform=%22rotate(-28 21 16)%22/%3E%3Ccircle cx=%2221%22 cy=%2229%22 r=%228%22 fill=%22%23fff%22/%3E%3Ccircle cx=%2243%22 cy=%2229%22 r=%228%22 fill=%22%23fff%22/%3E%3Ccircle cx=%2221%22 cy=%2229%22 r=%223.6%22 fill=%22%233b2412%22/%3E%3Ccircle cx=%2243%22 cy=%2229%22 r=%223.6%22 fill=%22%233b2412%22/%3E%3Cpath d=%22M13 17q6-4 12-1M39 16q6-3 12 1%22 fill=%22none%22 stroke=%22%233b2412%22 stroke-width=%222.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 /%3E%3Cellipse cx=%2232%22 cy=%2246%22 rx=%223.6%22 ry=%224%22 fill=%22%235a1e0e%22/%3E%3Cellipse cx=%2215%22 cy=%2240%22 rx=%225%22 ry=%223%22 fill=%22%23ff5c7a%22 opacity=%22.6%22/%3E%3Cellipse cx=%2249%22 cy=%2240%22 rx=%225%22 ry=%223%22 fill=%22%23ff5c7a%22 opacity=%22.6%22/%3E%3Cg font-family=%22Arial,Helvetica,sans-serif%22 font-weight=%22900%22 fill=%22%23ff375f%22%3E%3Ctext x=%2251%22 y=%2215%22 font-size=%2216%22%3E%3F%3C/text%3E%3Ctext x=%224%22 y=%2214%22 font-size=%2213%22%3E%21%3C/text%3E%3C/g%3E%3C/svg%3E' },
 ];
+// Xed 30 Nov: our own face for every feeling, drawn from parts in the style of our first faces (warm yellow, soft shine, dark-brown lines).
+// Each one stands in for the normal emoji (b, and the look-alikes in a), so a face typed on the phone keyboard shows as ours too.
+const OWN_FACES = (() => {
+  const I = '#3b2412', st = (d, w) => `<path d="${d}" fill="none" stroke="${I}" stroke-width="${w || 3}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const heart = (x, y, sc, c) => `<path transform="translate(${x} ${y}) scale(${sc})" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z" fill="${c || '#ff2d55'}"/>`;
+  const drop = (x, y, s) => `<path transform="translate(${x} ${y}) scale(${s || 1})" d="M0 -6C3 -1 4 1 4 3a4 4 0 0 1-8 0c0-2 1-4 4-9z" fill="#5ac8fa" stroke="#2b8fd6" stroke-width=".8"/>`;
+  const star = (x, y, r) => { let d = ''; for (let i = 0; i < 10; i++) { const a = Math.PI / 5 * i - Math.PI / 2, q = i % 2 ? r * .45 : r; d += (i ? 'L' : 'M') + (x + Math.cos(a) * q).toFixed(1) + ' ' + (y + Math.sin(a) * q).toFixed(1); } return `<path d="${d}z" fill="#ff9f0a" stroke="#c45a00" stroke-width="1"/>`; };
+  const E = {   // eyes
+    dot: `<ellipse cx="22" cy="26" rx="3.4" ry="4.6" fill="${I}"/><ellipse cx="42" cy="26" rx="3.4" ry="4.6" fill="${I}"/><circle cx="23.2" cy="24.2" r="1.2" fill="#fff"/><circle cx="43.2" cy="24.2" r="1.2" fill="#fff"/>`,
+    happy: st('M16 28q6-7 12 0') + st('M36 28q6-7 12 0'),
+    closed: st('M16 25q6 6 12 0') + st('M36 25q6 6 12 0'),
+    line: st('M16 27h11') + st('M37 27h11'),
+    down: st('M16 26q6 4 11 2') + st('M37 28q5 2 11-2'),
+    squint: st('M16 22l8 4-8 4') + st('M48 22l-8 4 8 4'),
+    wink: `<ellipse cx="22" cy="26" rx="3.4" ry="4.6" fill="${I}"/><circle cx="23.2" cy="24.2" r="1.2" fill="#fff"/>` + st('M36 27q6-6 12 0'),
+    wide: `<circle cx="22" cy="26" r="7" fill="#fff" stroke="${I}" stroke-width="1.6"/><circle cx="42" cy="26" r="7" fill="#fff" stroke="${I}" stroke-width="1.6"/><circle cx="22" cy="27" r="3.2" fill="${I}"/><circle cx="42" cy="27" r="3.2" fill="${I}"/>`,
+    plead: `<circle cx="22" cy="28" r="7.5" fill="${I}"/><circle cx="42" cy="28" r="7.5" fill="${I}"/><circle cx="24.5" cy="25" r="3.2" fill="#fff"/><circle cx="44.5" cy="25" r="3.2" fill="#fff"/><circle cx="20" cy="31" r="1.4" fill="#fff"/><circle cx="40" cy="31" r="1.4" fill="#fff"/>`,
+    heart: heart(12, 15, .62) + heart(32, 15, .62),
+    star: star(22, 26, 8) + star(42, 26, 8),
+    roll: `<circle cx="22" cy="27" r="7" fill="#fff" stroke="${I}" stroke-width="1.6"/><circle cx="42" cy="27" r="7" fill="#fff" stroke="${I}" stroke-width="1.6"/><circle cx="22" cy="22.5" r="3" fill="${I}"/><circle cx="42" cy="22.5" r="3" fill="${I}"/>`,
+    side: `<path d="M15 26h14v3a7 4 0 0 1-14 0z" fill="#fff" stroke="${I}" stroke-width="1.6"/><path d="M35 26h14v3a7 4 0 0 1-14 0z" fill="#fff" stroke="${I}" stroke-width="1.6"/><circle cx="26" cy="28.5" r="2.6" fill="${I}"/><circle cx="46" cy="28.5" r="2.6" fill="${I}"/>` + st('M14 25h16', 2.6) + st('M34 25h16', 2.6),
+    shades: `<path d="M10 22h44v3c0 6-3 10-9 10s-8-4-10-8h-6c-2 4-4 8-10 8s-9-4-9-10z" fill="#1c1c1e"/><path d="M14 25l6-1M40 25l6-1" stroke="#fff" stroke-width="1.6" opacity=".5"/>`,
+    xx: st('M17 22l9 9M26 22l-9 9', 2.8) + st('M38 22l9 9M47 22l-9 9', 2.8),
+    woozy: `<ellipse cx="22" cy="27" rx="3.4" ry="4.6" fill="${I}"/>` + st('M37 25q5 4 10 0'),
+    peek: st('M37 26q5-5 10 0'),
+  };
+  const B = {   // brows
+    sad: st('M15 18l9-4', 2.6) + st('M49 18l-9-4', 2.6), angry: st('M15 15l10 5', 3) + st('M49 15l-10 5', 3), up: st('M16 15q5-4 10-1', 2.4) + st('M38 14q5-3 10 1', 2.4), one: st('M38 14q5-4 11 0', 2.6),
+  };
+  const M = {   // mouths
+    smile: st('M22 39q10 9 20 0'), small: st('M27 41q5 3 10 0', 2.8), flat: st('M24 43h16'), frown: st('M23 46q9-8 18 0'), sfrown: st('M27 44q5-3 10 0', 2.6),
+    grin: `<path d="M18 37h28q-1 15-14 15T18 37z" fill="#5a1e0e"/><path d="M19.5 38h25q-.3 3-1 5h-23q-.7-2-1-5z" fill="#fff"/>`,
+    laugh: `<path d="M15 35h34q-2 20-17 20T15 35z" fill="#5a1e0e"/><path d="M16 36h32q-.3 3-1.2 5H17.2Q16.3 39 16 36z" fill="#fff"/><path d="M22 50q10-8 20 0q-10 6-20 0z" fill="#ff6b81"/>`,
+    open: `<path d="M20 38q12 16 24 0z" fill="#5a1e0e"/><path d="M25 46q7-4 14 0q-7 5-14 0z" fill="#ff6b81"/>`,
+    o: `<ellipse cx="32" cy="44" rx="5" ry="6.5" fill="#5a1e0e"/>`, bigo: `<ellipse cx="32" cy="45" rx="7" ry="9" fill="#5a1e0e"/>`,
+    kiss: st('M30 37q6 2.5 0 5q6 2.5 0 5', 2.8),
+    tongue: st('M22 38q10 8 20 0') + `<path d="M28 41h10v4a5 5 0 0 1-10 0z" fill="#ff6b81" stroke="#d6435f" stroke-width="1"/>`,
+    yum: st('M22 38q10 8 20 0') + `<path d="M34 40q6-1 7 5-2 5-6 3-3-2-1-8z" fill="#ff6b81"/>`,
+    smirk: st('M25 43q9 2 15-5'), wavy: st('M20 44q3-3 6 0t6 0 6 0 6 0', 2.6), teeth: `<rect x="18" y="38" width="28" height="11" rx="5" fill="#fff" stroke="${I}" stroke-width="2"/><path d="M18 43.5h28M25 38v11M32 38v11M39 38v11" stroke="${I}" stroke-width="1.4"/>`,
+    sob: `<path d="M20 45q12-14 24 0q-12 6-24 0z" fill="#5a1e0e"/>`, none: '', yawn: `<ellipse cx="32" cy="45" rx="6" ry="8" fill="#5a1e0e"/>`,
+    curse: `<rect x="17" y="38" width="30" height="11" rx="3" fill="#1c1c1e"/><text x="32" y="47" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="9" fill="#fff">#@%!</text>`,
+  };
+  const X = {   // extras
+    blush: '<ellipse cx="15" cy="35" rx="5" ry="3" fill="#ff5c7a" opacity=".45"/><ellipse cx="49" cy="35" rx="5" ry="3" fill="#ff5c7a" opacity=".45"/>',
+    tears: drop(10, 33, 1.1) + drop(54, 33, 1.1), tear: drop(45, 36, .9), sweat: drop(52, 12, 1.1),
+    sob: '<path d="M18 30v22M46 30v22" stroke="#5ac8fa" stroke-width="5" stroke-linecap="round" opacity=".9"/>',
+    hearts: heart(46, 2, .5) + heart(2, 8, .4) + heart(48, 40, .4), kissheart: heart(40, 34, .45), halo: '<ellipse cx="32" cy="5" rx="13" ry="3.6" fill="none" stroke="#ffd60a" stroke-width="2.6"/>',
+    horns: '<path d="M10 14l-4-12 14 7zM54 14l4-12-14 7z" fill="#8e44ad"/>', steam: '<path d="M8 44q-4-2-2-6q-4-2-1-6M56 44q4-2 2-6q4-2 1-6" fill="none" stroke="#c7c7cc" stroke-width="2.4" stroke-linecap="round"/>',
+    zzz: '<text x="46" y="16" font-family="Arial,sans-serif" font-weight="900" font-size="12" fill="#5ac8fa">z</text><text x="53" y="9" font-family="Arial,sans-serif" font-weight="900" font-size="9" fill="#5ac8fa">z</text>',
+    hand: '<path d="M20 50q-2-10 6-12l14-1q5 1 4 5l-2 9q-3 6-11 6t-11-7z" fill="#ffcc4d" stroke="#e39a16" stroke-width="1.4"/>',
+    hands: '<circle cx="9" cy="48" r="7" fill="#ffcc4d" stroke="#e39a16" stroke-width="1.4"/><circle cx="55" cy="48" r="7" fill="#ffcc4d" stroke="#e39a16" stroke-width="1.4"/>',
+    cheeks: '<circle cx="9" cy="34" r="7" fill="#ffcc4d" stroke="#e39a16" stroke-width="1.4"/><circle cx="55" cy="34" r="7" fill="#ffcc4d" stroke="#e39a16" stroke-width="1.4"/>',
+    shush: '<rect x="29" y="32" width="6" height="20" rx="3" fill="#ffcc4d" stroke="#e39a16" stroke-width="1.4"/>',
+    chin: '<path d="M38 56q-2-8 4-9l8-1q4 1 2 5l-5 6z" fill="#ffcc4d" stroke="#e39a16" stroke-width="1.4"/>',
+    peekhands: '<rect x="8" y="18" width="20" height="15" rx="7" fill="#ffcc4d" stroke="#e39a16" stroke-width="1.4"/><rect x="36" y="30" width="20" height="12" rx="6" fill="#ffcc4d" stroke="#e39a16" stroke-width="1.4"/>',
+    drool: drop(40, 52, .8), party: '<path d="M38 8l12-8 4 14z" fill="#bf5af2"/><circle cx="50" cy="0" r="3" fill="#ffd60a"/>', puff: '<path d="M44 44q6-2 10 0q-4 4 0 6q-6 2-10-2" fill="#e5e5ea" opacity=".9"/>',
+    drip: '<path d="M12 48q4 10 8 4q3 8 7 2q4 10 9 2q4 8 8 0q4 6 8-4" fill="#ffc53d"/>',
+  };
+  const T = { red: ['#ffb38a', '#ff6b4a', '#e0283a'], purple: ['#d7a6ff', '#a259e6', '#6f2cbf'], blue: ['#ffe98a', '#b6d8ff', '#7aa7e8'], hot: ['#ffb3a0', '#ff6b6b', '#e03a3a'], sick: ['#e6f5a0', '#b8d65a', '#8aa832'] };
+  const face = (f) => {
+    const t = T[f.tint] || ['#ffe98a', '#ffc53d', '#f29a0c'];
+    const body = `<circle cx="32" cy="32" r="28" fill="url(#g)"/><ellipse cx="21" cy="17" rx="9" ry="4.5" fill="#fff" opacity=".38" transform="rotate(-28 21 17)"/>` +
+      (B[f.br] || '') + (E[f.e] || '') + (M[f.m] || '') + (f.x || []).map(k => X[k]).join('');
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><radialGradient id="g" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="${t[0]}"/><stop offset=".65" stop-color="${t[1]}"/><stop offset="1" stop-color="${t[2]}"/></radialGradient></defs>` +
+      (f.rot ? `<g transform="rotate(${f.rot} 32 32)">${body}</g>` : body) + '</svg>';
+    return 'data:image/svg+xml,' + encodeURIComponent(svg);
+  };
+  const hrt = (c1, c2, extra) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><path transform="translate(4 4) scale(2.33)" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z" fill="url(#h)"/><ellipse cx="20" cy="20" rx="7" ry="4" fill="#fff" opacity=".4" transform="rotate(-35 20 20)"/>${extra || ''}</svg>`);
+  const F = [   // [key, normal emoji, look-alikes, name, parts]
+    ['fgrin', '😀', ['😃'], 'grin', { e: 'dot', m: 'grin' }], ['fhappy', '😄', [], 'happy', { e: 'happy', m: 'grin' }], ['fbeam', '😁', [], 'beaming', { e: 'happy', m: 'teeth', x: ['blush'] }],
+    ['flaughx', '😆', [], 'laughing', { e: 'squint', m: 'laugh' }], ['fphew', '😅', [], 'phew', { e: 'happy', m: 'grin', x: ['sweat'] }], ['fjoy', '😂', [], 'tears of joy', { e: 'squint', m: 'laugh', x: ['tears'] }],
+    ['frofl', '🤣', [], 'rolling with laughter', { e: 'squint', m: 'laugh', x: ['tears'], rot: -24 }], ['fsmile', '🙂', [], 'smile', { e: 'dot', m: 'smile' }], ['fblush', '😊', ['☺️'], 'blushing', { e: 'closed', m: 'smile', x: ['blush'] }],
+    ['fangel', '😇', [], 'angel', { e: 'closed', m: 'smile', x: ['halo', 'blush'] }], ['finlove', '🥰', [], 'in love', { e: 'closed', m: 'smile', x: ['blush', 'hearts'] }], ['fheart', '😍', [], 'heart eyes', { e: 'heart', m: 'open' }],
+    ['fstar', '🤩', [], 'star struck', { e: 'star', m: 'grin' }], ['fkissw', '😘', [], 'blowing a kiss', { e: 'wink', m: 'kiss', x: ['kissheart'] }], ['fkiss', '😗', [], 'kiss', { e: 'dot', m: 'kiss' }],
+    ['fkissb', '😚', [], 'shy kiss', { e: 'closed', m: 'kiss', x: ['blush'] }], ['fkissh', '😙', [], 'happy kiss', { e: 'happy', m: 'kiss' }], ['fyum', '😋', [], 'yummy', { e: 'happy', m: 'yum' }],
+    ['ftongue', '😛', [], 'tongue out', { e: 'dot', m: 'tongue' }], ['fwinkt', '😜', [], 'cheeky wink', { e: 'wink', m: 'tongue' }], ['fcrazy', '🤪', [], 'crazy', { e: 'woozy', m: 'tongue', br: 'one' }],
+    ['fsquintt', '😝', [], 'squint tongue', { e: 'squint', m: 'tongue' }], ['fhug', '🤗', [], 'hug', { e: 'happy', m: 'smile', x: ['hands', 'blush'] }], ['fgiggle', '🤭', [], 'giggle', { e: 'happy', m: 'none', x: ['blush', 'hand'] }],
+    ['fshush', '🤫', [], 'shh', { e: 'dot', m: 'none', x: ['shush'], br: 'up' }], ['fthink', '🤔', [], 'thinking', { e: 'dot', m: 'smirk', br: 'one', x: ['chin'] }], ['fbrow', '🤨', [], 'really?', { e: 'dot', m: 'flat', br: 'one' }],
+    ['fmeh', '😐', ['😶'], 'meh', { e: 'dot', m: 'flat' }], ['fblank', '😑', [], 'blank', { e: 'line', m: 'flat' }], ['fsmirk', '😏', [], 'smirk', { e: 'side', m: 'smirk' }],
+    ['funamused', '😒', [], 'unamused', { e: 'side', m: 'sfrown' }], ['froll', '🙄', [], 'eye roll', { e: 'roll', m: 'flat' }], ['fgrimace', '😬', [], 'awkward', { e: 'dot', m: 'teeth' }],
+    ['frelief', '😌', [], 'relieved', { e: 'closed', m: 'small', x: ['blush'] }], ['fpensive', '😔', [], 'pensive', { e: 'down', m: 'sfrown', br: 'sad' }], ['fdrool', '🤤', [], 'drooling', { e: 'closed', m: 'open', x: ['drool'] }],
+    ['fsleep', '😴', ['😪'], 'sleeping', { e: 'line', m: 'o', x: ['zzz'] }], ['fyawn', '🥱', [], 'yawn', { e: 'closed', m: 'yawn', x: ['hand'] }], ['fhot', '🥵', [], 'hot', { e: 'squint', m: 'tongue', tint: 'hot', x: ['sweat'] }],
+    ['fwoozy', '🥴', [], 'tipsy', { e: 'woozy', m: 'wavy', x: ['blush'] }], ['fcool', '😎', [], 'cool', { e: 'shades', m: 'smile' }], ['fparty', '🥳', [], 'party', { e: 'happy', m: 'grin', x: ['party', 'blush'] }],
+    ['fconfused', '😕', ['🫤'], 'confused', { e: 'dot', m: 'wavy', br: 'up' }], ['fworried', '😟', ['🙁', '☹️'], 'worried', { e: 'dot', m: 'frown', br: 'sad' }], ['fwow', '😮', ['😯', '😦', '😧'], 'wow', { e: 'dot', m: 'o', br: 'up' }],
+    ['fshock', '😲', [], 'shocked', { e: 'wide', m: 'bigo', br: 'up' }], ['fflushed', '😳', [], 'flushed', { e: 'wide', m: 'small', x: ['blush'] }], ['fplead', '🥺', [], 'please', { e: 'plead', m: 'sfrown', br: 'sad' }],
+    ['fmoved', '🥹', [], 'touched', { e: 'plead', m: 'smile', x: ['tear'] }], ['ffear', '😨', [], 'scared', { e: 'wide', m: 'frown', tint: 'blue', br: 'sad' }], ['fanx', '😰', ['😥', '😓'], 'anxious', { e: 'dot', m: 'frown', tint: 'blue', br: 'sad', x: ['sweat'] }],
+    ['fcry', '😢', [], 'crying', { e: 'down', m: 'sfrown', br: 'sad', x: ['tear'] }], ['fsob', '😭', [], 'sobbing', { e: 'closed', m: 'sob', x: ['sob'], br: 'sad' }], ['fscream', '😱', [], 'scream', { e: 'wide', m: 'bigo', tint: 'blue', x: ['cheeks'] }],
+    ['fupset', '😖', ['😣'], 'upset', { e: 'squint', m: 'wavy' }], ['fsad', '😞', [], 'sad', { e: 'line', m: 'frown', br: 'sad' }], ['fweary', '😩', ['😫'], 'weary', { e: 'squint', m: 'sob', br: 'sad' }],
+    ['fhuff', '😤', [], 'huff', { e: 'line', m: 'frown', br: 'angry', x: ['steam'] }], ['frage', '😡', [], 'angry', { e: 'dot', m: 'frown', br: 'angry', tint: 'red' }], ['fmad', '😠', [], 'mad', { e: 'dot', m: 'frown', br: 'angry' }],
+    ['fcurse', '🤬', [], 'cursing', { e: 'dot', m: 'curse', br: 'angry', tint: 'red' }], ['fdevil', '😈', [], 'naughty', { e: 'dot', m: 'smirk', br: 'angry', tint: 'purple', x: ['horns'] }], ['fimp', '👿', [], 'angry devil', { e: 'dot', m: 'frown', br: 'angry', tint: 'purple', x: ['horns'] }],
+    ['fpeek', '🫣', ['🙈'], 'peeking', { e: 'peek', m: 'small', x: ['peekhands', 'blush'] }], ['fupside', '🙃', [], 'upside down', { e: 'dot', m: 'smile', rot: 180 }], ['fwink', '😉', [], 'wink', { e: 'wink', m: 'smile' }],
+    ['fsmiletear', '🥲', [], 'smiling through it', { e: 'happy', m: 'smile', x: ['tear'] }], ['fexhale', '😮‍💨', [], 'phew out', { e: 'closed', m: 'o', x: ['puff'] }], ['fsick', '🤢', ['🤮'], 'sick', { e: 'line', m: 'wavy', tint: 'sick' }],
+  ];
+  const H = [
+    ['hred', '❤️', ['♥️'], 'heart', hrt('#ff5a7a', '#d4002f')], ['hbroken', '💔', [], 'broken heart', hrt('#ff5a7a', '#d4002f', '<path d="M33 14l-5 12 7 6-6 9 3 10" fill="none" stroke="#2a0a12" stroke-width="3.4" stroke-linejoin="round"/>')],
+    ['hpink', '💗', ['💓'], 'growing heart', hrt('#ff9ec4', '#ff2d72', '<path transform="translate(18 18) scale(1.17)" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z" fill="#fff" opacity=".35"/>')],
+    ['hspark', '💖', [], 'sparkling heart', hrt('#ff9ec4', '#ff2d72', star(50, 12, 7) + star(12, 48, 5))], ['htwo', '💕', ['💞'], 'two hearts', 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' + heart(2, 6, 1.6, '#ff2d72') + heart(30, 26, 1.3, '#ff7aa8') + '</svg>')],
+    ['harrow', '💘', [], 'heart with arrow', hrt('#ff5a7a', '#d4002f', '<path d="M4 56L60 10" stroke="#ffd60a" stroke-width="3.4" stroke-linecap="round"/><path d="M60 10l-10 1 4 4z" fill="#ffd60a"/>')],
+    ['hgift', '💝', [], 'heart gift', hrt('#ff5a7a', '#d4002f', '<path d="M32 12v46M6 30h52" stroke="#ffd60a" stroke-width="4"/>')], ['hfire', '❤️‍🔥', [], 'heart on fire', hrt('#ffb340', '#ff2d2d', '<path d="M24 8q4 6 8 2 4-6 0-10 10 4 10 14" fill="#ff9f0a"/>')],
+    ['hblack', '🖤', [], 'black heart', hrt('#48484a', '#000')], ['hblue', '💙', [], 'blue heart', hrt('#7ac4ff', '#0a6cff')], ['hpurple', '💜', [], 'purple heart', hrt('#d7a6ff', '#8e2de2')], ['hwhite', '🤍', [], 'white heart', hrt('#ffffff', '#d1d1d6')],
+  ];
+  return [...F.map(([k, b, a, n, f]) => ({ k, b, a, n, u: face(f), own: 1 })), ...H.map(([k, b, a, n, u]) => ({ k, b, a, n, u, own: 1 }))];
+})();
+OURS.push(...OWN_FACES);
 const OUR_TAG = k => '\u{E006C}\u{E006C}' + [...k].map(ch => String.fromCodePoint(0xE0000 + ch.codePointAt(0))).join('') + '\u{E007F}';
 const ourText = o => o.b + OUR_TAG(o.k);
 const OUR_RE = /(\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*)\u{E006C}\u{E006C}((?:[\u{E0061}-\u{E007A}\u{E0030}-\u{E0039}])+)\u{E007F}/gu;
 const ourOf = m => { const k = [...m].map(ch => String.fromCodePoint(ch.codePointAt(0) - 0xE0000)).join(''); return OURS.find(o => o.k === k); };
-const ourHtml = h => h.replace(OUR_RE, (all, b, t) => { const o = ourOf(t); return o ? `<img class="ourE" src="${o.u}" alt="${b}" draggable="false">` : b; });   // a tag this phone does not know: the plain emoji
+var OWN_BY = null;   // a normal emoji (no variation mark) → our drawing of it
+const ownKey = e => e.replace(/\uFE0F/g, ''), OWN_ANY = /(\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}\uFE0F?)*)(?:\u{E006C}\u{E006C}((?:[\u{E0061}-\u{E007A}\u{E0030}-\u{E0039}])+)\u{E007F})?/gu;
+function ownHtml(h) {   // Xed 30 Nov: our own emoji for every feeling: a tagged one shows its drawing, a normal face or heart shows ours; anything else stays as it is
+  if (!OWN_BY || !h) return h; return String(h).replace(OWN_ANY, (all, b, t) => { const o = t ? ourOf(t) : OWN_BY[ownKey(b)]; return o ? `<img class="ourE" src="${o.u}" alt="${[...b].map(c => '&#' + c.codePointAt(0) + ';').join('')}" draggable="false">` : t ? b : all; }); }   // the alt is written as numbers, so a second pass never touches it
+const ourHtml = ownHtml;
+OWN_BY = {}; for (const o of OURS) if (o.own) for (const e of [o.b, ...o.a]) OWN_BY[ownKey(e)] = o;
+const ownCount = t => { let n = 0; for (const m of String(t || '').matchAll(OWN_ANY)) if (!m[2] && OWN_BY[ownKey(m[1])]) n++; return n; };   // normal faces and hearts that show as ours (for the "our emojis" goal)
+const ownImg = e => { const o = OWN_BY && OWN_BY[ownKey(e)]; return o ? `<img class="ourE" src="${o.u}" alt="">` : null; };   // a tag this phone does not know: the plain emoji
 const ourFirst = t => { OUR_RE.lastIndex = 0; const m = OUR_RE.exec(t || ''); OUR_RE.lastIndex = 0; return m ? ourOf(m[2]) : null; };
 const EMO_RE = /\p{Extended_Pictographic}(\uFE0F|\u200D\p{Extended_Pictographic}|\p{Emoji_Modifier})*/gu;
 function miniBurst(text, from) {   // emoji inside a message: a few small ones float up from the bubble, nothing more
@@ -5516,7 +5713,7 @@ function miniBurst(text, from) {   // emoji inside a message: a few small ones f
   if (!list.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const r = from ? from.getBoundingClientRect() : { left: innerWidth / 2 - 40, width: 80, top: innerHeight - 140 };
   for (let i = 0; i < 7; i++) {
-    const n = document.createElement('div'); n.className = 'float mini'; n.textContent = list[i % list.length];
+    const n = document.createElement('div'); n.className = 'float mini'; const oi = ownImg(list[i % list.length]); if (oi) n.innerHTML = oi; else n.textContent = list[i % list.length];
     n.style.left = (r.left + Math.random() * Math.max(40, r.width) - 10) + 'px';
     n.style.setProperty('--b', Math.max(40, innerHeight - r.top - 10) + 'px'); n.style.setProperty('--fs', (16 + Math.random() * 12) + 'px');
     n.style.setProperty('--dx', (Math.random() * 60 - 30) + 'px'); n.style.setProperty('--r', (Math.random() * 40 - 20) + 'deg');
@@ -5530,7 +5727,7 @@ let burstAt = 0;
 function burst(text) {   // full-screen moment: the emoji pops big in the middle, then a shower rises
   if (hiding) return;   // Xed 26 Nov: in disguise nothing pops, floats or vibrates
   const busy = Date.now() - burstAt < 1500; if (!busy) burstAt = Date.now();   // several at once: only the first gets the whole show
-  const e = (text.match(/\p{Extended_Pictographic}(\uFE0F|\u200D\p{Extended_Pictographic}|\p{Emoji_Modifier})*/u) || ['❤️'])[0], our = ourFirst(text);
+  const e = (text.match(/\p{Extended_Pictographic}(\uFE0F|\u200D\p{Extended_Pictographic}|\p{Emoji_Modifier})*/u) || ['❤️'])[0], our = ourFirst(text) || (OWN_BY && OWN_BY[ownKey(e)]);
   const add = (cls, txt, life) => { const n = document.createElement('div'); n.className = cls; if (our && txt) n.innerHTML = `<img class="ourE" src="${our.u}" alt="">`; else n.textContent = txt; document.body.appendChild(n); setTimeout(() => n.remove(), life); return n; };
   add('pop', e, 1200);
   if (busy) return;   // another moment is still playing: just the emoji
@@ -5569,7 +5766,7 @@ function renderPins() {
   if (list.length) {
     pinAt %= list.length; const p = list[pinAt];
     $('pinHead').textContent = list.length > 1 ? `Pinned message ${pinAt + 1} of ${list.length}` : 'Pinned message';
-    $('pinText').textContent = `${p.w === 'me' ? 'You' : who()}: ${p.x}`;
+    $('pinText').innerHTML = ownHtml(esc(`${p.w === 'me' ? 'You' : who()}: ${p.x}`));
     $('pinTicks').innerHTML = list.length > 1 ? list.slice(0, 5).map((_, i) => `<i class="${i === Math.min(pinAt, 4) ? 'on' : ''}"></i>`).join('') : '';
   }
   fitDock();
@@ -5615,7 +5812,7 @@ function bubbleMenu(b, over) {   // over: held on a photo in the viewer or the a
   const c = msgById(b.dataset.id); if (!c) return;
   const on = !!(pins[c.id] && pins[c.id].on), row = document.createElement('div');
   row.className = 'rxRow'; row.setAttribute('aria-label', 'React');
-  for (const e of REACTS) { const x = document.createElement('button'); x.type = 'button'; x.textContent = e; x.setAttribute('aria-label', 'React ' + e); if (c.rx && c.rx.me === e) x.className = 'on'; x.onclick = ev => { ev.stopPropagation(); closeMsgMenu(); selEnd(); react(c, e); }; row.appendChild(x); }
+  for (const e of REACTS) { const x = document.createElement('button'); x.type = 'button'; x.innerHTML = ownHtml(esc(e)); x.setAttribute('aria-label', 'React ' + e); if (c.rx && c.rx.me === e) x.className = 'on'; x.onclick = ev => { ev.stopPropagation(); closeMsgMenu(); selEnd(); react(c, e); }; row.appendChild(x); }
   const items = [
     ['Reply', () => { openChat(); setReply(c); typeNow('menu'); }],
     [on ? 'Unpin' : 'Pin', () => setPin({ id: c.id, x: c.text.slice(0, 200), w: c.who }, !on)],
@@ -6098,7 +6295,7 @@ let ctrQ = 0; const chatTabRoomSoon = () => { if (!ctrQ) ctrQ = requestAnimation
 addEventListener('resize', chatTabRoomSoon);
 addEventListener('scroll', () => { if (scrollX) scrollTo(0, scrollY); }, { passive: true });   // Xed 27 Nov: never sideways
 new MutationObserver(ms => { if (ms.some(m => (m.oldValue === null) !== !m.target.hasAttribute('hidden'))) chatTabRoomSoon(); }).observe(document.querySelector('main'), { subtree: true, attributes: true, attributeFilter: ['hidden'], attributeOldValue: true });   // only a real change: the regular refresh sets the same value again and again   // a card above the chat came or went
-document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { if (!okToLeave(b.dataset.p)) return; tap(); openPanel(b.dataset.p); });
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { if (b.dataset.p === 'us') { tap(); openStats(); return; } if (!okToLeave(b.dataset.p)) return; tap(); openPanel(b.dataset.p); });   // Us opens stats and the shop over the section you are in
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => { if (okToLeave('chat')) openPanel('chat'); });   // Done goes home: the chat
 
 // ---- drawing: both draw and erase on the same board at once; points are 0..1 so any screen size matches
@@ -8587,7 +8784,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261129-153900';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261129-161335';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -10447,7 +10644,7 @@ checkPush(); document.addEventListener('visibilitychange', () => { if (!document
 $('buzzBtn').onclick = () => sendBuzz();
 
 // ---- start
-$('quick').innerHTML = OURS.map(o => `<button type="button" class="ourB" data-e="${ourText(o)}" aria-label="Send ${o.n}"><img class="ourE" src="${o.u}" alt=""></button>`).join('') + EMOJI.map(e => `<button type="button" aria-label="Send ${e}">${e}</button>`).join('');
+$('quick').innerHTML = OURS.map(o => `<button type="button" class="ourB" data-e="${ourText(o)}" aria-label="Send ${o.n}"><img class="ourE" src="${o.u}" alt=""></button>`).join('') + EMOJI.filter(e => !OWN_BY[ownKey(e)]).map(e => `<button type="button" aria-label="Send ${e}">${e}</button>`).join('');
 // Pressing Send or an emoji must not take the cursor out of the message box, or the phone closes its keyboard.
 const KEEPS_KEYBOARD = '#sendBtn, #micBtn, #vnDel, #emojiBtn, #gifBtn, #findQ, #quick button, #buzzBtn, .bubble, #replyX, #editX, #toEnd';
 let wasTyping = false;
@@ -10836,7 +11033,7 @@ const fkCopy = el => { const c = el.cloneNode(true); for (const x of [c, ...c.qu
 const fkDp = (el, big) => { el.replaceChildren(); el.textContent = fk.dp; el.style.cssText = `display: grid; place-items: center; font-size: ${big ? 21 : 15}px; background: linear-gradient(135deg, hsl(${fk.hue} 45% 62%), hsl(${(fk.hue + 40) % 360} 50% 42%))`; };
 function fkBuild() {   // copies of the real top bar, chat header and message box, filled with the colleague
   const box = $('fake'), wrap = document.createElement('div'); wrap.className = 'fkIn';
-  const top = fkCopy($('topbar')); top.querySelectorAll('.status').forEach(x => x.remove());
+  const top = fkCopy($('topbar')); top.querySelectorAll('.status, .ringBar').forEach(x => x.remove());   // Xed 30 Nov: nothing of the goal rings inside the disguise
   top.querySelectorAll('[role=tab]').forEach(t => { t.setAttribute('aria-selected', t.dataset.p === 'chat'); t.onclick = () => { if (t.dataset.p !== 'chat') { tap(); fkGo(t.dataset.p); } }; });   // Xed 26 Nov: the other sections open, the office chat goes small with them
   const h1 = top.querySelector('h1'); if (h1) { h1.textContent = fkApp(); fkDbl(h1, () => fkBuzz(h1)); fkHold(h1); }
   top.querySelectorAll('.hleft .me').forEach(x => x.remove());   // no heart
