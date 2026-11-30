@@ -2226,7 +2226,8 @@ try { navigator.storage && navigator.storage.persist && navigator.storage.persis
 let partnerPush = store.get('partnerPush:' + room) || null, myPush = store.get('myPush:' + room) || null;
 let partnerKeys = store.get('partnerKeys:' + room) || null, myKeys = store.get('myKeys:' + room) || null;   // the two public keys of each phone's alert address: with them an alert can say which kind it is
 let boxSaidAt = 0, myBox = 0, partnerBox = Number(store.get('partnerBox:' + room)) || 0;   // this phone's / the other phone's background helper can keep a message that came inside an alert (1), and also send "delivered" back from there (2)
-const pushSay = () => send({ t: 'pushsub', endpoint: myPush, keys: myPush ? myKeys : null, ...(myPush && myBox ? { box: myBox } : {}) });
+let twinPush = store.get('twinPush:' + room) || {};
+const pushSay = () => send({ t: 'pushsub', endpoint: myPush, keys: myPush ? myKeys : null, ...(myPush && myBox ? { box: myBox } : {}), ...(twinPush.e && twinPush.e !== myPush ? { more: [twinPush] } : {}) });
 const keysOf = sub => { const k = (sub.toJSON() || {}).keys || {}; return k.p256dh && k.auth ? { p256dh: k.p256dh, auth: k.auth } : null; };
 // Her link always opens her side and his link his. A link for the other side of this couple asks first, so a mistake costs one press.
 const askSide = !firstVisit && lastSide && lastSide !== (isRemote ? 'remote' : 'host');   // any link for the other side asks first, so one phone never runs both sides (11 Nov: his phone had her side in a Chrome tab and kept finding itself)
@@ -2493,7 +2494,7 @@ function gotFront(m) {
 // each time. Now each phone leaves a sealed note on the relays saying when it was last on screen, and the other phone reads it whenever it connects.
 const seenMine = `closer-v2/${room}/s${isRemote ? 'c' : 'h'}`, seenTheirs = `closer-v2/${room}/s${isRemote ? 'h' : 'c'}`;
 async function publishSeen() {
-  if (!pairKey || (isRemote && takenOver) || document.hidden && !publishSeen.fg) return;
+  if (!pairKey || (isRemote && takenOver) || mirror() || document.hidden && !publishSeen.fg) return;
   publishSeen.fg = !document.hidden;
   const ri = chat.filter(c => c.who === 'them' && +c.at > readUpTo && readIds.has(c.id)).slice(-30).map(c => c.id);   // read, though an older one was not
   const p = await seal({ at: ghostAt || Date.now(), rd: readUpTo, ri, ...(ghostAt ? { gh: ghostAt } : {}) }, pairKey).catch(() => null);
@@ -2531,7 +2532,7 @@ async function gotLastOn(text) {
   if (o && !o.gh && ghost.g && +o.at > ghost.g) { ghost = { g: 0, at: 0 }; store.set('ghost:' + room, ghost); render(); }   // he turned ghost mode off while this phone slept
   if (o && (+o.rd || Array.isArray(o.ri))) {
     let ch = false;
-    for (const c of chat) if (c.who === 'me' && c.st >= 1 && c.st < 3 && !c.vn && !c.im && (c.at <= +o.rd || Array.isArray(o.ri) && o.ri.includes(c.id))) { c.st = 3; ch = true; logEv('msg_st', { id: c.id, st: 3, ageMs: Date.now() - c.at, via: 'note' }); }
+    for (const c of chat) if (c.who === 'me' && c.st >= 1 && c.st < 3 && !c.vn && !c.im && ((c.st >= 2 && c.at <= +o.rd) || Array.isArray(o.ri) && o.ri.includes(c.id))) {   /* Xed 30 Nov: 'read up to' never covers a message that never arrived (it was then never sent again) */ c.st = 3; ch = true; logEv('msg_st', { id: c.id, st: 3, ageMs: Date.now() - c.at, via: 'note' }); }
     if (ch) { saveChat(); renderChat(); }
   }
   if (!at || partnerOnline() || at <= seenAt()) return;   // live: the usual signs say it better
@@ -2701,6 +2702,23 @@ async function loadKeys() {
 async function derive(theirPub) {
   const pub = await crypto.subtle.importKey('jwk', pubOnly(theirPub), ECDH, false, []);
   return crypto.subtle.deriveKey({ name: 'ECDH', public: pub }, keys.priv, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+// Xed 30 Nov 23:xx: each phone has its own lock, so a mailbox copy made for one of the other person's phones could not be opened by
+// their other phone (the one in the hand showed nothing). Now the mailbox gets one copy per known phone, and a phone that cannot open
+// a copy with its own pairing tries the locks of the other person's other phones.
+const PP_K = () => 'partnerPhones:' + room;
+function ppAdd(list) {   // up to 3 phones of the other person, newest first
+  const all = [...(Array.isArray(list) ? list : []), ...store.get(PP_K(), []), ...(isRemote ? [] : store.get('hisPhones:' + room, []))].filter(x => x && typeof x.id === 'string' && x.pub && typeof x.pub === 'object');
+  const out = all.filter((x, i) => all.findIndex(y => y.id === x.id) === i).slice(0, 3).map(x => ({ id: x.id, pub: pubOnly(x.pub) }));
+  if (JSON.stringify(out) !== JSON.stringify(store.get(PP_K(), []))) store.set(PP_K(), out);
+  return out;
+}
+const ppKeys = new Map();
+async function ppKeyOf(p) { let k = ppKeys.get(p.id + JSON.stringify(p.pub)); if (!k) { k = await derive(p.pub).catch(() => null); if (k) ppKeys.set(p.id + JSON.stringify(p.pub), k); } return k; }
+async function ppOthers() {   // the other person's phones other than the one paired now, with their locks
+  const cur = isRemote ? hostPair : pair, out = [];
+  for (const p of ppAdd(cur ? [cur] : [])) if (!cur || p.id !== cur.id) { const k = await ppKeyOf(p); if (k) out.push({ id: p.id, key: k }); }
+  return out;
 }
 async function seal(obj, key) {
   const iv = rand(12);
@@ -3046,12 +3064,13 @@ async function handle(txt, late) {
   if (seenPayloads.has(txt)) return;   // the same message arrives by every route; use the first
   const viaLink = txt.startsWith('L.'), key = viaLink ? linkKey : pairKey;
   if (!key) return;
-  const m = await unseal(txt.slice(2), key);
+  let m = await unseal(txt.slice(2), key), alt = null;
+  if (!m && late && !viaLink) for (const o of await ppOthers()) { m = await unseal(txt.slice(2), o.key).catch(() => null); if (m) { alt = o.id; break; } }   // Xed 30 Nov: made for one of this person's other phones' pairings
   if (!m) return;   // junk: never let it push real messages out of the list
   seenPayloads.set(txt, Date.now());   // kept 6 minutes: anything older is refused by its own time stamp below
   if (seenPayloads.size > 400) { const old = Date.now() - 360000; for (const [k, t] of seenPayloads) { if (t > old) break; seenPayloads.delete(k); } }
   if (m.from === me) return;
-  if (late) { const id = isRemote ? hostPair && hostPair.id : pair && pair.id; if (m.t === 'msg' && m.from === id) gotChat(m); return; }   // a message kept from an alert: only chat, and it says nothing about who is online now
+  if (late) { const id = isRemote ? hostPair && hostPair.id : pair && pair.id; if (m.t === 'msg' && (m.from === id || (alt && m.from === alt))) gotChat(m); return; }   // a message kept from an alert: only chat, and it says nothing about who is online now
   if (Math.abs(Date.now() - m.ts) > 300000) {   // the two clocks disagree: say so instead of waiting for ever
     if (partnerOnline()) return;   // fresh messages are arriving, so the clocks agree: this one is only old
     if (!clockOff) { logLink('clocks disagree'); if (!isRemote) notify('This phone and your partner\'s disagree about the time. Turn on automatic date and time on both.', 9000); }
@@ -3074,7 +3093,7 @@ let sendQ = Promise.resolve();
 let hushed = false;   // set once this phone has forgotten its partner: nothing more goes out, or the other phone would think it came back
 function send(obj, viaLink = false, quiet = false) {   // in order: sound setup messages must not overtake each other; resolves true once sent
   if (!viaLink && obj.t === 'msg' && isRemote && takenOver && !document.hidden && Date.now() - (+obj.at || 0) < 15000) takeNow();   // Xed 30 Nov (late): a message just written here: this phone sends it itself (the other one may be asleep)
-  if (!viaLink && mirror()) { if (obj.t === 'msg') setTimeout(boxOut, 6600); return Promise.resolve(viaThis(obj)); }   // Xed 30 Nov: open beside this person's connected phone: it goes through that one (not there in 6 s: the mailbox)
+  if (!viaLink && mirror()) { if (obj.t === 'msg') { setTimeout(boxOut, 6600); setTimeout(carry, 6700); } return Promise.resolve(viaThis(obj)); }   // Xed 30 Nov: open beside this person's connected phone: it goes through that one (not there in 6 s: the mailbox)
   if (obj.t === 'msg' && !viaLink) { setTimeout(carry, 400); setTimeout(carry, 6500); setTimeout(boxOut, 700); setTimeout(boxOut, 6600); }   // Xed 14 Nov: a message that cannot reach her app goes inside a phone alert
   if (ghostAt && obj.t === 'typing') return sendQ;   // ghost mode: no "typing…" over there ("got your 💗" and Ringing still go: Xed 29 Nov, she should know)
   if (ghostAt && obj.t === 'ack' && obj.pl) { ghostHeld.add(obj.id); store.set('ghostHeld:' + room, [...ghostHeld]); obj = { ...obj, pl: false }; }   // ghost mode: played or opened still says only "arrived"
@@ -3433,7 +3452,7 @@ function gotAck(m) {
 }
 function gotSeen(m) {   // rd: read up to that time (16 Nov); without it, an older app: everything delivered
   let changed = false;
-  for (const c of chat) if (c.who === 'me' && c.st >= 1 && c.st < 3 && !c.vn && !c.im && (m && +m.rd ? c.at <= +m.rd : c.st === 2)) { c.st = 3; changed = true; }
+  for (const c of chat) if (c.who === 'me' && c.st >= 2 && c.st < 3 && !c.vn && !c.im && (m && +m.rd ? c.at <= +m.rd : true)) { c.st = 3; changed = true; }   // Xed 30 Nov: only what arrived; one that did not is sent again
   if (changed) { saveChat(); renderChat(); }
 }
 const msgOf = c => ({ t: 'msg', id: c.id, text: c.text, at: c.at, re: c.re, ...(c.lp ? { lp: c.lp } : {}), ...(c.vn ? { vn: c.vn } : {}), ...(c.im ? { im: c.im } : {}), ...(c.gif ? { gif: c.gif } : {}) });
@@ -3443,7 +3462,7 @@ function resendChat(all) {   // all: the other phone just came (back): everythin
   const on = partnerOnline(); if (on && !resendWasOn) all = true; resendWasOn = on;
   if (!on) return;
   const now = Date.now();
-  for (const c of chat) if (c.who === 'me' && ((c.st || 0) < 2 || ((c.vn || c.im) && c.st < 3)) && now - c.at < 86400000) {
+  for (const c of chat) if (c.who === 'me' && ((c.st || 0) < 2 || ((c.vn || c.im) && c.st < 3)) && now - c.at < 7 * 86400000) {
     const gap = !(c.vn || c.im) ? 0 : (c.st || 0) >= 2 ? Infinity : 20000;   // review 28 Nov: album photos are never opened: arrived ones go again only when the other phone comes back   // Xed 28 Nov: a photo or voice note goes again every 20 s until it arrives, then every 2 min until opened (it was every 3 s)
     if (gap && !all && now - Math.max(resentAt.get(c.id) || 0, c.at) < gap) continue;
     resentAt.set(c.id, now); send(msgOf(c));
@@ -9274,7 +9293,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261130-225214';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261130-234721';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -9703,7 +9722,7 @@ function takeHost(m) {   // this phone now talks to that page; its clock is the 
   pairHeard = Date.now();
   const other = !hostPair || hostPair.id !== m.from;
   if (other) { dpTold = null; store.set('dpTold:' + room, null); }   // another page of hers: it gets his picture too
-  hostPair = { id: m.from, pub: pubOnly(m.pub) }; store.set('hostPair:' + room, hostPair);
+  hostPair = { id: m.from, pub: pubOnly(m.pub) }; store.set('hostPair:' + room, hostPair); ppAdd([hostPair]);
   if (other) { for (const k in lastTs) delete lastTs[k]; lastSeenTs = 0; logLink(`now with her page, ${eggCount(m)} eggs on it`); }
   return derive(hostPair.pub).then(k => { pairKey = k; blocked = false; send({ t: 'name', name: myName }); resendChat(true); render(); if (window.lockJoined) window.lockJoined(); });   // his name, locked with the pair key
 }
@@ -9920,7 +9939,7 @@ async function letIn(m) {
     const his = [pair, { id: m.from, pub: pubOnly(m.pub) }, ...store.get('hisPhones:' + room, [])].filter(Boolean);
     store.set('hisPhones:' + room, his.filter((x, i) => his.findIndex(y => y.id === x.id) === i).slice(0, 3));
     if (!pair || pair.id !== m.from) { dpTold = null; store.set('dpTold:' + room, null); }   // Xed 30 Nov: his other phone gets her picture too
-    pair = { id: m.from, pub: pubOnly(m.pub) }; store.set('pair:' + room, pair);
+    pair = { id: m.from, pub: pubOnly(m.pub) }; store.set('pair:' + room, pair); ppAdd([pair]);
     pairKey = await derive(pair.pub);
     for (const k in KINDS) state[k].heardN = 0;
     for (const k in lastTs) delete lastTs[k];   // a new phone has its own clock: nothing from the old one may count against it
@@ -10655,7 +10674,15 @@ addEventListener('pagehide', () => { if (call) callStop(call.dir === 'in' && cal
 // and keeps the message, so it is already there when Loveline opens.
 const carrying = new Set();   // on its way inside an alert right now
 const alertWait = new Map();   // message id -> [failures, not before]: 15 s, 30 s, 1 min ... up to 5 min (review 28 Nov)
+const otherRang = new Set();
+function carryOthers(leaving) {   // Xed 30 Nov: every other phone of the other person rings for a message that has not arrived
+  const here = partnerOnline() && !partnerBgAt, now = Date.now();
+  const go = chat.filter(c => { if (c.who !== 'me' || otherRang.has(c.id) || now - c.at > 86400000) return false; const st = c.st || 0, age = now - c.at; return st < 2 ? !here || leaving || age >= 6000 : st === 2 && !here && age < 60000; });   // as the connected phone's alert: also when it reached a sleeping app
+  if (!go.length || !pushExtras().length) return;
+  go.forEach(c => otherRang.add(c.id)); pushOthers('u');
+}
 function carry(leaving) {
+  carryOthers(leaving);
   if (!partnerPush || !partnerKeys || !partnerBox || !pairKey) return;
   if (navigator.onLine === false) return;   // no internet: nothing to try
   const here = partnerOnline() && !partnerBgAt, now = Date.now(), push = partnerPush, keys = partnerKeys;
@@ -10666,7 +10693,6 @@ function carry(leaving) {
   });
   if (!go.length) return;
   for (const c of go) carrying.add(c.id);   // marked first, so the quiet reminder never doubles it
-  if (go.some(c => (c.st || 0) < 2)) pushOthers('q');   // the other phones too: "a new message" (opened from the mailbox or the connected phone)
   go.forEach(async c => {
     let box = 'P.' + await seal({ ...msgOf(c), from: me, ts: Date.now() }, pairKey);
     if (box.length > 3500 && (c.lp || (c.im && c.im.t))) { const o = msgOf(c); delete o.lp; if (o.im) o.im = { ...o.im, t: '' }; box = 'P.' + await seal({ ...o, from: me, ts: Date.now() }, pairKey); }   // too big: the message goes without its small picture preview
@@ -10686,7 +10712,7 @@ async function drainBox() {   // messages that came inside alerts while this app
   try {
     const db = await new Promise((res, rej) => { const r = indexedDB.open('loveline-inbox', 1); r.onupgradeneeded = () => r.result.createObjectStore('m', { autoIncrement: true }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
     const [keys, list] = await new Promise((res, rej) => { const st = db.transaction('m').objectStore('m'), k = st.getAllKeys(), g = st.getAll(); g.onsuccess = () => res([k.result || [], g.result || []]); g.onerror = () => rej(g.error); });
-    const all = await Promise.all(list.map(async (o, i) => { const m = o && typeof o.t === 'string' && o.t.startsWith('P.') ? await unseal(o.t.slice(2), pairKey).catch(() => null) : null; return { k: keys[i], t: o && o.t, at: m ? +m.at || 0 : 0, inAt: o && +o.at || 0, mine: !!m, old: !o || Date.now() - (o.at || 0) > 7 * 86400e3 }; }));
+    const all = await Promise.all(list.map(async (o, i) => { let m = o && typeof o.t === 'string' && o.t.startsWith('P.') ? await unseal(o.t.slice(2), pairKey).catch(() => null) : null; if (!m && o && typeof o.t === 'string' && o.t.startsWith('P.')) for (const x of await ppOthers()) { m = await unseal(o.t.slice(2), x.key).catch(() => null); if (m) break; } return { k: keys[i], t: o && o.t, at: m ? +m.at || 0 : 0, inAt: o && +o.at || 0, mine: !!m, old: !o || Date.now() - (o.at || 0) > 7 * 86400e3 }; }));
     got = all.filter(o => o.mine);
     const tick = list.map((o, i) => ({ k: keys[i], d: o && o.d })).filter(o => typeof o.d === 'string' && chat.some(c => c.id === o.d && c.who === 'me'));   // Xed 15 Nov: her sleeping phone said these arrived
     tick.forEach(o => gotAck({ id: o.d, rcp: 1 }));
@@ -10739,7 +10765,7 @@ function boxOut(leaving) {
   if (!pairKey) return;
   const here = partnerOnline() && !partnerBgAt, now = Date.now();
   for (const c of chat) {
-    if (c.who !== 'me' || now - c.at > 86400000) continue;
+    if (c.who !== 'me' || now - c.at > 7 * 86400000) continue;   // Xed 30 Nov: a week, as long as the mailbox keeps them
     const age = now - c.at, soon = !here || leaving === true;
     if (!c.bx && (c.st || 0) < 2 && (soon || age >= 6000) && !boxWaiting('m' + c.id)) boxMsg(c);   // not delivered: the message waits in the mailbox
     if ((c.vn || c.im) && !c.bf && !c.fa && ((c.st || 0) < 2 || c.rq) && vnHave.has(c.id) && !imSpentNow(c) && (soon || age >= 30000) && !boxWaiting('f' + c.id)) boxFile(c);   // the file has not arrived over there: it waits too
@@ -10749,8 +10775,9 @@ async function boxMsg(c) {
   if (boxSending.has('m' + c.id)) return;
   boxSending.add('m' + c.id);
   try {
-    const a = await boxAddr(), body = 'P.' + await seal({ ...msgOf(c), from: me, ts: Date.now() }, pairKey);
+    const a = await boxAddr(), o = { ...msgOf(c), from: me, ts: Date.now() }, body = 'P.' + await seal(o, pairKey);
     const st = await Promise.all(BOXES.map(b => fetch(`${b}/m/${a.them}`, { method: 'POST', body, signal: AbortSignal.timeout(15000) }).then(r => r.status, () => 0))), ok = st.filter(x => x === 200).length;
+    for (const x of await ppOthers()) { const b2 = 'P.' + await seal(o, x.key); BOXES.forEach(b => fetch(`${b}/m/${a.them}`, { method: 'POST', body: b2, signal: AbortSignal.timeout(15000) }).catch(() => {})); }   // Xed 30 Nov: a copy the other person's other phone can open
     if (ok) { c.bx = 1; saveChat(); } else boxFailed('m' + c.id, Math.max(...st));
     logEv('box_out', { id: c.id, ok });
   } catch {} finally { boxSending.delete('m' + c.id); }
@@ -10920,7 +10947,7 @@ function twinSay() {   // the line in the name screen: linked or not, and when t
     : twinLive() ? 'Linked and open now. Both work together: chat, games, Draw, Watch, hearts, name, picture and settings.' : `Linked. Same chat, photos, hearts, name, picture and settings on both phones${twinAt ? `; last in touch ${ago(twinAt)}` : ''}.`;
   $('twinDot').classList.toggle('on', twinLive());
 }
-function twinHi() { if (twinKey && online && !document.hidden) { twinHiAt = Date.now(); twinSend({ t: 'hi', on: pairLive(), mi: mirror(), ps: partnerSeen, fx: twinFxOf(), cs: twinAll(), old: lastClear || !archReady || !chat.length ? 0 : twinOldest(), pv: pfTop(), lg: lgSig(), rd: readUpTo, cb: banCount(), se: shopEd.v || 0 }); } }
+function twinHi() { if (twinKey && online && !document.hidden) { twinHiAt = Date.now(); twinSend({ t: 'hi', on: pairLive(), mi: mirror(), ps: partnerSeen, fx: twinFxOf(), cs: twinAll(), old: lastClear || !archReady || !chat.length ? 0 : twinOldest(), pv: pfTop(), lg: lgSig(), rd: readUpTo, cb: banCount(), se: shopEd.v || 0, pp: ppAdd([]), ...(myPush && myKeys ? { mp: { e: myPush, k: myKeys } } : {}) }); } }
 setInterval(twinHi, 10000);
 document.addEventListener('visibilitychange', () => { if (document.hidden) { twinBoxOut(true); if (pairLive()) twinSend({ t: 'bye' }); } else { twinHi(); twinBoxIn(); } });   // leaving the connected phone: the other one, if open, takes over
 const twinItem = c => ({ id: c.id, w: c.who, x: c.text, at: c.at, st: c.st || 0, ...(c.ed ? { ed: c.ed } : {}), ...(c.pl && !twinVo(c) ? { pl: 1 } : {}), ...(c.lp ? { lp: c.lp } : {}), ...(c.re ? { re: { ...reOut(c.re), w: c.re.w === 'me' ? 'them' : 'me' } } : {}), ...(c.vn ? { vn: c.vn } : {}), ...(c.im ? { im: c.im } : {}), ...(c.gif ? { gif: c.gif } : {}), ...(c.rx ? { rx: c.rx, rxAt: c.rxAt || {} } : {}) });   // re goes turned round: cleanRe turns it back
@@ -11006,6 +11033,7 @@ async function gotTwin(txt) {
   if (m.t === 'via' && m.m && typeof m.m === 'object' && VIA.has(m.m.t)) { if (pairLive()) viaOut(m.m); return; }
   if (m.t === 'bye') { twinSeen = 0; twinOnAt = 0; twinMirAt = 0; if (isRemote && takenOver && !document.hidden) takeNow(); mirrorTick(); return; }
   if (m.t === 'hi') { twinOnAt = m.on === true ? Date.now() : 0; twinMirAt = m.mi === true ? Date.now() : 0; if (mirror() && +m.ps > partnerSeen) partnerSeen = Math.min(Date.now(), +m.ps); twinFx(m.fx); mirrorTick(); }
+  if (m.t === 'hi') { ppAdd(m.pp); const e = m.mp && m.mp.e; if (typeof e === 'string' && okEndpoint(e) && m.mp.k && e !== twinPush.e) { twinPush = { e, k: m.mp.k }; store.set('twinPush:' + room, twinPush); if (pairLive() && myPush) pushSay(); } }   // Xed 30 Nov: the other person learns this person's other phone's alert address too
   if (m.t === 'hi' && Number.isFinite(m.se) && m.se < (shopEd.v || 0)) twinSend({ t: 'shopEd', ed: shopEd });
   if (m.t === 'hi') { rdTake(m.rd); if (typeof m.lg === 'string' && m.lg !== lgSig()) lgOut(); if (Number.isInteger(m.cb) && m.cb < banCount()) twinSend({ t: 'cb', all: store.get('cardBan:' + room) || {} }); }
   if (m.t === 'hi' && +m.pv !== pfTop() && pfTop()) twinSend({ t: 'pf', v: pfAll() });   // settings differ: send them all, the newer of each wins there
@@ -11372,6 +11400,7 @@ function pushOthers(kind) {   // a wordless alert to the other phones of the oth
 function gotPushSub(m) {
   if (m.endpoint !== null && !okEndpoint(m.endpoint)) return;
   if (m.endpoint !== null) pushKeep(m);
+  if (Array.isArray(m.more)) for (const x of m.more.slice(0, 2)) if (x && typeof x.e === 'string' && okEndpoint(x.e) && x.e !== m.endpoint) pushKeep({ from: 'x' + x.e.slice(-24), endpoint: x.e, keys: x.k });   // Xed 30 Nov: their other phone, even if it was never the connected one
   if (m.endpoint && m.endpoint === store.get('deadPush:' + room)) { send({ t: 'pushdead' }); return; }   // the same dead address again: ask for a new one
   partnerPush = m.endpoint; store.set('partnerPush:' + room, partnerPush);
   if (m.endpoint === null) pushKeep(m);
