@@ -120,6 +120,7 @@
   .seg { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin: 8px 16px 12px; padding: 2px; border-radius: 9px; background: var(--fill); }
   .seg button { height: 32px; border: 0; border-radius: 7px; background: none; font-size: 13px; font-weight: 500; letter-spacing: -.005em; padding: 0 4px;
                 white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .seg.held button:not([aria-checked=true]) { opacity: .45; }
   .seg button[aria-checked=true] { background: #636366; box-shadow: 0 3px 8px rgba(0, 0, 0, .25); font-weight: 600; }
   .switch { -webkit-appearance: none; appearance: none; flex: none; position: relative; width: 51px; height: 31px; margin: 0; border-radius: 16px;
             background: var(--fill2); transition: background .2s; cursor: pointer; }
@@ -612,7 +613,7 @@
   .lnB svg { position: relative; width: 14px; height: 14px; }
   .lnB::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: rgba(255, 255, 255, .38); transform: scale(0); transition: transform .15s ease-out; }
   .lnB.lnEnd::before { background: rgba(255, 69, 58, .85); }
-  .lnB.holding::before { transform: scale(1); transition: transform .8s linear; }
+  .lnB.holding::before { transform: scale(1); transition: transform .15s ease-out; }
   .quick { display: grid; grid-template-rows: repeat(2, 44px); grid-auto-flow: column; grid-auto-columns: 44px; gap: 2px; overflow-x: auto; margin-bottom: 8px; padding: 6px; border-radius: 26px; scrollbar-width: none; }
   @media (min-height: 700px) { .quick { grid-template-rows: repeat(4, 44px); } }   /* Xed 29 Nov: use the room: four rows on taller phones */
   .quick button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; font-size: 26px; line-height: 1; }
@@ -990,6 +991,9 @@
            padding: 12px 16px; border-radius: 18px; font-size: 15px; letter-spacing: -.01em; background: var(--glass-strong);
            transition: opacity .25s, transform .3s cubic-bezier(.3, .7, .4, 1); }
   .toast.hide { opacity: 0; transform: translateY(-16px) scale(.98); pointer-events: none; }
+  .toast:not(.hide) { pointer-events: auto; touch-action: none; cursor: grab; }   /* Xed 30 Nov: every notice swipes away, up or down */
+  .toast.drag { transition: none; }
+  .toast.gone { opacity: 0; transition: opacity .2s, transform .25s cubic-bezier(.3, .7, .4, 1); }
 
   body:has(.sheet:not([hidden])):not(:has(.park:not([hidden]))) header { z-index: 13; }
   .sheet { position: fixed; inset: 0; z-index: 7; display: flex; align-items: flex-end; justify-content: center; background: rgba(0, 0, 0, .5); }
@@ -1596,9 +1600,9 @@
   .rptHead h2 { margin: 0; }
   .rptHead p { margin: 0; font-size: 15px; color: var(--label2); }
   .rptLbl { display: block; margin: 0 0 8px 4px; font-size: 13px; color: var(--label2); letter-spacing: 0; }
-  .seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; margin-bottom: 14px; padding: 2px; border-radius: 10px; background: var(--fill); }
-  .seg button { height: 34px; border: 0; border-radius: 8px; background: none; color: inherit; font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
-  .seg button[aria-pressed=true] { background: #636366; font-weight: 600; box-shadow: 0 2px 6px rgba(0, 0, 0, .3); }
+  #rptRing { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; margin-bottom: 14px; padding: 2px; border-radius: 10px; background: var(--fill); }   /* Xed 30 Nov: was .seg, which bent the Together switch into 4 columns */
+  #rptRing button { height: 34px; border: 0; border-radius: 8px; background: none; color: inherit; font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
+  #rptRing button[aria-pressed=true] { background: #636366; font-weight: 600; box-shadow: 0 2px 6px rgba(0, 0, 0, .3); }
   .rptLine { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; padding: 0 4px; font-size: 16px; }
   .step { display: grid; grid-template-columns: 44px 36px 44px; align-items: center; justify-items: center; height: 36px; border-radius: 10px; background: var(--fill); }
   .step button { width: 44px; height: 36px; padding: 0; border: 0; background: none; color: inherit; font-size: 22px; line-height: 1; }
@@ -1664,7 +1668,7 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
     mode = m; typed = '';
     $l('lock').classList.remove('cover'); $l('lock').hidden = false; $l('calc').hidden = m !== 'calc'; $l('lockPad').hidden = m === 'calc'; behind(true);
     if (m === 'calc') { document.title = 'Calculator'; ss('lockDecoy', '1'); calcReset(); }
-    else { document.title = title; $l('lockTitle').textContent = TITLES[m]; padOrder(m === 'enter' && (hisSide() || office())); $l('lockHint').textContent = hint || (m === 'set1' ? 'You will need it every time Loveline opens.' : m === 'fake1' ? 'Typed instead of your passcode, it opens an office chat.' : ''); }
+    else { document.title = title; $l('lockTitle').textContent = TITLES[m]; padOrder(m === 'enter');   /* Xed 30 Nov: on her phone too, every time */ $l('lockHint').textContent = hint || (m === 'set1' ? 'You will need it every time Loveline opens.' : m === 'fake1' ? 'Typed instead of your passcode, it opens an office chat.' : ''); }
     $l('lockCancel').textContent = 'Cancel';
     $l('lockCancel').style.visibility = changing && m !== 'calc' ? 'visible' : 'hidden';   // only a change of passcode can be cancelled; no Forgot (Xed 11 Nov)
     try { document.activeElement && document.activeElement.blur(); } catch {}
@@ -2381,7 +2385,11 @@ function setLead(l) {
   if (isRemote) { moveN = Math.max(Date.now(), moveN + 1); leadWant = { l, n: moveN, at: Date.now(), sent: Date.now() }; send({ t: 'lead', lead: l, n: moveN, sn: sawHerStops }); } else publishStateSoon();
   render();
 }
-document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { tap(); setLead(b.dataset.lead); });
+document.querySelectorAll('#together .seg button').forEach(b => b.onclick = () => {
+  tap();
+  if (isRemote && lead === 'host' && b.dataset.lead !== 'host') { notify(`${who()} is leading. Your controls come back when ${who()} taps Shared or lets you lead.`, 5000); return; }   // Xed 30 Nov: say why, never a dead button
+  setLead(b.dataset.lead);
+});
 
 function apply(e, m) {
   if ('level' in m) e.level = clampLevel(m.level);
@@ -2632,9 +2640,10 @@ function render() {
   $('mixBtn').querySelector('small').textContent = `${label('vib')} and ${label('suc')} together, building up`;
 
   const mine = isRemote ? 'remote' : 'host', theirs = isRemote ? 'host' : 'remote';
-  document.querySelector(`.seg [data-lead=${mine}]`).textContent = 'I lead';
-  document.querySelector(`.seg [data-lead=${theirs}]`).textContent = `${pn() || 'Partner'} leads`;
-  document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-checked', b.dataset.lead === lead));
+  document.querySelector(`#together .seg [data-lead=${mine}]`).textContent = 'I lead';
+  document.querySelector(`#together .seg [data-lead=${theirs}]`).textContent = `${pn() || 'Partner'} leads`;
+  document.querySelectorAll('#together .seg button').forEach(b => b.setAttribute('aria-checked', b.dataset.lead === lead));
+  document.querySelector('#together .seg').classList.toggle('held', isRemote && lead === 'host');   // she leads: his choices look asleep
   $('leadText').textContent = lead === 'both' ? 'You can both play.'
     : lead === mine ? `You have full control. ${who()} just enjoys.`
     : isRemote ? `${who()} has taken control. Sit back and listen.` : `${who()} has full control. Relax. Stop always works for you.`;
@@ -2684,7 +2693,16 @@ function render() {
 
 let toastTimer;
 let mineQuiet = false;   // Xed 30 Nov: a move copied from this person's other phone says nothing ("T opened Ludo" was his own move)
-function notify(msg, ms = 4000, safe = false) { if (mineQuiet) return; $('toast').classList.toggle('fkOk', !!safe); $('toast').textContent = msg; $('toast').classList.remove('hide'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.add('hide'), ms); }
+{   // Xed 30 Nov: a notice follows the finger up or down; let go past a short distance (or flicked) and it goes that way
+  const t = $('toast'); let d = null;
+  t.addEventListener('pointerdown', e => { if (t.classList.contains('hide')) return; d = { y: e.clientY, id: e.pointerId, dy: 0, at: performance.now(), v: 0 }; t.classList.add('drag'); clearTimeout(toastTimer); try { t.setPointerCapture(e.pointerId); } catch {} });
+  t.addEventListener('pointermove', e => { if (!d || e.pointerId !== d.id) return; const now = performance.now(), dy = e.clientY - d.y; d.v = (dy - d.dy) / Math.max(1, now - d.at); d.dy = dy; d.at = now; t.style.transform = `translateY(${dy}px)`; t.style.opacity = Math.max(.2, 1 - Math.abs(dy) / 140); });
+  const up = e => { if (!d || e.pointerId !== d.id) return; const { dy, v } = d; d = null; t.classList.remove('drag');
+    if (Math.abs(dy) > 28 || Math.abs(v) > .5) { const dir = (Math.abs(dy) > 28 ? dy : v) < 0 ? -1 : 1; t.classList.add('gone'); t.style.transform = `translateY(${dir * 120}px)`; setTimeout(() => { t.classList.add('hide'); t.classList.remove('gone'); t.style.transform = ''; t.style.opacity = ''; }, 250); }
+    else { t.style.transform = ''; t.style.opacity = ''; toastTimer = setTimeout(() => t.classList.add('hide'), 2500); } };
+  t.addEventListener('pointerup', up); t.addEventListener('pointercancel', up);
+}
+function notify(msg, ms = 4000, safe = false) { if (mineQuiet) return; $('toast').style.transform = ''; $('toast').style.opacity = ''; $('toast').classList.remove('gone'); $('toast').classList.toggle('fkOk', !!safe); $('toast').textContent = msg; $('toast').classList.remove('hide'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.add('hide'), ms); }
 
 // ---- keys and locked messages
 let linkKey, pairKey, keys, pair = null, hostPair = null;
@@ -4774,7 +4792,9 @@ function seenFacts() {   // Xed 29 Nov: only romantic, useful, good-to-know fact
   const tz = tzThere(); if (tz) add('tz', 'Together', `🕰️ it is ${tz.replace(/^ · /, '').replace(/ there$/, '')} there`);
   { const ft = funToday().sort(() => Math.random() - .5); for (const x of [...ft.filter(x => x.tag === 'us').slice(0, 3), ...ft.filter(x => x.tag !== 'us').slice(0, 2)]) out.push({ key: 'ff' + x.k, ff: x.k, txt: x.txt }); }   // Xed 29 Nov: mostly yours; only 2 general facts each time round
   for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
-  return [...near, ...out];
+  const sh = sfShown(), all = [...near, ...out], left = all.filter(x => !sh.k.includes(x.key));   // Xed 30 Nov: each one once a day, even after a restart or an update
+  if (left.length) return left;
+  sh.k = sh.k.slice(-1); store.set('sfShown:' + room, sh); return all.filter(x => !sh.k.includes(x.key));   // all shown today: a new random round, never opening with the last one
 }
 // Xed 29 Nov: facts by the title, only when you are both here. A library of real facts (sources noted), plus ones worked out from your own numbers.
 // One rotation goes through every fact, 8 new ones a day, the same on both phones; nothing repeats until all are seen, then a new order starts. Each shows at most 2 times a day.
@@ -4891,14 +4911,16 @@ function funPlan(day) {   // the day's new facts from the rotation, plus 4 of yo
 }
 function funToday() {   // today's, minus the ones already shown twice today
   const day = stDay(Date.now()), seen = store.get('ff:' + room, {}); if (seen.day !== day) { seen.day = day; seen.n = {}; store.set('ff:' + room, seen); }
-  return funPlan(day).filter(x => (seen.n[x.k] || 0) < 2);
+  return funPlan(day).filter(x => (seen.n[x.k] || 0) < 1);   // Xed 30 Nov: each once
 }
 function funShown(k) { const v = store.get('ff:' + room, {}); if (v.day !== stDay(Date.now())) return; v.n = v.n || {}; v.n[k] = (v.n[k] || 0) + 1; store.set('ff:' + room, v); }
 var sfQ = [], sfCur = null, sfOnAt = 0, sfNext = 0, SF_WAIT = 60000;
+function sfShown() { const day = stDay(Date.now()), v = store.get('sfShown:' + room, null); return v && v.day === day && Array.isArray(v.k) ? v : { day, k: [] }; }
+function sfMark(key) { const v = sfShown(); if (!v.k.includes(key)) { v.k.push(key); if (v.k.length > 400) v.k = v.k.slice(-400); store.set('sfShown:' + room, v); } }
 function seenFact() {   // Xed 29 Nov: facts only once you have both been here 5 minutes; then a new one every 11 s (30 Nov: was 7 s, too quick to read)
   const now = Date.now();
   if (!sfOnAt) { sfOnAt = now; sfNext = now + SF_WAIT; }
-  if (now >= sfNext) { if (!sfQ.length) sfQ = seenFacts(); sfCur = sfQ.shift() || null; sfNext = now; }
+  if (now >= sfNext) { const sh = sfShown().k; sfQ = sfQ.filter(x => !sh.includes(x.key)); if (!sfQ.length) sfQ = seenFacts(); sfCur = sfQ.shift() || null; if (sfCur) sfMark(sfCur.key); sfNext = now; }
   return now - sfOnAt < SF_WAIT ? null : sfCur;
 }
 function sfFit() {   // a little too long: it glides along in the same space, then back
@@ -9293,7 +9315,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261130-234721';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261201-000729';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -12228,13 +12250,13 @@ function lockNote(bump) {
   const lnUp = () => {   // the time and the Pause button change in place, so a finger already holding a button is never interrupted
     const r = el.querySelector('.lnCall'); if (!r || !call) return;
     r.querySelector('.lnT').textContent = `${call.muted ? 'Update paused' : call.lost ? 'Waiting for network' : 'Installing update'} · ${onc}`;
-    const m = r.querySelector('[data-a=mute]'); if (m.dataset.m !== String(!!call.muted)) { m.dataset.m = !!call.muted; m.innerHTML = call.muted ? LN_PLAY : LN_PAUSE; m.setAttribute('aria-label', call.muted ? 'Hold to resume' : 'Hold to pause'); }
+    const m = r.querySelector('[data-a=mute]'); if (m.dataset.m !== String(!!call.muted)) { m.dataset.m = !!call.muted; m.innerHTML = call.muted ? LN_PLAY : LN_PAUSE; m.setAttribute('aria-label', call.muted ? 'Tap to resume' : 'Tap to pause'); }
   };
   if (key === noteWas && !bump) { lnUp(); return; }
   const first = !noteWas; noteWas = key;
   const rows = [];
   const [oh, ot] = ONLINE_LINES[noteSeed % ONLINE_LINES.length], [mh, mt] = MSG_LINES[noteSeed % MSG_LINES.length];
-  if (onc) rows.push(`<div data-k="oncall" class="lnCall"><span class="ic">⚙</span><span class="tx"><small>System · now</small><span class="lnT"></span></span><button type="button" class="lnB" data-a="mute"></button><button type="button" class="lnB lnEnd" data-a="end" aria-label="Hold to stop">${LN_STOP}</button></div>`);
+  if (onc) rows.push(`<div data-k="oncall" class="lnCall"><span class="ic">⚙</span><span class="tx"><small>System · now</small><span class="lnT"></span></span><button type="button" class="lnB" data-a="mute"></button><button type="button" class="lnB lnEnd" data-a="end" aria-label="Tap twice to stop">${LN_STOP}</button></div>`);
   if (rng) rows.push(`<div data-k="call"><span class="ic">📞</span><span class="tx"><small>Phone · now</small>${ROLE} is calling you</span></div>`);   // Xed 26 Nov: no name; the call screen waits behind the passcode
   if (live) rows.push(`<div data-k="on"><span class="ic">⟳</span><span class="tx"><small>${oh} · now <span class="on"></span></small>${ot}</span></div>`);
   if (unseen) rows.push(`<div data-k="msg"><span class="ic">⚙</span><span class="tx"><small>${mh} · now</small>${mt(unseen)}</span><b class="${bump && !first ? 'bump' : ''}">${unseen > 99 ? '99+' : unseen}</b></div>`);
@@ -12251,15 +12273,14 @@ function lockRoom() {   // review 29 Nov: notices and keys never overlap: first 
 }
 addEventListener('resize', lockRoom);
 setInterval(() => { if (unseen && chatInFront()) { unseen = 0; store.set('unseen:' + room, 0); } lockNote(); if (hiding && fk && fkDraw.live !== partnerShown()) fkDraw(); }, 1000);
-let lnHold = null;
-const lnLet = () => { if (!lnHold) return; clearTimeout(lnHold.t); lnHold.b.classList.remove('holding'); lnHold = null; };
-$('lockNote').addEventListener('pointerdown', ev => {   // held for 0.8 s: the fill grows, then it acts; let go earlier and nothing happens
+let lnArm = 0;
+$('lockNote').addEventListener('click', ev => {   // Xed 30 Nov: holding did nothing for him: a tap pauses or resumes; End: tap, then tap again within 3 s
   const b = ev.target.closest('.lnB'); if (!b || !call) return;
-  ev.preventDefault(); lnLet(); try { b.setPointerCapture(ev.pointerId); } catch {}
-  b.classList.add('holding');
-  lnHold = { b, t: setTimeout(() => { lnHold = null; b.classList.remove('holding'); if (!call) return; tap(); if (navigator.vibrate) navigator.vibrate(20); if (b.dataset.a === 'end') callStop('end'); else callMuteSet(!call.muted); lockNote(); }, 800) };
+  ev.preventDefault(); ev.stopPropagation(); tap(); if (navigator.vibrate) navigator.vibrate(15);
+  if (b.dataset.a !== 'end') { callMuteSet(!call.muted); lockNote(); return; }
+  if (Date.now() - lnArm < 3000) { lnArm = 0; callStop('end'); lockNote(); return; }
+  lnArm = Date.now(); b.classList.add('holding'); setTimeout(() => { if (Date.now() - lnArm >= 2900) { lnArm = 0; b.classList.remove('holding'); } }, 3000);
 });
-for (const e of ['pointerup', 'pointercancel', 'lostpointercapture']) $('lockNote').addEventListener(e, lnLet);
 const closeChat = () => {
   selEnd();   // leaving the chat leaves select mode
   if (chatTab) { openPanel('play'); return; }   // closing the Chat section goes to Play, on both phones
