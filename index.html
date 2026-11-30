@@ -3073,7 +3073,8 @@ async function handle(txt, late) {
 let sendQ = Promise.resolve();
 let hushed = false;   // set once this phone has forgotten its partner: nothing more goes out, or the other phone would think it came back
 function send(obj, viaLink = false, quiet = false) {   // in order: sound setup messages must not overtake each other; resolves true once sent
-  if (!viaLink && mirror()) return Promise.resolve(viaThis(obj));   // Xed 30 Nov: open beside this person's connected phone: it goes through that one
+  if (!viaLink && obj.t === 'msg' && isRemote && takenOver && !document.hidden && Date.now() - (+obj.at || 0) < 15000) takeNow();   // Xed 30 Nov (late): a message just written here: this phone sends it itself (the other one may be asleep)
+  if (!viaLink && mirror()) { if (obj.t === 'msg') setTimeout(boxOut, 6600); return Promise.resolve(viaThis(obj)); }   // Xed 30 Nov: open beside this person's connected phone: it goes through that one (not there in 6 s: the mailbox)
   if (obj.t === 'msg' && !viaLink) { setTimeout(carry, 400); setTimeout(carry, 6500); setTimeout(boxOut, 700); setTimeout(boxOut, 6600); }   // Xed 14 Nov: a message that cannot reach her app goes inside a phone alert
   if (ghostAt && obj.t === 'typing') return sendQ;   // ghost mode: no "typing…" over there ("got your 💗" and Ringing still go: Xed 29 Nov, she should know)
   if (ghostAt && obj.t === 'ack' && obj.pl) { ghostHeld.add(obj.id); store.set('ghostHeld:' + room, [...ghostHeld]); obj = { ...obj, pl: false }; }   // ghost mode: played or opened still says only "arrived"
@@ -9273,7 +9274,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261130-153834';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261130-224212';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
