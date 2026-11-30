@@ -5104,8 +5104,8 @@ $('shopEdSheet').addEventListener('click', ev => { if (ev.target === $('shopEdSh
 function usTop() {   // Xed 30 Nov: Us opens under the section tabs like any section; the tabs stay and switch to the others
   const on = !$('statSheet').hidden, tb = $('tabs');
   document.body.classList.toggle('usOpen', on);
-  if (on && chatTab && document.body.classList.contains('chatTab')) { document.body.classList.remove('chatTab'); $('dock').classList.remove('open'); fitDock(); }   // Xed 30 Nov: from Chat, the conversation folds to the small strip, as in every other section
-  else if (!on && chatTab && !document.body.classList.contains('chatTab')) openPanel('chat', true, true);   // back to Chat: the conversation opens again
+  if (on && chatTab) { chatTab = false; document.body.classList.remove('chatTab'); $('dock').classList.remove('open'); fitDock(); }   // Xed 30 Nov: from Chat, the conversation folds to the small strip, as in every other section (and the strip drags at once)
+  else if (!on && panel === 'chat' && !chatTab) openPanel('chat', true, true);   // back to Chat: the conversation opens again
   if (on !== usWas) { usWas = on; chatSizeApply(); fitDock(); }   // Us keeps its own height of the small chat, like each section
   usFit();
   tb.querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', on ? b.dataset.p === 'us' : b.dataset.p === panel));
@@ -6676,7 +6676,7 @@ function openPanel(p, fromPartner, quiet) {
   if (panel === 'watch' && p !== 'watch') leaveWatch();
   if (p !== panel && !$('touchSheet').hidden) closeTouch();
   panel = p; keep('panel', p);
-  const wasChat = chatTab; chatTab = p === 'chat';
+  const wasChat = chatTab; chatTab = p === 'chat' && $('statSheet').hidden;
   document.body.classList.toggle('chatTab', chatTab);
   if (wasChat && !chatTab) { $('dock').classList.remove('open'); fitDock(); }
   if (changed) scrollTo({ top: 0 });   // a section always opens at its top, never half hidden under the title bar
@@ -9273,7 +9273,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261130-143158';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261130-153834';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
