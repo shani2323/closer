@@ -720,7 +720,8 @@
   #statX { display: none; }
   /* Xed 30 Nov (later): Us looks like every other section: the page's own lights, the line of who is connected and the chat box stay where
      they are, the content sits in the same glass card, the switch is Draw's switch, headings are the size of other section headings */
-  body.usOpen #statSheet { animation: none; padding: 0 12px; }   /* keeps the copy of the page lights above: what is under Us never shows through */
+  body.usOpen #statSheet { animation: none; padding: 0 12px; background: #000; }   /* Xed 1 Dec: pure black, nothing behind ever shows */
+  body::before { background: #000 !important; }   /* Xed 1 Dec: AMOLED black in every section */   /* keeps the copy of the page lights above: what is under Us never shows through */
   body.usOpen #statSheet .stTop { display: none; }
   .stCard { display: flex; flex-direction: column; min-height: 0; flex: 1; margin: 0; padding: 12px 12px 0; }
   .stCard .statBody { padding: 4px 2px 14px; max-width: none; }
@@ -1515,6 +1516,7 @@
   .cbI.end svg { width: 20px; height: 20px; }
   body.callMini { padding-top: calc(max(6px, env(safe-area-inset-top)) + 66px); }
   body.callMini .topbar { top: calc(max(6px, env(safe-area-inset-top)) + 54px); padding-top: 6px; }
+  body.callMini .toast { top: calc(max(6px, env(safe-area-inset-top)) + 144px); }   /* Xed 1 Dec: with the call banner a notice sat on the section row */
   .callPocket { position: fixed; top: calc(max(6px, env(safe-area-inset-top)) + 62px); left: 12px; right: 12px; z-index: 56; display: flex; align-items: center; gap: 8px; max-width: 456px; margin: 0 auto; padding: 8px 8px 8px 14px; border-radius: 20px;
     background: rgba(44, 44, 46, .86); -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); box-shadow: 0 12px 32px rgba(0, 0, 0, .5); animation: cbIn .42s cubic-bezier(.32, .72, 0, 1) both; }
   .callPocket span { flex: 1; font-size: 14px; line-height: 1.25; letter-spacing: -.01em; }
@@ -1984,6 +1986,7 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
   <span class="rptLbl">Each call rings for</span>
   <div class="seg" id="rptRing" role="group" aria-label="Each call rings for"><button type="button" data-v="20">20 s</button><button type="button" data-v="30">30 s</button><button type="button" data-v="45">45 s</button><button type="button" data-v="60">60 s</button></div>
   <div class="rptLine"><span>Number of calls</span><div class="step"><button type="button" id="rptMinus" aria-label="Fewer">−</button><b id="rptN"></b><button type="button" id="rptPlus" aria-label="More">+</button></div></div>
+  <div class="rptLine"><span>Wait between calls</span><div class="step"><button type="button" id="rptGMinus" aria-label="Shorter">−</button><b id="rptG"></b><button type="button" id="rptGPlus" aria-label="Longer">+</button></div></div>
   <label class="rptLine"><span>Stop when answered</span><input type="checkbox" class="switch" id="rptStop"></label>
   <p class="rptSum" id="rptSum"></p>
   <button type="button" class="primary" id="rptGo">Start calling</button>
@@ -5148,14 +5151,15 @@ function usTop() {   // Xed 30 Nov: Us opens under the section tabs like any sec
   document.body.classList.toggle('usOpen', on);
   if (on && chatTab) { chatTab = false; document.body.classList.remove('chatTab'); $('dock').classList.remove('open'); fitDock(); }   // Xed 30 Nov: from Chat, the conversation folds to the small strip, as in every other section (and the strip drags at once)
   else if (!on && panel === 'chat' && !chatTab) openPanel('chat', true, true);   // back to Chat: the conversation opens again
-  if (on !== usWas) { usWas = on; chatSizeApply(); fitDock(); }   // Us keeps its own height of the small chat, like each section
+  if (on !== usWas) { usWas = on; if (on) scrollTo({ top: 0 }); chatSizeApply(); fitDock(); }   // Us keeps its own height of the small chat, like each section; it opens at the top like every section
   usFit();
   tb.querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', on ? b.dataset.p === 'us' : b.dataset.p === panel));
 }
 let usWas = false;
 function usFit() {   // Us sits between the line of who is connected and the small chat, whatever size the chat is now
-  const on = !$('statSheet').hidden, tb = $('tabs'), stRow = $('status'), under = stRow && stRow.offsetParent && stRow.offsetHeight ? stRow : tb, dk = $('dock');
-  $('statSheet').style.top = on && tb.offsetParent ? Math.round(under.getBoundingClientRect().bottom + 10) + 'px' : '';
+  const on = !$('statSheet').hidden, tb = $('tabs'), stRow = $('status'), dk = $('dock'), barB = $('topbar').getBoundingClientRect().bottom;
+  const stB = stRow && stRow.offsetParent && stRow.offsetHeight ? stRow.getBoundingClientRect().bottom : 0;   // Xed 1 Dec: a row scrolled away (or under the title) never counts: Us starts under the title and sections
+  $('statSheet').style.top = on && tb.offsetParent ? Math.round(stB > barB ? stB + 10 : barB + 4) + 'px' : '';
   const dkOn = on && tb.offsetParent && dk && dk.getClientRects().length && getComputedStyle(dk).display !== 'none';
   $('statSheet').style.paddingBottom = dkOn ? Math.max(0, Math.round(innerHeight - dk.getBoundingClientRect().top - 6)) + 'px' : '';   // Xed 30 Nov: Us reaches the bottom behind the small chat (no other section shows through); its card ends where the chat starts
 }
@@ -6359,7 +6363,9 @@ const swipeReply = (() => {
     };
     box.addEventListener('pointerdown', ev => {
       if (sw || (o.skip && o.skip()) || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
-      const el = ev.target.closest(o.sel); if (!el || !o.id(el) || ev.target.closest('.vnWave')) return;   // the voice wave is dragged to seek
+      let el = ev.target.closest(o.sel);
+      if (!el && !ev.target.closest('button, a, input, textarea, img, video, .vnWave')) el = [...box.querySelectorAll(o.sel)].find(b => { const r = b.getBoundingClientRect(); return r.height && ev.clientY >= r.top - 4 && ev.clientY <= r.bottom + 4; }) || null;   // Xed 1 Dec: a lone emoji is a tiny target: the whole line of a message starts the swipe
+      if (!el || !o.id(el) || ev.target.closest('.vnWave')) return;   // the voice wave is dragged to seek
       const run = homing.get(el), t0 = run ? Math.max(0, run.x) : 0; if (run) { run.stop = true; homing.delete(el); }
       const r = el.getBoundingClientRect(), dir = 1;   // Xed 28 Nov: every message, mine or hers, is swiped to the right (normal and office chat)
       sw = { el, id: o.id(el, ev), dir, pid: ev.pointerId, sx: ev.clientX, sy: ev.clientY, on: false, armed: false, t0, t: t0, raw: t0, hist: [], x0: r.left - t0 * dir, x1: r.right - t0 * dir, y0: r.top + Math.min(r.height, 80) / 2 };
@@ -9315,7 +9321,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261201-000729';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261201-002020';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -10374,11 +10380,11 @@ function callTone(kind) {   // in: the ring on the phone being called (a little 
   once(); callToneT = setInterval(once, 1000);
 }
 function callText() {
-  const c = call; if (!c) return rpt && rpt.next ? `Next call in ${Math.max(1, Math.ceil((rpt.next - Date.now()) / 1000))} s · ${rpt.n} of ${rpt.total}` : '';
+  const c = call; if (!c) return rpt && rpt.next ? `Next call in ${Math.max(1, Math.ceil((rpt.next - Date.now()) / 1000))} s · ${rpt.total === Infinity ? rpt.n + ' so far' : rpt.n + ' of ' + rpt.total}` : '';
   if (c.st === 'on') return c.lost ? 'Reconnecting…' : callLen(Date.now() - c.onAt);
   if (c.st === 'conn') return 'Connecting…';
   if (c.dir === 'in') return 'Incoming call…';
-  return (rpt ? `Call ${rpt.n} of ${rpt.total} · ` : '') + (c.heard ? 'Ringing…' : 'Calling…');
+  return (rpt ? (rpt.total === Infinity ? `Call ${rpt.n} · ` : `Call ${rpt.n} of ${rpt.total} · `) : '') + (c.heard ? 'Ringing…' : 'Calling…');
 }
 function callPaintText() { const t = callText(); for (const id of ['callState', 'cbState']) if ($(id).textContent !== t) $(id).textContent = t; }
 function callShow() {
@@ -10595,7 +10601,7 @@ function callStop(why, quiet) {   // why: end (this phone hung up), no (declined
   logLink(`call ended: ${why}${len ? ' after ' + len : ''}`, 'call', { why, on: c.onAt ? 1 : 0 });
   if (rpt && c.dir === 'out') {   // repeat calls: the next one after a short gap, unless it was answered (when set so), stopped here, or the last
     if ((why === 'end' && !c.onAt) || (c.onAt && rpt.stop) || rpt.n >= rpt.total) { if (rpt.n >= rpt.total && !c.onAt && why !== 'end') notify(`${name} didn't answer ${rpt.total} calls.`, 5000); rpt = null; }
-    else { rpt.next = Date.now() + RPT_GAP_MS; clearTimeout(rptT); rptT = setTimeout(rptNext, RPT_GAP_MS); callRun(); }
+    else { const g = rpt.gap || RPT_GAP_MS; rpt.next = Date.now() + g; clearTimeout(rptT); rptT = setTimeout(rptNext, g); callRun(); }
   }
   callShow(); lockNote(true);
 }
@@ -10652,22 +10658,31 @@ $('msgs').addEventListener('click', ev => {
   tap(); newShow(`Call ${who()}?`, b.classList.contains('miss') ? `You missed a call from ${who()}. Call back now?` : 'A voice call starts at once.', 'Call', 'Cancel', () => { newClose(); callStart(); }, () => newClose());
 });
 // ---- repeat calls: ring again and again; how long each one rings, how many, and whether an answered call ends them, are set here
-let rptCfg = Object.assign({ ring: 30, n: 3, stop: true }, store.get('rpt') || {});
+let rptCfg = Object.assign({ ring: 30, n: 3, stop: true, gap: 3 }, store.get('rpt') || {});
+const RPT_GAPS = [3, 5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 300, 600], RPT_MAX = 99;   // Xed 1 Dec: any number of calls (past 99: until answered), and the wait between them
+const rptGapTx = s => s < 60 ? s + ' s' : s % 60 ? `${Math.floor(s / 60)} min ${s % 60} s` : s / 60 + ' min', rptNTx = n => n ? String(n) : '∞';
 function rptPaint() {
   $('rptRing').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === rptCfg.ring));
-  $('rptN').textContent = rptCfg.n; $('rptMinus').disabled = rptCfg.n <= 2; $('rptPlus').disabled = rptCfg.n >= 10;
+  $('rptN').textContent = rptNTx(rptCfg.n); $('rptMinus').disabled = rptCfg.n !== 0 && rptCfg.n <= 2; $('rptPlus').disabled = rptCfg.n === 0;
+  if (!RPT_GAPS.includes(rptCfg.gap)) rptCfg.gap = 3;
+  $('rptG').textContent = rptGapTx(rptCfg.gap); $('rptGMinus').disabled = rptCfg.gap <= RPT_GAPS[0]; $('rptGPlus').disabled = rptCfg.gap >= RPT_GAPS[RPT_GAPS.length - 1];
   $('rptStop').checked = rptCfg.stop;
-  $('rptSum').textContent = `${rptCfg.n} calls, each ringing ${rptCfg.ring} s, ${RPT_GAP_MS / 1000} s apart.${rptCfg.stop ? ' Stops as soon as one is answered.' : ' Keeps going after an answered call ends.'}`;
+  $('rptSum').textContent = `${rptCfg.n ? rptCfg.n + ' calls' : 'Calls until answered or you end one'}, each ringing ${rptCfg.ring} s, ${rptGapTx(rptCfg.gap)} apart.${rptCfg.stop || !rptCfg.n ? ' Stops as soon as one is answered.' : ' Keeps going after an answered call ends.'}`;
 }
 function rptNext() { if (!rpt) return; rpt.next = 0; if (rpt.n >= rpt.total) { rpt = null; callShow(); return; } rpt.n++; callStart(rpt.ring * 1000); }
 $('rptBtn').onclick = ev => { ev.stopPropagation(); tap(); if (call || rpt) { callMin(false); return; } $('rptWho').textContent = `Calls ${who()} again and again until answered.`; rptPaint(); $('rptSheet').hidden = false; };
 $('rptRing').onclick = ev => { const b = ev.target.closest('button'); if (!b) return; tap(); rptCfg.ring = +b.dataset.v; rptPaint(); };
-$('rptMinus').onclick = () => { tap(); rptCfg.n = Math.max(2, rptCfg.n - 1); rptPaint(); };
-$('rptPlus').onclick = () => { tap(); rptCfg.n = Math.min(10, rptCfg.n + 1); rptPaint(); };
+$('rptMinus').onclick = () => { tap(); rptCfg.n = rptCfg.n === 0 ? RPT_MAX : Math.max(2, rptCfg.n - 1); rptPaint(); };
+$('rptPlus').onclick = () => { tap(); rptCfg.n = rptCfg.n >= RPT_MAX ? 0 : rptCfg.n + 1; rptPaint(); };   // past 99: until answered
+$('rptGMinus').onclick = () => { tap(); const i = RPT_GAPS.indexOf(rptCfg.gap); rptCfg.gap = RPT_GAPS[Math.max(0, i - 1)]; rptPaint(); };
+$('rptGPlus').onclick = () => { tap(); const i = RPT_GAPS.indexOf(rptCfg.gap); rptCfg.gap = RPT_GAPS[Math.min(RPT_GAPS.length - 1, i + 1)]; rptPaint(); };
+{ let held = null; for (const id of ['rptMinus', 'rptPlus']) { const b = $(id);   // held down: it keeps counting, faster and faster
+  b.addEventListener('pointerdown', () => { clearTimeout(held); let d = 400; const go = () => { if (b.disabled) return; b.onclick(); d = Math.max(60, d * .8); held = setTimeout(go, d); }; held = setTimeout(go, 450); });
+  for (const e of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(e, () => clearTimeout(held)); } }
 $('rptStop').onchange = () => { rptCfg.stop = $('rptStop').checked; rptPaint(); };
 $('rptNo').onclick = () => { tap(); $('rptSheet').hidden = true; };
 $('rptSheet').onclick = ev => { if (ev.target === $('rptSheet')) $('rptSheet').hidden = true; };
-$('rptGo').onclick = () => { tap(); store.set('rpt', rptCfg); $('rptSheet').hidden = true; if (call) return; rpt = { total: rptCfg.n, n: 0, ring: rptCfg.ring, stop: rptCfg.stop, next: 0 }; logLink('call: repeat calls', 'call', { n: rpt.total, ring: rpt.ring, stop: rpt.stop ? 1 : 0 }); rptNext(); };
+$('rptGo').onclick = () => { tap(); store.set('rpt', rptCfg); $('rptSheet').hidden = true; if (call) return; rpt = { total: rptCfg.n || Infinity, n: 0, ring: rptCfg.ring, stop: rptCfg.stop || !rptCfg.n, gap: (rptCfg.gap || 3) * 1000, next: 0 }; logLink('call: repeat calls', 'call', { n: rpt.total, ring: rpt.ring, stop: rpt.stop ? 1 : 0 }); rptNext(); };
 // ---- buttons
 const callEndTap = () => { tap(); if (call) callStop(call.dir === 'in' && call.st === 'ring' ? 'no' : 'end'); else if (rpt) { rpt = null; clearTimeout(rptT); notify('Repeat calls stopped.'); callShow(); } };
 $('callBtn').onclick = ev => { ev.stopPropagation(); tap(); callStart(); };
@@ -11145,7 +11160,7 @@ const PF = {
   spicyPen: [v => typeof v === 'boolean', v => { $('spicyPen').checked = v; }],
   buzzSound: [v => typeof v === 'boolean', () => showAlerts()],
   gifAdult: [v => typeof v === 'boolean', v => { gifAdultOk = v; }],
-  rpt: [v => !!v && typeof v === 'object' && !Array.isArray(v), v => { rptCfg = Object.assign({ ring: 30, n: 3, stop: true }, v); }],
+  rpt: [v => !!v && typeof v === 'object' && !Array.isArray(v), v => { rptCfg = Object.assign({ ring: 30, n: 3, stop: true, gap: 3 }, v); }],
 };
 let pfAt = store.get('pfAt', null) || { name: myName ? 1 : 0, dp: myDp ? 1 : 0, ghostAt: ghostAt || 0 };   // before this version nothing had a time: a set name, a picture or ghost mode on beats an empty one
 let pfQuiet = false, pfBoxT = 0;
