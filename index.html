@@ -524,7 +524,7 @@
   .statSheet .stGoals, .statSheet .stBadges, .statSheet .stShop, .statSheet .stTogether, .statSheet .stLove, .statSheet .stEvents:not(.evOn), .statSheet .stMoments, .statSheet .stTile, .statSheet .stCh {
     background: radial-gradient(120% 80% at 50% 0%, rgba(255, 45, 85, .12), transparent 60%), #000; box-shadow: inset 0 0 0 .5px rgba(255, 90, 120, .22); }
   .statSheet .shopItem, .statSheet .tgGrid div, .statSheet .bdCard, .statSheet .gfRow, .statSheet .gfCash .gfBtn, .statSheet .tgCd div, .statSheet .shopTab:not(.on), .statSheet .tgMile { background: #0c0c0d; box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .07); }
-  .statSheet .shopItem.mys { background: radial-gradient(100% 100% at 50% 0%, rgba(255, 45, 85, .22), transparent 70%), #0c0c0d; } .statSheet .stSeg { background: #0c0c0d; }
+  .statSheet .shopItem.mys { background: radial-gradient(100% 100% at 50% 0%, rgba(255, 45, 85, .22), transparent 70%), #0c0c0d; }
   .stMoments { margin: 12px 0; padding: 14px; border-radius: 20px; background: var(--fill); } .stMoments h3 { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--label2); }
   .moRow { display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: center; gap: 8px; padding: 6px 0; border-top: .5px solid rgba(255, 255, 255, .07); } .moRow:first-of-type { border-top: 0; }
   .moRow > span { font-size: 19px; text-align: center; } .moRow b { font-size: 13.5px; font-weight: 500; line-height: 1.3; } .moRow.mHi b { font-weight: 600; color: #ff8fab; }
@@ -717,6 +717,24 @@
   #statSheet { border-radius: 0; background: radial-gradient(60% 40% at 15% 8%, rgba(255, 45, 85, .30), transparent 70%) fixed, radial-gradient(55% 35% at 90% 30%, rgba(255, 59, 48, .22), transparent 70%) fixed, radial-gradient(70% 45% at 40% 95%, rgba(255, 55, 95, .14), transparent 70%) fixed, #000; }   /* Xed 30 Nov: Us is a section like the others: under the tabs, the same lights as the page, no close button */
   body.usOpen::after { z-index: 41; }   /* the glow round the screen edge shows over Us too, like every other section */
   #statX { display: none; }
+  /* Xed 30 Nov (later): Us looks like every other section: the page's own lights, the line of who is connected and the chat box stay where
+     they are, the content sits in the same glass card, the switch is Draw's switch, headings are the size of other section headings */
+  body.usOpen #statSheet { animation: none; padding: 0 12px; }   /* keeps the copy of the page lights above: what is under Us never shows through */
+  body.usOpen #statSheet .stTop { display: none; }
+  .stCard { display: flex; flex-direction: column; min-height: 0; flex: 1; margin: 0; padding: 12px 12px 0; }
+  .stCard .statBody { padding: 4px 2px 14px; max-width: none; }
+  .stCard .stSeg { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin: 0 0 6px; padding: 2px; border-radius: 10px; background: rgba(118, 118, 128, .24); }
+  .stCard .stSeg button { position: relative; z-index: 1; height: 30px; border-radius: 8px; background: none; color: rgba(235, 235, 245, .6); font-size: 13.5px; font-weight: 600; letter-spacing: -.01em; transition: color .25s; }
+  .stCard .stSeg button.on { background: none; color: var(--label); }
+  .stCard .stSeg button:active { transform: scale(.96); }
+  .stThumb { position: absolute; top: 2px; bottom: 2px; left: 2px; width: calc((100% - 4px) / 3); border-radius: 8px; background: #636366; box-shadow: 0 3px 8px rgba(0, 0, 0, .25), inset 0 .5px 0 rgba(255, 255, 255, .15); transition: transform .35s cubic-bezier(.2, .9, .25, 1); }
+  .stSeg:has(button:nth-of-type(2).on) .stThumb { transform: translateX(100%); } .stSeg:has(button:nth-of-type(3).on) .stThumb { transform: translateX(200%); }   /* the thumb slides under the part shown */
+  @media (prefers-reduced-motion: reduce) { .stThumb { transition: none; } }
+  .stCard .stH { margin: 22px 2px 10px; font-size: 17px; font-weight: 600; letter-spacing: -.02em; }
+  .stCard :is(.stGoals, .stBadges, .stShop, .stTogether, .stLove, .stEvents:not(.evOn), .stMoments, .stTile, .stCh, .stTug) { background: rgba(255, 255, 255, .05); box-shadow: inset 0 0 0 .5px var(--hair); }
+  .stCard :is(.shopItem, .tgGrid div, .bdCard, .gfRow, .gfCash .gfBtn, .tgCd div, .shopTab:not(.on), .tgMile) { background: var(--fill); box-shadow: none; }
+  .stCard .shopTabs { gap: 4px; } .stCard .shopTab { padding: 0 2px; font-size: 12px; letter-spacing: -.01em; }   /* the card is 12 px narrower each side: the four shop tabs still fit at 360 px */
+  .stCard .shopItem.mys { background: radial-gradient(100% 100% at 50% 0%, rgba(255, 45, 85, .22), transparent 70%), var(--fill); }
   @keyframes stIn { from { opacity: 0; transform: translateY(24px); } }
   .stTop { display: flex; align-items: center; justify-content: space-between; padding: max(10px, env(safe-area-inset-top)) 16px 6px; }
   .stTop b { font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
@@ -1970,7 +1988,7 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
 <div class="fake" id="fake" hidden></div>
 <input type="file" id="imFile" accept="image/*" multiple hidden><input type="file" id="camFile" accept="image/*" capture="environment" hidden>
 <div class="statSheet" id="findSheet" hidden role="dialog" aria-label="Search messages"><div class="stTop findTop"><input id="findQ" type="search" placeholder="Search all messages" autocomplete="off" enterkeyhint="search" aria-label="Search all messages"><button type="button" id="findX" aria-label="Close search">✕</button></div><div class="statBody" id="findBody"></div></div>
-<div class="statSheet" id="statSheet" hidden role="dialog" aria-label="Our stats"><div class="stTop"><b>Us, in numbers</b><button type="button" id="statX" aria-label="Close the stats">✕</button></div><div class="stSeg" id="stSeg"><button type="button" data-j="Together" class="on">Together</button><button type="button" data-j="Today">Goals</button><button type="button" data-j="Shop">Shop</button></div><div class="statBody" id="statBody"></div></div>
+<div class="statSheet" id="statSheet" hidden role="dialog" aria-label="Our stats"><div class="stTop"><b>Us, in numbers</b><button type="button" id="statX" aria-label="Close the stats">✕</button></div><div class="panelBox glass stCard"><div class="stSeg" id="stSeg"><i class="stThumb" aria-hidden="true"></i><button type="button" data-j="Together" class="on">Together</button><button type="button" data-j="Today">Goals</button><button type="button" data-j="Shop">Shop</button></div><div class="statBody" id="statBody"></div></div></div>
 <div class="infoSheet" id="infoSheet" hidden role="dialog" aria-modal="true" aria-label="Shared photos, GIFs and links"><div class="infoScrim" id="infoScrim"></div><div class="infoCard" id="infoCard">
   <div class="infoNav" id="infoNav"><span class="infoGrab"></span><b id="infoNavName"></b><button type="button" id="infoX">Done</button></div>
   <div class="infoScroll" id="infoScroll">
@@ -2664,7 +2682,8 @@ function render() {
 }
 
 let toastTimer;
-function notify(msg, ms = 4000, safe = false) { $('toast').classList.toggle('fkOk', !!safe); $('toast').textContent = msg; $('toast').classList.remove('hide'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.add('hide'), ms); }
+let mineQuiet = false;   // Xed 30 Nov: a move copied from this person's other phone says nothing ("T opened Ludo" was his own move)
+function notify(msg, ms = 4000, safe = false) { if (mineQuiet) return; $('toast').classList.toggle('fkOk', !!safe); $('toast').textContent = msg; $('toast').classList.remove('hide'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.add('hide'), ms); }
 
 // ---- keys and locked messages
 let linkKey, pairKey, keys, pair = null, hostPair = null;
@@ -3048,11 +3067,13 @@ async function handle(txt, late) {
     if (m.ts < (lastTs[slot] || 0)) return;
     lastTs[slot] = m.ts;
   }
+  if (!viaLink) { pairHeard = Date.now(); if (FW.has(m.t) && twinMirror() && fwNew(m)) twinSend({ t: 'fw', m }); }   // Xed 30 Nov: his/her other phone, open beside this one, gets it too
   await Promise.race([isRemote ? fromHost(m, viaLink) : fromRemote(m, viaLink), new Promise(r => setTimeout(r, 3000))]);
 }
 let sendQ = Promise.resolve();
 let hushed = false;   // set once this phone has forgotten its partner: nothing more goes out, or the other phone would think it came back
-function send(obj, viaLink = false) {   // in order: sound setup messages must not overtake each other; resolves true once sent
+function send(obj, viaLink = false, quiet = false) {   // in order: sound setup messages must not overtake each other; resolves true once sent
+  if (!viaLink && mirror()) return Promise.resolve(viaThis(obj));   // Xed 30 Nov: open beside this person's connected phone: it goes through that one
   if (obj.t === 'msg' && !viaLink) { setTimeout(carry, 400); setTimeout(carry, 6500); setTimeout(boxOut, 700); setTimeout(boxOut, 6600); }   // Xed 14 Nov: a message that cannot reach her app goes inside a phone alert
   if (ghostAt && obj.t === 'typing') return sendQ;   // ghost mode: no "typing…" over there ("got your 💗" and Ringing still go: Xed 29 Nov, she should know)
   if (ghostAt && obj.t === 'ack' && obj.pl) { ghostHeld.add(obj.id); store.set('ghostHeld:' + room, [...ghostHeld]); obj = { ...obj, pl: false }; }   // ghost mode: played or opened still says only "arrived"
@@ -3060,6 +3081,7 @@ function send(obj, viaLink = false) {   // in order: sound setup messages must n
     const key = viaLink ? linkKey : pairKey;
     if (parked || hushed || (!online && !direct()) || !key) return false;
     obj.from = me; obj.ts = Date.now(); if (ghostAt) obj.gh = ghostAt;
+    if (!viaLink && !quiet && MINE.has(obj.t) && twinMirror() && !(obj.t === 'stroke' && Date.now() - (+(obj.s || {}).st || 0) > 120000)) twinSend({ t: 'fw', mine: true, m: obj });   // the other phone of this person, open now, shows it too
     const payload = (viaLink ? 'L.' : 'P.') + await seal(obj, key);
     if (!viaLink && direct()) try { dc.send(payload); } catch {}   // review 29 Nov: a refused direct line still goes through the relays
     for (const c of clients) if (c.connected) c.publish(isRemote ? topicFromRemote : topicFromHost, payload);
@@ -5082,7 +5104,11 @@ $('shopEdSheet').addEventListener('click', ev => { if (ev.target === $('shopEdSh
 function usTop() {   // Xed 30 Nov: Us opens under the section tabs like any section; the tabs stay and switch to the others
   const on = !$('statSheet').hidden, tb = $('tabs');
   document.body.classList.toggle('usOpen', on);
-  $('statSheet').style.top = on && tb.offsetParent ? Math.round(tb.getBoundingClientRect().bottom + 4) + 'px' : '';
+  if (on && chatTab && document.body.classList.contains('chatTab')) { document.body.classList.remove('chatTab'); $('dock').classList.remove('open'); fitDock(); }   // Xed 30 Nov: from Chat, the conversation folds to the small strip, as in every other section
+  else if (!on && chatTab && !document.body.classList.contains('chatTab')) openPanel('chat', true, true);   // back to Chat: the conversation opens again
+  const stRow = $('status'), under = stRow && stRow.offsetParent && stRow.offsetHeight ? stRow : tb, dk = $('dock');
+  $('statSheet').style.top = on && tb.offsetParent ? Math.round(under.getBoundingClientRect().bottom + 10) + 'px' : '';
+  $('statSheet').style.bottom = on && tb.offsetParent && dk && dk.getClientRects().length && getComputedStyle(dk).display !== 'none' ? Math.max(0, Math.round(innerHeight - dk.getBoundingClientRect().top - 6)) + 'px' : '';   // Xed 30 Nov: the chat box stays below, as in every section
   tb.querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', on ? b.dataset.p === 'us' : b.dataset.p === panel));
 }
 addEventListener('resize', () => { if (!$('statSheet').hidden) usTop(); });
@@ -8604,6 +8630,7 @@ function winnerText(o) {
   return mine === theirs ? `It's a tie, ${mine} each 💞` : mine > theirs ? `You win, ${mine} to ${theirs} 🏆` : `${who()} wins, ${theirs} to ${mine} 🏆`;
 }
 function turnFx(title, line) {   // the other phone must feel that it is now their turn
+  if (mineQuiet) return;
   burst(title);
   const n = document.createElement('div'); n.className = 'turnFx'; n.textContent = title.replace(/\s*\p{Extended_Pictographic}.*$/u, '');
   if (line) { const s = document.createElement('small'); s.textContent = line; n.appendChild(s); }
@@ -9238,7 +9265,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261130-065249';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261130-130156';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -9664,6 +9691,7 @@ function sendMove(kind) {
 const eggsOn = () => Object.values(state).filter(e => e.connected).length;
 const eggCount = m => Number.isInteger(m.eggs) ? Math.min(Math.max(m.eggs, 0), 2) : 0;   // only a hint from whoever has the link: never trusted on its own
 function takeHost(m) {   // this phone now talks to that page; its clock is the only one that counts from here on
+  pairHeard = Date.now();
   const other = !hostPair || hostPair.id !== m.from;
   if (other) { dpTold = null; store.set('dpTold:' + room, null); }   // another page of hers: it gets his picture too
   hostPair = { id: m.from, pub: pubOnly(m.pub) }; store.set('hostPair:' + room, hostPair);
@@ -9891,6 +9919,7 @@ async function letIn(m) {
     logLink('phone paired');
     notify('Paired with your partner\'s phone.');
   }
+  pairHeard = Date.now();
   await send({ t: 'welcome', to: m.from, pub: keys.pub, eggs: Object.values(state).filter(e => e.connected).length, fg: !document.hidden }, true);   // her name follows at once in the locked state message
   publishState(); resendChat(true); render();
 }
@@ -10244,7 +10273,6 @@ const NUDGE_MS = 90000, NUDGE_GAP_MS = 300000;
 let nudge = store.get('nudge:' + room) || { id: '', at: 0 }, frontSince = Date.now();
 function wake(kind, next) {
   const was = nudge, push = partnerPush; nudge = next; store.set('nudge:' + room, nudge);
-  if (partnerKeys && kind !== 'o') pushOthers(kind);
   fetch(BUZZ, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: push, ...(partnerKeys ? { keys: partnerKeys, kind } : {}) }) }).then(r => r.json()).then(a => {
     logLink(`reminder alert ${kind}: Google said ${a.status}`, 'alert_r', { kind, status: a.status });
     if ((a.status === 404 || a.status === 410) && partnerPush === push) { store.set('deadPush:' + room, push); partnerPush = null; store.set('partnerPush:' + room, null); send({ t: 'pushdead' }); render(); showAlerts(); }   // their phone's alert address no longer exists
@@ -10628,7 +10656,6 @@ function carry(leaving) {
   });
   if (!go.length) return;
   for (const c of go) carrying.add(c.id);   // marked first, so the quiet reminder never doubles it
-  if (go.some(c => (c.st || 0) < 2)) pushOthers('q');   // his other phone: "a new message" (it opens it from the mailbox or the connected phone)
   go.forEach(async c => {
     let box = 'P.' + await seal({ ...msgOf(c), from: me, ts: Date.now() }, pairKey);
     if (box.length > 3500 && (c.lp || (c.im && c.im.t))) { const o = msgOf(c); delete o.lp; if (o.im) o.im = { ...o.im, t: '' }; box = 'P.' + await seal({ ...o, from: me, ts: Date.now() }, pairKey); }   // too big: the message goes without its small picture preview
@@ -10741,6 +10768,77 @@ async function boxFile(c) {
 const TW_T = `closer-v2/${room}/tw`, TW_SIDE = isRemote ? 'c' : 'h', TW_K = `twinKey:${room}:${TW_SIDE}`, TW_G = `twinGiven:${room}:${TW_SIDE}`;
 let twinRaw = null, twinKey = null, twinTopic = '', twinAddr = '', twinSeen = 0, twinIdsAt = 0, twinHiAt = 0, twinPushQ = 0, twinCalm = '', twinDelN = 0;
 const twinLive = () => !!twinKey && Date.now() - twinSeen < 25000;
+// Xed 30 Nov: both phones of one person open at once both work. Only one talks to the other person's phone (the one opened last); the other,
+// open beside it, gets everything that one hears (games, Draw, Watch, sections, pins, typing, online) and sends its own moves through it.
+// The toy, calls and photos or voice notes make the phone they are used on the connected one. Leaving the connected phone hands over.
+let pairHeard = 0, twinOnAt = 0, twinMirAt = 0, mirWas = false, onWas = false;
+const pairLive = () => Date.now() - pairHeard < 15000 && !(isRemote && takenOver);   // this phone talks to the partner's phone right now
+const mirror = () => twinLive() && Date.now() - twinOnAt < 25000 && !pairLive() && (!isRemote || takenOver);   // this phone works through the other one
+const twinMirror = () => twinLive() && Date.now() - twinMirAt < 25000 && pairLive();   // the other phone works through this one
+const MINE = new Set(['game', 'tower', 'ludo', 'panel', 'wplay', 'wbeat', 'draw', 'stroke', 'pin', 'pins', 'pdare', 'cardBan', 'seen']);
+const VIA = new Set(['game', 'tower', 'ludo', 'panel', 'wplay', 'draw', 'stroke', 'pin', 'pins', 'pdare', 'cardBan', 'seen', 'typing', 'combo', 'ldrag', 'towerReact', 'ludoReact', 'react', 'edit', 'del', 'buzz', 'stop', 'solo', 'listening']);
+const FW = new Set(['front', 'typing', 'state', 'game', 'tower', 'ludo', 'panel', 'draw', 'stroke', 'wplay', 'wbeat', 'vlib', 'pin', 'pins', 'pdare', 'combo', 'ldrag', 'towerReact', 'ludoReact', 'cardBan', 'cardBans', 'buzz', 'listening', 'solo', 'toyst', 'mix', 'vcount', 'cantplay']);
+const TAKE = new Set(['set', 'lead', 'mix', 'rename', 'stop', 'call', 'rtc']);
+const fwLast = new Map(), viaSent = new Map();
+function fwNew(m) {   // her phone repeats its state and "on screen" notes every second or so: only a change goes across (typing and moves always go)
+  if (!['state', 'front', 'toyst', 'listening', 'solo', 'vlib', 'pins'].includes(m.t)) return true;
+  const { ts, from, gh, ...rest } = m, k = m.t + (m.egg || ''), j = JSON.stringify(rest);
+  if (fwLast.get(k) === j) return false;
+  fwLast.set(k, j); return true;
+}
+function takeNow() { if (!isRemote || !takenOver || Date.now() - helloAt < 3000) return; takenOver = false; blocked = false; logLink('used here: taking over from his other phone'); hello(); }
+function viaThis(o) {   // on the phone open beside the connected one: its move goes through that one
+  if (isRemote && (TAKE.has(o.t) || o.t === 'msg' && (o.vn || o.im))) takeNow();   // the toy, a call, a photo or voice note: this phone becomes the connected one
+  if (!VIA.has(o.t) || ghostAt && o.t === 'typing') return false;
+  if (!['typing', 'ldrag', 'combo', 'towerReact', 'ludoReact', 'buzz'].includes(o.t)) {   // a repeat of the same thing (a reaction sent again every few seconds) goes once a minute at most
+    const k = JSON.stringify(o), now = Date.now(); if (now - (viaSent.get(k) || 0) < 60000) return true;
+    viaSent.set(k, now); if (viaSent.size > 300) viaSent.delete(viaSent.keys().next().value);
+  }
+  twinSend({ t: 'via', m: { ...o, ts: Date.now() } }); return true;
+}
+function viaOut(o) {   // on the connected phone: a move made on the other one, shown here too and sent on
+  const x = { ...o }; delete x.from; delete x.gh;
+  if (MINE.has(x.t)) mineIn({ ...x, from: me, ts: +x.ts || Date.now() });
+  delete x.ts; send(x, false, true);
+}
+function mineIn(m) {   // this person's own move from the other phone: the same state here, nothing sent
+  mineQuiet = true; try { mineDo(m); } finally { mineQuiet = false; }
+  render();
+}
+function mineDo(m) {
+  const t = m.t, sw = p => ({ ...p, w: p.w === 'me' ? 'them' : 'me' });   // gotPin turns "me" into "them": a move of this person stays "me"
+  if (t === 'game') gotGame(m); else if (t === 'tower') gotTower(m); else if (t === 'ludo') gotLudo(m);
+  else if (t === 'panel') { if (m.v > panelV && typeof m.p === 'string' && m.p in PANELS) { panelV = m.v; keep('panelV', panelV); openPanel(m.p, true, true); if (hiding && !fkDuress()) fkFollow(); } }
+  else if (t === 'wplay') gotWplay({ ...m, from: typeof m.from === 'string' ? m.from : me }); else if (t === 'wbeat') gotBeat(m);
+  else if (t === 'draw') gotDraw(m); else if (t === 'stroke' && m.s) gotWhole(m.s);
+  else if (t === 'pin') { if (gotPin(sw(m))) { pinAt = 0; savePins(); } }
+  else if (t === 'pins' && m.all && typeof m.all === 'object') { let got = false; for (const [id, p] of Object.entries(m.all).slice(0, 2000)) got = gotPin(sw({ ...p, id })) || got; if (got) savePins(); }
+  else if (t === 'pdare') { if (Number.isInteger(m.i) && m.i >= 0 && m.i < PAD_DARES.length) { usedDares.add(m.i); showDare(m.i); } }
+  else if (t === 'cardBan') banCard(m.s, m.k, m.i);
+  else if (t === 'seen') rdTake(m.rd);
+}
+function partnerIn(m) {   // what the partner's phone said to this person's connected phone: handled here as if heard directly
+  const id = isRemote ? hostPair && hostPair.id : pair && pair.id;
+  if (id && Number.isFinite(+m.ts)) (isRemote ? fromHost : fromRemote)({ ...m, from: id }, false).catch(() => {});
+}
+const twinFxOf = () => ({ p: panelV, g: gameV, t: towerV, l: ludoV, w: wstate.v, k: pinLast() });
+function twinFx(f) {   // the two phones of one person compare: whichever has the newer game, section, video or pins gives it to the other
+  if (!f || typeof f !== 'object') return;
+  const out = m => twinSend({ t: 'fw', mine: true, m: { ...m, from: me, ts: Date.now() } });
+  if (+f.p < panelV) out({ t: 'panel', p: panel, v: panelV });
+  if (+f.g < gameV) out({ t: 'game', game, v: gameV });
+  if (+f.t < towerV) out({ t: 'tower', tower, v: towerV });
+  if (+f.l < ludoV) out({ t: 'ludo', l: ludo, v: ludoV });
+  if (+f.w < wstate.v) out({ t: 'wplay', id: wstate.id, playing: wstate.playing, pos: curPos(), v: wstate.v, hold: !!wstate.hold, re: true });
+  if (+f.k < pinLast()) out({ t: 'pins', all: pins });
+}
+function mirrorTick() {   // the phone's part changed (connected, beside the connected one, or neither): tell the other phone at once
+  const mi = mirror(), on = pairLive();
+  if (mi === mirWas && on === onWas) return;
+  if (isRemote && takenOver) { if (mi) { if (blocked === 'taken') blocked = false; } else if (mirWas) { blocked = 'taken'; partnerSeen = 0; } }
+  mirWas = mi; onWas = on; twinHi(); render();
+}
+steady(mirrorTick, 1000);
 const twinTold = new Map();   // phone -> the key it was last given, so each answer goes once
 const twinSigs = new Map();   // what went across live (sent, maybe not yet confirmed)
 const twinGiven = new Map(Object.entries(store.get(TW_G, {}) || {}));   // message -> mark of the state the other phone confirmed, or the mailbox took
@@ -10808,12 +10906,12 @@ function twinSay() {   // the line in the name screen: linked or not, and when t
   const el = $('twinNote'); if (!el) return;
   const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`; };
   el.textContent = !twinKey ? (myV() ? 'Not linked yet. Open Loveline on your other phone with the same passcode, and keep both open for a few seconds.' : 'Set a passcode first. Then open Loveline on your other phone with the same passcode.')
-    : twinLive() ? 'Linked and open now. Same chat, photos, hearts, name, picture and settings on both.' : `Linked. Same chat, photos, hearts, name, picture and settings on both phones${twinAt ? `; last in touch ${ago(twinAt)}` : ''}.`;
+    : twinLive() ? 'Linked and open now. Both work together: chat, games, Draw, Watch, hearts, name, picture and settings.' : `Linked. Same chat, photos, hearts, name, picture and settings on both phones${twinAt ? `; last in touch ${ago(twinAt)}` : ''}.`;
   $('twinDot').classList.toggle('on', twinLive());
 }
-function twinHi() { if (twinKey && online && !document.hidden) { twinHiAt = Date.now(); twinSend({ t: 'hi', cs: twinAll(), old: lastClear || !archReady ? 0 : twinOldest(), pv: pfTop(), lg: lgSig(), rd: readUpTo, cb: banCount(), se: shopEd.v || 0 }); } }
+function twinHi() { if (twinKey && online && !document.hidden) { twinHiAt = Date.now(); twinSend({ t: 'hi', on: pairLive(), mi: mirror(), ps: partnerSeen, fx: twinFxOf(), cs: twinAll(), old: lastClear || !archReady || !chat.length ? 0 : twinOldest(), pv: pfTop(), lg: lgSig(), rd: readUpTo, cb: banCount(), se: shopEd.v || 0 }); } }
 setInterval(twinHi, 10000);
-document.addEventListener('visibilitychange', () => { if (document.hidden) twinBoxOut(true); else { twinHi(); twinBoxIn(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { twinBoxOut(true); if (pairLive()) twinSend({ t: 'bye' }); } else { twinHi(); twinBoxIn(); } });   // leaving the connected phone: the other one, if open, takes over
 const twinItem = c => ({ id: c.id, w: c.who, x: c.text, at: c.at, st: c.st || 0, ...(c.ed ? { ed: c.ed } : {}), ...(c.pl && !twinVo(c) ? { pl: 1 } : {}), ...(c.lp ? { lp: c.lp } : {}), ...(c.re ? { re: { ...reOut(c.re), w: c.re.w === 'me' ? 'them' : 'me' } } : {}), ...(c.vn ? { vn: c.vn } : {}), ...(c.im ? { im: c.im } : {}), ...(c.gif ? { gif: c.gif } : {}), ...(c.rx ? { rx: c.rx, rxAt: c.rxAt || {} } : {}) });   // re goes turned round: cleanRe turns it back
 const twinIds = () => [...chat.map(c => c.id + ':' + twinMark(c)), ...[...cleared].filter(x => !x.startsWith('clear:')).slice(-400).map(x => x + ':-')].slice(-1200);   // each message with a short mark of its state; cleared ones only as had
 function twinChanged() {   // after every save of the chat: the changes go across at once while the other phone is open
@@ -10847,6 +10945,7 @@ function twinTake(items) {   // what the other phone has: new messages slot in b
     const nc = twinNc(it);
     const at = chat.findIndex(o => o.at > nc.at); at < 0 ? chat.push(nc) : chat.splice(at, 0, nc);
     twinSigs.set(nc.id, twinSig(nc)); twinGive(nc, twinMark(nc)); n++; ch = true;
+    if (nc.who === 'me' && (nc.st || 0) < 2 && pairLive() && Date.now() - nc.at < 864e5) send(msgOf(nc));   // Xed 30 Nov: written on the other phone, open beside this one: it goes now
   }
   if (ch) { saveChat(); renderChat(); }
   return n;
@@ -10892,6 +10991,10 @@ async function gotTwin(txt) {
   if (m.t === 'lg') { lgTake(m.ev); return; }
   if (m.t === 'cb') { banTake(m.all); return; }
   if (m.t === 'shopEd') { seTake(m.ed); return; }
+  if (m.t === 'fw' && m.m && typeof m.m === 'object' && typeof m.m.t === 'string') { if (m.mine) { if (MINE.has(m.m.t)) mineIn(m.m); } else if (FW.has(m.m.t) && mirror()) partnerIn(m.m); return; }
+  if (m.t === 'via' && m.m && typeof m.m === 'object' && VIA.has(m.m.t)) { if (pairLive()) viaOut(m.m); return; }
+  if (m.t === 'bye') { twinSeen = 0; twinOnAt = 0; twinMirAt = 0; if (isRemote && takenOver && !document.hidden) takeNow(); mirrorTick(); return; }
+  if (m.t === 'hi') { twinOnAt = m.on === true ? Date.now() : 0; twinMirAt = m.mi === true ? Date.now() : 0; if (mirror() && +m.ps > partnerSeen) partnerSeen = Math.min(Date.now(), +m.ps); twinFx(m.fx); mirrorTick(); }
   if (m.t === 'hi' && Number.isFinite(m.se) && m.se < (shopEd.v || 0)) twinSend({ t: 'shopEd', ed: shopEd });
   if (m.t === 'hi') { rdTake(m.rd); if (typeof m.lg === 'string' && m.lg !== lgSig()) lgOut(); if (Number.isInteger(m.cb) && m.cb < banCount()) twinSend({ t: 'cb', all: store.get('cardBan:' + room) || {} }); }
   if (m.t === 'hi' && +m.pv !== pfTop() && pfTop()) twinSend({ t: 'pf', v: pfAll() });   // settings differ: send them all, the newer of each wins there
@@ -11220,7 +11323,6 @@ async function sendBuzz() {
   const btn = $('buzzBtn'), on = partnerOnline();
   if (btn.animate) btn.animate([{ transform: 'scale(1.35)' }, { transform: 'scale(1)' }], { duration: 300, easing: 'cubic-bezier(.2,.8,.2,1)' });
   if (on) send({ t: 'buzz' });
-  pushOthers('');
   let woke = false, why = partnerPush ? 'net' : 'off';
   if (partnerPush) {
     try {
@@ -11238,29 +11340,11 @@ async function sendBuzz() {
     refused: 'The alert service turned this one down. Try again in a minute.',
   }[why], 9000);
 }
-// Xed 30 Nov: every phone of the other person gets alerts, not only the one connected now. Each phone's alert address is kept (3 at most,
-// 30 days); the connected one gets the full alert as before, the others a wordless one, so whichever phone is at hand rings.
-let pushAll = store.get('pushAll:' + room) || {};
-function pushKeep(m) {
-  if (typeof m.from !== 'string') return;
-  const k = m.endpoint && m.keys;
-  if (m.endpoint && k && /^[\w-]{80,100}$/.test(k.p256dh) && /^[\w-]{16,30}$/.test(k.auth)) pushAll[m.from] = { e: m.endpoint, k: { p256dh: k.p256dh, auth: k.auth }, at: Date.now() };
-  else delete pushAll[m.from];
-  pushAll = Object.fromEntries(Object.entries(pushAll).sort((x, y) => y[1].at - x[1].at).slice(0, 3)); store.set('pushAll:' + room, pushAll);
-}
-const pushExtras = () => Object.entries(pushAll).filter(([, x]) => x.e !== partnerPush && Date.now() - x.at < 30 * 864e5);
-function pushOthers(kind) {   // a wordless alert to the other phones of the other person
-  for (const [id, x] of pushExtras()) fetch(BUZZ, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: x.e, ...(kind ? { keys: x.k, kind } : {}) }) }).then(r => r.json()).then(a => {
-    logEv('alert_x', { kind: kind || 'buzz', status: a.status });
-    if (a.status === 404 || a.status === 410) { delete pushAll[id]; store.set('pushAll:' + room, pushAll); }
-  }).catch(() => {});
-}
+// Xed 30 Nov (later): alerts go only to the phone in use (the connected one). A phone that sleeps gets nothing; it catches up when opened.
 function gotPushSub(m) {
   if (m.endpoint !== null && !okEndpoint(m.endpoint)) return;
-  if (m.endpoint !== null) pushKeep(m);
   if (m.endpoint && m.endpoint === store.get('deadPush:' + room)) { send({ t: 'pushdead' }); return; }   // the same dead address again: ask for a new one
   partnerPush = m.endpoint; store.set('partnerPush:' + room, partnerPush);
-  if (m.endpoint === null) pushKeep(m);
   const k = m.endpoint && m.keys; partnerKeys = k && /^[\w-]{80,100}$/.test(k.p256dh) && /^[\w-]{16,30}$/.test(k.auth) ? { p256dh: k.p256dh, auth: k.auth } : null; store.set('partnerKeys:' + room, partnerKeys);
   partnerBox = !partnerKeys || !m.box ? 0 : m.box >= 2 ? Math.min(3, m.box | 0) : 1; store.set('partnerBox:' + room, partnerBox);
   logLink(`partner alerts ${partnerPush ? 'on' : 'off'}, their helper level ${partnerBox}`, 'push_partner', { on: !!partnerPush, keys: !!partnerKeys, box: partnerBox });
