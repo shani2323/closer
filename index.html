@@ -715,7 +715,7 @@
   .seAct .seLine small { color: var(--label2); font-size: 12px; } .seAct .seLine.gone span { opacity: .45; text-decoration: line-through; }
   .seAct .seLine:active { background: rgba(255, 255, 255, .06); }
   #statSheet { border-radius: 0; background: radial-gradient(60% 40% at 15% 8%, rgba(255, 45, 85, .30), transparent 70%) fixed, radial-gradient(55% 35% at 90% 30%, rgba(255, 59, 48, .22), transparent 70%) fixed, radial-gradient(70% 45% at 40% 95%, rgba(255, 55, 95, .14), transparent 70%) fixed, #000; }   /* Xed 30 Nov: Us is a section like the others: under the tabs, the same lights as the page, no close button */
-  body.usOpen::after { z-index: 41; }   /* the glow round the screen edge shows over Us too, like every other section */
+  body.usOpen::after { z-index: 42; } body.usOpen .dock { z-index: 41; }   /* Xed 30 Nov: the small chat and its divider lie above Us, as above every section */   /* the glow round the screen edge shows over Us too, like every other section */
   #statX { display: none; }
   /* Xed 30 Nov (later): Us looks like every other section: the page's own lights, the line of who is connected and the chat box stay where
      they are, the content sits in the same glass card, the switch is Draw's switch, headings are the size of other section headings */
@@ -5106,12 +5106,20 @@ function usTop() {   // Xed 30 Nov: Us opens under the section tabs like any sec
   document.body.classList.toggle('usOpen', on);
   if (on && chatTab && document.body.classList.contains('chatTab')) { document.body.classList.remove('chatTab'); $('dock').classList.remove('open'); fitDock(); }   // Xed 30 Nov: from Chat, the conversation folds to the small strip, as in every other section
   else if (!on && chatTab && !document.body.classList.contains('chatTab')) openPanel('chat', true, true);   // back to Chat: the conversation opens again
-  const stRow = $('status'), under = stRow && stRow.offsetParent && stRow.offsetHeight ? stRow : tb, dk = $('dock');
-  $('statSheet').style.top = on && tb.offsetParent ? Math.round(under.getBoundingClientRect().bottom + 10) + 'px' : '';
-  $('statSheet').style.bottom = on && tb.offsetParent && dk && dk.getClientRects().length && getComputedStyle(dk).display !== 'none' ? Math.max(0, Math.round(innerHeight - dk.getBoundingClientRect().top - 6)) + 'px' : '';   // Xed 30 Nov: the chat box stays below, as in every section
+  if (on !== usWas) { usWas = on; chatSizeApply(); fitDock(); }   // Us keeps its own height of the small chat, like each section
+  usFit();
   tb.querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', on ? b.dataset.p === 'us' : b.dataset.p === panel));
 }
+let usWas = false;
+function usFit() {   // Us sits between the line of who is connected and the small chat, whatever size the chat is now
+  const on = !$('statSheet').hidden, tb = $('tabs'), stRow = $('status'), under = stRow && stRow.offsetParent && stRow.offsetHeight ? stRow : tb, dk = $('dock');
+  $('statSheet').style.top = on && tb.offsetParent ? Math.round(under.getBoundingClientRect().bottom + 10) + 'px' : '';
+  const dkOn = on && tb.offsetParent && dk && dk.getClientRects().length && getComputedStyle(dk).display !== 'none';
+  $('statSheet').style.paddingBottom = dkOn ? Math.max(0, Math.round(innerHeight - dk.getBoundingClientRect().top - 6)) + 'px' : '';   // Xed 30 Nov: Us reaches the bottom behind the small chat (no other section shows through); its card ends where the chat starts
+}
 addEventListener('resize', () => { if (!$('statSheet').hidden) usTop(); });
+let usFitRaf = 0; new ResizeObserver(() => { if (!$('statSheet').hidden && !usFitRaf) usFitRaf = requestAnimationFrame(() => { usFitRaf = 0; usFit(); }); }).observe($('dock'));   // next frame: never inside the size watcher's own round
+if (window.visualViewport) for (const e of ['resize', 'scroll']) visualViewport.addEventListener(e, () => { if (!$('statSheet').hidden) usFit(); });
 $('statBtn').onclick = ev => { ev.stopPropagation(); openStats(); };
 $('stSeg').onclick = ev => { const b = ev.target.closest('[data-j]'); if (!b) return; tap(); $('stSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); if (b.dataset.j === 'Together') $('statBody').scrollTo({ top: 0, behavior: 'smooth' }); else statJump(b.dataset.j); };   // Xed 30 Nov: jump straight to a part
 $('statX').onclick = () => { tap(); closeStats(); };
@@ -6378,7 +6386,7 @@ async function showCode() {
 function statusMore() { for (const u of document.querySelectorAll('.status')) u.classList.toggle('more', u.scrollWidth - u.scrollLeft - u.clientWidth > 4); }
 addEventListener('resize', statusMore); document.addEventListener('scroll', ev => { if (ev.target.classList && ev.target.classList.contains('status')) statusMore(); }, true);
 function peekFit() {   statusMore();   // Xed 29 Nov: in a game the chat strip never covers the game's buttons: fewer of the newest messages, then none, then (short phones) only the name line, like a mini player; tap it for the chat
-  const b = document.body, el = ['drawPanel', 'towerPanel', 'ludoPanel', 'gamePanel', ...(hiding || $('player').hidden ? ['watchPanel'] : [])].map(x => $(x)).find(x => x && !x.hidden);   // Watch has its own sizing while a video is open, except under the office strip; with no video open its buttons come first
+  const b = document.body, el = b.classList.contains('usOpen') ? null : ['drawPanel', 'towerPanel', 'ludoPanel', 'gamePanel', ...(hiding || $('player').hidden ? ['watchPanel'] : [])].map(x => $(x)).find(x => x && !x.hidden);   // Xed 30 Nov: Us is not a game: its strip is never squeezed for the game under it   // Watch has its own sizing while a video is open, except under the office strip; with no video open its buttons come first
   const dock = hiding && fkMini ? $('fake').querySelector('.dock') : hiding ? null : $('dock'), ms = dock && dock.querySelector('.msgs');
   const st = [b.classList.contains('peekFit'), b.classList.contains('peekNone'), b.classList.contains('peekSlim'), b.classList.contains('peekTight'), b.style.getPropertyValue('--peekMax')].join();
   if (ms) ms.style.transition = 'none';   // measured as it really is, not half way through a slide
@@ -9265,7 +9273,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261130-130156';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261130-143158';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -10772,7 +10780,7 @@ const twinLive = () => !!twinKey && Date.now() - twinSeen < 25000;
 // open beside it, gets everything that one hears (games, Draw, Watch, sections, pins, typing, online) and sends its own moves through it.
 // The toy, calls and photos or voice notes make the phone they are used on the connected one. Leaving the connected phone hands over.
 let pairHeard = 0, twinOnAt = 0, twinMirAt = 0, mirWas = false, onWas = false;
-const pairLive = () => Date.now() - pairHeard < 15000 && !(isRemote && takenOver);   // this phone talks to the partner's phone right now
+const pairLive = () => isRemote ? !takenOver && !!hostPair && !!pairKey : Date.now() - pairHeard < 15000;   // this phone is the connected one (his: until his other phone takes over, even while her phone sleeps; hers: while his phone talks to it)
 const mirror = () => twinLive() && Date.now() - twinOnAt < 25000 && !pairLive() && (!isRemote || takenOver);   // this phone works through the other one
 const twinMirror = () => twinLive() && Date.now() - twinMirAt < 25000 && pairLive();   // the other phone works through this one
 const MINE = new Set(['game', 'tower', 'ludo', 'panel', 'wplay', 'wbeat', 'draw', 'stroke', 'pin', 'pins', 'pdare', 'cardBan', 'seen']);
@@ -12068,11 +12076,12 @@ addEventListener('click', ev => {
 // anywhere in the real chat bring the office chat in the same place and size.
 const chatHs = () => { const o = store.get('chatH', {}); return o && typeof o === 'object' ? o : {}; };
 function chatSizeApply() {
-  const h = chatTab ? null : chatHs()[panel], on = typeof h === 'number' && h >= 0;
+  const h = chatTab ? null : chatHs()[chatKey()], on = typeof h === 'number' && h >= 0;
   document.body.classList.toggle('chatSized', on); if (on) document.body.style.setProperty('--chatH', h + 'px');
   $('msgs').scrollTop = $('msgs').scrollHeight; if (window.chatClamp) chatClamp();
 }
-function chatSizeKeep(h) { const o = chatHs(); o[panel] = Math.round(h); store.set('chatH', o); }
+const chatKey = () => document.body.classList.contains('usOpen') ? 'us' : panel;   // Us has its own height of the small chat
+function chatSizeKeep(h) { const o = chatHs(); o[chatKey()] = Math.round(h); store.set('chatH', o); }
 function chatSpring(from, to, v, paint, done) {   // critically damped (a slight give only after a fast flick), real time at any frame rate
   const rm = matchMedia('(prefers-reduced-motion: reduce)').matches, w = 2 * Math.PI / (rm ? .15 : .35), z = !rm && Math.abs(v) > 900 ? .86 : 1, run = { stop: false };
   let x = from - to, last = performance.now();
@@ -12090,7 +12099,7 @@ function chatSpring(from, to, v, paint, done) {   // critically damped (a slight
   const band = (x, k = 120) => x * k * .55 / (k + .55 * x);   // past the top it still moves, slower and slower
   const st = document.body.style, cl = document.body.classList;
   const stick = () => { if (pin && pin.isConnected) pin.scrollTop = pin.scrollHeight; };
-  const setSmall = h => { cl.add('chatSized'); st.setProperty('--chatH', Math.max(0, h) + 'px'); stick(); };   // one value: the real chat and the office chat follow it alike
+  const setSmall = h => { cl.add('chatSized'); cl.remove('peekFit', 'peekNone', 'peekSlim', 'peekTight'); st.setProperty('--chatH', Math.max(0, h) + 'px'); stick(); };   // Xed 30 Nov: a chat squeezed for a game on a short phone (iPhone) grows with the finger too   // one value: the real chat and the office chat follow it alike
   const cur = () => hiding ? $('fake').querySelector('.dock') : $('dock');
   const roomOf = dock => { const m = dock.querySelector('.msgs'); return Math.max(0, m.getBoundingClientRect().height + dock.getBoundingClientRect().top - $('topbar').getBoundingClientRect().bottom - 8); };   // up to just under the top bar (not the tabs: its black edge hid the handle), so it can always be pulled down again (Xed 27 Nov)
   const paint = () => { raf = 0; if (!d || !d.on) return; setSmall(d.h); };
@@ -12240,8 +12249,9 @@ $('nameForm').onsubmit = ev => {
   render();
 };
 if (!myName) $('nameSheet').hidden = false;
-new ResizeObserver(fitDock).observe($('dock'));
-{ const ro = new ResizeObserver(() => fitDock()); for (const id of ['drawPanel', 'towerPanel', 'ludoPanel', 'gamePanel', 'watchPanel', 'fake']) if ($(id)) ro.observe($(id)); }   // a game opening or changing size: the chat strip makes room again
+let fitRaf = 0; const fitSoon = () => { if (!fitRaf) fitRaf = requestAnimationFrame(() => { fitRaf = 0; fitDock(); }); };   // review 30 Nov: fitting the strip changes its size: done the next frame, not inside the size watcher (the iPhone warned of a loop)
+new ResizeObserver(fitSoon).observe($('dock'));
+{ const ro = new ResizeObserver(fitSoon); for (const id of ['drawPanel', 'towerPanel', 'ludoPanel', 'gamePanel', 'watchPanel', 'fake']) if ($(id)) ro.observe($(id)); }   // a game opening or changing size: the chat strip makes room again
 new ResizeObserver(() => { document.body.style.setProperty('--pin', 58 + $('player').offsetHeight + 'px'); document.body.classList.toggle('vidOn', $('player').offsetHeight > 0); chatRoom(); }).observe($('player'));
 function chatRoom() {   // how tall the chat may grow in Watch when no video is up: everything between the panel and the message box
   const r = $('watchPanel').getBoundingClientRect();
