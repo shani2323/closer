@@ -9321,7 +9321,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261201-002020';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261201-003150';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -12050,6 +12050,7 @@ function hideSet(on, mini) {
   if (on && call && call.dir === 'in' && call.st === 'ring') callStop('no');   // review 28 Nov: a call ringing under the office chat is declined (its screen stayed on top, dead)
   if (on && call && !call.muted) { call.hidMute = true; callMuteSet(true); }   // every way into the office chat turns the microphone off (the call stays on, as before)
   try { on ? sessionStorage.setItem('closer:fkOpen', '1') : sessionStorage.removeItem('closer:fkOpen'); } catch {}   // hidden in this open of the app: a refresh keeps it
+  if (on && !$('statSheet').hidden) { closeStats(); mini = false; }   // Xed 1 Dec: Us has no office look: it closes and the big office chat covers everything (it stayed on screen, love meter and all)
   if (on && ['play', 'game'].includes(panel)) mini = false;   // Xed 26 Nov: Play and Truth or Dare are not part of the disguise: the big office chat covers them, and the other phone stays where it is
   if (on) gifShut();   // Xed 18 Nov: the hide (office chat) button closes the GIF screen too
   if (fkMini) { fkMini = false; fkOpen = false; clearTimeout(fkMiniT); document.body.classList.remove('fkMini'); $('fake').classList.remove('mini'); $('dock').inert = false; }
