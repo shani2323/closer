@@ -570,7 +570,7 @@
   .fake:not(.mini) .dock::before { background: transparent; }   /* Xed 28 Nov: the big office chat: plain, the glow shows through */
   .fake:not(.mini)::before, .fake:not(.mini)::after { content: ''; position: fixed; pointer-events: none; z-index: -1; }   /* under the chat, over the black */
   .fake:not(.mini)::after { inset: 0; box-shadow: inset 0 0 12px rgba(10, 132, 255, .10), inset 0 0 40px rgba(48, 176, 199, .04); }   /* Xed 28 Nov: every side glows, softly and evenly */
-  .fake:not(.mini)::before { inset: -36px; filter: blur(24px); opacity: .32; animation: fkGlow 12s ease-in-out infinite alternate;   /* soft lights, the same on all four sides */
+  .fake:not(.mini)::before { inset: -36px; filter: blur(24px); opacity: .32; animation: none;   /* Xed 30 Nov: a moving full-screen blur kept the phone busy (hot, then slow): it stays still now */   /* soft lights, the same on all four sides */
     background: radial-gradient(circle at 0 0, rgba(10, 132, 255, .5) 0 20px, transparent 64px), radial-gradient(circle at 100% 0, rgba(10, 132, 255, .5) 0 20px, transparent 64px),
       radial-gradient(circle at 0 100%, rgba(10, 132, 255, .5) 0 20px, transparent 64px), radial-gradient(circle at 100% 100%, rgba(10, 132, 255, .5) 0 20px, transparent 64px),
       radial-gradient(circle at 50% 0, rgba(48, 176, 199, .4) 0 16px, transparent 56px), radial-gradient(circle at 50% 100%, rgba(48, 176, 199, .4) 0 16px, transparent 56px),
@@ -698,7 +698,25 @@
   .statBtn { flex: none; height: 30px; padding: 0 11px; border: 0; border-radius: 15px; background: linear-gradient(135deg, rgba(255, 55, 120, .28), rgba(150, 70, 230, .28)); color: #ffd1e3; font-size: 13px; font-weight: 600; }
   .statSheet { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; background: radial-gradient(120% 60% at 50% 0%, #2a1030 0%, #0b0610 55%, #000 100%); animation: stIn 320ms cubic-bezier(.2, .8, .2, 1); }
   .statSheet[hidden] { display: none; }
-  #statSheet { border-radius: 14px 14px 0 0; }   /* Xed 30 Nov: Us is a section: under the tabs, which stay */
+  #shopEdSheet { z-index: 46; }   /* above Us */
+  .seItem { display: grid; grid-template-columns: 64px 1fr; gap: 8px; margin-bottom: 8px; } .seItem #seIc { text-align: center; font-size: 22px; padding: 0; }
+  .sePrice { grid-column: 1 / -1; position: relative; display: block; } .sePrice span { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+  #seText { height: auto; min-height: 84px; padding: 12px 14px; line-height: 1.35; resize: none; margin-bottom: 8px; font: inherit; font-size: 16px; color: var(--label); }
+  .seDel { color: #ff453a; } .seDel.arm { background: rgba(255, 69, 58, .16); }
+  .stShopTop .seBtn { margin-left: 8px; padding: 5px 12px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .12); color: var(--label); font: inherit; font-size: 14px; font-weight: 600; }
+  .stShopTop .seBtn:active { transform: scale(.96); }
+  .seOn .stShopTop .seBtn { background: #ff375f; color: #fff; }
+  .seHint { margin: 2px 0 8px; color: var(--label2); font-size: 13px; }
+  .seOn .shopItem { box-shadow: inset 0 0 0 1.5px rgba(255, 55, 95, .7); } .seOn .shopItem .shopSave { visibility: hidden; }
+  .seOn .gfBtn, .seOn .dwBtns { opacity: .35; pointer-events: none; }
+  .seGoneRow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0 4px; } .seGoneRow small { color: var(--label2); }
+  .seGoneRow button { padding: 5px 10px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .08); color: var(--label2); font: inherit; font-size: 13px; text-decoration: line-through; }
+  .seAct .seLine { display: grid; gap: 2px; width: 100%; padding: 9px 10px; border: 0; border-bottom: .5px solid rgba(255, 255, 255, .08); background: none; color: var(--label); font: inherit; font-size: 14px; text-align: left; }
+  .seAct .seLine small { color: var(--label2); font-size: 12px; } .seAct .seLine.gone span { opacity: .45; text-decoration: line-through; }
+  .seAct .seLine:active { background: rgba(255, 255, 255, .06); }
+  #statSheet { border-radius: 0; background: radial-gradient(60% 40% at 15% 8%, rgba(255, 45, 85, .30), transparent 70%) fixed, radial-gradient(55% 35% at 90% 30%, rgba(255, 59, 48, .22), transparent 70%) fixed, radial-gradient(70% 45% at 40% 95%, rgba(255, 55, 95, .14), transparent 70%) fixed, #000; }   /* Xed 30 Nov: Us is a section like the others: under the tabs, the same lights as the page, no close button */
+  body.usOpen::after { z-index: 41; }   /* the glow round the screen edge shows over Us too, like every other section */
+  #statX { display: none; }
   @keyframes stIn { from { opacity: 0; transform: translateY(24px); } }
   .stTop { display: flex; align-items: center; justify-content: space-between; padding: max(10px, env(safe-area-inset-top)) 16px 6px; }
   .stTop b { font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
@@ -1332,7 +1350,7 @@
   .lockHint { min-height: 20px; margin: 14px 0 26px; font-size: 14px; color: var(--label2); text-align: center; }
   .lockKeys { display: grid; grid-template-columns: repeat(3, 78px); gap: 16px 24px; }
   /* Xed 29 Nov: liquid glass keys, blended into the screen: clear glass with a lit rim over a slow coloured light; a press swells and wobbles like a drop */
-  .lock::before { content: ''; position: absolute; inset: -25%; pointer-events: none; background: radial-gradient(closest-side at 32% 72%, rgba(255, 55, 140, .15), transparent), radial-gradient(closest-side at 70% 84%, rgba(120, 70, 255, .17), transparent), radial-gradient(closest-side at 52% 58%, rgba(70, 150, 255, .08), transparent); animation: lockFlow 30s ease-in-out infinite alternate; }   /* Xed 29 Nov (later): softer light that moves less */
+  .lock::before { content: ''; position: absolute; inset: -25%; pointer-events: none; background: radial-gradient(closest-side at 32% 72%, rgba(255, 55, 140, .15), transparent), radial-gradient(closest-side at 70% 84%, rgba(120, 70, 255, .17), transparent), radial-gradient(closest-side at 52% 58%, rgba(70, 150, 255, .08), transparent); animation: none; }   /* Xed 29 Nov (later): softer light; 30 Nov: still, a moving full-screen light kept the phone busy */
   @keyframes lockFlow { to { transform: translate(3%, -2%) rotate(5deg) scale(1.04); } }
   .lockKeys button { width: 78px; height: 78px; border: 0; border-radius: 50%; color: rgba(255, 255, 255, .26); font: 300 34px/1 -apple-system, system-ui, sans-serif; text-shadow: none;   /* Xed 29 Nov: keys and numbers see-through, only just visible, so someone peeking can't read the code */
     background: linear-gradient(150deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .01) 52%, rgba(255, 255, 255, .03)); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%);
@@ -1984,6 +2002,16 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
   <button type="button" class="primary" id="newYes"></button>
   <button type="button" class="ghost" id="newNo"></button>
 </form></div>
+<div class="sheet" id="shopEdSheet" hidden><form class="glass" onsubmit="return false">
+  <div class="grabber"></div>
+  <h2 id="seTitle">Change item</h2>
+  <p id="seNote"></p>
+  <div id="seItem" class="seItem"><input class="field" id="seIc" maxlength="16" aria-label="Icon" autocomplete="off"><input class="field" id="seName" maxlength="60" aria-label="Name" autocomplete="off"><label class="sePrice"><input class="field" id="sePrice" inputmode="numeric" aria-label="Price in hearts" autocomplete="off"><span>💗</span></label></div>
+  <textarea class="field" id="seText" rows="3" maxlength="300" aria-label="The line" hidden></textarea>
+  <button type="button" class="primary" id="seSave">Save</button>
+  <button type="button" class="ghost seDel" id="seDel">Remove</button>
+  <button type="button" class="ghost" id="seNo">Cancel</button>
+</form></div>
 <div class="sheet" id="askSheet" hidden>
   <form id="askForm" class="glass">
     <div class="grabber"></div>
@@ -2125,12 +2153,17 @@ const store = {
 };
 
 // A hidden page's own timers slow to once a minute. A helper thread's do not, so whatever must keep going runs on one.
-const steadyThreads = [];
+// Xed 30 Nov (phone slow after a few minutes): one helper thread for all of them, not one each (there were 28, each with its own memory).
+const steadyList = [], steadyThreads = [];
+function steadyTick() {
+  const now = Date.now();
+  for (const s of steadyList) if (now - s.last >= s.ms - 40) { s.last = now; try { s.fn(); } catch (e) { setTimeout(() => { throw e; }); } }   // one that fails never stops the others
+}
 function steady(fn, ms) {
-  let last = Date.now();
-  const run = () => { last = Date.now(); fn(); };
-  setInterval(() => { if (Date.now() - last > ms * 2 + 500) run(); }, ms);   // the background timer can stall while the page lives on: the page takes over
-  try { const w = new Worker(URL.createObjectURL(new Blob([`setInterval(() => postMessage(0), ${ms})`]))); w.onmessage = run; steadyThreads.push(w); } catch {}
+  steadyList.push({ fn, ms, last: Date.now() });
+  if (steadyThreads.length) return;
+  setInterval(steadyTick, 250);   // the background timer can stall while the page lives on: the page takes over
+  try { const w = new Worker(URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 125)']))); w.onmessage = steadyTick; steadyThreads.push(w); } catch { steadyThreads.push(null); }
 }
 const waits = new Set();
 const wait = ms => new Promise(r => waits.add([Date.now() + ms, r]));
@@ -2442,7 +2475,7 @@ function gotFront(m) {
 // each time. Now each phone leaves a sealed note on the relays saying when it was last on screen, and the other phone reads it whenever it connects.
 const seenMine = `closer-v2/${room}/s${isRemote ? 'c' : 'h'}`, seenTheirs = `closer-v2/${room}/s${isRemote ? 'h' : 'c'}`;
 async function publishSeen() {
-  if (!pairKey || document.hidden && !publishSeen.fg) return;
+  if (!pairKey || (isRemote && takenOver) || document.hidden && !publishSeen.fg) return;
   publishSeen.fg = !document.hidden;
   const ri = chat.filter(c => c.who === 'them' && +c.at > readUpTo && readIds.has(c.id)).slice(-30).map(c => c.id);   // read, though an older one was not
   const p = await seal({ at: ghostAt || Date.now(), rd: readUpTo, ri, ...(ghostAt ? { gh: ghostAt } : {}) }, pairKey).catch(() => null);
@@ -2904,6 +2937,7 @@ async function startNet() {
   linkKey = await crypto.subtle.importKey('raw', unb64url(hp.get('k')), 'AES-GCM', false, ['encrypt', 'decrypt']);
   keys = await loadKeys();
   if (isRemote) { stopPending = kept('stopAt') || 0; mayRun = !!kept('mayRun'); }
+  if (isRemote && !document.hidden) await Promise.race([pfFirst(), wait(4500)]).catch(() => {});   // Xed 30 Nov: ghost mode set on his other phone counts before anything goes out
   if (isRemote) { hostPair = store.get('hostPair:' + room); if (hostPair) pairKey = await derive(hostPair.pub); }
   else { pair = store.get('pair:' + room); if (pair) pairKey = await derive(pair.pub); }
   drainBox(); boxIn();
@@ -3349,6 +3383,7 @@ function gotChatIds(m) {   // send back what the other phone is missing
   sendChatIds();   // and ask for what this phone is missing
 }
 function gotChatHist(m) {
+  stRecountSoon();
   if (!Array.isArray(m.items)) return;
   let n = 0;
   for (const it of m.items.slice(0, 200)) {
@@ -4227,6 +4262,23 @@ function stSync() {   // count the messages this phone has not counted yet, olde
   const keys = Object.keys(stats.days).sort(); if (keys.length > 800) for (const k of keys.slice(0, keys.length - 800)) { delete stats.days[k]; delete stats.firsts[k]; }
   store.set('stats:' + room, stats); store.set('statIds:' + room, [...stIds]);
 }
+// Xed 30 Nov: every phone counts from every message it keeps (also the older ones that came from the other phone), so phones agree.
+// A recount that finds fewer messages than already counted (Clear chat on this phone) keeps the old numbers.
+let stRecT = 0; const stRecountSoon = (ms = 20000) => { clearTimeout(stRecT); stRecT = setTimeout(stRecount, ms); };
+async function stRecount() {
+  if (!archReady) { stRecountSoon(); return; }
+  const all = new Map();
+  for (const c of [...(await archTx('readonly', st => st.getAll()).catch(() => []) || []), ...chat]) if (c && c.id && (c.who === 'me' || c.who === 'them') && !cleared.has(c.id) && !delAll.has(c.id)) all.set(c.id, c);
+  const list = [...all.values()].sort((a, b) => (+a.at || 0) - (+b.at || 0)), keep = stats;
+  stats = { since: 0, p: { me: stBlank(), them: stBlank() }, days: {}, firsts: {}, hours: Array(24).fill(0) };
+  list.forEach((c, i) => stAdd(c, i ? list[i - 1] : null));
+  if (stats.p.me.n + stats.p.them.n < keep.p.me.n + keep.p.them.n) { stats = keep; return; }
+  const keys = Object.keys(stats.days).sort(); if (keys.length > 800) for (const k of keys.slice(0, keys.length - 800)) { delete stats.days[k]; delete stats.firsts[k]; }
+  stIds.clear(); for (const c of chat) if (c && c.id) stIds.add(c.id);
+  store.set('stats:' + room, stats); store.set('statIds:' + room, [...stIds]); store.set('stFull:' + room, 1); gSig = '';
+  if (typeof emoForget === 'function') emoForget();   // the emoji hints learn from the same messages
+}
+setTimeout(() => { if (store.get('stFull:' + room) !== 1) stRecount(); }, 9000);
 function stStreaks() {   // days in a row when both of you wrote
   const both = new Set(Object.entries(stats.days).filter(([, v]) => v === 3).map(([k]) => k));
   const back = (d, n) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() - n); return x.toISOString().slice(0, 10); };
@@ -4449,14 +4501,35 @@ function eventsHtml() {
     </div>`;
 }
 var shopTab = null;
-function shopCats() { return SHOP_BASE.map(c => ({ ...c, items: c.items.map(([ic, name, p, mys]) => ({ ic, name, p, mys })) })); }
+// Xed 30 Nov: only he can change the shop: rename, re-price or remove any item, and change or remove any line of what was bought, sold
+// or cashed out (and bring it back). One shared copy of his changes, newest wins, goes to her phone and his other phone; every phone
+// works the hearts out from it the same way. Her phone shows the result and has no edit buttons; his phones take changes only from each other.
+let shopEd = store.get('shopEd:' + room) || { v: 0, it: {}, rec: {} }, shopEditing = false;
+function seClean(e) {   // what came from another phone, made safe
+  if (!e || typeof e !== 'object' || !Number.isFinite(+e.v) || !e.it || typeof e.it !== 'object' || !e.rec || typeof e.rec !== 'object') return null;
+  const it = {}, rec = {}, str = (x, n) => typeof x === 'string' ? x.slice(0, n) : '';
+  for (const [k, v] of Object.entries(e.it).slice(0, 400)) if (typeof k === 'string' && k.length <= 120 && v && typeof v === 'object') it[k] = { ic: str(v.ic, 16).replace(/[<>"'&]/g, ''), n: str(v.n, 60), p: Number.isInteger(v.p) && v.p > 0 && v.p <= 1e6 ? v.p : 0, del: !!v.del };
+  for (const [k, v] of Object.entries(e.rec).slice(0, 2000)) if (/^[\w-]{1,24}$/.test(k) && v && typeof v === 'object') rec[k] = { ...(v.del ? { del: 1 } : {}), ...(typeof v.t === 'string' ? { t: v.t.slice(0, 300) } : {}) };
+  return { v: +e.v, it, rec };
+}
+function seAfter() { store.set('shopEd:' + room, shopEd); gSig = ''; goalCheck(true); if (!$('statSheet').hidden) shopPaint(); }
+function seSave(next) {   // his change: it goes to her phone and his other phone
+  if (!isRemote) return;
+  shopEd = { ...next, v: Math.max(Date.now(), (shopEd.v || 0) + 1) }; seAfter();
+  send({ t: 'shopEd', ed: shopEd }); twinSend({ t: 'shopEd', ed: shopEd }); seBoxed = '';
+}
+function seTake(e) { const c = seClean(e); if (!c || c.v <= (shopEd.v || 0)) return; shopEd = c; seAfter(); }
+let seBoxed = '';
+function shopCats() { const E = shopEd.it || {}; return SHOP_BASE.map(c => ({ ...c, items: c.items.map(([ic, name, p, mys]) => { const key = c.id + '|' + name, e = E[key]; return e && e.del ? null : { ic: e && e.ic || ic, name: e && e.n || name, p: e && e.p || p, mys, key }; }).filter(Boolean) })); }
+function seGone(cid) { const c = SHOP_BASE.find(x => x.id === cid); return c ? c.items.filter(([, name]) => (shopEd.it[cid + '|' + name] || {}).del).map(([ic, name]) => ({ ic, name, key: cid + '|' + name })) : []; }
 function stShopHtml() {
   const b = coins(), cats = shopCats().concat([{ id: 'draw', ic: '🎨', name: 'Drawings', items: [] }]), cur = cats.find(c => c.id === shopTab) || cats[0];
-  return `<div class="stShop" data-t="Shop"><div class="stShopTop"><h3>🛍️ Love shop</h3><span class="stWallet">You have <b>${b.me.toLocaleString('en-US')}</b> 💗</span></div>
+  return `<div class="stShop${shopEditing ? ' seOn' : ''}" data-t="Shop"><div class="stShopTop"><h3>🛍️ Love shop</h3><span class="stWallet">You have <b>${b.me.toLocaleString('en-US')}</b> 💗</span>${isRemote ? `<button type="button" class="seBtn" data-sedit="1">${shopEditing ? 'Done' : 'Edit'}</button>` : ''}</div>${shopEditing ? '<p class="seHint">Tap an item or a line to change or remove it. Her phone shows the change too.</p>' : ''}
     <p class="stShopSub">Real prices · 1 💗 = Rs ${HEART_RS} · you have Rs ${(b.me * HEART_RS).toLocaleString('en-US')}</p>
     ${shopNextHtml(b.me)}<div class="shopTabs">${cats.map(c => `<button type="button" class="shopTab${c.id === cur.id ? ' on' : ''}" data-tab="${c.id}"><i class="tbIc">${c.ic} </i>${esc(c.name)}</button>`).join('')}</div>
-    ${cur.id === 'draw' ? drawsHtml() : ''}<div class="shopGrid">${cur.items.map((x, i) => `<button type="button" class="shopItem${b.me < x.p ? ' poor' : ''}${x.was ? ' deal' : ''}${x.mys ? ' mys' : ''}" data-c="${cur.id}" data-i="${i}" data-n="${esc(x.name)}"><span>${x.ic}</span><b>${esc(x.name)}</b><small>${x.was ? `<s>${fmtH(x.was)}</s> ` : ''}${fmtH(x.p)} 💗</small><i class="shopSave"${b.me < x.p ? '' : ' hidden'}><i style="width:${b.me < x.p ? Math.round(b.me / x.p * 100) : 100}%"></i></i></button>`).join('')}</div>
-    ${giftsHtml()}</div>`;
+    ${cur.id === 'draw' ? drawsHtml() : ''}<div class="shopGrid">${cur.items.map((x, i) => `<button type="button" class="shopItem${b.me < x.p ? ' poor' : ''}${x.was ? ' deal' : ''}${x.mys ? ' mys' : ''}" data-c="${cur.id}" data-i="${i}" data-n="${esc(x.name)}"><span>${esc(x.ic)}</span><b>${esc(x.name)}</b><small>${x.was ? `<s>${fmtH(x.was)}</s> ` : ''}${fmtH(x.p)} 💗</small><i class="shopSave"${b.me < x.p ? '' : ' hidden'}><i style="width:${b.me < x.p ? Math.round(b.me / x.p * 100) : 100}%"></i></i></button>`).join('')}</div>
+    ${shopEditing && seGone(cur.id).length ? `<div class="seGoneRow"><small>Removed:</small>${seGone(cur.id).map(g => `<button type="button" data-serest="${esc(g.key)}">${esc(g.ic)} ${esc(g.name)} ↺</button>`).join('')}</div>` : ''}
+    ${giftsHtml()}${shopEditing ? seActHtml() : ''}</div>`;
 }
 function paceOf() { const L = loveLed(); let got = 0; for (let i = 1; i <= 7; i++) got += earnedOn(L, stDay(Date.now() - i * 864e5)).me; return Math.round(got / 7); }   // your hearts a day, last 7 days
 function shopNextHtml(have) {   // Xed 29 Nov: the cheapest thing still out of reach, and how many days at your pace (your last 7 days)
@@ -4475,7 +4548,7 @@ function giftBook(L) {   // what was bought, what both said was done, what was s
   const ids = Object.keys(sh).sort((a, b) => sh[a][2] - sh[b][2] || (a < b ? -1 : a > b ? 1 : 0)), gifts = [], cash = [], draws = [], dw = {}, ev = {}, bal = { me: 0, them: 0 }, two = (w, v, t) => [w === 'me' ? v : 0, w === 'me' ? 0 : v, t];
   const base = Object.entries(L.ev).filter(([k]) => !(SHOP_OWN.test(k) && sh[shopId(k)])).map(([, a]) => a).sort((a, b) => a[2] - b[2]); let i = 0;
   const open = g => !g.sold && !(g.done.me && g.done.them), can = (w, p) => bal[w] + (w === 'them' ? 2 * DAY_CAP : 0) >= p;   // the other phone's count of your hearts can be a little behind: a small allowance, never a big one
-  for (const id of ids) { const [w, t, at] = sh[id]; let x;
+  for (const id of ids) { const r = (shopEd.rec || {})[id]; if (r && r.del) continue; const [w, t0, at] = sh[id], t = r && typeof r.t === 'string' ? r.t : t0; let x;   // Xed 30 Nov: his changes to the shop lines count
     while (i < base.length && base[i][2] <= at) { bal.me += base[i][0]; bal.them += base[i][1]; i++; }   // what each of you had at that moment
     if ((x = DSALE_RE.exec(t))) { const p = +x[2], pc = chat.find(c => c && c.id === x[1]); if (!dw[x[1]] && p >= 1 && p <= 100 && (!pc || (isDw(pc) && pc.who === w && +pc.at <= at))) draws.push(dw[x[1]] = { id: x[1], seller: w, p, at, offers: [], sold: null }); continue; }
     if ((x = DOFFER_RE.exec(t))) { const d = dw[x[1]], p = +x[2]; if (d && !d.sold && w !== d.seller && p >= 1 && p < d.p) d.offers.push({ p, at }); continue; }
@@ -4502,6 +4575,37 @@ function giftsHtml() {
   const opts = [100, 200, 1000, 2000];   // Rs 500, 1,000, 5,000, 10,000; the ones you can't afford yet stay, greyed
   return `<div class="gfBox"><h4>Your gifts</h4>${grp.length ? grp.map(row).join('') : '<p class="gfNone">Nothing waiting. What you buy stays here until you both say it’s done.</p>'}${done ? `<p class="gfNone">${f(done)} enjoyed together 💞</p>` : ''}${cashRows}
     <div class="gfCashTop"><b>💵 Cash out</b><small>1 💗 = Rs ${HEART_RS}</small></div><div class="gfCash">${opts.map(v => `<button type="button" class="gfBtn" data-gact="cash" data-p="${v}"${v > b.me ? ' disabled' : ''}><b>Rs ${f(v * HEART_RS)}</b><small>${fmtH(v)} 💗</small></button>`).join('')}</div></div>`;
+}
+function seActHtml() {   // every shop line ever, newest first: tap to change or remove it, a removed one comes back with a tap
+  const sh = loveLed().sh || {}, ids = Object.keys(sh).sort((a, b) => sh[b][2] - sh[a][2]).slice(0, 200);
+  const day = t => new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', timeZone: PK }) + ', ' + new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: PK });
+  return `<div class="gfBox seAct"><h4>All activity</h4>${ids.length ? ids.map(id => { const r = shopEd.rec[id] || {}, t = typeof r.t === 'string' ? r.t : sh[id][1];
+    return `<button type="button" class="seLine${r.del ? ' gone' : ''}" data-se="${esc(id)}"><span>${esc(t)}</span><small>${sh[id][0] === 'me' ? 'You' : esc(who())} · ${esc(day(sh[id][2]))}${r.del ? ' · removed, tap to bring back' : r.t ? ' · changed' : ''}</small></button>`; }).join('') : '<p class="gfNone">Nothing bought, sold or cashed out yet.</p>'}</div>`;
+}
+let seOpen = null;   // what the edit sheet is changing: { k: item key } or { id: shop line }
+function seShow(o) {
+  seOpen = o; const item = !!o.k, it = item && shopCats().flatMap(c => c.items).find(x => x.key === o.k), sh = !item && (loveLed().sh || {})[o.id];
+  if ((item && !it) || (!item && !sh)) return;
+  $('seTitle').textContent = item ? 'Change item' : 'Change this line';
+  $('seNote').textContent = item ? 'New name, icon or price. Things already bought keep the price they were bought at.' : 'Change the name or the 💗 number. Hearts are worked out again on both phones.';
+  $('seItem').hidden = !item; $('seText').hidden = item;
+  if (item) { $('seIc').value = it.ic; $('seName').value = it.name; $('sePrice').value = it.p; } else { const r = shopEd.rec[o.id] || {}; $('seText').value = typeof r.t === 'string' ? r.t : sh[1]; }
+  $('seDel').textContent = item ? 'Remove from the shop' : 'Remove this line'; $('seDel').classList.remove('arm');
+  $('shopEdSheet').hidden = false; tap();
+}
+function seClose() { if ($('shopEdSheet').hidden) return false; $('shopEdSheet').hidden = true; seOpen = null; return true; }
+function seApply(del) {
+  const o = seOpen; if (!o || !isRemote) return;
+  const next = { it: { ...shopEd.it }, rec: { ...shopEd.rec } };
+  if (o.k) {
+    if (del) next.it[o.k] = { ...(next.it[o.k] || {}), del: true };
+    else { const p = Math.round(+$('sePrice').value); if (!(p > 0 && p <= 1e6) || !$('seName').value.trim()) { notify('Give it a name and a price of at least 1 💗.'); return; }
+      next.it[o.k] = { ic: $('seIc').value.trim().slice(0, 16), n: $('seName').value.trim().slice(0, 60), p, del: false }; }
+  } else {
+    if (del) next.rec[o.id] = { ...(next.rec[o.id] || {}), del: 1 };
+    else { const t = $('seText').value.trim().slice(0, 300), orig = ((loveLed().sh || {})[o.id] || [])[1]; if (!t) { notify('Write the line, or remove it.'); return; } next.rec[o.id] = t === orig ? {} : { t }; if (!next.rec[o.id].t) delete next.rec[o.id]; }
+  }
+  seClose(); seSave(next); notify(del ? 'Removed. It is gone on her phone too.' : 'Changed on both phones.');
 }
 function giftAct(bt) {   // Done, Sell back, cash-out: each is one short line in the chat, so both phones agree
   goalCheck(true); const a = bt.dataset.gact, B = giftBook(), g = bt.dataset.k && B.gifts.find(g => giftKey(g) === bt.dataset.k && !g.sold && !(g.done.me && g.done.them) && (bt.dataset.gact !== 'sell' || !Object.keys(g.done).length)), c = bt.dataset.id && B.cash.find(c => String(c.id) === bt.dataset.id);
@@ -4545,9 +4649,15 @@ function ownDom(root) {   // Xed 30 Nov: faces and hearts already on the page be
 { const o = openStats; openStats = function () { const r = o.apply(this, arguments); ownDom($('statBody')); drawsFill(); return r; }; }
 $('statBody').addEventListener('click', ev => {   // the shop: tabs, and a gift goes to your partner as a message, the coins come off
   const tb = ev.target.closest('.shopTab'); if (tb) { tap(); shopTab = tb.dataset.tab; shopPaint(); return; }
+  const sb = ev.target.closest('[data-sedit]'); if (sb && isRemote) { tap(); shopEditing = !shopEditing; shopPaint(); return; }
+  const rs = ev.target.closest('[data-serest]'); if (rs && isRemote) { const it = { ...shopEd.it }, k = rs.dataset.serest, e = it[k] || {}; if (e.n || e.p || e.ic) it[k] = { ...e, del: false }; else delete it[k]; tap(); seSave({ it, rec: shopEd.rec }); return; }   // back as it was before removing: his name and price stay
+  const sl = ev.target.closest('[data-se]'); if (sl && isRemote && shopEditing) { const id = sl.dataset.se; if ((shopEd.rec[id] || {}).del) { const rec = { ...shopEd.rec }, t = rec[id].t; if (typeof t === 'string') rec[id] = { t }; else delete rec[id]; tap(); seSave({ it: shopEd.it, rec }); } else seShow({ id }); return; }   // a removed line comes back as it was before removing: his change stays
+  if (shopEditing && isRemote && ev.target.closest('[data-gact], [data-dact]')) return;   // editing: nothing is bought, sold or paid by mistake
   const gbt = ev.target.closest('[data-gact]'); if (gbt) { giftAct(gbt); return; }
   const dbt = ev.target.closest('[data-dact]'); if (dbt) { drawAct(dbt); return; }
-  const it = ev.target.closest('.shopItem'); if (!it) return; goalCheck(true); const c = shopCats().find(x => x.id === it.dataset.c), x = c && c.items[+it.dataset.i], b = coins(); if (!x || x.name !== it.dataset.n) { shopPaint(); return; }
+  const it = ev.target.closest('.shopItem'); if (!it) return;
+  if (shopEditing && isRemote) { const c0 = shopCats().find(x => x.id === it.dataset.c), x0 = c0 && c0.items[+it.dataset.i]; if (x0) seShow({ k: x0.key }); return; }
+  goalCheck(true); const c = shopCats().find(x => x.id === it.dataset.c), x = c && c.items[+it.dataset.i], b = coins(); if (!x || x.name !== it.dataset.n) { shopPaint(); return; }
   if (b.me < x.p) { it.classList.remove('no'); void it.offsetWidth; it.classList.add('no'); it.querySelector('small').textContent = `${fmtH(x.p - b.me)} more 💗`; return; }
   tap(); sendChat(`🎁 A gift for you: ${x.ic} ${x.name}${x.mys ? ': ' + x.mys[Math.floor(Math.random() * x.mys.length)] : ''} (${x.p} 💗)`);   // a mystery item: nobody knows what it is until the gift arrives
   setTimeout(() => { goalCheck(true); shopPaint(); const n = $('statBody').querySelector(`.shopItem[data-c="${c.id}"][data-i="${it.dataset.i}"]`); if (n) n.classList.add('sent'); }, 80);
@@ -4964,7 +5074,11 @@ function openStats() {
     requestAnimationFrame(step);
   }
 }
-const closeStats = () => { if ($('statSheet').hidden) return false; $('statSheet').hidden = true; usTop(); return true; };
+const closeStats = () => { if ($('statSheet').hidden) return false; $('statSheet').hidden = true; shopEditing = false; seClose(); usTop(); return true; };
+$('seSave').onclick = () => seApply(false);
+$('seDel').onclick = ev => { const b = ev.currentTarget; if (!b.classList.contains('arm')) { tap(); b.classList.add('arm'); b.textContent = 'Sure? Tap again'; return; } seApply(true); };
+$('seNo').onclick = () => { tap(); seClose(); };
+$('shopEdSheet').addEventListener('click', ev => { if (ev.target === $('shopEdSheet')) seClose(); });
 function usTop() {   // Xed 30 Nov: Us opens under the section tabs like any section; the tabs stay and switch to the others
   const on = !$('statSheet').hidden, tb = $('tabs');
   document.body.classList.toggle('usOpen', on);
@@ -6809,6 +6923,8 @@ function gotFacts(m) {   // the other phone says how new its copy is: if it miss
   if (mine !== pu.replace(/\+b2?$/, '+')) pushSay();
   else if ((/\+b2$/.test(pu) ? 2 : /\+b$/.test(pu) ? 1 : 0) !== (myPush && myKeys ? myBox : 0) && Date.now() - boxSaidAt > 60000) { boxSaidAt = Date.now(); pushSay(); }   // only the "can keep messages" part differs (an older version): once a minute is plenty
   if (Number.isFinite(m.pk) && m.pk < pinLast()) send({ t: 'pins', all: pins });   // pins changed while the other phone was away
+  if (Number.isInteger(m.cb) && m.cb < banCount()) send({ t: 'cardBans', all: store.get('cardBan:' + room) || {} });
+  if (isRemote && Number.isFinite(m.se) && m.se < (shopEd.v || 0)) send({ t: 'shopEd', ed: shopEd });   // her phone missed one of his shop changes   // Xed 30 Nov: a ban sent while the other phone was closed
   if (typeof m.cs === 'string' && m.cs !== chatSig()) sendChatIds();   // the two chats differ: swap what is missing
   if (m.wv < wstate.v) send({ t: 'wplay', id: wstate.id, playing: wstate.playing, pos: curPos(), v: wstate.v, hold: !!wstate.hold, re: true });
   if (Number.isInteger(m.lc) && m.lc !== libSize() && Date.now() - libSentAt > 5000) { libSentAt = Date.now(); sendLib(); }
@@ -9122,7 +9238,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261130-025105';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261130-065249';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -9549,15 +9665,19 @@ const eggsOn = () => Object.values(state).filter(e => e.connected).length;
 const eggCount = m => Number.isInteger(m.eggs) ? Math.min(Math.max(m.eggs, 0), 2) : 0;   // only a hint from whoever has the link: never trusted on its own
 function takeHost(m) {   // this phone now talks to that page; its clock is the only one that counts from here on
   const other = !hostPair || hostPair.id !== m.from;
+  if (other) { dpTold = null; store.set('dpTold:' + room, null); }   // another page of hers: it gets his picture too
   hostPair = { id: m.from, pub: pubOnly(m.pub) }; store.set('hostPair:' + room, hostPair);
   if (other) { for (const k in lastTs) delete lastTs[k]; lastSeenTs = 0; logLink(`now with her page, ${eggCount(m)} eggs on it`); }
   return derive(hostPair.pub).then(k => { pairKey = k; blocked = false; send({ t: 'name', name: myName }); resendChat(true); render(); if (window.lockJoined) window.lockJoined(); });   // his name, locked with the pair key
 }
+// Xed 30 Nov: her phone she is looking at wins, like his: the page his phone talks to has been in the background for a while, this one is on her
+// screen and has at least as many toys on it. Only with a passcode, which proves it is her phone without asking him anything.
+const herMoved = m => m.fg === true && lockOn() && eggCount(m) >= eggsOn() && !!partnerBgAt && Date.now() - partnerBgAt > 5000;
 function newHost(m) {   // her page has a key this phone has not seen: only he can say yes, so nobody else with the link can pull him away
   if (refused.has(m.from) || (asking && asking.from === m.from)) return;
   const quiet = !asking; asking = m;
   wait(quiet ? 4000 : 0).then(() => {   // her usual page normally answers first: then there is nothing to ask
-    if (asking !== m || (partnerOnline() && !(eggCount(m) > eggsOn()))) { if (asking === m) asking = null; return; }
+    if (asking !== m || (partnerOnline() && !(eggCount(m) > eggsOn()) && !herMoved(m))) { if (asking === m) asking = null; return; }
     if (lockOn()) { asking = null; askProof(m, takeHost); return; }   // a passcode decides, no tap
     logLink('a new page of hers asked to connect'); tap();
     $('askSheetTitle').textContent = 'Connect to this page?';
@@ -9567,7 +9687,7 @@ function newHost(m) {   // her page has a key this phone has not seen: only he c
 }
 async function fromHost(m, viaLink) {
   if (viaLink) {
-    if (m.t === 'here') { if ((!hostPair || m.from !== hostPair.id) && eggCount(m) > eggsOn() && Date.now() - helloAt > 3000) hello(); return; }   // another page of hers has more eggs than the one this phone is with
+    if (m.t === 'here') { if ((!hostPair || m.from !== hostPair.id) && (eggCount(m) > eggsOn() || herMoved(m)) && !takenOver && Date.now() - helloAt > 3000) hello(); return; }   // another page of hers has more eggs than the one this phone is with
     if (m.to !== me) return;
     if (m.t === 'prove') { answerProve(m); return; }
     if (m.t === 'proof') { await gotProof(m); return; }
@@ -9575,7 +9695,7 @@ async function fromHost(m, viaLink) {
     if (m.t === 'busy' && m.why === 'code' && m.from === askedBy && !hostPair) { refusedV = myV(); if (window.lockRefused) window.lockRefused(); }
     if (m.t === 'busy' && !partnerOnline() && !(blocked === 'code' && !m.why && myV() === refusedV)) { blocked = m.why === 'code' || m.why === 'tries' ? m.why : m.no ? 'no' : 'ask'; render(); }   // a refused passcode stays shown until it is changed
     if (m.t === 'welcome' && typeof m.from === 'string') {
-      if (hostPair && !sameKey(hostPair.pub, m.pub)) { if (!partnerOnline() || eggCount(m) > eggsOn()) newHost(m); return; }
+      if (hostPair && !sameKey(hostPair.pub, m.pub)) { if (!partnerOnline() || eggCount(m) > eggsOn() || herMoved(m)) newHost(m); return; }
       await takeHost(m);
     }
     return;
@@ -9648,6 +9768,8 @@ function common(m) {   // messages both phones handle the same way
   if (m.t === 'updProg') gotUpdProg(m);   // the other phone runs a different version: get the newest now, so both play the same game
   if (m.t === 'game') gotGame(m);
   if (m.t === 'cardBan') banCard(m.s, m.k, m.i);
+  if (m.t === 'cardBans') banTake(m.all);
+  if (m.t === 'shopEd' && !isRemote) seTake(m.ed);   // only his phones change the shop
   if (m.t === 'lockAsk') newShow(`${who()} forgot their passcode`, `Let ${who()} choose a new one? Say yes only if ${who()} really asked you.`, 'Yes, let them', 'No', () => { newClose(); send({ t: 'lockOk' }); }, () => newClose());
   if (m.t === 'lockOk' && window.lockReset) window.lockReset(who());
   if (m.t === 'tower') gotTower(m);
@@ -9694,7 +9816,7 @@ function gotDp(m) {
   send({ t: 'dpok', h: m.h.slice(0, 40) });
 }
 function gotDpOk(m) { if (m.h === dpMark(myDp)) { dpTold = m.h; store.set('dpTold:' + room, dpTold); } }
-steady(() => { if (partnerOnline() && dpTold !== dpMark(myDp)) send({ t: 'dp', h: dpMark(myDp), d: myDp }); }, 5000);   // until the other phone says it has it
+steady(() => { if (partnerOnline() && dpTold !== dpMark(myDp) && (myDp || pfAt.dp)) send({ t: 'dp', h: dpMark(myDp), d: myDp }); }, 5000);   // Xed 30 Nov: a phone that never had a picture does not wipe the one his other phone sent   // until the other phone says it has it
 async function dpSet(src, sx, sy, side) {   // src: a photo file (the middle square is kept) or a picture with the square chosen on the crop screen
   let pic = src;
   if (sx === undefined) {
@@ -9760,6 +9882,7 @@ async function letIn(m) {
     if (pair && pair.id !== m.from && pairKey) { const t = 'P.' + await seal({ t: 'taken', from: me, ts: Date.now() }, pairKey); for (const c of clients) if (c.connected) c.publish(topicFromHost, t); }   // his other phone goes quiet until he opens it again; locked with its own key, so nobody else can send this
     const his = [pair, { id: m.from, pub: pubOnly(m.pub) }, ...store.get('hisPhones:' + room, [])].filter(Boolean);
     store.set('hisPhones:' + room, his.filter((x, i) => his.findIndex(y => y.id === x.id) === i).slice(0, 3));
+    if (!pair || pair.id !== m.from) { dpTold = null; store.set('dpTold:' + room, null); }   // Xed 30 Nov: his other phone gets her picture too
     pair = { id: m.from, pub: pubOnly(m.pub) }; store.set('pair:' + room, pair);
     pairKey = await derive(pair.pub);
     for (const k in KINDS) state[k].heardN = 0;
@@ -9768,7 +9891,7 @@ async function letIn(m) {
     logLink('phone paired');
     notify('Paired with your partner\'s phone.');
   }
-  await send({ t: 'welcome', to: m.from, pub: keys.pub, eggs: Object.values(state).filter(e => e.connected).length }, true);   // her name follows at once in the locked state message
+  await send({ t: 'welcome', to: m.from, pub: keys.pub, eggs: Object.values(state).filter(e => e.connected).length, fg: !document.hidden }, true);   // her name follows at once in the locked state message
   publishState(); resendChat(true); render();
 }
 // A wiped or new phone gets back in with no tap, only when it uses the same passcode as this phone (Xed 11 Nov). The two phones
@@ -10121,6 +10244,7 @@ const NUDGE_MS = 90000, NUDGE_GAP_MS = 300000;
 let nudge = store.get('nudge:' + room) || { id: '', at: 0 }, frontSince = Date.now();
 function wake(kind, next) {
   const was = nudge, push = partnerPush; nudge = next; store.set('nudge:' + room, nudge);
+  if (partnerKeys && kind !== 'o') pushOthers(kind);
   fetch(BUZZ, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: push, ...(partnerKeys ? { keys: partnerKeys, kind } : {}) }) }).then(r => r.json()).then(a => {
     logLink(`reminder alert ${kind}: Google said ${a.status}`, 'alert_r', { kind, status: a.status });
     if ((a.status === 404 || a.status === 410) && partnerPush === push) { store.set('deadPush:' + room, push); partnerPush = null; store.set('partnerPush:' + room, null); send({ t: 'pushdead' }); render(); showAlerts(); }   // their phone's alert address no longer exists
@@ -10504,6 +10628,7 @@ function carry(leaving) {
   });
   if (!go.length) return;
   for (const c of go) carrying.add(c.id);   // marked first, so the quiet reminder never doubles it
+  if (go.some(c => (c.st || 0) < 2)) pushOthers('q');   // his other phone: "a new message" (it opens it from the mailbox or the connected phone)
   go.forEach(async c => {
     let box = 'P.' + await seal({ ...msgOf(c), from: me, ts: Date.now() }, pairKey);
     if (box.length > 3500 && (c.lp || (c.im && c.im.t))) { const o = msgOf(c); delete o.lp; if (o.im) o.im = { ...o.im, t: '' }; box = 'P.' + await seal({ ...o, from: me, ts: Date.now() }, pairKey); }   // too big: the message goes without its small picture preview
@@ -10564,13 +10689,13 @@ async function boxAddr() {
   }
   return boxA;
 }
-async function sealBytes(bytes, id) {   // the file is bound to its message: a file swapped on the server is refused
-  const iv = rand(12), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: new TextEncoder().encode(id) }, pairKey, bytes));
+async function sealBytes(bytes, id, key = pairKey) {   // the file is bound to its message: a file swapped on the server is refused
+  const iv = rand(12), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: new TextEncoder().encode(id) }, key, bytes));
   const out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12);
   return out;
 }
-async function unsealBytes(b, id) {
-  try { return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12), additionalData: new TextEncoder().encode(id) }, pairKey, b.slice(12))); } catch { return null; }
+async function unsealBytes(b, id, key = pairKey) {
+  try { return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12), additionalData: new TextEncoder().encode(id) }, key, b.slice(12))); } catch { return null; }
 }
 function boxOut(leaving) {
   if (!pairKey) return;
@@ -10683,10 +10808,10 @@ function twinSay() {   // the line in the name screen: linked or not, and when t
   const el = $('twinNote'); if (!el) return;
   const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`; };
   el.textContent = !twinKey ? (myV() ? 'Not linked yet. Open Loveline on your other phone with the same passcode, and keep both open for a few seconds.' : 'Set a passcode first. Then open Loveline on your other phone with the same passcode.')
-    : twinLive() ? 'Linked and open now. Both phones show the same chat.' : `Linked. Same chat on both phones${twinAt ? `; last in touch ${ago(twinAt)}` : ''}.`;
+    : twinLive() ? 'Linked and open now. Same chat, photos, hearts, name, picture and settings on both.' : `Linked. Same chat, photos, hearts, name, picture and settings on both phones${twinAt ? `; last in touch ${ago(twinAt)}` : ''}.`;
   $('twinDot').classList.toggle('on', twinLive());
 }
-function twinHi() { if (twinKey && online && !document.hidden) { twinHiAt = Date.now(); twinSend({ t: 'hi', cs: twinAll(), old: lastClear || !archReady ? 0 : twinOldest() }); } }
+function twinHi() { if (twinKey && online && !document.hidden) { twinHiAt = Date.now(); twinSend({ t: 'hi', cs: twinAll(), old: lastClear || !archReady ? 0 : twinOldest(), pv: pfTop(), lg: lgSig(), rd: readUpTo, cb: banCount(), se: shopEd.v || 0 }); } }
 setInterval(twinHi, 10000);
 document.addEventListener('visibilitychange', () => { if (document.hidden) twinBoxOut(true); else { twinHi(); twinBoxIn(); } });
 const twinItem = c => ({ id: c.id, w: c.who, x: c.text, at: c.at, st: c.st || 0, ...(c.ed ? { ed: c.ed } : {}), ...(c.pl && !twinVo(c) ? { pl: 1 } : {}), ...(c.lp ? { lp: c.lp } : {}), ...(c.re ? { re: { ...reOut(c.re), w: c.re.w === 'me' ? 'them' : 'me' } } : {}), ...(c.vn ? { vn: c.vn } : {}), ...(c.im ? { im: c.im } : {}), ...(c.gif ? { gif: c.gif } : {}), ...(c.rx ? { rx: c.rx, rxAt: c.rxAt || {} } : {}) });   // re goes turned round: cleanRe turns it back
@@ -10753,7 +10878,7 @@ async function twinOldIn(items) {
   for (const c of put) { archSeen.set(c.id, JSON.stringify(c)); archIds.add(c.id); if ((c.vn || c.im) && !imSpentNow(c)) archMedia.add(c.id); if (c.at < archOld) archOld = c.at; }
   await archTx('readwrite', st => { for (const c of put) st.put(c); }).catch(() => { for (const c of put) { archIds.delete(c.id); archSeen.delete(c.id); } });
   olderDone = false; findAll = null;
-  twinOldN += put.length; clearTimeout(twinOldT); twinOldT = setTimeout(() => { logLink(`${twinOldN} older messages from this side's other phone`); twinOldN = 0; }, 3000);
+  stRecountSoon(); twinOldN += put.length; clearTimeout(twinOldT); twinOldT = setTimeout(() => { logLink(`${twinOldN} older messages from this side's other phone`); twinOldN = 0; }, 3000);
 }
 function twinAskIds() { if (Date.now() - twinIdsAt > 8000) { twinIdsAt = Date.now(); twinSend({ t: 'ids', ids: twinIds(), from: chat.length >= 150 ? +chat[0].at || 0 : 0 }); } }
 function twinDel(list) { const ids = (Array.isArray(list) ? list : []).filter(x => typeof x === 'string' && /^[\w-]{1,24}$/.test(x) && !delAll.has(x)).slice(0, 300); if (ids.length) { dropMsgs(ids); delGone(ids); } }   // deleted for both: here too
@@ -10763,6 +10888,13 @@ async function gotTwin(txt) {
   const m = await unseal(txt, twinKey);
   if (!m || typeof m.from !== 'string' || m.from === phoneId || !(Math.abs(Date.now() - (+m.ts || 0)) < 600000)) return;   // a note played back much later is ignored
   const back = !twinLive(); twinSeen = Date.now(); if (Date.now() - twinAt > 60000) store.set('twinAt:' + room, Date.now()); twinAt = Date.now(); if (back && !$('nameSheet').hidden) twinSay();
+  if (m.t === 'pf') { pfTake(m.v); return; }
+  if (m.t === 'lg') { lgTake(m.ev); return; }
+  if (m.t === 'cb') { banTake(m.all); return; }
+  if (m.t === 'shopEd') { seTake(m.ed); return; }
+  if (m.t === 'hi' && Number.isFinite(m.se) && m.se < (shopEd.v || 0)) twinSend({ t: 'shopEd', ed: shopEd });
+  if (m.t === 'hi') { rdTake(m.rd); if (typeof m.lg === 'string' && m.lg !== lgSig()) lgOut(); if (Number.isInteger(m.cb) && m.cb < banCount()) twinSend({ t: 'cb', all: store.get('cardBan:' + room) || {} }); }
+  if (m.t === 'hi' && +m.pv !== pfTop() && pfTop()) twinSend({ t: 'pf', v: pfAll() });   // settings differ: send them all, the newer of each wins there
   if (m.t === 'hi') { const mine = twinAll(); if (typeof m.cs === 'string' && m.cs !== mine && m.cs + '|' + mine !== twinCalm) twinAskIds(); if (back || Date.now() - twinHiAt > 9000) twinHi(); twinOldOut(+m.old); return; }
   if (m.t === 'ids' && Array.isArray(m.ids)) {   // send back what the other phone is missing, and ask for what this one is missing
     const have = new Map(m.ids.filter(x => typeof x === 'string' && x.length < 40).slice(0, 1200).map(x => { const i = x.lastIndexOf(':'); return [x.slice(0, i), x.slice(i + 1)]; }));
@@ -10810,8 +10942,12 @@ async function twinBoxOut(leaving) {   // what the other phone has not confirmed
     if (!ok) twinBoxSoon();
   } finally { twinBoxBusy = false; }
 }
-async function twinBoxIn() {   // what the other phone left while this one slept
-  if (!twinKey || document.hidden || Date.now() - twinBoxInAt < 10000) return;
+let twinBoxP = null;
+function twinBoxIn() {   // what the other phone left while this one slept
+  if (!twinKey || document.hidden || Date.now() - twinBoxInAt < 10000) return twinBoxP || Promise.resolve();
+  return (twinBoxP = twinBoxRead().catch(() => {}));
+}
+async function twinBoxRead() {
   twinBoxInAt = Date.now();
   const got = [];
   await Promise.all(BOXES.map(async (b, i) => {
@@ -10826,9 +10962,135 @@ async function twinBoxIn() {   // what the other phone left while this one slept
     }
   }));
   let n = 0; const seen = new Set();
-  for (const [d] of got.sort((x, y) => x[1] - y[1])) { if (seen.has(d)) continue; seen.add(d); const m = await unseal(d, twinKey); if (m && m.from !== phoneId) { twinDel(m.del); n += twinTake(m.items); } }   // both mailboxes hold the same notes: each is read once
+  for (const [d] of got.sort((x, y) => x[1] - y[1])) { if (seen.has(d)) continue; seen.add(d); const m = await unseal(d, twinKey); if (m && m.from !== phoneId) { twinDel(m.del); n += twinTake(m.items); if (m.pf) pfTake(m.pf); if (m.lg) lgTake(m.lg); if (m.se) seTake(m.se); } }   // both mailboxes hold the same notes: each is read once
   if (n) logLink(`${n} message${n > 1 ? 's' : ''} from this side's other phone, kept while this one slept`);
 }
+// Xed 30 Nov: one person, two phones: their own name, picture, ghost mode and settings are the same on both. The newest change wins.
+// Each change goes across live, and waits in the mailbox for a phone that sleeps. His phone reads that note before it says hello to her,
+// so a ghost mode turned on at his other phone is already on before her phone hears anything from this one.
+const PF = {
+  name: [v => typeof v === 'string', v => { myName = v.slice(0, 24); render(); isRemote ? send({ t: 'name', name: myName }) : publishState(); }],
+  dp: [v => v === '' || (typeof v === 'string' && v.length <= 7000 && DP_RE.test(v)), v => { myDp = v; dpPaint(); renderChat(); }],
+  ghostAt: [v => isRemote && Number.isFinite(+v), v => { ghostAt = +v || 0; if ($('ghostOn')) $('ghostOn').checked = !!ghostAt; sayFront(); publishSeen(); render(); }],
+  lockMs: [v => [10000, 30000, 60000, 120000, 300000].includes(v), v => { $('lockMs').value = String(v); }],
+  playLockMs: [v => [30000, 60000, 120000, 180000, 300000, 600000].includes(v), v => { $('playLockMs').value = String(v); }],
+  fkStart: [v => typeof v === 'boolean', v => { $('fkStartOn').checked = v; }],
+  emoHintOn: [v => typeof v === 'boolean', v => { $('emoOn').checked = v; emoHintShow(); }],
+  logsOn: [v => typeof v === 'boolean', v => { $('logsOn').checked = v; }],
+  imOnce: [v => typeof v === 'boolean', v => { imOnce = v; imOnceShow(); }],
+  spicyPen: [v => typeof v === 'boolean', v => { $('spicyPen').checked = v; }],
+  buzzSound: [v => typeof v === 'boolean', () => showAlerts()],
+  gifAdult: [v => typeof v === 'boolean', v => { gifAdultOk = v; }],
+  rpt: [v => !!v && typeof v === 'object' && !Array.isArray(v), v => { rptCfg = Object.assign({ ring: 30, n: 3, stop: true }, v); }],
+};
+let pfAt = store.get('pfAt', null) || { name: myName ? 1 : 0, dp: myDp ? 1 : 0, ghostAt: ghostAt || 0 };   // before this version nothing had a time: a set name, a picture or ghost mode on beats an empty one
+let pfQuiet = false, pfBoxT = 0;
+const pfRawSet = store.set;
+store.set = (k, v) => {   // a change made on this phone gets its time and goes across
+  const watch = !pfQuiet && k in PF, was = watch ? JSON.stringify(store.get(k, null)) : '';
+  const r = pfRawSet(k, v);
+  if (watch && was !== JSON.stringify(v == null ? null : v)) { pfAt[k] = Date.now(); pfRawSet('pfAt', pfAt); twinSend({ t: 'pf', v: { [k]: [v, pfAt[k]] } }); clearTimeout(pfBoxT); pfBoxT = setTimeout(pfBox, 1500); }
+  return r;
+};
+const pfAll = () => Object.fromEntries(Object.keys(PF).filter(k => pfAt[k]).map(k => [k, [store.get(k, null), pfAt[k]]]));
+const pfTop = () => Math.max(0, ...Object.values(pfAt).map(x => +x || 0));
+function pfTake(v) {   // what the other phone has: anything changed there later than here is taken
+  if (!v || typeof v !== 'object') return;
+  for (const k of Object.keys(PF)) {
+    const e = v[k]; if (!Array.isArray(e) || !(+e[1] > (+pfAt[k] || 0)) || +e[1] > Date.now() + 600000 || !PF[k][0](e[0])) continue;
+    pfQuiet = true; try { store.set(k, e[0]); } finally { pfQuiet = false; }
+    pfAt[k] = +e[1]; pfRawSet('pfAt', pfAt);
+    try { PF[k][1](e[0]); } catch {}
+  }
+}
+async function pfBox() {   // for the other phone while it sleeps
+  if (!twinKey || !twinAddr || !pfTop()) return;
+  const body = 'T.' + await seal({ from: phoneId, pf: pfAll() }, twinKey);
+  await Promise.all(BOXES.map(b => fetch(`${b}/m/${twinAddr}`, { method: 'POST', body, keepalive: true, signal: AbortSignal.timeout(15000) }).catch(() => {})));
+}
+async function pfFirst() {   // his phone, just opened: the notes from his other phone first (at most 4 s)
+  const k = store.get(TW_K); if (!k) return;
+  await twinUse(k).catch(() => {});
+  await (twinBoxP || twinBoxIn());
+}
+// Xed 30 Nov: hearts. Each payout kept on the servers can be opened only by the two phones that were paired when it was made, so a person's
+// other phone could not read the older ones. The two phones of one person now hand each other their hearts record directly (live, or in
+// the mailbox for a phone that sleeps); each payout is still checked against the day and month limits before it counts.
+const lgKeys = () => Object.keys(loveLed().ev).filter(k => !ledSkip(k)).sort();
+const lgSig = () => { const ks = lgKeys(); let h = 0; for (const k of ks) for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) | 0; return ks.length + ':' + h; };
+let lgOutAt = 0;
+function lgParts() { const L = loveLed(), ks = lgKeys(), out = []; for (let i = 0; i < ks.length; i += 300) out.push(Object.fromEntries(ks.slice(i, i + 300).map(k => [k, L.ev[k]]))); return out; }
+function lgOut() { if (Date.now() - lgOutAt < 8000) return; lgOutAt = Date.now(); for (const ev of lgParts()) twinSend({ t: 'lg', ev }); }
+function lgTake(ev) {
+  if (!ev || typeof ev !== 'object') return 0;
+  const L = loveLed(); let n = 0;
+  for (const [k, a] of Object.entries(ev).slice(0, 400)) {
+    if (L.ev[k] || ledSkip(k) || !Array.isArray(a) || a.length !== 3) continue;
+    const f = ledFit(L, k, a.map(Number)); if (!f) continue;
+    L.ev[k] = f; n++;
+  }
+  if (n) { store.set('love:' + room, L); gSig = ''; goalCheck(true); if (!$('statSheet').hidden) shopPaint(); ledSoon(); logLink(`${n} heart payouts from this side's other phone`); }
+  return n;
+}
+async function lgBox() {   // the whole record waits in the mailbox for the other phone, when it changed since the last time
+  const sig = lgSig(); if (!twinKey || !twinAddr || store.get('lgBoxed:' + room) === sig) return;
+  let ok = true;
+  for (const ev of lgParts()) { const body = 'T.' + await seal({ from: phoneId, lg: ev }, twinKey); const st = await Promise.all(BOXES.map(b => fetch(`${b}/m/${twinAddr}`, { method: 'POST', body, keepalive: body.length < 60000, signal: AbortSignal.timeout(15000) }).then(r => r.ok, () => false))); if (!st.some(Boolean)) ok = false; }
+  if (ok) store.set('lgBoxed:' + room, sig);
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) { lgBox(); seBox(); } });
+async function seBox() {   // his shop changes wait in the mailbox for his other phone
+  if (!twinKey || !twinAddr || !shopEd.v || seBoxed === String(shopEd.v)) return;
+  const body = 'T.' + await seal({ from: phoneId, se: shopEd }, twinKey);
+  const st = await Promise.all(BOXES.map(b => fetch(`${b}/m/${twinAddr}`, { method: 'POST', body, keepalive: body.length < 60000, signal: AbortSignal.timeout(15000) }).then(r => r.ok, () => false)));
+  if (st.some(Boolean)) seBoxed = String(shopEd.v);
+}
+// read marks: what one phone of his read is read on the other too (the lock screen count follows)
+function rdTake(rd) { rd = +rd || 0; if (rd > readUpTo && rd <= Date.now() + 600000) { readUpTo = rd; store.set('readTo:' + room, rd); const n = chat.filter(c => c.who === 'them' && +c.at > rd).length; if (unseen > n) { unseen = n; store.set('unseen:' + room, n); lockNote(); } renderChat(); } }
+// banned Truth or Dare cards: the same on every phone (union), sent again until the other phone has them
+const banCount = () => Object.values(store.get('cardBan:' + room) || {}).reduce((x, l) => x + (Array.isArray(l) ? l.length : 0), 0);
+function banTake(all) { if (!all || typeof all !== 'object') return; const before = banCount(); for (const [tk, l] of Object.entries(all).slice(0, 4)) { const m = /^(host|remote)(truth|dare)$/.exec(tk); if (m && Array.isArray(l)) for (const i of l.slice(0, 500)) banCard(m[1], m[2], i); } if (banCount() !== before && !$('gamePanel').hidden && typeof renderGame === 'function') renderGame(); }
+// Xed 30 Nov: photos and voice notes for a person's other phone that is asleep. A photo or voice note that came (or was sent) after the
+// other phone was last in touch waits for it in the mailbox, sealed with the two phones' own key; that phone takes it and removes it.
+// View-once photos never go: they open only on the phone they reached.
+let tfBusy = false; const tfSent = new Set(store.get('tfSent:' + room, [])), tfTried = new Map();
+const tfAddr = async () => b64url(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`loveline-twin-files:${TW_SIDE}:${twinRaw}`))));
+async function tfOut() {
+  if (tfBusy || !twinKey || twinLive() || !vnReady) return;
+  const since = (twinAt || 0) - 60000, now = Date.now();
+  const c = chat.find(x => (x.vn || x.im) && !twinVo(x) && +x.at > since && now - x.at < 7 * 864e5 && vnHave.has(x.id) && !tfSent.has(x.id) && !imSpentNow(x));
+  if (!c) return;
+  tfBusy = true;
+  try {
+    const v = await vnLoad(c.id); if (!v || !v.b) { tfSent.add(c.id); return; }
+    const body = await sealBytes(new Uint8Array(await v.b.arrayBuffer()), c.id, twinKey), a = await tfAddr();
+    const st = await Promise.all(BOXES.map(b => fetch(`${b}/f/${a}/${c.id}`, { method: 'PUT', body, signal: AbortSignal.timeout(180000) }).then(r => r.ok, () => false)));
+    if (st.some(Boolean)) { tfSent.add(c.id); store.set('tfSent:' + room, [...tfSent].slice(-400)); logEv('tf_out', { id: c.id, kb: Math.round(body.length / 1024) }); }
+  } catch {} finally { tfBusy = false; }
+}
+async function tfIn() {
+  if (tfBusy || !twinKey || !vnReady || document.hidden) return;
+  const now = Date.now(), c = [...chat, ...[...viewMap.values()].filter(x => !chat.includes(x))].reverse().find(x => (x.vn || x.im) && !twinVo(x) && !vnHave.has(x.id) && !vnPend.has(x.id) && !imSpentNow(x) && now - x.at < 7 * 864e5 && now - (tfTried.get(x.id) || 0) > 60000);
+  if (!c) return;
+  tfTried.set(c.id, now); tfBusy = true;
+  try {
+    const a = await tfAddr(), md = c.vn || c.im;
+    for (const b of BOXES) {
+      const r = await fetch(`${b}/f/${a}/${c.id}`, { cache: 'no-store', signal: AbortSignal.timeout(180000) }).catch(() => null);
+      if (!r || !r.ok) continue;
+      const plain = await unsealBytes(new Uint8Array(await r.arrayBuffer()), c.id, twinKey);
+      if (!plain || plain.length !== md.s) continue;
+      if (!vnHave.has(c.id) && !cleared.has(c.id) && !delAll.has(c.id)) {
+        if (!(await vnTx('readwrite', s => { s.put({ b: new Blob([plain], { type: md.m }), m: md.m }, c.id); }).then(() => true, () => false))) break;
+        vnPend.delete(c.id); vnGone.delete(c.id); vnHave.add(c.id); renderChat(); logEv('tf_in', { id: c.id, kb: Math.round(plain.length / 1024) });
+      }
+      BOXES.forEach(x => fetch(`${x}/f/${a}/${c.id}`, { method: 'DELETE', signal: AbortSignal.timeout(15000) }).catch(() => {}));
+      break;
+    }
+  } catch {} finally { tfBusy = false; }
+}
+steady(() => { tfOut(); tfIn(); }, 6000);
+document.addEventListener('visibilitychange', () => { if (document.hidden) tfOut(); });
 setTimeout(() => { const k = store.get(TW_K); if (k) twinUse(k).catch(() => {}); }, 0);
 function boxDel(id, mine) { boxAddr().then(a => BOXES.forEach(b => fetch(`${b}/f/${mine ? a.fMe : a.fThem}/${id}`, { method: 'DELETE', signal: AbortSignal.timeout(15000) }).catch(() => {}))).catch(() => {}); }   // mine: a copy left for this phone; else one this phone left for the other
 async function boxIn() {   // messages left in this phone's mailbox while it slept
@@ -10958,6 +11220,7 @@ async function sendBuzz() {
   const btn = $('buzzBtn'), on = partnerOnline();
   if (btn.animate) btn.animate([{ transform: 'scale(1.35)' }, { transform: 'scale(1)' }], { duration: 300, easing: 'cubic-bezier(.2,.8,.2,1)' });
   if (on) send({ t: 'buzz' });
+  pushOthers('');
   let woke = false, why = partnerPush ? 'net' : 'off';
   if (partnerPush) {
     try {
@@ -10975,10 +11238,29 @@ async function sendBuzz() {
     refused: 'The alert service turned this one down. Try again in a minute.',
   }[why], 9000);
 }
+// Xed 30 Nov: every phone of the other person gets alerts, not only the one connected now. Each phone's alert address is kept (3 at most,
+// 30 days); the connected one gets the full alert as before, the others a wordless one, so whichever phone is at hand rings.
+let pushAll = store.get('pushAll:' + room) || {};
+function pushKeep(m) {
+  if (typeof m.from !== 'string') return;
+  const k = m.endpoint && m.keys;
+  if (m.endpoint && k && /^[\w-]{80,100}$/.test(k.p256dh) && /^[\w-]{16,30}$/.test(k.auth)) pushAll[m.from] = { e: m.endpoint, k: { p256dh: k.p256dh, auth: k.auth }, at: Date.now() };
+  else delete pushAll[m.from];
+  pushAll = Object.fromEntries(Object.entries(pushAll).sort((x, y) => y[1].at - x[1].at).slice(0, 3)); store.set('pushAll:' + room, pushAll);
+}
+const pushExtras = () => Object.entries(pushAll).filter(([, x]) => x.e !== partnerPush && Date.now() - x.at < 30 * 864e5);
+function pushOthers(kind) {   // a wordless alert to the other phones of the other person
+  for (const [id, x] of pushExtras()) fetch(BUZZ, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: x.e, ...(kind ? { keys: x.k, kind } : {}) }) }).then(r => r.json()).then(a => {
+    logEv('alert_x', { kind: kind || 'buzz', status: a.status });
+    if (a.status === 404 || a.status === 410) { delete pushAll[id]; store.set('pushAll:' + room, pushAll); }
+  }).catch(() => {});
+}
 function gotPushSub(m) {
   if (m.endpoint !== null && !okEndpoint(m.endpoint)) return;
+  if (m.endpoint !== null) pushKeep(m);
   if (m.endpoint && m.endpoint === store.get('deadPush:' + room)) { send({ t: 'pushdead' }); return; }   // the same dead address again: ask for a new one
   partnerPush = m.endpoint; store.set('partnerPush:' + room, partnerPush);
+  if (m.endpoint === null) pushKeep(m);
   const k = m.endpoint && m.keys; partnerKeys = k && /^[\w-]{80,100}$/.test(k.p256dh) && /^[\w-]{16,30}$/.test(k.auth) ? { p256dh: k.p256dh, auth: k.auth } : null; store.set('partnerKeys:' + room, partnerKeys);
   partnerBox = !partnerKeys || !m.box ? 0 : m.box >= 2 ? Math.min(3, m.box | 0) : 1; store.set('partnerBox:' + room, partnerBox);
   logLink(`partner alerts ${partnerPush ? 'on' : 'off'}, their helper level ${partnerBox}`, 'push_partner', { on: !!partnerPush, keys: !!partnerKeys, box: partnerBox });
@@ -11856,7 +12138,7 @@ addEventListener('popstate', () => {
   if (location.hash !== startHash) return;
   if (!$('delSheet').hidden) { $('delSheet').hidden = true; delFor = null; history.pushState(null, ''); return; }
   if (sel) { selEnd(); history.pushState(null, ''); return; }   // Back leaves select mode first
-  if (dpCropShut() || imBack() || closeInfo() || closeStats() || closeFind() || (!$('gifPanel').hidden && (gifOpen(false), true))) { history.pushState(null, ''); return; }
+  if (dpCropShut() || imBack() || closeInfo() || seClose() || closeStats() || closeFind() || (!$('gifPanel').hidden && (gifOpen(false), true))) { history.pushState(null, ''); return; }
   if (chatIsOpen() && !chatTab) closeChat();
   else if (panel !== 'chat') { if (okToLeave('chat')) openPanel('chat'); }
   else if (outQ.length) { if (confirm('Your video is still sending. Leave Loveline?')) { leaving = true; history.back(); return; } }
@@ -11978,7 +12260,7 @@ steady(() => {   // once a second: presence, safety check, status ask
   lastBeat = Date.now();
   checkRelays();
   if (lanes) paceVideo();
-  if (partnerOnline() && Date.now() - factsAt >= 2000) { factsAt = Date.now(); send({ t: 'facts', av: APP_V, nm: myName, pv: panelV, gv: gameV, tv: towerV, lv: ludoV, pu: (partnerPush || '').slice(-16) + (partnerPush && partnerKeys ? '+' : '') + (partnerPush && partnerKeys && partnerBox ? partnerBox === 2 ? 'b2' : 'b' : ''), pk: pinLast(), cs: chatSig(), wv: wstate.v, lc: libSize() }); }
+  if (partnerOnline() && Date.now() - factsAt >= 2000) { factsAt = Date.now(); send({ t: 'facts', av: APP_V, nm: myName, pv: panelV, gv: gameV, tv: towerV, lv: ludoV, pu: (partnerPush || '').slice(-16) + (partnerPush && partnerKeys ? '+' : '') + (partnerPush && partnerKeys && partnerBox ? partnerBox === 2 ? 'b2' : 'b' : ''), pk: pinLast(), cs: chatSig(), wv: wstate.v, lc: libSize(), cb: banCount(), se: shopEd.v || 0 }); }
   if (isRemote) {
     if (!partnerOnline() && !takenOver && Date.now() - helloAt > 3000) hello();
     else send({ t: 'ping' });
@@ -11997,7 +12279,7 @@ steady(() => {   // once a second: presence, safety check, status ask
       if (c.asked >= SILENT_ASKS) letGo(c);
     }
     for (const kind in KINDS) if (state[kind].connected && !ups().some(c => c.seen[kind] && (c.miss[kind] || 0) < EGG_QUIET)) eggGone(kind);   // he stopped answering, counted in unanswered questions so a slow phone is no false alarm
-    if (ups().length && !partnerOnline() && Date.now() - hereAt > 3000) { hereAt = Date.now(); send({ t: 'here', eggs: Object.values(state).filter(e => e.connected).length }, true); }   // lets his phone find this page if an empty one took him
+    if (ups().length && !partnerOnline() && Date.now() - hereAt > 3000) { hereAt = Date.now(); send({ t: 'here', eggs: Object.values(state).filter(e => e.connected).length, fg: !document.hidden }, true); }   // lets his phone find this page if an empty one took him
     if (!online && Date.now() - startedAt > 8000 && !netWarned) { netWarned = true; notify('This phone can\'t reach the internet. Your partner can\'t reach you until it can.', 9000); }
     if (online) netWarned = false;
     publishState();
