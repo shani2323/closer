@@ -175,6 +175,10 @@ self.addEventListener('fetch', e => {
     })());
     return;
   }
+  if (e.request.method === 'GET' && u.origin === location.origin && /\/fe\/[\w-]+\.webp$/.test(u.pathname)) {   // Xed 1 Dec (11): the 3D emoji, kept on this phone after the first time
+    e.respondWith((async () => { const c = await caches.open('fe-1'), hit = await c.match(u.pathname); if (hit) return hit; const r = await fetch(e.request); if (r.ok) e.waitUntil(c.put(u.pathname, r.clone())); return r; })());
+    return;
+  }
   if (e.request.method === 'GET' && u.origin === location.origin && LIBS.has(name) && !u.search) {   // the helper files: from this phone once they are here
     e.respondWith((async () => { const c = await caches.open(SHELL), hit = await c.match(u.href); if (hit) return hit; const r = await fetch(e.request); if (r.ok) e.waitUntil(c.put(u.href, r.clone())); return r; })());
     return;
