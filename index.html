@@ -9924,7 +9924,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261201-232332';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261201-233109';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -10808,7 +10808,7 @@ function eggGone(kind) {   // fail safe: he comes back at 0, never at the old st
   logLink(`${kind} lost, battery ${e.battery}%`, 'egg_off', { kind, bat: e.battery });
   e.connected = false; e.level = 0; stopMix(true);
   render(); publishStateSoon();
-  notify(`${label(kind)} lost the connection. He comes back by himself at 0, no need to pair again.`);   // Xed 1 Dec (24): so nobody pairs again by hand
+  notify(`${label(kind)} lost the connection. He comes back by himself at 0, no need to pair again. ${typeof wstate !== 'undefined' && wstate && wstate.playing ? 'A video playing can disturb Bluetooth: keep the phone close to him.' : 'Keep the phone close to him.'}`, 7000);   // Xed 1 Dec (25)   // Xed 1 Dec (24): so nobody pairs again by hand
 }
 async function dropped(c) {
   if (!c.up || parked) return;
@@ -12276,7 +12276,13 @@ $('compose').addEventListener('click', ev => { if (!ev.target.closest('button, i
 // (Chrome shows the bar on every finger tap into a box, not only the first). The caret goes where the finger was; a held press or drag is untouched.
 const TAP_BOX = 'textarea, input:not([type]), input[type=text], input[type=search], input[type=tel], input[type=number], input[type=email], input[type=url], input[type=password]';
 let tapT = null;
-document.addEventListener('touchstart', ev => { const el = ev.target.closest && ev.target.closest(TAP_BOX), p = ev.touches[0];
+const tapZone = ev => {   // Xed 1 Dec (25): the space around and under the message box counts as the box
+  const t = ev.target; if (!t.closest || t.closest('button, input, textarea, .msgs, .quick, .replyBar, .pinBar, .chatTop, .recBar, .recLock')) return null;
+  if (t.closest('#compose')) return $('text');
+  const bar = t.closest('#dock') && document.querySelector('#dock .bar'), p = ev.touches[0];
+  return bar && p && p.clientY >= bar.getBoundingClientRect().top - 4 ? $('text') : null;
+};
+document.addEventListener('touchstart', ev => { const el = ev.target.closest && (ev.target.closest(TAP_BOX) || tapZone(ev)), p = ev.touches[0];
   tapT = el && ev.touches.length === 1 && !el.readOnly ? { el, x: p.clientX, y: p.clientY, t: Date.now() } : null; }, { passive: true, capture: true });
 function tapCaret(el, x, y) {   // where in the text the finger was (null: not known)
   try { const c = document.caretPositionFromPoint && document.caretPositionFromPoint(x, y); if (c && c.offsetNode === el && Number.isFinite(c.offset)) return c.offset; } catch {}
