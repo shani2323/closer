@@ -9585,7 +9585,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261201-131053';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261201-132138';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -11714,8 +11714,8 @@ function gotPushSub(m) {
   render(); showAlerts();
 }
 const fromB64url = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(s.length / 4) * 4, '=')), c => c.charCodeAt(0));
-const blockedText = () => /iPhone|iPad/.test(navigator.userAgent) ? 'Alerts are off for Loveline. Open Settings, then Notifications, then Loveline, and turn on Allow Notifications. Then turn alerts on again here.'
-  : 'Chrome is blocking alerts for this site, even if notifications are on in your phone settings. Open the Chrome app, tap ⋮ at the top right, then Settings, Site settings, Notifications. Find shani2323.github.io and set it to Allow. If it is not listed: Site settings, All sites, shani2323.github.io, Notifications, Allow. Never press Clear and reset there: it deletes Loveline from this phone. Then come back here and turn alerts on again.';
+const blockedText = () => /iPhone|iPad/.test(navigator.userAgent) ? 'Alerts are off. Fix: Settings › Notifications › Loveline › Allow.'   // Xed 1 Dec: one short line, not a page
+  : 'Chrome is blocking alerts. Fix: Chrome ⋮ › Settings › Site settings › Notifications › shani2323.github.io › Allow. Never tap Clear & reset.';
 let alertAskLater = false;   // "Not now" lasts until Loveline is opened again
 let testAt = 0;   // when this phone asked for a test alert
 if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => {   // the alert arrived while Loveline is open: a test must still show as a real alert
@@ -11746,19 +11746,19 @@ async function testAlert() {   // the alert comes back through the same road his
 }
 async function alertsOn(quiet) {
   if (!('Notification' in window) || !('PushManager' in window) || !navigator.serviceWorker) {
-    alertHelp(/iPhone|iPad/.test(navigator.userAgent) ? 'On iPhone, open Loveline in Safari, press Share, then Add to Home Screen. Open Loveline from your Home Screen, paste your private link, and turn this on there.' : 'This browser cannot show alerts when Loveline is closed. Use Chrome.');
+    alertHelp(/iPhone|iPad/.test(navigator.userAgent) ? 'On iPhone: Safari › Share › Add to Home Screen, then turn this on there.' : 'This browser cannot show alerts. Use Chrome.');
     return showAlerts();
   }
   const blockedHelp = blockedText();
   if (Notification.permission === 'denied') { alertHelp(blockedHelp); return showAlerts(); }
   const answer = await Notification.requestPermission();
-  if (answer !== 'granted') { alertHelp(answer === 'default' ? 'Chrome did not get an answer. Turn this on again and tap Allow when Chrome asks. If Chrome shows only a small bell in the address bar, tap the bell and choose Allow.' : blockedHelp); return showAlerts(); }
+  if (answer !== 'granted') { alertHelp(answer === 'default' ? 'No answer from Chrome. Turn this on again and tap Allow (or the bell in the address bar).' : blockedHelp); return showAlerts(); }
   try {
     const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: fromB64url(BUZZ_KEY) });
     myPush = sub.endpoint; store.set('myPush:' + room, myPush); myKeys = keysOf(sub); store.set('myKeys:' + room, myKeys); alertHelp('');
     pushSay();
     if (!quiet) notify(`Alerts are on. ${who()} can now reach you when Loveline is closed. Tap Send me a test alert to check.`);
-  } catch { alertHelp('Alerts could not be turned on just now. Check your internet and try again.'); }
+  } catch { alertHelp('Could not turn alerts on. Check your internet and try again.'); }
   showAlerts();
 }
 async function checkPush(renew) {   // alerts can stop without this phone knowing: Chrome blocked them, or the address ran out
@@ -12515,7 +12515,14 @@ const DT_ZONE = '#dock, #callBar', DT_WAIT = '#dock .chatTop button, #chatGrab, 
 let dt = null, dtEatAt = 0, dtHeld = null, dtPass = false, dtBuzz = 0;
 // Xed 1 Dec (2): no buzz on his phone. Chrome on Android lets a page vibrate only from a finished tap (finger lifted), not the finger landing,
 // and 40 ms pulses were too short to feel on many phones: buzz when the third tap lifts (or soon after, if no lift comes), longer pulses
-function dtBuzzNow() { if (!dtBuzz) return; clearTimeout(dtBuzz); dtBuzz = 0; try { navigator.vibrate && navigator.vibrate([90, 80, 90]); } catch {} }
+function dtBuzzNow() { if (!dtBuzz) return; clearTimeout(dtBuzz); dtBuzz = 0; try { navigator.vibrate && navigator.vibrate([90, 80, 90]); } catch {} dtBuzzAlert(); }
+// Xed 1 Dec (3): on his phone a page buzz is not felt while alerts do buzz: a blank alert buzzes the phone too, and is taken away after 1.5 s.
+// Android shows it for that moment at the top (it cannot be fully hidden); only where alerts are allowed in Chrome.
+function dtBuzzAlert() {
+  if (!('Notification' in window) || Notification.permission !== 'granted' || !navigator.serviceWorker) return;
+  navigator.serviceWorker.ready.then(r => r.showNotification('1+1=1', { tag: 'fkb', body: '', silent: false, renotify: true, vibrate: [90, 80, 90], icon: 'icon-192.png', data: { fkb: 1 } })
+    .then(() => setTimeout(() => r.getNotifications({ tag: 'fkb' }).then(l => l.forEach(n => n.close())).catch(() => {}), 1500))).catch(() => {});
+}
 for (const t of ['pointerup', 'touchend']) addEventListener(t, () => { if (dtBuzz) dtBuzzNow(); }, true);   // dt: the taps so far (n), the last one's time, where the first was
 function dtHide(mode) {
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();

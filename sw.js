@@ -151,6 +151,7 @@ self.addEventListener('notificationclose', e => { if (e.notification.tag === 'ca
 self.addEventListener('notificationclick', e => {
   e.notification.close();
   const d = e.notification.data;
+  if (e.notification.tag === 'fkb') return;   // the blank buzz of the office chat: nothing opens
   if (e.notification.tag === 'call' && d && typeof d.call === 'string') { ringId = null; e.waitUntil(callTap(d.call)); return; }   // the ringing call: open Loveline on the call screen
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => l.length ? l[0].focus() : self.clients.openWindow('./')));
 });
