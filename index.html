@@ -490,7 +490,7 @@
   .gfBtn { min-height: 30px; padding: 0 11px; border: 0; border-radius: 15px; font-family: inherit; font-size: 12px; font-weight: 600; color: #fff; background: rgba(255, 255, 255, .12); white-space: nowrap; transition: transform .1s ease-out, background .2s; }
   .gfBtn:active { transform: scale(.96); } .gfDone { background: linear-gradient(135deg, #30d158, #248a3d); } .gfDone:disabled { background: rgba(255, 255, 255, .08); color: var(--label2); } .gfBtn.arm { background: #ff453a; }
   .gfNone { margin: 4px 0 8px; font-size: 12px; color: var(--label2); } .gfCash { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; } .gfCash small { flex-basis: 100%; font-size: 12px; color: var(--label2); } .gfCash em { font-size: 12px; font-style: normal; color: var(--label2); }
-  .shopItem.mys { background: linear-gradient(135deg, rgba(191, 90, 242, .22), rgba(255, 45, 146, .16)); } .shopItem.mys span { animation: mysWob 2.4s ease-in-out infinite; } @keyframes mysWob { 50% { transform: rotate(-8deg) scale(1.08); } }
+  .shopItem.mys { background: linear-gradient(135deg, rgba(191, 90, 242, .22), rgba(255, 45, 146, .16)); } .shopItem.mys span { animation: mysWob 2.4s ease-in-out 3; } @keyframes mysWob { 50% { transform: rotate(-8deg) scale(1.08); } }
   @media (prefers-reduced-motion: reduce) { .shopItem.mys span { animation: none; } }
   .shopSave { display: block; width: 70%; height: 3px; margin-top: 3px; border-radius: 2px; background: rgba(255, 255, 255, .12); overflow: hidden; } .shopSave i { display: block; height: 100%; background: linear-gradient(90deg, #ff6fa5, #bf5af2); }
   .shopItem b { line-height: 1.2; text-align: center; padding: 0 2px; }
@@ -617,14 +617,15 @@
   .lnB::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: rgba(255, 255, 255, .38); transform: scale(0); transition: transform .15s ease-out; }
   .lnB.lnEnd::before { background: rgba(255, 69, 58, .85); }
   .lnB.holding::before { transform: scale(1); transition: transform .15s ease-out; }
-  .quick { display: grid; grid-template-rows: repeat(2, 44px); grid-auto-flow: column; grid-auto-columns: 44px; gap: 2px; overflow-x: auto; margin-bottom: 8px; padding: 6px; border-radius: 26px; scrollbar-width: none; }
-  @media (min-height: 700px) { .quick { grid-template-rows: repeat(4, 44px); } }   /* Xed 29 Nov: use the room: four rows on taller phones */
-  .quick button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; font-size: 26px; line-height: 1; }
+  .quick { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-auto-rows: 44px; grid-auto-flow: row; gap: 2px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; height: min(300px, 42dvh); margin-bottom: 8px; padding: 0 6px 10px; border-radius: 26px; scrollbar-width: none; }   /* Xed 1 Dec (11): up and down, the size of WhatsApp's */
+  .quick .qHead { grid-column: 1 / -1; align-self: end; padding: 0 8px 6px; font: 600 12px/1 system-ui, sans-serif; letter-spacing: .02em; color: rgba(235, 235, 245, .6); }
+  .quick button { width: 100%; height: 44px; border: 0; border-radius: 50%; background: none; font-size: 26px; line-height: 1; }
   .gring i .ourE, .gtSide .ourE { width: 1.15em; height: 1.15em; vertical-align: middle; } .gtEm .ourE { width: 1em; height: 1em; }
   .ourE { width: 1.2em; height: 1.2em; vertical-align: -.28em; -webkit-user-drag: none; }   /* our own emojis: the size of a normal one */
   .quick .ourB .ourE { width: 30px; height: 30px; vertical-align: middle; }
-  .quick .ourB .ourE.ourP { width: 52px; height: 52px; margin: -11px; }   /* the sticker people are whole scenes: shown bigger */
+  .quick .ourB.qP { grid-column: span 2; grid-row: span 2; height: 90px; border-radius: 20px; } .quick .ourB.qP .ourE.ourP { width: 86px; height: 86px; margin: 0; }   /* the sticker people are whole scenes: shown bigger */
   .bubble.big .ourE { width: 1.6em; height: 1.6em; }
+  .bubble:not(.big):not(.bigR) > .ourE { width: 1.55em; height: 1.55em; vertical-align: -.4em; } .bubble:not(.big):not(.bigR) > .ourE.ourP { width: 3em; height: 3em; vertical-align: -1.1em; }   /* Xed 1 Dec (11): in a normal message, bigger */
   .ourE.ourP { width: 2em; height: 2em; vertical-align: -.62em; } .bubble.big .ourE.ourP { width: 3.2em; height: 3.2em; } .pop .ourE.ourP { width: 1.5em; height: 1.5em; }   /* Xed 1 Dec (5): the couple scenes, bigger everywhere */   /* Xed 29 Nov: a name or love-word sticker sent alone is big enough to read */
   .bar { display: flex; gap: 8px; align-items: center; }
   .compose { flex: 1; min-width: 0; display: flex; align-items: center; height: 52px; padding: 0 5px 0 4px; border-radius: 26px; }
@@ -6599,6 +6600,10 @@ OURS.splice(OURS.findIndex(x => x.k === 'piggyback') + 1, 0, ...OUR_MORE.filter(
 OURS.splice(OURS.findIndex(x => x.k === 'forher') + 1, 0, ...OUR_MORE.filter(o => o.k.startsWith('mmf')));
 const OUR_PEOPLE = ['hugtight', 'hugback', 'huglift', 'foreheadkiss', 'kissus', 'dance', 'holdhands', 'piggyback', 'ontop', 'cowgirl', 'behind', 'spoon', 'standing', 'lap', 'forhim', 'forher', 'hugbed', ...OUR_MORE.map(o => o.k)];
 for (const o of OURS) if (OUR_PEOPLE.includes(o.k)) o.p = 1;   // whole scenes: shown bigger in the panel
+if (window.URL && URL.createObjectURL) for (const o of OURS) if (typeof o.u === 'string' && o.u.startsWith('data:image/svg+xml')) try {   // Xed 1 Dec (11): slow with many emojis: 300 messages were 0.8 MB of page
+  const i = o.u.indexOf(','), b64 = /;base64$/.test(o.u.slice(0, i)), d = o.u.slice(i + 1);
+  o.u = URL.createObjectURL(new Blob([b64 ? Uint8Array.from(atob(d), c => c.charCodeAt(0)) : decodeURIComponent(d)], { type: 'image/svg+xml' }));
+} catch {}
 const OUR_TAG = k => '\u{E006C}\u{E006C}' + [...k].map(ch => String.fromCodePoint(0xE0000 + ch.codePointAt(0))).join('') + '\u{E007F}';
 const ourText = o => o.b + OUR_TAG(o.k);
 const OUR_RE = /(\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*)\u{E006C}\u{E006C}((?:[\u{E0061}-\u{E007A}\u{E0030}-\u{E0039}])+)\u{E007F}/gu;
@@ -9779,7 +9784,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261201-185143';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261201-203152';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -12067,7 +12072,8 @@ checkPush(); document.addEventListener('visibilitychange', () => { if (!document
 $('buzzBtn').onclick = () => sendBuzz();
 
 // ---- start
-$('quick').innerHTML = OURS.filter(o => !PANEL_SKIP.has(o.k)).map(o => `<button type="button" class="ourB" data-e="${ourText(o)}" aria-label="Send ${o.n}"><img class="ourE${o.p ? ' ourP' : ''}" src="${o.u}" alt=""></button>`).join('') + EMOJI.filter(e => !OWN_BY[ownKey(e)]).map(e => `<button type="button" aria-label="Send ${e}">${e}</button>`).join('');
+{ const qB = o => `<button type="button" class="ourB${o.p ? ' qP' : ''}" data-e="${ourText(o)}" aria-label="Send ${o.n}"><img class="ourE${o.p ? ' ourP' : ''}" src="${o.u}" alt="" loading="lazy"></button>`, ql = OURS.filter(o => !PANEL_SKIP.has(o.k));
+$('quick').innerHTML = '<div class="qHead">Ours</div>' + ql.filter(o => !o.p).map(qB).join('') + '<div class="qHead">Us two</div>' + ql.filter(o => o.p).map(qB).join('') + '<div class="qHead">Emoji</div>' + EMOJI.filter(e => !OWN_BY[ownKey(e)]).map(e => `<button type="button" aria-label="Send ${e}">${e}</button>`).join(''); }
 // Pressing Send or an emoji must not take the cursor out of the message box, or the phone closes its keyboard.
 const KEEPS_KEYBOARD = '#sendBtn, #micBtn, #vnDel, #emojiBtn, #gifBtn, #findQ, #quick button, #buzzBtn, .bubble, #replyX, #editX, #toEnd';
 let wasTyping = false;
@@ -12091,6 +12097,16 @@ function typeNow(from, el = $('text')) {
 $('text').addEventListener('focus', () => setTimeout(() => { if (document.activeElement === $('text') && !keyboardUp()) logLink('message box tapped, keyboard did not open', 'kb_tap', { ih: innerHeight, vv: window.visualViewport ? Math.round(visualViewport.height) : null, full: fullH }); }, 1200));
 // The whole rounded box counts, not just the line of text inside it.
 $('compose').addEventListener('click', ev => { if (!ev.target.closest('button, input')) $('text').focus(); });
+// Xed 1 Dec (11): Chrome puts a strip of passwords / cards / addresses above the keyboard when the box itself is tapped, never when
+// the app selects the box (as a swipe-reply does). So a plain tap on a box not yet selected is turned into the app selecting it
+// (in the touch itself, so the keyboard still opens). A held press, a drag, or a tap on a box already selected stays as it was.
+let tapT = null;
+document.addEventListener('touchstart', ev => { const el = ev.target.closest && ev.target.closest('#text, #fake .compose input'), p = ev.touches[0];
+  tapT = el && ev.touches.length === 1 && document.activeElement !== el ? { el, x: p.clientX, y: p.clientY, t: Date.now() } : null; }, { passive: true, capture: true });
+document.addEventListener('touchend', ev => { const a = tapT, p = ev.changedTouches[0]; tapT = null;
+  if (!a || !p || document.activeElement === a.el || Date.now() - a.t > 450 || Math.hypot(p.clientX - a.x, p.clientY - a.y) > 10 || !a.el.isConnected || a.el.disabled) return;
+  ev.preventDefault(); a.el.focus({ preventScroll: true }); const n = a.el.value.length; try { a.el.setSelectionRange(n, n); } catch {}
+  if (a.el === $('text') && !$('quick').hidden) { $('quick').hidden = true; quickSwap = false; fitDock(); } }, { capture: true });   // the box tapped: the emoji panel makes way for the keyboard
 $('dock').addEventListener('click', ev => { const bar = document.querySelector('#dock .bar'); if (!ev.target.closest('button, input, .msgs, .quick, .replyBar, .pinBar, .chatTop, .recBar, .recLock') && ev.clientY >= bar.getBoundingClientRect().top - 4) $('text').focus(); });   // the space just around and under the box opens typing too
 addEventListener('resize', () => document.body.classList.toggle('kbUp', keyboardUp()));
 addEventListener('focusout', () => setTimeout(() => { if (!typingBox() && document.body.classList.contains('kbUp')) { document.body.classList.remove('kbUp'); kbSlim(); } }, 80));   // a box let go: never left 'keyboard up'
@@ -12140,7 +12156,10 @@ $('quick').querySelectorAll('button').forEach(b => b.onclick = () => {   // with
   t.value = t.value.slice(0, a) + e + t.value.slice(z); t.setSelectionRange(a + e.length, a + e.length);
   t.dispatchEvent(new Event('input')); backToTyping();
 });
-$('emojiBtn').onclick = () => { if (!$('gifPanel').hidden) gifOpen(false); $('quick').hidden = !$('quick').hidden; fitDock(); backToTyping(); };
+let quickSwap = false;   // Xed 1 Dec (11): like WhatsApp, the emoji panel takes the keyboard's place, and closing it brings the keyboard back
+$('emojiBtn').onclick = () => { if (!$('gifPanel').hidden) gifOpen(false); const open = $('quick').hidden; $('quick').hidden = !open;
+  if (open && wasTyping && matchMedia('(pointer: coarse)').matches) { quickSwap = true; wasTyping = false; $('text').blur(); fitDock(); $('quick').scrollTop = 0; return; }
+  fitDock(); if (!open && quickSwap) { quickSwap = false; $('text').focus({ preventScroll: true }); return; } quickSwap = false; backToTyping(); };
 function typingPing(kind) { if (Date.now() - typingSent > 2000 || kind !== typingKind) { typingSent = Date.now(); typingKind = kind; send(kind ? { t: 'typing', [kind]: true } : { t: 'typing' }); } }   // a new kind (typing, erasing, editing) goes at once
 function typingStop() { clearTimeout(typedNow.t); if (typingSent && Date.now() - typingSent < 7000) send({ t: 'typing', stop: true }); typingSent = 0; typingKind = undefined; }   // the box emptied, left, or the recording ended: it goes at once on the other phone
 function typedNow(ev, has) {   // Xed 29 Nov: Backspace or Delete shows "erasing" on the other phone; 1.3 s without erasing, back to "typing"
