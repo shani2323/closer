@@ -570,8 +570,8 @@
   .fake.mini .dock::before { background: rgba(10, 14, 20, .84); -webkit-mask-image: none; mask-image: none; border-radius: 18px 18px 0 0; box-shadow: 0 -0.5px 0 rgba(255, 255, 255, .10); }   /* the small office chat: one solid glass sheet, no see-through gap above the name (Xed 28 Nov) */
   .fake:not(.mini) .dock::before { background: transparent; }   /* Xed 28 Nov: the big office chat: plain, the glow shows through */
   .fake:not(.mini)::before, .fake:not(.mini)::after { content: ''; position: fixed; pointer-events: none; z-index: -1; }   /* under the chat, over the black */
-  .fake:not(.mini)::after { inset: 0; box-shadow: inset 0 0 12px rgba(10, 132, 255, .10), inset 0 0 40px rgba(48, 176, 199, .04); }   /* Xed 28 Nov: every side glows, softly and evenly */
-  .fake:not(.mini)::before { inset: -36px; filter: blur(24px); opacity: .32; animation: none;   /* Xed 30 Nov: a moving full-screen blur kept the phone busy (hot, then slow): it stays still now */   /* soft lights, the same on all four sides */
+  .fake:not(.mini)::after { inset: 0; box-shadow: inset 0 0 14px rgba(10, 132, 255, .28), inset 0 0 44px rgba(48, 176, 199, .12); }   /* Xed 28 Nov: every side glows, evenly; Xed 1 Dec: stronger, so it is noticed */
+  .fake:not(.mini)::before { inset: -36px; filter: blur(24px); opacity: .6; animation: none;   /* Xed 30 Nov: a moving full-screen blur kept the phone busy (hot, then slow): it stays still now */   /* soft lights, the same on all four sides */
     background: radial-gradient(circle at 0 0, rgba(10, 132, 255, .5) 0 20px, transparent 64px), radial-gradient(circle at 100% 0, rgba(10, 132, 255, .5) 0 20px, transparent 64px),
       radial-gradient(circle at 0 100%, rgba(10, 132, 255, .5) 0 20px, transparent 64px), radial-gradient(circle at 100% 100%, rgba(10, 132, 255, .5) 0 20px, transparent 64px),
       radial-gradient(circle at 50% 0, rgba(48, 176, 199, .4) 0 16px, transparent 56px), radial-gradient(circle at 50% 100%, rgba(48, 176, 199, .4) 0 16px, transparent 56px),
@@ -1420,6 +1420,7 @@
   .quote span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .85; }
   .dock.open .bubble { cursor: pointer; }
   .bubble { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: pan-y; }   /* sideways belongs to swipe-to-reply (18 Nov) */
+  .msgs { touch-action: pan-y; }   /* Xed 1 Dec: the empty space beside a message too: a finger moving sideways there was taken by the phone (the swipe was cancelled), normal and office chat */
   .bubble.swiping { transition: none; will-change: transform; }
   .swipeIcon { position: fixed; left: 0; top: 0; z-index: 60; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 16px; background: rgba(60, 60, 64, .82); color: #fff; opacity: 0; pointer-events: none; will-change: transform, opacity; }   /* Xed 27 Nov: no blur behind the moving arrow: cheaper on iPhone, looks the same over the chat */
   .swipeIcon svg { width: 17px; height: 17px; }
@@ -9580,7 +9581,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261201-123238';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261201-125041';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -12210,19 +12211,21 @@ function fkTake(key, n, k) {   // Xed 1 Dec: like the facts: each one once befor
 const fkRand = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };   // the same numbers for the same seed
 function fkNew() {   // Xed 26 Nov: a new colleague and talk every time the disguise goes on; it stays put until it comes off
   const seed = crypto.getRandomValues(new Uint32Array(1))[0], day = Math.floor((Date.now() + 5 * 3600e3) / 864e5), r = fkRand(seed), pick = a => a[Math.floor(r() * a.length)];   // Pakistan is 5 hours ahead, all year
-  const name = FK_NAMES[fkTake('names', FK_NAMES.length, 1)[0]], dp = pick(FK_DP), hue = Math.floor(r() * 360), app = pick(FK_APPS);
-  const bits = fkTake('bits', FK_BITS.length, 3 + Math.floor(r() * 5)).map(i => FK_BITS[i]);
-  { const h = stHour(Date.now()), fri = new Date(Date.now() + 5 * 3600e3).getUTCDay() === 5, slot = fri && r() < .5 ? 'friday' : h >= 5 && h < 12 ? 'morning' : h >= 12 && h < 17 ? 'noon' : h >= 17 && h < 21 ? 'evening' : 'night';
-    const T = FK_TIME[slot]; bits.push(T[fkTake('time-' + slot, T.length, 1)[0]]); }   // the newest talk fits now
-  const un = r() < .45 ? 0 : 1 + Math.floor(r() * 3), flat = bits.flat(), tail = flat.length - 1 - flat.findLastIndex(m => m[0] !== 't');   // unread: none, or 1 to 3 of their last messages
-  if (un > tail) bits.push(Array.from({ length: un - tail }, () => ['t', pick(FK_MORE)]));   // not enough of theirs at the end: they wrote again later
   let end = day * 864e5 - 5 * 3600e3 + (480 + Math.floor(r() * 930)) * 60000;   // the last message: between 8 AM and 11:30 PM
   if (end > Date.now() - 120000) end -= 864e5;   // not reached yet today: it was yesterday
+  const name = FK_NAMES[fkTake('names', FK_NAMES.length, 1)[0]], dp = pick(FK_DP), hue = Math.floor(r() * 360), app = pick(FK_APPS);
+  const bits = fkTake('bits', FK_BITS.length, 3 + Math.floor(r() * 5)).map(i => FK_BITS[i]);
+  const tAt = bits.length; bits.push(FK_TIME.morning[0]);   // a place for the talk that fits the time of day; filled in below, once its time is known
+  const un = r() < .45 ? 0 : 1 + Math.floor(r() * 3), flat = bits.flat(), tail = flat.length - 1 - flat.findLastIndex(m => m[0] !== 't');   // unread: none, or 1 to 3 of their last messages
+  if (un > tail) bits.push(Array.from({ length: un - tail }, () => ['t', pick(FK_MORE)]));   // not enough of theirs at the end: they wrote again later
   const list = []; let at = end;
   for (let i = bits.length - 1; i >= 0; i--) {
     for (let j = bits[i].length - 1; j >= 0; j--) { list.unshift({ w: bits[i][j][0], x: bits[i][j][1], at }); at -= (r() < .6 ? .3 + r() * 2 : 2 + r() * 12) * 60000; }
     at -= (25 + r() * 275) * 60000;   // and hours between one talk and the next
   }
+  { const i0 = bits.slice(0, tAt).reduce((n, b) => n + b.length, 0), at0 = list[i0].at, h = stHour(at0), fri = new Date(at0 + 5 * 3600e3).getUTCDay() === 5;   // Xed 1 Dec: the talk fits the time it was written ('Lunch ho gaya?' showed at 7:33 PM)
+    const slot = fri && r() < .5 ? 'friday' : h >= 5 && h < 12 ? 'morning' : h >= 12 && h < 17 ? 'noon' : h >= 17 && h < 21 ? 'evening' : 'night', T = FK_TIME[slot];
+    T[fkTake('time-' + slot, T.length, 1)[0]].forEach((m, k) => { if (list[i0 + k]) { list[i0 + k].w = m[0]; list[i0 + k].x = m[1]; } }); }
   const sAt = Math.min(end + (1 + Math.floor(r() * 25)) * 60000, Date.now() - 60000), live = Date.now() - end < 15 * 60000 && r() < .5;
   const seen = live ? 'online' : `last seen ${Math.floor((sAt + 5 * 3600e3) / 864e5) === day ? 'today' : 'yesterday'} at ` + new Date(sAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: PK });
   return { name, dp, hue, seen, un, list, seed, app, tops: fkTake('topics', FK_TALKS.length, 6) };   // the newest talks use topics not seen lately
