@@ -1416,6 +1416,7 @@
   .replyBar { display: flex; align-items: center; gap: 8px; margin: 0 4px 6px; padding: 6px 6px 6px 10px; border-left: 3px solid var(--pink, #ff5c93); border-radius: 10px; background: var(--fill); }
   .replyBar div { flex: 1; min-width: 0; font-size: 13px; line-height: 1.3; }
   .replyBar b { display: block; color: var(--pink, #ff5c93); }
+  .gateBar { border-left-color: #ff453a; } .gateBar b { color: #ff453a; } #text.gateOn { box-shadow: inset 0 0 0 1.5px rgba(255, 69, 58, .75); border-radius: 18px; }   /* Xed 1 Dec (8): a refused message, in edit mode */
   .replyBar span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--label2); }
   .replyBar .replyPin { width: auto; padding: 0 10px; border-radius: 15px; background: var(--fill); color: var(--label); font-size: 13px; font-weight: 600; }
   .replyBar button { flex: none; width: 30px; height: 30px; border: 0; border-radius: 50%; background: none; color: var(--label2); font-size: 15px; }
@@ -1961,6 +1962,7 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
   <div class="typing" id="typing" hidden></div>
   <div class="quick glass" id="quick" hidden></div>
   <div class="gifPanel glass" id="gifPanel" hidden><div class="gifHead"><input id="gifQ" type="search" placeholder="Search GIFs and memes" autocomplete="off" enterkeyhint="search" aria-label="Search GIFs"><div id="gifSrc" role="tablist"><button type="button" data-src="gif" class="on">GIFs</button><button type="button" data-src="adult">18+</button></div></div><div class="gifChips" id="gifChips"></div><div class="gifGrid" id="gifGrid"></div><p id="gifNote" hidden></p></div>
+  <div class="replyBar gateBar" id="gateBar" hidden><div><b>✏️ Not sent</b><span id="gateText"></span></div><button type="button" id="gateX" aria-label="Close">✕</button></div>
   <div class="replyBar" id="replyBar" hidden><div><b id="replyWho"></b><span id="replyText"></span></div><img class="qIm" id="replyIm" alt="" hidden><button type="button" class="replyPin" id="replyPin">Pin</button><button type="button" id="replyX" aria-label="Cancel the reply">✕</button></div>
   <div class="replyBar" id="editBar" hidden><div><b>Edit message</b><span id="editText"></span></div><button type="button" id="editX" aria-label="Cancel the edit">✕</button></div>
   <div class="bar">
@@ -3419,12 +3421,12 @@ const reOut = r => r && { id: r.id, x: r.x, w: r.w };   // sent as the sender se
 // ok / sahi / theek hai) at most 5 a day; messages with a bad word at most 3 a day. Over the limit the message is not sent: a notice says
 // why and the words stay in the box (the bad word selected) so it can be changed and sent. Spellings are caught: kuttiii, k.u.t.t.i,
 // b*nchod, kut1, haraami, k u t t i... In the office chat the notice uses office words.
-const GATE_COLD = 10, GATE_BAD = 3;   // Xed 1 Dec (7): cold 10 a day (was 5)
+const GATE_COLD = 10, GATE_BAD = 2, GATE_TU = 5;   // Xed 1 Dec (8): bad words 2 a day (was 3); tu / tera / tum... 5 a day   // Xed 1 Dec (7): cold 10 a day (was 5)
 const coldHmm = t => /(?:^|[^a-z])h+m{2,}(?![a-z])/i.test(t);   // hmm, hmmm, hhmmmm (a plain "hm" is not cold)
 const coldOnly = t => /^(ok|oky|okay|okey|okie|k|sahi|sahe|sai|thek|thik|thk|tek|tik)( (hai|hay|hy|he|h|ha|ae|e))?$/.test(t.toLowerCase().replace(/[^a-z\s]/g, ' ').replace(/(.)\1+/g, '$1').replace(/\s+/g, ' ').trim());
 const isCold = t => !!t && (coldHmm(t) || coldOnly(t));
 const BAD_LEET = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', '@': 'a', $: 's', '!': 'i' };
-const BAD_RE = [/^kut(i|a|e|y|ay|ey|ai|ei|iya|ia|ya|io|on|ion|ian|eya|ty)s?$/, /^b+h?[aeiu]?h?[aeiu]?n+c+h?o?d+[iua]?$/, /^b+h?[aeiu]?h?[aeiu]?n+c+ho$/, /^ma+(n|d[ae]?r)?c+h?o+d+$/, /^lan[ae]?t[iye]?$/,
+const BAD_RE = [/^kut(i|a|e|y|ay|ey|ai|ei|iya|ia|ya|io|on|ion|ian|eya|ty)s?$/, /^b+h?[aeiu]?h?[aeiu]?n+c+h?o?d+[iua]?$/, /^b+h?[aeiu]?h?[aeiu]?n+c+ho$/, /^ma+(n|d[ae]?r)?c+h?o+d+$/, /^la+n+[ae]?t+(i|y|e|ia|iya|ya|ion|on|an|in)?$/, /^lu+n+d?$/,
   /^gh+a?t([ie]+y?|y)a$/, /^h[ae]?ra?m(i|y|e|zad[aie]|zaday|khor)$/, /^gand[iuy]$/, /^(bsdk|bkl|mkc)$/];
 const BAD_UR = ['کتی', 'کتا', 'کتے', 'کتیا', 'بہنچود', 'بھنچود', 'لعنتی', 'گھٹیا', 'ماںچود', 'مادرچود', 'حرامی', 'حرامزادہ', 'گندی'];
 const badNorm = w => w.toLowerCase().replace(/[0-9@$!]/g, c => BAD_LEET[c] || c).replace(/[.*_\-]/g, '').replace(/(.)\1+/g, '$1');
@@ -3439,26 +3441,39 @@ function badWord(text) {   // the first bad word in a message and where it is, o
   const sp = /(?<!\p{L})(?:\p{L}\s+){2,}\p{L}(?!\p{L})/gu; while ((m = sp.exec(t))) { const n = badNorm(m[0].replace(/\s+/g, '')); if (BAD_RE.some(r => r.test(n))) return { at: m.index, w: m[0] }; }   // spaced out: k u t t i
   return null;
 }
+const RUDE_RE = /^(tu|tm|tum|tuj|tujh|tujhe|tujhy|tujhay|tujhai|tujko|tujhko|tumhe|tumhen|tumhain|tumhay|tmhe|tmhen|tmhy|tumko|tmko|tera|teri|tere|tery|terey|tumhara|tumhari|tumhare|tumhary|tmhara|tmhari|tmhare|tmhary|tumara|tumari|tumare)$/;
+function rudeWord(text) {   // Xed 1 Dec (8): "tu / tum / tera / tujhe..." instead of "aap"
+  const t = String(text || ''); let m; const re = /[\p{L}]+/gu;
+  while ((m = re.exec(t))) if (RUDE_RE.test(m[0].toLowerCase().replace(/(.)\1+/g, '$1'))) return { at: m.index, w: m[0] };
+  return null;
+}
 const gateKey = kind => 'gate:' + room + ':' + kind + ':' + stDay(Date.now());
 function gateCount(kind) {   // sent today by this person (both their phones are in the chat), or as counted here if the chat was trimmed
   const d = stDay(Date.now()); let n = 0;
-  for (const c of chat) if (c && c.who === 'me' && typeof c.text === 'string' && !c.del && stDay(+c.at) === d && (kind === 'cold' ? isCold(c.text) : badWord(c.text))) n++;
+  for (const c of chat) if (c && c.who === 'me' && typeof c.text === 'string' && !c.del && stDay(+c.at) === d && (kind === 'cold' ? isCold(c.text) : kind === 'rude' ? rudeWord(c.text) : badWord(c.text))) n++;
   return Math.max(n, +store.get(gateKey(kind), 0) || 0);
 }
+let gateW = null;   // Xed 1 Dec (8): a refused message stays in the box in edit mode: a red bar says what to change; it goes once that is fixed
+function gateEdit(word, why) {
+  gateW = word; const on = !!why && !hiding && !!$('gateBar');
+  if ($('gateBar')) { $('gateBar').hidden = !on; if (on) $('gateText').textContent = why; }
+  $('text').classList.toggle('gateOn', on); if (typeof fitDock === 'function') fitDock();
+}
 function chatGate(text, box, edit) {   // true: it may go
-  const t = String(text || '').trim(); if (!t) return true;
-  const bad = badWord(t), cold = !edit && isCold(t);
-  if (bad && gateCount('bad') >= GATE_BAD) {
-    notify(hiding ? 'Not sent: please keep it professional.' : `Not sent: only ${GATE_BAD} messages with bad words a day. Remove “${bad.w.trim()}” and send again.`, 6000, true);
-    if (box) { box.focus(); const i = box.value.indexOf(bad.w); if (i >= 0) try { box.setSelectionRange(i, i + bad.w.length); } catch {} }
-    return false;
-  }
-  if (cold && gateCount('cold') >= GATE_COLD) {
-    notify(hiding ? 'Not sent: please write a complete reply.' : `Not sent: only ${GATE_COLD} cold replies a day (hmm, ok, sahi, theek hai). Write something warmer ❤️`, 6000, true);
-    if (box) box.focus(); return false;
-  }
+  const t = String(text || '').trim(), main = box === $('text'); if (!t) return true;
+  const bad = badWord(t), rude = rudeWord(t), cold = !edit && isCold(t);
+  const stop = (toast, w, why) => {
+    notify(toast, 6000, true);
+    if (box) { box.focus(); const i = w ? box.value.indexOf(w) : -1; if (i >= 0) try { box.setSelectionRange(i, i + w.length); } catch {} }
+    if (main) gateEdit(w, why); return false;
+  };
+  if (bad && gateCount('bad') >= GATE_BAD) return stop(hiding ? 'Not sent: please keep it professional.' : `Not sent: only ${GATE_BAD} messages with bad words a day. Remove “${bad.w.trim()}” and send again.`, bad.w, `Remove “${bad.w.trim()}”, then send`);
+  if (rude && gateCount('rude') >= GATE_TU) return stop(hiding ? 'Not sent: please keep it respectful.' : `Not sent: “${rude.w}” only ${GATE_TU} times a day. Say it with respect (aap) 🙏`, rude.w, `Change “${rude.w}” (aap), then send`);
+  if (cold && gateCount('cold') >= GATE_COLD) return stop(hiding ? 'Not sent: please write a complete reply.' : `Not sent: only ${GATE_COLD} cold replies a day (hmm, ok, sahi, theek hai). Write something warmer ❤️`, null, 'Write something warmer, then send');
   if (bad) store.set(gateKey('bad'), gateCount('bad') + 1);
+  if (rude) store.set(gateKey('rude'), gateCount('rude') + 1);
   if (cold) store.set(gateKey('cold'), gateCount('cold') + 1);
+  if (main) gateEdit(null);
   return true;
 }
 function sendChat(text) {
@@ -5129,7 +5144,7 @@ function sfFit() {   // a little too long: it glides along in the same space, th
   });
 }
 function nameChip() {   // next to her name: her coins, and a crown when she is ahead today (silver when you are)
-  const c = $('nmChip'); if (!c) return; const L = loveLed(), b = coins(L), td = earnedOn(L, stDay(Date.now()));
+  const c = $('nmChip'); if (!c || c.classList.contains('hpeek')) return; const L = loveLed(), b = coins(L), td = earnedOn(L, stDay(Date.now()));
   const nb = dayBadges().length, show = !hiding && (b.them > 0 || td.me + td.them > 0), md = td.them > td.me ? '👑' : td.me > td.them ? '🥈' : '💗', k = show ? md + b.them + '/' + nb : '';
   if (c.dataset.k !== k) { c.dataset.k = k; c.textContent = show ? `${md} ${b.them.toLocaleString('en-US')}${nb ? ` · 🏅${nb}` : ''}` : ''; c.classList.toggle('lead', md === '👑'); c.classList.remove('nmPop', 'nmAway'); void c.offsetWidth; if (show) c.classList.add('nmPop'); clearTimeout(nameChip.t); nameChip.t = setTimeout(() => c.classList.add('nmAway'), 10000); }   // Xed 29 Nov: it shows when the hearts change, then steps away
   c.hidden = !show; c.setAttribute('aria-label', show ? `${who()} has ${b.them} love coins; ${nb} badges today${md === '👑' ? ' and leads today' : md === '🥈' ? ', you lead today' : ''}` : '');
@@ -5423,6 +5438,19 @@ function infoDraw() {
   for (const el of body.querySelectorAll('.infoCell')) infoSeen.observe(el);
 }
 let whoTap = 0;
+function nameChipPeek() {   // Xed 1 Dec (8): long press on the name: the other person's heart balance in the pill, then it hides again
+  const c = $('nmChip'); if (!c || hiding) return; clearTimeout(nameChip.t);
+  const off = () => { c.classList.remove('hpeek', 'nmPop'); c.classList.add('nmAway'); c.dataset.k = ''; };
+  if (c.classList.contains('hpeek')) { off(); return; }
+  c.hidden = false; c.textContent = `💗 ${coins().them.toLocaleString('en-US')}`; c.setAttribute('aria-label', `${who()} has ${coins().them} hearts`);
+  c.classList.add('hpeek'); c.classList.remove('nmAway', 'nmPop'); void c.offsetWidth; c.classList.add('nmPop'); if (navigator.vibrate) navigator.vibrate(15);
+  nameChip.t = setTimeout(off, 6000);
+}
+let whoLp = 0;
+$('chatWho').addEventListener('pointerdown', () => { clearTimeout(whoLp); whoLp = hiding ? 0 : setTimeout(() => { whoLp = -1; nameChipPeek(); }, 550); }, true);
+for (const t of ['pointerup', 'pointercancel', 'pointerleave']) $('chatWho').addEventListener(t, () => { if (whoLp > 0) { clearTimeout(whoLp); whoLp = 0; } }, true);
+$('chatWho').addEventListener('click', ev => { if (whoLp === -1) { whoLp = 0; ev.stopImmediatePropagation(); ev.preventDefault(); } }, true);   // the long press is not also a tap
+$('chatWho').addEventListener('contextmenu', ev => ev.preventDefault());
 let whoPt = null; $('chatWho').addEventListener('pointerdown', e => { whoPt = { x: e.clientX, y: e.clientY, t: Date.now() }; }, true);   // where the finger went down (a tap passed on by the app carries no place)
 $('chatWho').onclick = ev => {   // one tap: Shared. A quick second tap still makes the chat small, as before.
   ev.stopPropagation();
@@ -9684,7 +9712,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261201-172138';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261201-174503';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -12079,7 +12107,9 @@ if (navigator.mediaDevices) navigator.mediaDevices.addEventListener('devicechang
   if (muted) { notify('Your headphones changed, so the sound was muted. Put them back in to keep listening.'); render(); }
 });
 setInterval(noteRead, 1000);   // Xed 16 Nov: blue ticks once a message has really been on screen, checked every second
-$('compose').onsubmit = ev => { ev.preventDefault(); sendTyped(); };   // Send keeps the box selected by itself, so an open keyboard stays open and a closed one stays closed
+$('compose').onsubmit = ev => { ev.preventDefault(); sendTyped(); };
+$('gateX').onclick = () => gateEdit(null);
+$('text').addEventListener('input', () => { if ($('gateBar').hidden) return; const v = $('text').value; if (!v.trim() || (gateW ? !v.includes(gateW) : true)) gateEdit(null); });   // the word is gone (or the text changed): edit mode ends   // Send keeps the box selected by itself, so an open keyboard stays open and a closed one stays closed
 $('clearChat').onclick = ev => { ev.stopPropagation(); tap(); if (!chat.length && !older.length) { notify('The chat is already empty.'); return; } $('nameSheet').hidden = true; $('clearSheet').hidden = false; };
 $('askForm').onsubmit = ev => { ev.preventDefault(); $('askSheet').hidden = true; $('askYes').textContent = 'Allow'; $('askNo').textContent = 'Refuse'; if (lobbyMode) return lobbySubmit(); const m = asking; asking = null; if (m) isRemote ? takeHost(m) : letIn(m); };
 $('askNo').onclick = () => { $('askSheet').hidden = true; $('askYes').textContent = 'Allow'; $('askNo').textContent = 'Refuse'; if (lobbyMode) return lobbyCancel(); if (asking) { refused.add(asking.from); if (!isRemote) send({ t: 'busy', to: asking.from, no: true }, true); logLink('a new phone or page was refused'); } asking = null; };
