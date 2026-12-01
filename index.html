@@ -1422,6 +1422,7 @@
   .quote { display: block; margin: 0 0 4px; padding: 3px 8px; border-left: 3px solid rgba(255, 255, 255, .6); border-radius: 6px; background: rgba(0, 0, 0, .22); font-size: 13px; line-height: 1.3; }
   .quote b { display: block; font-size: 12px; }
   .quote span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .85; }
+  .bubble.bigR { font-size: 38px; line-height: 1.15; } .bubble.bigR .quote { font-size: 13px; line-height: 1.3; } .bubble.bigR .ourE { width: 1.3em; height: 1.3em; vertical-align: middle; } .bubble.bigR .ourE.ourP { width: 2.4em; height: 2.4em; }   /* Xed 1 Dec (7): an emoji sent as a reply, big */
   .quote .ourE, .replyBar .ourE { width: 1.5em; height: 1.5em; vertical-align: -.4em; }   /* Xed 1 Dec (6): emojis in a reply big enough to see */
   .quote .qEmo, .replyBar .qEmo { font-size: 28px; line-height: 1.2; opacity: 1; }   /* a reply to an emoji or sticker alone: shown big */
   .quote .qEmo .ourE, .replyBar .qEmo .ourE { width: 1.2em; height: 1.2em; vertical-align: middle; } .quote .qEmo .ourE.ourP, .replyBar .qEmo .ourE.ourP { width: 1.8em; height: 1.8em; }
@@ -3418,12 +3419,12 @@ const reOut = r => r && { id: r.id, x: r.x, w: r.w };   // sent as the sender se
 // ok / sahi / theek hai) at most 5 a day; messages with a bad word at most 3 a day. Over the limit the message is not sent: a notice says
 // why and the words stay in the box (the bad word selected) so it can be changed and sent. Spellings are caught: kuttiii, k.u.t.t.i,
 // b*nchod, kut1, haraami, k u t t i... In the office chat the notice uses office words.
-const GATE_COLD = 5, GATE_BAD = 3;
+const GATE_COLD = 10, GATE_BAD = 3;   // Xed 1 Dec (7): cold 10 a day (was 5)
 const coldHmm = t => /(?:^|[^a-z])h+m{2,}(?![a-z])/i.test(t);   // hmm, hmmm, hhmmmm (a plain "hm" is not cold)
 const coldOnly = t => /^(ok|oky|okay|okey|okie|k|sahi|sahe|sai|thek|thik|thk|tek|tik)( (hai|hay|hy|he|h|ha|ae|e))?$/.test(t.toLowerCase().replace(/[^a-z\s]/g, ' ').replace(/(.)\1+/g, '$1').replace(/\s+/g, ' ').trim());
 const isCold = t => !!t && (coldHmm(t) || coldOnly(t));
 const BAD_LEET = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', '@': 'a', $: 's', '!': 'i' };
-const BAD_RE = [/^kut(i|a|e|ay|ey|iya|ia|ya|io|on|ion)s?$/, /^b+h?[aeiu]?h?[aeiu]?n+c+h?o?d+[iua]?$/, /^b+h?[aeiu]?h?[aeiu]?n+c+ho$/, /^ma+(n|d[ae]?r)?c+h?o+d+$/, /^lan[ae]?t[iye]?$/,
+const BAD_RE = [/^kut(i|a|e|y|ay|ey|ai|ei|iya|ia|ya|io|on|ion|ian|eya|ty)s?$/, /^b+h?[aeiu]?h?[aeiu]?n+c+h?o?d+[iua]?$/, /^b+h?[aeiu]?h?[aeiu]?n+c+ho$/, /^ma+(n|d[ae]?r)?c+h?o+d+$/, /^lan[ae]?t[iye]?$/,
   /^gh+a?t([ie]+y?|y)a$/, /^h[ae]?ra?m(i|y|e|zad[aie]|zaday|khor)$/, /^gand[iuy]$/, /^(bsdk|bkl|mkc)$/];
 const BAD_UR = ['کتی', 'کتا', 'کتے', 'کتیا', 'بہنچود', 'بھنچود', 'لعنتی', 'گھٹیا', 'ماںچود', 'مادرچود', 'حرامی', 'حرامزادہ', 'گندی'];
 const badNorm = w => w.toLowerCase().replace(/[0-9@$!]/g, c => BAD_LEET[c] || c).replace(/[.*_\-]/g, '').replace(/(.)\1+/g, '$1');
@@ -3433,6 +3434,7 @@ function badWord(text) {   // the first bad word in a message and where it is, o
   const toks = [...t.matchAll(/[\p{L}\p{N}@$*!._\-]+/gu)];   // two words written apart: bhen chod, madar chod, haram zada
   for (let i = 0; i + 1 < toks.length; i++) { if (toks[i + 2] && /^(ke|k|kr|kar|ker|do|diya|dia|dena|deta|di|gaya|gayi|gya|gyi|aao|ao|aa)$/i.test(toks[i + 2][0])) continue;   // 'ma chod ke aao' = leave mom and come
     const n = badNorm(toks[i][0] + toks[i + 1][0]); if (BAD_RE.some(r => r.test(n))) return { at: toks[i].index, w: t.slice(toks[i].index, toks[i + 1].index + toks[i + 1][0].length) }; }
+  const kb = /(?<!\p{L})k+u+t+[a-z]*\s+(ka|ki|ke|kay|kay|ky)\s+b+a+c+h+[a-z]*/iu.exec(t); if (kb) return { at: kb.index, w: kb[0] };   // Xed 1 Dec (7): kutte ka bacha, kuttay ki bachi
   const ur = t.replace(/\s+/g, ''); for (const w of BAD_UR) if (ur.includes(w)) return { at: Math.max(0, t.indexOf(w[0])), w };   // written in Urdu letters
   const sp = /(?<!\p{L})(?:\p{L}\s+){2,}\p{L}(?!\p{L})/gu; while ((m = sp.exec(t))) { const n = badNorm(m[0].replace(/\s+/g, '')); if (BAD_RE.some(r => r.test(n))) return { at: m.index, w: m[0] }; }   // spaced out: k u t t i
   return null;
@@ -4988,9 +4990,7 @@ function seenFacts() {   // Xed 29 Nov: only romantic, useful, good-to-know fact
   const tz = tzThere(); if (tz) add('tz', 'Together', `🕰️ it is ${tz.replace(/^ · /, '').replace(/ there$/, '')} there`);
   { const ft = funToday().sort(() => Math.random() - .5); for (const x of [...ft.filter(x => x.tag === 'us').slice(0, 3), ...ft.filter(x => x.tag !== 'us').slice(0, 2)]) out.push({ key: 'ff' + x.k, ff: x.k, txt: x.txt }); }   // Xed 29 Nov: mostly yours; only 2 general facts each time round
   for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
-  const sh = sfShown(), all = [...near, ...out], left = all.filter(x => !sh.k.includes(x.key));   // Xed 30 Nov: each one once a day, even after a restart or an update
-  if (left.length) return left;
-  sh.k = sh.k.slice(-1); store.set('sfShown:' + room, sh); return all.filter(x => !sh.k.includes(x.key));   // all shown today: a new random round, never opening with the last one
+  const sh = sfShown(); return [...near, ...out].filter(x => !sh[sfId(x)]);   // Xed 1 Dec (7): each fact once, kept 3 days even after a restart or an update; all shown = no new round (it repeated)
 }
 // Xed 29 Nov: facts by the title, only when you are both here. A library of real facts (sources noted), plus ones worked out from your own numbers.
 // One rotation goes through every fact, 8 new ones a day, the same on both phones; nothing repeats until all are seen, then a new order starts. Each shows at most 2 times a day.
@@ -5111,12 +5111,13 @@ function funToday() {   // today's, minus the ones already shown twice today
 }
 function funShown(k) { const v = store.get('ff:' + room, {}); if (v.day !== stDay(Date.now())) return; v.n = v.n || {}; v.n[k] = (v.n[k] || 0) + 1; store.set('ff:' + room, v); }
 var sfQ = [], sfCur = null, sfOnAt = 0, sfNext = 0, SF_WAIT = 60000;
-function sfShown() { const day = stDay(Date.now()), v = store.get('sfShown:' + room, null); return v && v.day === day && Array.isArray(v.k) ? v : { day, k: [] }; }
-function sfMark(key) { const v = sfShown(); if (!v.k.includes(key)) { v.k.push(key); if (v.k.length > 400) v.k = v.k.slice(-400); store.set('sfShown:' + room, v); } }
+const sfId = f => f.key + '|' + String(f.txt).replace(/[\d,.]+/g, '#');   // Xed 1 Dec (7): the same fact with a new number is still the same fact
+function sfShown() { const v = store.get('sfSeen:' + room, null), now = Date.now(), o = {}; if (v && typeof v === 'object') for (const k in v) if (now - v[k] < 3 * 864e5) o[k] = v[k]; return o; }
+function sfMark(f) { const v = sfShown(); v[sfId(f)] = Date.now(); store.set('sfSeen:' + room, v); }
 function seenFact() {   // Xed 29 Nov: facts only once you have both been here 5 minutes; then a new one every 11 s (30 Nov: was 7 s, too quick to read)
   const now = Date.now();
   if (!sfOnAt) { sfOnAt = now; sfNext = now + SF_WAIT; }
-  if (now >= sfNext) { const sh = sfShown().k; sfQ = sfQ.filter(x => !sh.includes(x.key)); if (!sfQ.length) sfQ = seenFacts(); sfCur = sfQ.shift() || null; if (sfCur) sfMark(sfCur.key); sfNext = now; }
+  if (now >= sfNext) { const sh = sfShown(), fresh = x => !sh[sfId(x)]; sfQ = sfQ.filter(fresh); if (!sfQ.length) sfQ = seenFacts().filter(fresh); sfCur = sfQ.shift() || null; if (sfCur) sfMark(sfCur); sfNext = now; }   // all seen: nothing, never the same list again
   return now - sfOnAt < SF_WAIT ? null : sfCur;
 }
 function sfFit() {   // a little too long: it glides along in the same space, then back
@@ -6136,7 +6137,7 @@ function renderChat() {
   for (const c of view) lpWant(c);
   const tpEl = $('typing'); tpEl.remove();   // the typing bubble lives right under the last message
   imAlb = imAlbums(view);   // Xed 26 Nov: photo albums
-  box.innerHTML = '<button type="button" class="e2e" id="e2eNote">🔒 Messages are end-to-end encrypted. Only you two can read them. Tap to see your security code.</button>' + callMix(view, c => { if (imAlb.skip.has(c.id)) return ''; const r = imAlb.first.has(c.id) ? '' : rxs(c); return `<div class="bubble ${c.who === 'me' ? 'mine' : ''} ${!c.vn && !c.im && !c.gif && emojiOnly(c.text) && !c.re ? 'big' : ''} ${c.vn ? 'voice' : c.im ? 'photo' : c.gif ? 'gifb' : ''} ${r ? 'rxd' : ''} ${faces.has(c.id) ? 'dpd' : ''} ${c.id === seenId ? 'seenOn' : ''} ${shopCard(c) ? 'shopb' : ''}" data-id="${esc(c.id)}">${face(c)}${quote(c.re)}${c.vn || c.im || c.gif ? (c.vn ? vnHtml : c.im ? imHtml : gifHtml)(c, `<span class="meta">${pins[c.id] && pins[c.id].on ? PIN_SVG : ''}${time(c.at)}${c.who === 'me' ? ticks(c.st || 0) : ''}</span>`) : `${shopCard(c) || lpHtml(c) + linky(dwShow(c.text))}<span class="meta">${pins[c.id] && pins[c.id].on ? PIN_SVG : ''}${c.ed ? '<i class="ed">Edited</i>' : ''}${time(c.at)}${c.who === 'me' ? ticks(c.st || 0) : ''}</span>`}${r}${c.id === seenId ? seenEl() : ''}</div>`; });
+  box.innerHTML = '<button type="button" class="e2e" id="e2eNote">🔒 Messages are end-to-end encrypted. Only you two can read them. Tap to see your security code.</button>' + callMix(view, c => { if (imAlb.skip.has(c.id)) return ''; const r = imAlb.first.has(c.id) ? '' : rxs(c); return `<div class="bubble ${c.who === 'me' ? 'mine' : ''} ${!c.vn && !c.im && !c.gif && emojiOnly(c.text) ? (c.re ? 'bigR' : 'big') : ''} ${c.vn ? 'voice' : c.im ? 'photo' : c.gif ? 'gifb' : ''} ${r ? 'rxd' : ''} ${faces.has(c.id) ? 'dpd' : ''} ${c.id === seenId ? 'seenOn' : ''} ${shopCard(c) ? 'shopb' : ''}" data-id="${esc(c.id)}">${face(c)}${quote(c.re)}${c.vn || c.im || c.gif ? (c.vn ? vnHtml : c.im ? imHtml : gifHtml)(c, `<span class="meta">${pins[c.id] && pins[c.id].on ? PIN_SVG : ''}${time(c.at)}${c.who === 'me' ? ticks(c.st || 0) : ''}</span>`) : `${shopCard(c) || lpHtml(c) + linky(dwShow(c.text))}<span class="meta">${pins[c.id] && pins[c.id].on ? PIN_SVG : ''}${c.ed ? '<i class="ed">Edited</i>' : ''}${time(c.at)}${c.who === 'me' ? ticks(c.st || 0) : ''}</span>`}${r}${c.id === seenId ? seenEl() : ''}</div>`; });
   box.appendChild(tpEl);
   box.scrollTop = toEnd ? box.scrollHeight : keep;
   seenWas = seenId;
@@ -9683,7 +9684,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261201-170036';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261201-172138';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -12362,7 +12363,7 @@ let fkLines = new Map();
 const FK_ACK = isRemote ? ['Theek hai', 'Ji', 'Acha', 'Done ✅', 'Ok 👍', 'Haan ji', 'Ek minute', 'Dekhta hun', 'Noted', 'Sure'] : ['Theek hai', 'Acha', 'Ok 👍', 'Haan', 'Hmm', 'Done ✅', 'Ek sec', 'Dekhti hun', 'Sahi', 'Pakka'];
 function fkTalk() {
   const map = new Map(), seed = (fk && fk.seed) || 0, rows = []; let seg = -1, last = 0, q = 0, open = false, len = 8;
-  const newSeg = id => { seg++; q = 0; open = false; len = 5 + fkHash(seed + ':' + seg + ':' + id) % 4; };
+  const segId = []; const newSeg = id => { seg++; segId[seg] = id; q = 0; open = false; len = 5 + fkHash(seed + ':' + seg + ':' + id) % 4; };
   for (const c of chat) {
     if (seg < 0 || +c.at - last > 3 * 3600e3) newSeg(c.id);   // a new conversation
     last = +c.at;
@@ -12378,10 +12379,11 @@ function fkTalk() {
   const tops = ((fk && fk.tops) || []).filter(t => t < FK_TALKS.length), used = new Set(tops), rest = FK_TALKS.map((x, i) => i).filter(i => !used.has(i)), r = fkRand(fkHash(seed + ':rest'));
   for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
   const order = [...tops, ...rest], L = order.length, S = seg + 1;
-  if (fk && !(fk.s0 >= 0)) { fk.s0 = S; if (hiding) store.set('fake', fk); }   // fixed once: later conversations take the next topics, earlier ones keep theirs
-  const base = fk && fk.s0 >= 0 ? fk.s0 : S;
+  const tp = store.get('fkTp:' + room, null) || {}, tm = tp.m || {}, recent = (tp.u || []).filter(i => i < L); let ch = false;   // Xed 1 Dec (7): kept apart from the office profile, so a restart or update never repeats
+  for (let g = 0; g < S; g++) { const k = segId[g]; if (k == null || tm[k] >= 0) continue; const pick = order.find(i => !recent.includes(i)); const i = pick >= 0 ? pick : order[0]; tm[k] = i; recent.push(i); while (recent.length > L - 1) recent.shift(); ch = true; }
+  if (ch) { const keep = new Set(segId.filter(x => x != null)); for (const k in tm) if (!keep.has(k)) delete tm[k]; store.set('fkTp:' + room, { m: tm, u: recent }); }
   for (const [id, sg, k, n] of rows) {
-    const T = FK_TALKS[order[(((base - 1 - sg) % L) + L) % L]];
+    const T = FK_TALKS[tm[segId[sg]] >= 0 ? tm[segId[sg]] : order[0]];
     map.set(id, k === 't' ? T[0][n % T[0].length] : k === 'm' ? T[1][n % T[1].length] : k === 'n' ? FK_MORE[fkHash(seed + id) % FK_MORE.length] : FK_ACK[fkHash(seed + id) % FK_ACK.length]);
   }
   fkLines = map;
@@ -12529,7 +12531,7 @@ function fkDraw() {   // the real chat's own bubbles, times and ticks: the colle
     if (m.call) { msgs.insertAdjacentHTML('beforeend', callRow({ ...m.call, n: 1, last: m.call.at })); return; }
     if (i === unAt && !fkMini) { const u = document.createElement('div'); u.className = 'fkUn'; u.textContent = `${fk.un} unread message${fk.un > 1 ? 's' : ''}`; msgs.appendChild(u); }   // like WhatsApp, above the new ones
     const b = document.createElement('div'), meta = document.createElement('span'), tx = document.createElement('span'), first = m.w === 't' && (!i || list[i - 1].w !== 't' || list[i - 1].call), peek = m.c && m.c.id === fkPeekId;
-    b.className = 'bubble' + (m.w === 'm' ? ' mine' : '') + (first ? ' dpd' : '') + (emojiOnly(m.x) && !(m.c && m.c.re) ? ' big' : '') + (peek ? ' fkPeek' : '') + (m === seenM ? ' seenOn' : '');
+    b.className = 'bubble' + (m.w === 'm' ? ' mine' : '') + (first ? ' dpd' : '') + (emojiOnly(m.x) ? (m.c && m.c.re ? ' bigR' : ' big') : '') + (peek ? ' fkPeek' : '') + (m === seenM ? ' seenOn' : '');
     if (first) { const f = document.createElement('span'); f.className = 'dp bdp'; fkDp(f); b.appendChild(f); }
     if (m.c) {
       b.dataset.rid = m.c.id;
