@@ -17,7 +17,7 @@
     --bg: #000; --label: #f5f5f7; --label2: rgba(235, 235, 245, .62); --label3: rgba(235, 235, 245, .32);
     --fill: rgba(118, 118, 128, .24); --fill2: rgba(118, 118, 128, .36);
     --glass: rgba(28, 28, 30, .58); --glass-strong: rgba(22, 22, 24, .78); --hair: rgba(255, 255, 255, .1); --edge: rgba(255, 255, 255, .14);
-    --blue: #0a84ff; --green: #30d158; --greenSoft: #4ebca7; --teal: #005c4b;   /* Xed 29 Nov: the colour of his own message bubble; text gets a lighter shade of it so it can be read on black */   /* Xed 29 Nov: online and call buttons less strong */ --red: #ff453a; --glow: 191, 90, 242;
+    --blue: #0a84ff; --green: #30d158; --greenSoft: #4ebca7; --teal: #005c4b; --act: var(--teal); --actText: #e9edef; --link: var(--greenSoft);   /* Xed 29 Nov: the colour of his own message bubble; text gets a lighter shade of it so it can be read on black */   /* Xed 29 Nov: online and call buttons less strong */ --red: #ff453a; --glow: 191, 90, 242;
     --dock: 76px;
     font-family: -apple-system, "SF Pro Text", Inter, system-ui, sans-serif;
   }
@@ -34,7 +34,7 @@
   button, input { font: inherit; letter-spacing: inherit; color: inherit; }
   button { cursor: pointer; }
   button:active { transform: scale(.97); transition: transform .1s ease-out; }
-  button:focus-visible, input:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
   .glass { background: var(--glass); -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%);
            border: .5px solid var(--hair); box-shadow: inset 0 .5px 0 var(--edge); }
 
@@ -111,7 +111,7 @@
   .note { margin: 0; padding: 0 16px 10px; font-size: 15px; color: var(--label2); }
   .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 6px 16px; width: 100%;
          border: 0; border-top: .5px solid var(--hair); background: none; text-align: left; font-size: 17px; }
-  .row.action { color: var(--blue); }
+  .row.action { color: var(--link); }
   .row.danger { color: var(--red); }
   .row svg { width: 20px; height: 20px; flex: none; }
   .twinDot { width: 10px; height: 10px; flex: none; border-radius: 5px; background: var(--label3); transition: background-color .3s; }   /* Xed 27 Nov: green while the other phone of this side is open */
@@ -126,7 +126,7 @@
             background: var(--fill2); transition: background .2s; cursor: pointer; }
   .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff;
                    box-shadow: 0 3px 8px rgba(0, 0, 0, .2); transition: transform .2s cubic-bezier(.3, .7, .4, 1); }
-  .switch:checked { background: var(--green); }
+  .switch:checked { background: #00a884; }   /* Xed 1 Dec: every switch in the family of the Send green (a touch brighter so on reads clearly) */
   .switch:checked::after { transform: translateX(20px); }
   #ghostRow small, #nameForm .row small { display: block; margin-top: 2px; font-size: 13px; line-height: 1.3; letter-spacing: -.005em; color: var(--label2); }
   #ghostOn::after { transition: transform .2s cubic-bezier(.3, .7, .4, 1), width .1s ease-out; }   /* the knob stretches the moment a finger lands, like iOS; no overshoot */
@@ -201,7 +201,7 @@
   .dpCropBar button:active { opacity: .45; }
   @media (prefers-reduced-motion: reduce) { .dpCrop { animation: none; } .dpCropStage img.back { transition: none; } }
   .dpRow { display: flex; align-items: center; gap: 14px; margin: 4px 0 14px; }
-  .dpPick { display: block; height: 32px; padding: 0 2px; border: 0; background: none; color: var(--blue); font-size: 16px; font-weight: 600; }
+  .dpPick { display: block; height: 32px; padding: 0 2px; border: 0; background: none; color: var(--link); font-size: 16px; font-weight: 600; }
   .dpPick.danger { color: var(--red); }
   /* a face beside the first message of each new stretch of talk, not on every bubble */
   .bubble.dpd { position: relative; margin-left: 32px; margin-top: 6px; }
@@ -231,7 +231,7 @@
   .infoGrab { position: absolute; top: 6px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: 3px; background: rgba(235, 235, 245, .3); }
   .infoNav b { grid-column: 2; font-size: 17px; font-weight: 600; letter-spacing: -.02em; opacity: 0; transform: translateY(4px); transition: opacity 180ms ease, transform 180ms ease; max-width: 52vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .infoNav.solid b { opacity: 1; transform: none; }
-  .infoNav button { grid-column: 3; justify-self: end; height: 36px; padding: 0 10px; border: 0; background: none; color: var(--blue); font-size: 17px; font-weight: 600; letter-spacing: -.02em; }
+  .infoNav button { grid-column: 3; justify-self: end; height: 36px; padding: 0 10px; border: 0; background: none; color: var(--link); font-size: 17px; font-weight: 600; letter-spacing: -.02em; }
   .infoNav button:active { opacity: .45; }
   .infoScroll { flex: 1; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-bottom: max(24px, env(safe-area-inset-bottom)); scrollbar-width: none; }
   .infoWho { display: grid; justify-items: center; padding: 62px 20px 18px; }
@@ -312,9 +312,9 @@
   @keyframes resShake { 25% { transform: rotate(-12deg); } 75% { transform: rotate(12deg); } }
   @media (prefers-reduced-motion: reduce) { .result, .resIcon, .lose .resIcon { animation: none; } }
   .newBar { height: 6px; margin: 4px 0 14px; border-radius: 3px; background: var(--fill); overflow: hidden; }
-  .newBar i { display: block; height: 100%; background: var(--blue); transform-origin: left; transition: transform 100ms linear; }
+  .newBar i { display: block; height: 100%; background: var(--link); transform-origin: left; transition: transform 100ms linear; }
   .primary.danger { background: var(--red); }
-  .ghost { width: 100%; height: 50px; margin-top: 8px; border: 0; border-radius: 14px; background: var(--fill); color: var(--blue); font-size: 17px; font-weight: 600; }
+  .ghost { width: 100%; height: 50px; margin-top: 8px; border: 0; border-radius: 14px; background: var(--fill); color: var(--link); font-size: 17px; font-weight: 600; }
   .ghost.danger { color: var(--red); }
   .bubble { max-width: 80%; padding: 6px 8px 5px 10px; border-radius: 10px 10px 10px 3px; font-size: 16px; line-height: 1.32; letter-spacing: -.01em;
             align-self: flex-start; overflow-wrap: anywhere; white-space: pre-wrap; background: #202c33; color: #e9edef; }
@@ -806,7 +806,7 @@
   .findHit mark { background: rgba(255, 214, 10, .35); color: #fff; border-radius: 3px; }
   /* GIFs (Xed 13 Nov) */
   .gifBtn span { display: grid; place-items: center; width: 30px; height: 22px; border: 1.7px solid currentColor; border-radius: 6px; font-size: 10.5px; font-weight: 800; letter-spacing: .02em; }
-  .gifBtn.on { color: var(--blue); }
+  .gifBtn.on { color: var(--link); }
   .gifPanel { display: flex; flex-direction: column; height: min(48dvh, 400px); margin-bottom: 8px; padding: 8px 8px 0; border-radius: 22px; }
   .gifPanel[hidden] { display: none; }
   .gifHead { display: flex; gap: 6px; align-items: center; }
@@ -818,7 +818,7 @@
   .gifChips { flex: none; display: flex; gap: 6px; overflow-x: auto; padding: 8px 0; scrollbar-width: none; }
   .gifChips::-webkit-scrollbar { display: none; }
   .gifChips button { flex: none; height: 30px; padding: 0 12px; border: 0; border-radius: 15px; background: var(--fill); color: var(--label); font-size: 13px; white-space: nowrap; }
-  .gifChips button.on { background: var(--blue); color: #fff; }
+  .gifChips button.on { background: var(--act); color: var(--actText); }
   .gifChips button.sug { display: flex; align-items: center; gap: 5px; }   /* Xed 18 Nov: a suggested search word */
   .gifChips button.sug svg { width: 13px; height: 13px; opacity: .6; }
   .gifChips button:active { transform: scale(.96); transition: transform 100ms ease-out; }
@@ -890,7 +890,7 @@
   .imStage img { max-width: 100%; max-height: 100%; object-fit: contain; pointer-events: none; transform-origin: center; -webkit-touch-callout: none; }
   .imSend { display: flex; align-items: center; gap: 12px; padding: 12px 16px calc(14px + env(safe-area-inset-bottom)); color: #fff; }
   .onceBtn { width: 40px; height: 40px; border: 2px dashed rgba(255, 255, 255, .7); border-radius: 50%; background: none; color: #fff; font-weight: 700; font-size: 15px; }
-  .onceBtn.on { border-style: solid; border-color: var(--blue); background: var(--blue); }
+  .onceBtn.on { border-style: solid; border-color: var(--act); background: var(--act); }
   #imOnceTxt { flex: 1; font-size: 15px; }
   #imGo { width: 52px; height: 52px; }
   body.hiding #toast.fkOk { z-index: 61; }   /* Xed 26 Nov: an office-worded note shows over the office chat */
@@ -922,12 +922,12 @@
   .imGrid canvas { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 4px; background: #1c1c1e; }
   .imGO { position: absolute; right: 6px; bottom: 6px; width: 28px; height: 28px; padding: 0; border: 2px dashed rgba(255, 255, 255, .85); border-radius: 50%; background: rgba(0, 0, 0, .4); color: #fff; font-size: 13px; font-weight: 700; transition: transform .1s ease-out, background-color .15s; }
   .imGO:active { transform: scale(.88); }
-  .imGO[aria-pressed=true] { border-style: solid; border-color: var(--blue); background: var(--blue); }   /* this one photo is view once; the rest stay normal */
+  .imGO[aria-pressed=true] { border-style: solid; border-color: var(--act); background: var(--act); }   /* this one photo is view once; the rest stay normal */
   #imPrev.multi #imCv, #imPrev.multi .imTool, #imPrev.multi #imOnceBtn, #imPrev.multi .imPens { display: none; }
   #imPrev.multiEd #imOnceBtn { display: none; }
   #imPrev.multiEd .imTop > span { flex: 1; min-width: 0; visibility: hidden; }   /* the tools and Done need the room; "Photo 2 of 5" shows at the bottom */
   #imEdDone { flex: none; }   /* one of several, open big: its view once is set on its tile */
-  #imEdDone { order: 9; height: 32px; padding: 0 14px; border: 0; border-radius: 16px; background: var(--blue); color: #fff; font-size: 15px; font-weight: 600; }
+  #imEdDone { order: 9; height: 32px; padding: 0 14px; border: 0; border-radius: 16px; background: var(--act); color: var(--actText); font-size: 15px; font-weight: 600; }
   #imEdDone:active { opacity: .7; }
   .imGX { position: absolute; top: 5px; right: 5px; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .55); color: #fff; font-size: 13px; line-height: 26px; }
   .imGX::after { content: ''; position: absolute; inset: -8px; }   /* a bigger target than it looks */
@@ -961,7 +961,7 @@
   .imCapIn { width: 100%; height: 42px; padding: 0 14px; border: 0; border-radius: 21px; background: rgba(255, 255, 255, .14); color: #fff; font: inherit; font-size: 16px; outline: none; }
   .imCapIn::placeholder { color: rgba(255, 255, 255, .55); }
   .imCapIn:disabled { opacity: .5; }
-  .imGT.cur canvas { outline: 3px solid var(--blue); outline-offset: -3px; }   /* the photo the caption is for */
+  .imGT.cur canvas { outline: 3px solid var(--link); outline-offset: -3px; }   /* the photo the caption is for */
   .imGT i { position: absolute; left: 4px; right: 38px; bottom: 6px; overflow: hidden; padding: 1px 5px; border-radius: 6px; background: rgba(0, 0, 0, .55); color: #fff; font-size: 11px; font-style: normal; line-height: 16px; white-space: nowrap; text-overflow: ellipsis; pointer-events: none; }
   .imGT i:empty { display: none; }
   @media (prefers-reduced-motion: reduce) { .imRxRow { animation: none; } }
@@ -1019,7 +1019,7 @@
   body.panel #hero, body.panel #alertAsk, body.touching #alertAsk { display: none; }
   body.panel:not(.watching) #eggs { display: none; }   /* games and drawing get the whole screen; Leo and Max stay on Play and Watch */
   body.watching #watchPanel > :not(#player) { scroll-margin-top: calc(var(--pin, 380px) + 12px); }   /* anything brought into view lands below the video, never under it */   /* Draw, Truth or Dare and Watch keep the full screen */
-  .primary { width: 100%; height: 50px; margin-top: 12px; border: 0; border-radius: 14px; background: var(--blue); color: #fff; font-size: 17px; font-weight: 600; }
+  .primary { width: 100%; height: 50px; margin-top: 12px; border: 0; border-radius: 14px; background: var(--act); color: var(--actText); font-size: 17px; font-weight: 600; }
 
   body::after { content: ""; position: fixed; inset: 0; z-index: 9; pointer-events: none; transition: box-shadow .5s; }
   body.trio::after { box-shadow: inset 0 0 26px 1px rgba(191, 90, 242, .38); }
@@ -1077,7 +1077,7 @@
   .parkBox { width: 100%; max-width: 420px; padding: 22px 18px; border-radius: 22px; text-align: center; }
   .parkBox h2 { margin: 0 0 6px; font-size: 22px; font-weight: 700; letter-spacing: -.025em; }
   .parkBox p { margin: 0 0 14px; color: var(--label2); font-size: 15px; }
-  .primary.alt { background: var(--fill2); }
+  .primary.alt { background: var(--fill); color: var(--link); }   /* Xed 1 Dec: like every other grey button: green words */
   .tabs { display: flex; flex-wrap: nowrap; overflow: hidden; gap: 2px; margin: 0; padding: 2px; border-radius: 10px; background: var(--fill); }
   .tabs button { flex: 1 1 auto; min-width: 0; height: 34px; padding: 0 clamp(2px, 1vw, 7px); white-space: nowrap; border: 0; border-radius: 8px; background: none; font-size: clamp(10.5px, 3.2vw, 13px); font-weight: 500; letter-spacing: -.02em; }   /* every section fits one row on any phone width */
   @media (max-width: 340px) { .tabs .tdl { display: none; } }
@@ -1094,7 +1094,7 @@
   .panelBox { margin-top: 10px; padding: 12px; border-radius: 20px; }
   .panelHead { display: flex; justify-content: space-between; align-items: center; margin: 0 2px 10px; }
   .panelHead b { font-size: 17px; letter-spacing: -.02em; }
-  .done { height: 30px; padding: 0 12px; border: 0; border-radius: 15px; background: var(--fill); color: var(--blue); font-size: 14px; font-weight: 600; }
+  .done { height: 30px; padding: 0 12px; border: 0; border-radius: 15px; background: var(--fill); color: var(--link); font-size: 14px; font-weight: 600; }
   .undoRow { display: flex; gap: 6px; margin: 0 8px 0 auto; }   /* Xed 17 Nov: undo and redo sit up by Done, away from the brushes */
   .undoRow button { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 15px; background: var(--fill); color: var(--label); transition: opacity 150ms ease; }
   .undoRow svg { width: 17px; height: 17px; }
@@ -1218,6 +1218,7 @@
   .card small.held { margin: 14px 0 0; padding-top: 10px; border-top: .5px solid var(--sep, rgba(128,128,128,.3)); font-weight: 500; }
   .pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
   .pick button { height: 50px; border: 0; border-radius: 14px; background: var(--fill2); font-size: 17px; font-weight: 600; }
+  .pick button.primary, #cardDone, #penDone, #dareOk, #penGot { background: var(--act); color: var(--actText); }   /* Xed 1 Dec: the main choice of a pair in the Send green, like everywhere */
   .pick .truth { background: #5e5ce6; }
   .pick .truth:disabled { background: var(--fill); color: var(--label2); }
   .pick .dare { background: #ff375f; }
@@ -1235,12 +1236,12 @@
   .vbtn svg { width: 24px; height: 24px; }
   .vbtn.big { width: 60px; height: 60px; background: #fff; color: #000; }
   .vbtn.big svg { width: 28px; height: 28px; }
-  .vbtn[aria-pressed=true] { background: var(--blue); color: #fff; }
+  .vbtn[aria-pressed=true] { background: var(--act); color: var(--actText); }
   .vnote { margin: 8px 2px 0; font-size: 13px; color: var(--label2); }
   .vnote:empty { display: none; }
   .vhead { display: flex; justify-content: space-between; align-items: center; margin: 14px 2px 8px; }
   .vhead b { font-size: 17px; letter-spacing: -.02em; }
-  .vadd { display: inline-flex; align-items: center; height: 44px; padding: 0 14px; border-radius: 22px; background: var(--blue); color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .vadd { display: inline-flex; align-items: center; height: 44px; padding: 0 14px; border-radius: 22px; background: var(--act); color: var(--actText); font-size: 15px; font-weight: 600; cursor: pointer; }
   .vadds { display: flex; gap: 8px; }
   @media (max-width: 370px) { .vhead b { font-size: 16px; white-space: nowrap; } .vadds { gap: 6px; } .vadd { height: 38px; padding: 0 11px; font-size: 14px; white-space: nowrap; } }
   .vadd.quiet { background: var(--fill); color: var(--label); border: 0; }
@@ -1253,7 +1254,7 @@
   .vcount { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; font-size: 72px; font-weight: 700; letter-spacing: -.02em; color: #fff; text-shadow: 0 2px 24px #000; }
   .vcount.say { font-size: 28px; }
   .vcount[hidden], #vidTogether[hidden] { display: none; }
-  #vidTogether { display: block; width: 100%; height: 44px; margin-top: 8px; border: 0; border-radius: 22px; background: var(--blue); color: #fff; font-size: 15px; font-weight: 600; }
+  #vidTogether { display: block; width: 100%; height: 44px; margin-top: 8px; border: 0; border-radius: 22px; background: var(--act); color: var(--actText); font-size: 15px; font-weight: 600; }
   #player.isframe .seekBox, #player.isframe .vtime span, #player.isframe .vctl > :not(#vidClose) { display: none; }
   .wctl { margin-top: 8px; }
   .wegg { display: grid; grid-template-columns: 30px 1fr; column-gap: 8px; align-items: center; padding: 6px 0; }
@@ -1323,12 +1324,12 @@
   .vtxt { min-width: 0; display: flex; flex-direction: column; }
   .vtxt b { font-size: 16px; font-weight: 600; letter-spacing: -.015em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .vtxt small { font-size: 13px; color: var(--label2); letter-spacing: -.005em; }
-  .vic { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--blue); }
+  .vic { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--link); }
   .vic.danger { color: var(--red); }
   .vic:disabled { color: var(--label3); }
   .vic svg { width: 22px; height: 22px; }
   .vbar { position: absolute; left: 56px; right: 12px; bottom: 4px; height: 3px; border-radius: 2px; background: var(--fill2); overflow: hidden; }
-  .vbar i { display: block; height: 100%; width: 0; background: var(--blue); transition: width .3s; }
+  .vbar i { display: block; height: 100%; width: 0; background: var(--link); transition: width .3s; }
   .vempty { margin: 0 2px; font-size: 15px; color: var(--label2); }
   .pop { position: fixed; left: 50%; top: 42%; z-index: 8; font-size: 92px; line-height: 1; pointer-events: none; transform: translate(-50%, -50%) scale(.4); opacity: 0; will-change: transform, opacity, filter;
          animation: pop 1.1s cubic-bezier(.2, .8, .3, 1) forwards; }   /* Xed 29 Nov (later): shorter and see-through, it melts in and out of the screen */   /* Xed 29 Nov: smaller, quicker, no heavy glow: it floats over the chat instead of stopping it */
@@ -1436,8 +1437,8 @@
   .selBar button:active { transform: scale(.92); transition: transform 100ms ease-out; }
   .selBar #selDel { color: var(--red); } .selBar svg { width: 21px; height: 21px; }
   body.selecting #msgs .bubble:active { transform: scale(.97); transition: transform 100ms ease-out; }
-  .bubble.sel { position: relative; box-shadow: 0 0 0 2px var(--blue); }
-  .bubble.sel::after { content: "✓"; position: absolute; top: -7px; right: -7px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 12px; font-weight: 700; line-height: 1; letter-spacing: 0; box-shadow: 0 0 0 2px var(--bg); animation: selIn 200ms cubic-bezier(.2, .8, .2, 1); }
+  .bubble.sel { position: relative; box-shadow: 0 0 0 2px var(--link); }
+  .bubble.sel::after { content: "✓"; position: absolute; top: -7px; right: -7px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--act); color: #fff; font-size: 12px; font-weight: 700; line-height: 1; letter-spacing: 0; box-shadow: 0 0 0 2px var(--bg); animation: selIn 200ms cubic-bezier(.2, .8, .2, 1); }
   .bubble.mine.sel::after { right: auto; left: -7px; }
   @keyframes selIn { from { transform: scale(.3); opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { .selBar { transform: none; opacity: 0; transition: opacity 150ms, visibility 0s 150ms; } body.selecting .selBar { transform: none; opacity: 1; transition: opacity 150ms; } .bubble.sel::after { animation: none; } body.selecting #msgs .bubble:active { transform: none; filter: brightness(1.25); } }
@@ -1536,12 +1537,12 @@
   .updSide { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; padding: 12px 10px 10px; border-radius: 16px; background: rgba(255, 255, 255, .06); }
   .updName { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
   .updV { font-size: 12px; color: var(--label2); font-variant-numeric: tabular-nums; }
-  .updBtn { width: 100%; height: 34px; margin-top: 8px; border: 0; border-radius: 17px; background: var(--blue); color: #fff; font-size: 14px; font-weight: 600; transition: transform .1s ease-out, opacity .2s; }
+  .updBtn { width: 100%; height: 34px; margin-top: 8px; border: 0; border-radius: 17px; background: var(--act); color: var(--actText); font-size: 14px; font-weight: 600; transition: transform .1s ease-out, opacity .2s; }
   .updBtn:active:not(:disabled) { transform: scale(.96); }
   .updBtn:disabled { background: var(--fill); color: var(--label2); }
   .updBtn.ok:disabled { color: var(--green); }
   .updBar { display: block; width: 100%; height: 4px; margin-top: 8px; border-radius: 2px; background: var(--fill); overflow: hidden; opacity: 0; transition: opacity .2s; }
-  .updBar > i { display: block; height: 100%; width: 100%; border-radius: 2px; background: var(--blue); transform: scaleX(0); transform-origin: left; transition: transform .25s ease-out; }
+  .updBar > i { display: block; height: 100%; width: 100%; border-radius: 2px; background: var(--link); transform: scaleX(0); transform-origin: left; transition: transform .25s ease-out; }
   .updSide.busy .updBar { opacity: 1; }
   @media (prefers-reduced-motion: reduce) { .updCard { animation: none; } .updBar > i { transition: none; } }
   .callView { position: fixed; inset: 0; z-index: 70; display: grid; grid-template-rows: auto 1fr auto; justify-items: center; padding: max(12px, env(safe-area-inset-top)) 20px calc(max(20px, env(safe-area-inset-bottom)) + 28px);
@@ -2089,6 +2090,9 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
     <button type="button" class="ghost" id="lockChangeBtn">Change passcode</button>
     <button type="button" class="ghost" id="fakeCodeBtn">Set fake passcode</button>
     <div class="row" id="twinRow"><span>Your other phone<small id="twinNote">Not linked yet.</small></span><span class="twinDot" id="twinDot" aria-hidden="true"></span></div>
+    <label class="row"><span>Notifications on this phone<small id="aoMeNote">Messages and Thinking of you reach this phone when Loveline is closed</small></span><input type="checkbox" class="switch alertsOn" id="aoMe"></label>
+    <p class="alertHelp" hidden></p>
+    <label class="row" id="aoTwinRow" hidden><span>Notifications on your other phone<small id="aoTwinNote"></small></span><input type="checkbox" class="switch" id="aoTwin"></label>
     <label class="row"><span>Lock after<small>No touch, or away from the app, this long</small></span><select class="lockSel" id="lockMs" aria-label="Lock after"><option value="10000">10 seconds</option><option value="30000">30 seconds</option><option value="60000">1 minute</option><option value="120000">2 minutes</option><option value="300000">5 minutes</option></select></label>
     <label class="row"><span>Games, Play and Draw lock after<small>While playing, drawing or using Play</small></span><select class="lockSel" id="playLockMs" aria-label="Games, Play and Draw lock after"><option value="30000">30 seconds</option><option value="60000">1 minute</option><option value="120000">2 minutes</option><option value="180000">3 minutes</option><option value="300000">5 minutes</option><option value="600000">10 minutes</option></select></label>
     <label class="row"><span>Open in office chat<small>Every time the app opens, it starts in disguise. Show keeps the real app until it is closed or hidden again.</small></span><input type="checkbox" class="switch" id="fkStartOn"></label>
@@ -9581,7 +9585,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261201-125041';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261201-131053';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -11321,6 +11325,7 @@ async function gotTwin(txt) {
   twinHeard.add(txt); if (twinHeard.size > 600) twinHeard.delete(twinHeard.values().next().value);
   const m = await unseal(txt, twinKey);
   if (!m || typeof m.from !== 'string' || m.from === phoneId || !(Math.abs(Date.now() - (+m.ts || 0)) < 600000)) return;   // a note played back much later is ignored
+  twinIdSee(m.from); if (m.t === 'hi' && !m.mp && twinPush.e && aoOff(m.from)) { twinPush = {}; store.set('twinPush:' + room, twinPush); if (pairLive() && myPush) pushSay(); }
   const back = !twinLive(); twinSeen = Date.now(); if (Date.now() - twinAt > 60000) store.set('twinAt:' + room, Date.now()); twinAt = Date.now(); if (back && !$('nameSheet').hidden) twinSay();
   if (m.t === 'pf') { pfTake(m.v); return; }
   if (m.t === 'lg') { lgTake(m.ev); return; }
@@ -11401,7 +11406,7 @@ async function twinBoxRead() {
     }
   }));
   let n = 0; const seen = new Set();
-  for (const [d] of got.sort((x, y) => x[1] - y[1])) { if (seen.has(d)) continue; seen.add(d); const m = await unseal(d, twinKey); if (m && m.from !== phoneId) { twinDel(m.del); n += twinTake(m.items); if (m.pf) pfTake(m.pf); if (m.lg) lgTake(m.lg); if (m.se) seTake(m.se); } }   // both mailboxes hold the same notes: each is read once
+  for (const [d] of got.sort((x, y) => x[1] - y[1])) { if (seen.has(d)) continue; seen.add(d); const m = await unseal(d, twinKey); if (m && m.from !== phoneId) { twinIdSee(m.from); twinDel(m.del); n += twinTake(m.items); if (m.pf) pfTake(m.pf); if (m.lg) lgTake(m.lg); if (m.se) seTake(m.se); } }   // both mailboxes hold the same notes: each is read once
   if (n) logLink(`${n} message${n > 1 ? 's' : ''} from this side's other phone, kept while this one slept`);
 }
 // Xed 30 Nov: one person, two phones: their own name, picture, ghost mode and settings are the same on both. The newest change wins.
@@ -11421,6 +11426,7 @@ const PF = {
   buzzSound: [v => typeof v === 'boolean', () => showAlerts()],
   gifAdult: [v => typeof v === 'boolean', v => { gifAdultOk = v; }],
   rpt: [v => !!v && typeof v === 'object' && !Array.isArray(v), v => { rptCfg = Object.assign({ ring: 30, n: 3, stop: true, gap: 3 }, v); }],
+  alertsOff: [v => !!v && typeof v === 'object' && !Array.isArray(v), () => aoApply()],   // Xed 1 Dec: notifications on/off, phone by phone (merged in pfTake)
 };
 let pfAt = store.get('pfAt', null) || { name: myName ? 1 : 0, dp: myDp ? 1 : 0, ghostAt: ghostAt || 0 };   // before this version nothing had a time: a set name, a picture or ghost mode on beats an empty one
 let pfQuiet = false, pfBoxT = 0;
@@ -11436,7 +11442,8 @@ const pfTop = () => Math.max(0, ...Object.values(pfAt).map(x => +x || 0));
 function pfTake(v) {   // what the other phone has: anything changed there later than here is taken
   if (!v || typeof v !== 'object') return;
   for (const k of Object.keys(PF)) {
-    const e = v[k]; if (!Array.isArray(e) || !(+e[1] > (+pfAt[k] || 0)) || +e[1] > Date.now() + 600000 || !PF[k][0](e[0])) continue;
+    const e = v[k]; if (k === 'alertsOff') { if (Array.isArray(e) && e[0] && typeof e[0] === 'object' && !Array.isArray(e[0])) aoMerge(e); continue; }
+    if (!Array.isArray(e) || !(+e[1] > (+pfAt[k] || 0)) || +e[1] > Date.now() + 600000 || !PF[k][0](e[0])) continue;
     pfQuiet = true; try { store.set(k, e[0]); } finally { pfQuiet = false; }
     pfAt[k] = +e[1]; pfRawSet('pfAt', pfAt);
     try { PF[k][1](e[0]); } catch {}
@@ -11722,8 +11729,8 @@ function showAlerts() {
   document.querySelectorAll('.alertTest').forEach(b => { b.hidden = !myPush; });
   document.querySelectorAll('.buzzSound').forEach(i => { i.checked = store.get('buzzSound', true); });
   const can = 'Notification' in window;
-  $('alertAsk').hidden = !!myPush || alertAskLater || !can;
-  if (can && !myPush && Notification.permission === 'denied') alertHelp(blockedText());
+  $('alertAsk').hidden = !!myPush || alertAskLater || !can || aoOff(phoneId);   // Xed 1 Dec: turned off on purpose: never asked again
+  if (can && !myPush && Notification.permission === 'denied' && !aoOff(phoneId)) alertHelp(blockedText()); else if (aoOff(phoneId)) alertHelp('');   // turned off on purpose: no help text
   document.querySelectorAll('.pAlerts').forEach(p => { p.textContent = partnerPush ? `${who()} gets your Thinking of you alerts even when Loveline is closed.` : `${who()} has not turned on alerts yet, so a Thinking of you only reaches them while Loveline is open.`; });
 }
 async function testAlert() {   // the alert comes back through the same road his would take; the phone shows it even with Loveline open
@@ -11737,7 +11744,7 @@ async function testAlert() {   // the alert comes back through the same road his
     notify(a.status >= 200 && a.status < 300 ? 'Test sent. An alert should appear in a few seconds. If nothing comes, check that Chrome is allowed to show notifications in your phone settings.' : 'The alert service refused the test. Turn alerts off and on again.', 9000);
   } catch { notify('Could not send the test. Check your internet and try again.'); }
 }
-async function alertsOn() {
+async function alertsOn(quiet) {
   if (!('Notification' in window) || !('PushManager' in window) || !navigator.serviceWorker) {
     alertHelp(/iPhone|iPad/.test(navigator.userAgent) ? 'On iPhone, open Loveline in Safari, press Share, then Add to Home Screen. Open Loveline from your Home Screen, paste your private link, and turn this on there.' : 'This browser cannot show alerts when Loveline is closed. Use Chrome.');
     return showAlerts();
@@ -11750,12 +11757,12 @@ async function alertsOn() {
     const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: fromB64url(BUZZ_KEY) });
     myPush = sub.endpoint; store.set('myPush:' + room, myPush); myKeys = keysOf(sub); store.set('myKeys:' + room, myKeys); alertHelp('');
     pushSay();
-    notify(`Alerts are on. ${who()} can now reach you when Loveline is closed. Tap Send me a test alert to check.`);
+    if (!quiet) notify(`Alerts are on. ${who()} can now reach you when Loveline is closed. Tap Send me a test alert to check.`);
   } catch { alertHelp('Alerts could not be turned on just now. Check your internet and try again.'); }
   showAlerts();
 }
 async function checkPush(renew) {   // alerts can stop without this phone knowing: Chrome blocked them, or the address ran out
-  if (!myPush || !navigator.serviceWorker || !('PushManager' in window) || !('Notification' in window)) return;
+  if (!myPush || aoOff(phoneId) || !navigator.serviceWorker || !('PushManager' in window) || !('Notification' in window)) return;
   if (Notification.permission !== 'granted') {   // blocked: say so here, and tell the other phone the truth
     myPush = null; store.set('myPush:' + room, null); send({ t: 'pushsub', endpoint: null }); showAlerts(); alertHelp(blockedText()); return;
   }
@@ -11773,12 +11780,42 @@ async function alertsOff() {
   myPush = null; store.set('myPush:' + room, null); send({ t: 'pushsub', endpoint: null }); alertHelp(''); showAlerts();
 }
 document.querySelectorAll('.group .switchSide').forEach(b => b.insertAdjacentHTML('beforebegin', `<label class="row"><span>Alerts when Loveline is closed</span><input type="checkbox" class="switch alertsOn"></label><p class="alertHelp" hidden></p><button class="row alertTest" hidden>Send me a test alert</button><p class="alertNote">A phone on silent keeps alerts quiet; no website can change that. To let them through Do Not Disturb, open phone Settings, then Do Not Disturb, then Apps, and add Chrome.</p><p class="alertNote pAlerts"></p><label class="row"><span>Chime for Thinking of you</span><input type="checkbox" class="switch buzzSound" checked></label>`));
-document.querySelectorAll('.alertsOn').forEach(i => i.onchange = () => { i.checked ? alertsOn() : alertsOff(); });
+// Xed 1 Dec: notifications on or off for each phone, his and hers. The choice is kept on the phone and goes to the person's other phone
+// (live, and through the mailbox servers for a phone that sleeps), so it can be set from either phone, survives updates and is never asked again.
+// Each phone's choice has its own time, so two phones changing at once never undo each other.
+function aoAll() { const v = store.get('alertsOff', null); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; }
+function aoOff(id) { const e = id && aoAll()[id]; return Array.isArray(e) && e[0] === true; }
+function twinIdNow() { return store.get('twinId:' + room, '') || ''; }
+function twinIdSee(id) { if (typeof id === 'string' && id && id.length <= 40 && id !== phoneId && id !== twinIdNow()) { store.set('twinId:' + room, id); aoPaint(); } }
+function aoChoose(id, off) { if (!id) return; store.set('alertsOff', { ...aoAll(), [id]: [!!off, Date.now()] }); aoPaint(); }
+function aoMerge(e) {   // the other phone's list: each phone's newer choice wins
+  const inc = e[0], out = { ...aoAll() }; let ch = false;
+  for (const [id, x] of Object.entries(inc).slice(0, 8)) if (id.length <= 40 && Array.isArray(x) && typeof x[0] === 'boolean' && +x[1] > 0 && +x[1] <= Date.now() + 600000 && (!out[id] || +x[1] > +out[id][1])) { out[id] = [x[0], +x[1]]; ch = true; }
+  if (!ch) return;
+  pfQuiet = true; try { store.set('alertsOff', out); } finally { pfQuiet = false; }
+  pfAt.alertsOff = Math.max(+pfAt.alertsOff || 0, +e[1] || 0); pfRawSet('pfAt', pfAt);
+  aoApply();
+}
+let aoBusy = false;
+async function aoApply() {   // this phone does what was chosen for it (here or on the other phone)
+  const off = aoOff(phoneId);
+  if (off && myPush) await alertsOff();
+  else if (!off && !myPush && aoAll()[phoneId] && !aoBusy && 'Notification' in window && Notification.permission === 'granted') { aoBusy = true; try { await alertsOn(true); } finally { aoBusy = false; } }   // allowed already: no question pops up
+  aoPaint();
+}
+function aoPaint() {
+  const t = twinIdNow(), r = $('aoTwinRow');
+  if (r) { r.hidden = !t; $('aoTwin').checked = !aoOff(t); $('aoTwinNote').textContent = aoOff(t) ? 'Off: that phone stays quiet' : 'On: that phone gets them too'; }
+  const n = $('aoMeNote'); if (n) n.textContent = aoOff(phoneId) ? 'Off: this phone stays quiet when Loveline is closed' : 'Messages and Thinking of you reach this phone when Loveline is closed';
+  showAlerts();
+}
+document.querySelectorAll('.alertsOn').forEach(i => i.onchange = () => { const on = i.checked; on ? alertsOn() : alertsOff(); aoChoose(phoneId, !on); });
+$('aoTwin').onchange = () => { tap(); aoChoose(twinIdNow(), !$('aoTwin').checked); };
 document.querySelectorAll('.buzzSound').forEach(i => i.onchange = () => { store.set('buzzSound', i.checked); showAlerts(); });
 document.querySelectorAll('.alertTest').forEach(b => b.onclick = () => { tap(); testAlert(); });
-$('alertAskGo').onclick = () => { tap(); alertsOn(); };
+$('alertAskGo').onclick = () => { tap(); alertsOn(); aoChoose(phoneId, false); };
 $('alertAskNo').onclick = () => { alertAskLater = true; showAlerts(); };
-showAlerts();
+showAlerts(); aoApply();
 checkPush(); document.addEventListener('visibilitychange', () => { if (!document.hidden) checkPush(); });
 $('buzzBtn').onclick = () => sendBuzz();
 
