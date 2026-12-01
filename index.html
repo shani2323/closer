@@ -55,6 +55,8 @@
   body.peekTight :is(#towerPanel, #ludoPanel, #gamePanel) > .panelHead b { display: none; }
   body.peekTight :is(#towerPanel, #ludoPanel, #gamePanel) > .turn { min-height: 32px; display: flex; align-items: center; padding-right: 64px; }
   body.peekTight #towerCanvas { height: clamp(190px, calc(100dvh - 430px), 520px); }
+  body.peekTight #ludoPanel { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; } body.peekTight #ludoPanel > :not(.panelHead) { grid-column: 1 / -1; min-width: 0; }   /* audit 1 Dec: on a short phone Ludo's New game sat under the chat strip: it moves to the end of the phrase row and the board gets a little smaller */
+  body.peekTight #ludoPanel > .lphr { grid-column: 1; } body.peekTight #ludoPanel > #ludoNew { grid-column: 2; margin: 8px 0 0 6px; height: 34px; } body.peekTight #ludoBoard { width: calc(100% - 24px); margin: 2px auto 6px; }
   .status { display: flex; flex-wrap: nowrap; gap: 6px; margin: 0 -16px 14px; padding: 0 16px; list-style: none; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }   /* Xed 29 Nov: one line that scrolls sideways: a long name never adds a second row */
   .status::-webkit-scrollbar { display: none; }
   .status.more { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }   /* more chips to the side: the edge fades instead of cutting one in half */
@@ -620,8 +622,9 @@
   .gring i .ourE, .gtSide .ourE { width: 1.15em; height: 1.15em; vertical-align: middle; } .gtEm .ourE { width: 1em; height: 1em; }
   .ourE { width: 1.2em; height: 1.2em; vertical-align: -.28em; -webkit-user-drag: none; }   /* our own emojis: the size of a normal one */
   .quick .ourB .ourE { width: 30px; height: 30px; vertical-align: middle; }
-  .quick .ourB .ourE.ourP { width: 44px; height: 44px; margin: -7px; }   /* the sticker people are whole scenes: shown bigger */
-  .bubble.big .ourE { width: 1.6em; height: 1.6em; }   /* Xed 29 Nov: a name or love-word sticker sent alone is big enough to read */
+  .quick .ourB .ourE.ourP { width: 52px; height: 52px; margin: -11px; }   /* the sticker people are whole scenes: shown bigger */
+  .bubble.big .ourE { width: 1.6em; height: 1.6em; }
+  .ourE.ourP { width: 2em; height: 2em; vertical-align: -.62em; } .bubble.big .ourE.ourP { width: 3.2em; height: 3.2em; } .pop .ourE.ourP { width: 1.5em; height: 1.5em; }   /* Xed 1 Dec (5): the couple scenes, bigger everywhere */   /* Xed 29 Nov: a name or love-word sticker sent alone is big enough to read */
   .bar { display: flex; gap: 8px; align-items: center; }
   .compose { flex: 1; min-width: 0; display: flex; align-items: center; height: 52px; padding: 0 5px 0 4px; border-radius: 26px; }
   .compose input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; padding: 0 6px; font-size: 17px; outline: none; }
@@ -1332,18 +1335,18 @@
   .vbar i { display: block; height: 100%; width: 0; background: var(--link); transition: width .3s; }
   .vempty { margin: 0 2px; font-size: 15px; color: var(--label2); }
   .pop { position: fixed; left: 50%; top: 42%; z-index: 8; font-size: 92px; line-height: 1; pointer-events: none; transform: translate(-50%, -50%) scale(.4); opacity: 0; will-change: transform, opacity, filter;
-         animation: pop 1.1s cubic-bezier(.2, .8, .3, 1) forwards; }   /* Xed 29 Nov (later): shorter and see-through, it melts in and out of the screen */   /* Xed 29 Nov: smaller, quicker, no heavy glow: it floats over the chat instead of stopping it */
+         animation: pop 2s cubic-bezier(.2, .8, .3, 1) forwards; font-size: 112px; }   /* Xed 1 Dec (5): longer, more solid */   /* Xed 29 Nov (later): shorter and see-through, it melts in and out of the screen */   /* Xed 29 Nov: smaller, quicker, no heavy glow: it floats over the chat instead of stopping it */
   .pop .ourE, .float .ourE { width: 1em; height: 1em; vertical-align: top; }
-  @keyframes pop { 0% { filter: blur(6px); } 16% { transform: translate(-50%, -50%) scale(1.05); opacity: .62; filter: blur(0); } 30% { transform: translate(-50%, -50%) scale(1); }
-                   62% { transform: translate(-50%, -50%) scale(1.02); opacity: .55; filter: blur(0); } to { transform: translate(-50%, -58%) scale(1.2); opacity: 0; filter: blur(5px); } }
+  @keyframes pop { 0% { filter: blur(6px); } 12% { transform: translate(-50%, -50%) scale(1.12); opacity: .95; filter: blur(0); } 24% { transform: translate(-50%, -50%) scale(1); }
+                   70% { transform: translate(-50%, -50%) scale(1.04); opacity: .9; filter: blur(0); } to { transform: translate(-50%, -60%) scale(1.25); opacity: 0; filter: blur(5px); } }
   .ring { position: fixed; left: 50%; top: 42%; z-index: 7; width: 140px; height: 140px; margin: -70px 0 0 -70px; border-radius: 50%; pointer-events: none;
-          border: 2px solid rgba(255, 140, 190, .25); transform: scale(.3); opacity: 0; animation: ring 1s cubic-bezier(.1, .7, .3, 1) forwards; }
+          border: 2px solid rgba(255, 140, 190, .25); transform: scale(.3); opacity: 0; animation: ring 1.6s cubic-bezier(.1, .7, .3, 1) forwards; }
   @keyframes ring { 15% { opacity: .8; } to { transform: scale(5); opacity: 0; } }
-  .veil { position: fixed; inset: 0; z-index: 7; pointer-events: none; background: radial-gradient(circle at 50% 42%, rgba(255, 90, 150, .12), rgba(170, 90, 240, .05) 45%, transparent 75%);
-          mix-blend-mode: screen; opacity: 0; animation: veil 1.2s ease-out forwards; }   /* a soft glow that lightens, never a dark cover over the chat */
+  .veil { position: fixed; inset: 0; z-index: 7; pointer-events: none; background: radial-gradient(circle at 50% 42%, rgba(255, 90, 150, .28), rgba(170, 90, 240, .13) 45%, transparent 78%);
+          mix-blend-mode: screen; opacity: 0; animation: veil 2.2s ease-out forwards; }   /* a soft glow that lightens, never a dark cover over the chat */
   @keyframes veil { 15% { opacity: 1; } 60% { opacity: .7; } to { opacity: 0; } }
   .float { position: fixed; bottom: -60px; z-index: 8; font-size: 34px; pointer-events: none; will-change: transform, opacity; animation: rise 2.4s cubic-bezier(.2, .6, .3, 1) both; }
-  @keyframes rise { from { transform: none; opacity: 0; } 12% { opacity: .45; } to { transform: translate(var(--dx, 0), -95vh) rotate(var(--r, 0deg)) scale(1.3); opacity: 0; } }
+  @keyframes rise { from { transform: none; opacity: 0; } 12% { opacity: .8; } to { transform: translate(var(--dx, 0), -95vh) rotate(var(--r, 0deg)) scale(1.3); opacity: 0; } }
   [hidden] { display: none !important; }
   .lock.cover > * { visibility: hidden; }   /* leaving the app: a plain cover at once, so nothing shows in the app switcher or on the way back */
   .lock { position: fixed; inset: 0; z-index: 100; overflow: hidden; display: grid; place-items: center; background: radial-gradient(120% 80% at 50% 0%, #2a1636 0%, #000 70%); color: #fff; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
@@ -1419,6 +1422,9 @@
   .quote { display: block; margin: 0 0 4px; padding: 3px 8px; border-left: 3px solid rgba(255, 255, 255, .6); border-radius: 6px; background: rgba(0, 0, 0, .22); font-size: 13px; line-height: 1.3; }
   .quote b { display: block; font-size: 12px; }
   .quote span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .85; }
+  .quote .ourE, .replyBar .ourE { width: 1.5em; height: 1.5em; vertical-align: -.4em; }   /* Xed 1 Dec (6): emojis in a reply big enough to see */
+  .quote .qEmo, .replyBar .qEmo { font-size: 28px; line-height: 1.2; opacity: 1; }   /* a reply to an emoji or sticker alone: shown big */
+  .quote .qEmo .ourE, .replyBar .qEmo .ourE { width: 1.2em; height: 1.2em; vertical-align: middle; } .quote .qEmo .ourE.ourP, .replyBar .qEmo .ourE.ourP { width: 1.8em; height: 1.8em; }
   .dock.open .bubble { cursor: pointer; }
   .bubble { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: pan-y; }   /* sideways belongs to swipe-to-reply (18 Nov) */
   .msgs { touch-action: pan-y; }   /* Xed 1 Dec: the empty space beside a message too: a finger moving sideways there was taken by the phone (the swipe was cancelled), normal and office chat */
@@ -1689,7 +1695,7 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
   }
   function behind(off) { if (!$l('lock')) return; for (const el of document.body.children) if (el.id !== 'lock' && el.tagName !== 'SCRIPT') el.inert = off; }   // nothing behind the lock can be tapped or reached
   function cover(on) { if (mode) return; $l('lock').classList.toggle('cover', on); $l('lock').hidden = !on; }
-  function unlock(fake) { $l('lock').classList.remove('cover'); behind(false); mode = null; first = ''; awayAt = 0; try { lastAct = lastOwn = Date.now(); } catch {}   /* Xed 26 Nov: unlocked = just used: neither an old 'left at' time nor the idle clock locks again at once */ changing = false; $l('lock').hidden = true; document.title = title; ss('lockDecoy', null); ss('lockSeen', String(Date.now())); dispatchEvent(new Event(fake === true ? 'lockfake' : 'lockopen')); }
+  function unlock(fake) { $l('lock').classList.remove('cover'); behind(false); mode = null; first = ''; awayAt = 0; try { lastAct = lastOwn = performance.now(); } catch {}   /* Xed 26 Nov: unlocked = just used: neither an old 'left at' time nor the idle clock locks again at once */ changing = false; $l('lock').hidden = true; document.title = title; ss('lockDecoy', null); ss('lockSeen', String(Date.now())); dispatchEvent(new Event(fake === true ? 'lockfake' : 'lockopen')); }
   window.lockSetFake = () => { if (!saved()) return false; changing = true; show('fake1'); return true; };
   window.lockFakeOn = () => !!savedFake();
   window.lockFakeOff = () => { try { localStorage.removeItem(FKEY); } catch {} };
@@ -1761,10 +1767,10 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
   // when to lock: every fresh open, and after 10 seconds away (another app, the home screen, the screen off)
   if (!saved()) show('set1');
   else if (ss('lockDecoy')) show('calc');
-  else if (!(Date.now() - +(ss('lockSeen') || 0) < Math.min(10000, lockMs()))) show('enter');   // a reload a moment ago (an update) stays open
-  setInterval(() => { if (!document.hidden && !mode) ss('lockSeen', String(Date.now())); }, 1000);
-  const away = () => { if (!awayAt) awayAt = Date.now(); if (!mode && !document.hidden) ss('lockSeen', String(Date.now())); cover(true); };   // a page closed while already in the background is not "just used"; the cover goes up the same instant
-  const back = () => { const long = awayAt && Date.now() - awayAt >= lockMs(); awayAt = 0; if (long && !mode) show(saved() ? 'enter' : 'set1'); else cover(false); };   // under the cover the pad is already there: no peek
+  else if (!(realNow() - +(ss('lockSeen') || 0) < Math.min(10000, lockMs()))) show('enter');   // a reload a moment ago (an update) stays open   // audit 1 Dec: the phone's own clock, never the corrected one, for every lock time here
+  setInterval(() => { if (!document.hidden && !mode) ss('lockSeen', String(realNow())); }, 1000);
+  const away = () => { if (!awayAt) awayAt = realNow(); if (!mode && !document.hidden) ss('lockSeen', String(realNow())); cover(true); };   // a page closed while already in the background is not "just used"; the cover goes up the same instant
+  const back = () => { const long = awayAt && realNow() - awayAt >= lockMs(); awayAt = 0; if (long && !mode) show(saved() ? 'enter' : 'set1'); else cover(false); };   // under the cover the pad is already there: no peek
   // Xed 26 Nov: the screen off, home, another app, the camera or the gallery: the cover goes up at once, the passcode after Lock after.
   window.lockPocket = () => { if (mode || !saved()) return false; ss('lockSeen', '0'); show('enter'); return true; };   // Xed 26 Nov: the pocket lock during a call
   const lockNow = () => { if (mode || !saved()) return;   // Xed 26 Nov: the camera and the gallery follow Lock after too
@@ -1777,13 +1783,13 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
   addEventListener('focus', () => { if (!document.hidden) back(); });
   // Xed 12 Nov: lock after 15 s with no touch or typing. Held off while a video plays in Watch, and on her phone while a toy is in use (lockHold, set by the app below)
   const IDLE = () => lockMs();   // Xed 26 Nov: the chosen time (30 s by default); Play, Draw and games in play wait at least 3 min
-  let lastAct = Date.now(), lastOwn = Date.now();
-  for (const ev of ['pointerdown', 'touchmove', 'keydown', 'input', 'beforeinput', 'compositionupdate', 'wheel']) addEventListener(ev, () => { lastAct = lastOwn = Date.now(); }, { capture: true, passive: true });   // every key, also from phone keyboards that only report whole words
-  window.lockPoke = () => { lastAct = Math.max(lastAct, Math.min(Date.now(), lastOwn + Math.max(120000, IDLE()) - IDLE())); };   // review 14 Nov: the other phone keeps this one open at most 2 minutes after its own last touch   // Xed 14 Nov: the other one typing or writing to you also counts: 30 s from their last key
+  let lastAct = performance.now(), lastOwn = performance.now();   // audit 1 Dec: time on screen runs on the steady timer, so the app correcting its clock never locks early or late
+  for (const ev of ['pointerdown', 'touchmove', 'keydown', 'input', 'beforeinput', 'compositionupdate', 'wheel']) addEventListener(ev, () => { lastAct = lastOwn = performance.now(); }, { capture: true, passive: true });   // every key, also from phone keyboards that only report whole words
+  window.lockPoke = () => { lastAct = Math.max(lastAct, Math.min(performance.now(), lastOwn + Math.max(120000, IDLE()) - IDLE())); };   // review 14 Nov: the other phone keeps this one open at most 2 minutes after its own last touch   // Xed 14 Nov: the other one typing or writing to you also counts: 30 s from their last key
   setInterval(() => {
     const h = window.lockHold ? window.lockHold() : false;   // true: never now; a number: wait that long instead of 15 s
-    if (mode || document.hidden || h === true) { lastAct = lastOwn = Date.now(); return; }
-    if (Date.now() - lastAct >= (typeof h === 'number' ? h : IDLE())) show(saved() ? 'enter' : 'set1');
+    if (mode || document.hidden || h === true) { lastAct = lastOwn = performance.now(); return; }
+    if (performance.now() - lastAct >= (typeof h === 'number' ? h : IDLE())) show(saved() ? 'enter' : 'set1');
   }, 1000);
   document.addEventListener('DOMContentLoaded', () => { if (mode) behind(true); });   // the app below is only built after this runs
 })();
@@ -1961,7 +1967,7 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
       <button type="button" class="icon" id="emojiBtn" aria-label="Emoji">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/></svg></button>
       <button type="button" class="icon gifBtn" id="gifBtn" aria-label="GIFs"><span>GIF</span></button>
-      <input id="text" maxlength="500" autocomplete="off" placeholder="Message" aria-label="Message" enterkeyhint="send"><button type="button" class="emoHint" id="emoHint" tabindex="-1" aria-label="Add this emoji" hidden></button>
+      <input id="text" maxlength="4000" autocomplete="off" placeholder="Message" aria-label="Message" enterkeyhint="send"><button type="button" class="emoHint" id="emoHint" tabindex="-1" aria-label="Add this emoji" hidden></button>
       <button type="button" class="icon" id="galBtn" aria-label="Photos from the gallery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.7"/><path d="m20.5 16-5-5-9 8.5"/></svg></button><button type="button" class="icon" id="imBtn" aria-label="Take a photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.7l1.3-2h5l1.3 2h1.7A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.5"/></svg></button>
       <button class="icon send" id="sendBtn" aria-label="Send" disabled>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
@@ -2120,6 +2126,7 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
 // The messaging library (330 KB) is started first but never waited for: the app shows at once and connects the moment the library is in (Xed 13 Nov: open instantly).
 const mqttReady = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'mqtt.min.js'; s.integrity = 'sha384-u4uqeACkFcoKl57rBQJHVGDd1pqhW4w8X3WjTu1ZksPdxoLqdt34jpoNkJisE25W'; s.crossOrigin = 'anonymous'; s.async = true; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
 mqttReady.catch(() => {});
+const MSG_LEN = 4000;   // audit 1 Dec: longest message (it was 500, cut with no warning); the mailbox takes up to 64,000, a phone alert falls back to the plain reminder when too big
 // Egg protocol, read from the official app's Bluetooth recording and confirmed on the real eggs (2026-11-03):
 //   service 0xFFE0; commands to 0xFFE1; replies from 0xFFE2
 //   strength 55 03 05 A 00 B  (A = suction egg, B = vibrating egg, 0..100)
@@ -2703,14 +2710,19 @@ let toastTimer;
 let mineQuiet = false;   // Xed 30 Nov: a move copied from this person's other phone says nothing ("T opened Ludo" was his own move)
 {   // Xed 30 Nov: a notice follows the finger up or down; let go past a short distance (or flicked) and it goes that way
   const t = $('toast'); let d = null;
-  t.addEventListener('pointerdown', e => { if (t.classList.contains('hide')) return; d = { y: e.clientY, id: e.pointerId, dy: 0, at: performance.now(), v: 0 }; t.classList.add('drag'); clearTimeout(toastTimer); try { t.setPointerCapture(e.pointerId); } catch {} });
+  t.addEventListener('pointerdown', e => { if (t.classList.contains('hide')) return; d = { y: e.clientY, id: e.pointerId, dy: 0, at: performance.now(), v: 0, t0: performance.now() }; t.classList.add('drag'); clearTimeout(toastTimer); try { t.setPointerCapture(e.pointerId); } catch {} });
   t.addEventListener('pointermove', e => { if (!d || e.pointerId !== d.id) return; const now = performance.now(), dy = e.clientY - d.y; d.v = (dy - d.dy) / Math.max(1, now - d.at); d.dy = dy; d.at = now; t.style.transform = `translateY(${dy}px)`; t.style.opacity = Math.max(.2, 1 - Math.abs(dy) / 140); });
-  const up = e => { if (!d || e.pointerId !== d.id) return; const { dy, v } = d; d = null; t.classList.remove('drag');
+  const up = e => { if (!d || e.pointerId !== d.id) return; const { dy, v, t0 } = d; d = null; t.classList.remove('drag');
     if (Math.abs(dy) > 28 || Math.abs(v) > .5) { const dir = (Math.abs(dy) > 28 ? dy : v) < 0 ? -1 : 1; t.classList.add('gone'); t.style.transform = `translateY(${dir * 120}px)`; setTimeout(() => { t.classList.add('hide'); t.classList.remove('gone'); t.style.transform = ''; t.style.opacity = ''; }, 250); }
+    else if (Math.abs(dy) < 6 && performance.now() - t0 < 350) { t.style.transform = ''; t.style.opacity = ''; t.classList.add('hide'); }   // audit 1 Dec: a quick tap puts the notice away instead of keeping it up longer
     else { t.style.transform = ''; t.style.opacity = ''; toastTimer = setTimeout(() => t.classList.add('hide'), 2500); } };
   t.addEventListener('pointerup', up); t.addEventListener('pointercancel', up);
 }
-function notify(msg, ms = 4000, safe = false) { if (mineQuiet) return; $('toast').style.transform = ''; $('toast').style.opacity = ''; $('toast').classList.remove('gone'); $('toast').classList.toggle('fkOk', !!safe); $('toast').textContent = msg; $('toast').classList.remove('hide'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.add('hide'), ms); }
+function toastSpot() {   // audit 1 Dec: in Chat a notice sits just under the header row (name, Call, Repeat call, Search), never on top of those buttons
+  const ct = chatTab && !hiding && !document.body.classList.contains('watching') && $('dock').querySelector('.chatTop'), r = ct && ct.getBoundingClientRect();
+  $('toast').style.top = r && r.bottom > 0 && r.bottom < innerHeight / 2 ? Math.round(r.bottom + 6) + 'px' : '';
+}
+function notify(msg, ms = 4000, safe = false) { if (mineQuiet) return; toastSpot(); $('toast').style.transform = ''; $('toast').style.opacity = ''; $('toast').classList.remove('gone'); $('toast').classList.toggle('fkOk', !!safe); $('toast').textContent = msg; $('toast').classList.remove('hide'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.add('hide'), ms); }
 
 // ---- keys and locked messages
 let linkKey, pairKey, keys, pair = null, hostPair = null;
@@ -3035,7 +3047,7 @@ async function startNet() {
       if (topic === twinTopic) { gotTwin(payload.toString()); return; }
       if (topic === boardTopic) { gotBoard(payload.toString()); return; }
       if (topic === seenTheirs) { gotLastOn(payload.toString()); return; }
-      if (topic === echoTopic(i)) { c.echoes = true; c.heardAt = Date.now(); c.lag = c.heardAt - +payload.toString(); return; }
+      if (topic === echoTopic(i)) { c.echoes = true; c.heardAt = Date.now(); c.lag = c.heardAt - +payload.toString(); echoGot(+payload.toString()); return; }
       topic === fileIn ? slowIn(payload.toString()) : incoming(payload.toString());
     });
   });
@@ -3054,6 +3066,9 @@ const controlLag = () => {   // how long a message takes right now on the best r
   return up.length ? Math.min(...up.map(c => Math.max(c.lag, c.heardAt < c.pingAt ? now - c.pingAt : 0))) : 0;
 };
 const clients = [], seenPayloads = new Map(), lastTs = {}, startedAt = Date.now(), refused = new Set();
+const echoWaits = new Set();   // audit 1 Dec: a relay sends back this phone's own note sent after a message only once it has that message (one line keeps the order)
+const relayHas = t => new Promise(res => { const w = { t, res }; echoWaits.add(w); setTimeout(() => { if (echoWaits.delete(w)) res(false); }, 20000); });
+function echoGot(v) { for (const w of echoWaits) if (v >= w.t) { echoWaits.delete(w); w.res(true); } }
 let asking = null;
 let clockOff = 0;
 let lastSeenTs = 0;
@@ -3096,7 +3111,7 @@ async function handle(txt, late) {
   seenPayloads.set(txt, Date.now());   // kept 6 minutes: anything older is refused by its own time stamp below
   if (seenPayloads.size > 400) { const old = Date.now() - 360000; for (const [k, t] of seenPayloads) { if (t > old) break; seenPayloads.delete(k); } }
   if (m.from === me) return;
-  if (late) { const id = isRemote ? hostPair && hostPair.id : pair && pair.id; if (m.t === 'msg' && (m.from === id || (alt && m.from === alt))) gotChat(m); return; }   // a message kept from an alert: only chat, and it says nothing about who is online now
+  if (late) { const id = isRemote ? hostPair && hostPair.id : pair && pair.id; if (m.from === id || (alt && m.from === alt)) { if (m.t === 'msg') gotChat(m); else if (m.t === 'del') gotDel(m); else if (m.t === 'edit') gotEdit(m); } return; }   // audit 1 Dec: also a delete or edit left in the mailbox; a message kept from an alert: only chat, and it says nothing about who is online now
   if (Math.abs(Date.now() - m.ts) > 300000) {   // the two clocks disagree: say so instead of waiting for ever
     if (partnerOnline()) return;   // fresh messages are arriving, so the clocks agree: this one is only old
     if (!clockOff) { logLink('clocks disagree'); if (!isRemote) notify('This phone and your partner\'s disagree about the time. Turn on automatic date and time on both.', 9000); }
@@ -3112,7 +3127,7 @@ async function handle(txt, late) {
     if (m.ts < (lastTs[slot] || 0)) return;
     lastTs[slot] = m.ts;
   }
-  if (!viaLink) { pairHeard = Date.now(); if (FW.has(m.t) && twinMirror() && fwNew(m)) twinSend({ t: 'fw', m }); }   // Xed 30 Nov: his/her other phone, open beside this one, gets it too
+  if (!viaLink) { pairHeard = Date.now(); if ((FW.has(m.t) || callTwin(m.t)) && twinMirror() && fwNew(m)) twinSend({ t: 'fw', m }); }   // Xed 30 Nov: his/her other phone, open beside this one, gets it too (audit 1 Dec: her calls too)
   await Promise.race([isRemote ? fromHost(m, viaLink) : fromRemote(m, viaLink), new Promise(r => setTimeout(r, 3000))]);
 }
 let sendQ = Promise.resolve();
@@ -3130,10 +3145,12 @@ function send(obj, viaLink = false, quiet = false) {   // in order: sound setup 
     if (!viaLink && !quiet && MINE.has(obj.t) && twinMirror() && !(obj.t === 'stroke' && Date.now() - (+(obj.s || {}).st || 0) > 120000)) twinSend({ t: 'fw', mine: true, m: obj });   // the other phone of this person, open now, shows it too
     const payload = (viaLink ? 'L.' : 'P.') + await seal(obj, key);
     if (!viaLink && direct()) try { dc.send(payload); } catch {}   // review 29 Nov: a refused direct line still goes through the relays
+    const t = Date.now();
     for (const c of clients) if (c.connected) c.publish(isRemote ? topicFromRemote : topicFromHost, payload);
+    if (!viaLink && obj.t === 'msg') { let n = 0; clients.forEach((c, i) => { if (c.connected) { n++; c.publish(echoTopic(i), String(Date.now())); } }); return n ? { t } : false; }   // audit 1 Dec: a message counts as sent (one tick) only when a relay answers, not when it is handed to a line that may be dead
     return true;
   }).catch(() => false);
-  return sendQ;
+  return !viaLink && obj.t === 'msg' ? sendQ.then(r => r && r.t ? relayHas(r.t) : r) : sendQ;
 }
 function setupDc(ch) {
   dc = ch;
@@ -3354,7 +3371,7 @@ function setReply(c) {
   replyTo = c ? { id: c.id, x: (c.im && c.im.c ? '📷 ' + c.im.c : c.text).slice(0, 100), w: c.who } : null;
   $('replyBar').hidden = !replyTo;
   const rim = c && c.im && !c.im.vo ? (imUrls.get(c.id) || (c.im.t ? `data:image/jpeg;base64,${c.im.t}` : '')) : ''; $('replyIm').hidden = !rim; if (rim) $('replyIm').src = rim; else $('replyIm').removeAttribute('src');   // Xed 28 Nov: which photo
-  if (replyTo) { $('replyWho').textContent = c.who === 'me' ? 'You' : who(); $('replyText').innerHTML = ownHtml(esc(replyTo.x)); $('replyPin').textContent = pins[c.id] && pins[c.id].on ? 'Unpin' : 'Pin'; }
+  if (replyTo) { $('replyWho').textContent = c.who === 'me' ? 'You' : who(); $('replyText').innerHTML = ownHtml(esc(replyTo.x)); $('replyText').classList.toggle('qEmo', emojiOnly(replyTo.x)); $('replyPin').textContent = pins[c.id] && pins[c.id].on ? 'Unpin' : 'Pin'; }
   fitDock();
 }
 // ---- edit a sent message, like WhatsApp (Xed 14 Nov): your own text messages, for 15 minutes; both phones then show "Edited"
@@ -3377,17 +3394,18 @@ function applyEdit(c, text, ed) {   // the new words everywhere this message sho
   findAll = null; keepShow = true; saveChat(); renderChat();
 }
 function sendEdit(text) {
-  const c = chat.find(x => x.id === editing && x.who === 'me'); text = text.trim().slice(0, 500);
+  const c = chat.find(x => x.id === editing && x.who === 'me'); text = text.trim().slice(0, MSG_LEN);
   setEdit(null);
   if (!c || !text || text === c.text) return;
   if (!canEdit(c)) { notify('A message can be edited for 15 minutes after it is sent.'); return; }
   tap(); const ed = Date.now(); applyEdit(c, text, ed);
   editOut[c.id] = { text, ed }; store.set('editOut:' + room, editOut);
   send({ t: 'edit', id: c.id, text, ed });
+  if (!(partnerOnline() && !partnerBgAt) || c.bx) boxNote({ t: 'edit', id: c.id, text, ed });   // audit 1 Dec: her app is away (or the message waits in the mailbox): the edit waits there too
 }
 function gotEdit(m) {
   if (typeof m.id !== 'string' || !/^[\w-]{1,24}$/.test(m.id) || typeof m.text !== 'string' || !m.text.trim() || !(m.ed > 0)) return;
-  const text = m.text.trim().slice(0, 500), ed = +m.ed, okNow = () => send({ t: 'editok', id: m.id, ed }), fits = o => o.who === 'them' && !o.vn && !o.im && !o.gif && !shopLine(String(o.text || '')) && !shopLine(text) && ed > (o.ed || 0) && ed - o.at < EDIT_MS + 60000;   // this phone also holds to the 15 minutes, by the sender's own two times, so a late delivery still counts
+  const text = m.text.trim().slice(0, MSG_LEN), ed = +m.ed, okNow = () => send({ t: 'editok', id: m.id, ed }), fits = o => o.who === 'them' && !o.vn && !o.im && !o.gif && !shopLine(String(o.text || '')) && !shopLine(text) && ed > (o.ed || 0) && ed - o.at < EDIT_MS + 60000;   // this phone also holds to the 15 minutes, by the sender's own two times, so a late delivery still counts
   const c = [...chat, ...older].find(x => x.id === m.id && x.who === 'them');
   if (c) { if (fits(c)) applyEdit(c, text, ed); okNow(); return; }
   if (cleared.has(m.id)) { okNow(); return; }
@@ -3396,8 +3414,53 @@ function gotEdit(m) {
 }
 function gotEditOk(m) { const e = editOut[m.id]; if (e && m.ed >= e.ed) { delete editOut[m.id]; store.set('editOut:' + room, editOut); } }
 const reOut = r => r && { id: r.id, x: r.x, w: r.w };   // sent as the sender sees it; the other phone swaps me and them
+// Xed 1 Dec: a day's limits for both of them. Cold replies (any long "hmm", even inside a longer text, or a message that is only
+// ok / sahi / theek hai) at most 5 a day; messages with a bad word at most 3 a day. Over the limit the message is not sent: a notice says
+// why and the words stay in the box (the bad word selected) so it can be changed and sent. Spellings are caught: kuttiii, k.u.t.t.i,
+// b*nchod, kut1, haraami, k u t t i... In the office chat the notice uses office words.
+const GATE_COLD = 5, GATE_BAD = 3;
+const coldHmm = t => /(?:^|[^a-z])h+m{2,}(?![a-z])/i.test(t);   // hmm, hmmm, hhmmmm (a plain "hm" is not cold)
+const coldOnly = t => /^(ok|oky|okay|okey|okie|k|sahi|sahe|sai|thek|thik|thk|tek|tik)( (hai|hay|hy|he|h|ha|ae|e))?$/.test(t.toLowerCase().replace(/[^a-z\s]/g, ' ').replace(/(.)\1+/g, '$1').replace(/\s+/g, ' ').trim());
+const isCold = t => !!t && (coldHmm(t) || coldOnly(t));
+const BAD_LEET = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', '@': 'a', $: 's', '!': 'i' };
+const BAD_RE = [/^kut(i|a|e|ay|ey|iya|ia|ya|io|on|ion)s?$/, /^b+h?[aeiu]?h?[aeiu]?n+c+h?o?d+[iua]?$/, /^b+h?[aeiu]?h?[aeiu]?n+c+ho$/, /^ma+(n|d[ae]?r)?c+h?o+d+$/, /^lan[ae]?t[iye]?$/,
+  /^gh+a?t([ie]+y?|y)a$/, /^h[ae]?ra?m(i|y|e|zad[aie]|zaday|khor)$/, /^gand[iuy]$/, /^(bsdk|bkl|mkc)$/];
+const BAD_UR = ['کتی', 'کتا', 'کتے', 'کتیا', 'بہنچود', 'بھنچود', 'لعنتی', 'گھٹیا', 'ماںچود', 'مادرچود', 'حرامی', 'حرامزادہ', 'گندی'];
+const badNorm = w => w.toLowerCase().replace(/[0-9@$!]/g, c => BAD_LEET[c] || c).replace(/[.*_\-]/g, '').replace(/(.)\1+/g, '$1');
+function badWord(text) {   // the first bad word in a message and where it is, or null
+  const t = String(text || ''); let m;
+  const re = /[\p{L}\p{N}@$*!._\-]+/gu; while ((m = re.exec(t))) { const n = badNorm(m[0]); if (n.length >= 3 && BAD_RE.some(r => r.test(n))) return { at: m.index, w: m[0] }; }
+  const toks = [...t.matchAll(/[\p{L}\p{N}@$*!._\-]+/gu)];   // two words written apart: bhen chod, madar chod, haram zada
+  for (let i = 0; i + 1 < toks.length; i++) { if (toks[i + 2] && /^(ke|k|kr|kar|ker|do|diya|dia|dena|deta|di|gaya|gayi|gya|gyi|aao|ao|aa)$/i.test(toks[i + 2][0])) continue;   // 'ma chod ke aao' = leave mom and come
+    const n = badNorm(toks[i][0] + toks[i + 1][0]); if (BAD_RE.some(r => r.test(n))) return { at: toks[i].index, w: t.slice(toks[i].index, toks[i + 1].index + toks[i + 1][0].length) }; }
+  const ur = t.replace(/\s+/g, ''); for (const w of BAD_UR) if (ur.includes(w)) return { at: Math.max(0, t.indexOf(w[0])), w };   // written in Urdu letters
+  const sp = /(?<!\p{L})(?:\p{L}\s+){2,}\p{L}(?!\p{L})/gu; while ((m = sp.exec(t))) { const n = badNorm(m[0].replace(/\s+/g, '')); if (BAD_RE.some(r => r.test(n))) return { at: m.index, w: m[0] }; }   // spaced out: k u t t i
+  return null;
+}
+const gateKey = kind => 'gate:' + room + ':' + kind + ':' + stDay(Date.now());
+function gateCount(kind) {   // sent today by this person (both their phones are in the chat), or as counted here if the chat was trimmed
+  const d = stDay(Date.now()); let n = 0;
+  for (const c of chat) if (c && c.who === 'me' && typeof c.text === 'string' && !c.del && stDay(+c.at) === d && (kind === 'cold' ? isCold(c.text) : badWord(c.text))) n++;
+  return Math.max(n, +store.get(gateKey(kind), 0) || 0);
+}
+function chatGate(text, box, edit) {   // true: it may go
+  const t = String(text || '').trim(); if (!t) return true;
+  const bad = badWord(t), cold = !edit && isCold(t);
+  if (bad && gateCount('bad') >= GATE_BAD) {
+    notify(hiding ? 'Not sent: please keep it professional.' : `Not sent: only ${GATE_BAD} messages with bad words a day. Remove “${bad.w.trim()}” and send again.`, 6000, true);
+    if (box) { box.focus(); const i = box.value.indexOf(bad.w); if (i >= 0) try { box.setSelectionRange(i, i + bad.w.length); } catch {} }
+    return false;
+  }
+  if (cold && gateCount('cold') >= GATE_COLD) {
+    notify(hiding ? 'Not sent: please write a complete reply.' : `Not sent: only ${GATE_COLD} cold replies a day (hmm, ok, sahi, theek hai). Write something warmer ❤️`, 6000, true);
+    if (box) box.focus(); return false;
+  }
+  if (bad) store.set(gateKey('bad'), gateCount('bad') + 1);
+  if (cold) store.set(gateKey('cold'), gateCount('cold') + 1);
+  return true;
+}
 function sendChat(text) {
-  text = text.trim().slice(0, 500);
+  text = text.trim().slice(0, MSG_LEN);   // audit 1 Dec: was 500
   if (!text) return;
   tap(); emoLearnFrom(text);
   const c = { id: b64url(rand(8)), who: 'me', text, at: Date.now(), st: 0, re: reOut(replyTo) };   // st: 0 waiting, 1 sent, 2 delivered, 3 seen
@@ -3419,20 +3482,22 @@ function gotChat(m) {
   typingUntil = 0; if (+m.at > typingEndTs) typingEndTs = +m.at;   // review 28 Nov: a slower relay's typing copy sent before this message does not bring "typing…" back
   logEv('msg_in', { id: m.id, lagMs: Number.isFinite(m.at) ? Date.now() - m.at : null, dup: chat.some(c => c.id === m.id) || cleared.has(m.id) });
   if (archIds.has(m.id) && !chat.some(c => c.id === m.id)) {   // already kept on this phone, just no longer among the newest 200: confirm it, never add it again
-    archTx('readonly', st => st.get(m.id)).then(o => { if (!o) return; if (o.vn || o.im) { if (vnHave.has(m.id) || o.pl) send({ t: 'ack', id: m.id, vn: true, pl: !!o.pl }); } else send({ t: 'ack', id: m.id }); }).catch(() => {});
+    archTx('readonly', st => st.get(m.id)).then(o => { if (!o) return; if (o.vn || o.im) { if (!o.tw && (vnHave.has(m.id) || o.pl)) send({ t: 'ack', id: m.id, vn: true, pl: !!o.pl }); } else send({ t: 'ack', id: m.id }); }).catch(() => {});
     return;
   }
   if (!chat.some(c => c.id === m.id && c.who === 'them')) {
     const re = cleanRe(m.re);
     const vn = cleanVn(m.vn), im = !vn && cleanIm(m.im), gif = !vn && !im && cleanGif(m.gif);
-    const nc = { id: m.id, who: 'them', text: vn ? vnText(vn.d) : im ? imText(im.vo) : gif ? gifText(gif.x) : m.text.slice(0, 500), at: okAt(m.at), st: 2, ...(re ? { re } : {}), ...(!vn && !im && !gif && lpFor(m.text, m.lp) ? { lp: lpFor(m.text, m.lp) } : {}), ...(vn ? { vn } : {}), ...(im ? { im } : {}), ...(gif ? { gif } : {}) }, last = chat[chat.length - 1], late = last && last.at - nc.at > 120000 ? chat.findIndex(o => o.at > nc.at) : -1;
-    late < 0 ? chat.push(nc) : chat.splice(late, 0, nc);   // written long before it arrived (the phone was offline): in its place in time, so scrolling back never skips messages
+    const nc = { id: m.id, who: 'them', text: vn ? vnText(vn.d) : im ? imText(im.vo) : gif ? gifText(gif.x) : m.text.slice(0, MSG_LEN), at: okAt(m.at), st: 2, ...(re ? { re } : {}), ...(!vn && !im && !gif && lpFor(m.text, m.lp) ? { lp: lpFor(m.text, m.lp) } : {}), ...(vn ? { vn } : {}), ...(im ? { im } : {}), ...(gif ? { gif } : {}) }, last = chat[chat.length - 1], late = last && last.at - nc.at > 120000 ? chat.findIndex(o => o.at > nc.at) : -1;
+    const own = chat.findIndex(o => o.who === 'them' && o.at > nc.at), put = own < 0 ? late : late < 0 ? own : Math.min(own, late);   // audit 1 Dec: written before one of theirs already here (a resend after a drop, mailbox uploads that raced): goes before it; only their own times are compared
+    put < 0 ? chat.push(nc) : chat.splice(put, 0, nc);   // written long before it arrived (the phone was offline): in its place in time, so scrolling back never skips messages
     saveChat(); renderChat(); tap(); if (window.lockPoke) lockPoke();   // a new message to read: the 30 s start again
     if ($('toEnd').classList.contains('on')) { newBelow++; toEndState(); }   // reading older messages: count the new ones on the arrow
     if (vn || im) vnWant(m.id); else if (!gif) { chatFx(m.text); emoLearnFrom(nc.text); }
     if (!chatInFront()) { unseen++; store.set('unseen:' + room, unseen); lockNote(true); }
   }
   const vc = chat.find(c => c.id === m.id && c.who === 'them');
+  if (vc && vc.tw) return;   // audit 1 Dec: a view-once photo this phone only heard of (from its other phone, or brought back) was never opened here: no receipt, the phone that has it answers
   if (vc && (vc.vn || vc.im)) { if (vnHave.has(m.id) || vc.pl) send({ t: 'ack', id: m.id, vn: true, pl: !!vc.pl }); return; }   // a voice note counts as delivered only once all its sound is here
   send({ t: 'ack', id: m.id });   // delivered; "read" follows from noteRead once the bubble has really been on screen (Xed 16 Nov)
   noteRead();
@@ -3459,7 +3524,7 @@ function gotChatHist(m) {
     if (!it || typeof it.id !== 'string' || it.id.length > 24 || typeof it.x !== 'string' || !['me', 'them'].includes(it.w)) continue;
     if (it.w === 'them' && shopLine(it.x)) continue;   // review 29 Nov: a restored line "from me" is never a purchase, sale or cash-out
     if (cleared.has(it.id) || delAll.has(it.id) || archIds.has(it.id) || chat.some(c => c.id === it.id)) continue;   // review 28 Nov: already kept among the older ones: not "brought back" again every 15 s
-    const re = cleanRe(it.re), vn = cleanVn(it.vn), im = !vn && cleanIm(it.im), gif = !vn && !im && cleanGif(it.gif), c = { id: it.id, who: it.w === 'me' ? 'them' : 'me', text: vn ? vnText(vn.d) : im ? imText(im.vo) : gif ? gifText(gif.x) : it.x.slice(0, 500), at: okAt(it.at), st: 3, ...(it.ed > 0 && !vn && !im && !gif ? { ed: +it.ed } : {}), ...(!vn && !im && !gif && lpFor(it.x, it.lp) ? { lp: lpFor(it.x, it.lp) } : {}), ...(re ? { re } : {}), ...(vn ? { vn } : {}), ...(im ? { im, ...(im.vo ? { pl: true } : {}) } : {}), ...(gif ? { gif } : {}) };
+    const re = cleanRe(it.re), vn = cleanVn(it.vn), im = !vn && cleanIm(it.im), gif = !vn && !im && cleanGif(it.gif), c = { id: it.id, who: it.w === 'me' ? 'them' : 'me', text: vn ? vnText(vn.d) : im ? imText(im.vo) : gif ? gifText(gif.x) : it.x.slice(0, MSG_LEN), at: okAt(it.at), st: 3, ...(it.ed > 0 && !vn && !im && !gif ? { ed: +it.ed } : {}), ...(!vn && !im && !gif && lpFor(it.x, it.lp) ? { lp: lpFor(it.x, it.lp) } : {}), ...(re ? { re } : {}), ...(vn ? { vn } : {}), ...(im ? { im, ...(im.vo ? { pl: true, tw: 1 } : {}) } : {}), ...(gif ? { gif } : {}) };
     const at = chat.findIndex(o => o.at > c.at); at < 0 ? chat.push(c) : chat.splice(at, 0, c); n++;
   }
   if (n) { saveChat(); renderChat(); notify(`${n} message${n > 1 ? 's' : ''} brought back from ${who()}'s phone.`); }
@@ -3669,6 +3734,7 @@ function vnStart(ev) {
   if (vnCur && !vnAudio.paused) vnAudio.pause();
   document.body.classList.add('rec'); $('recBar').hidden = false; $('recLock').hidden = false; $('recT').textContent = '0:00'; $('recWave').innerHTML = '';
   r.timer = setInterval(vnTickRec, 100);
+  try { navigator.wakeLock.request('screen').then(w => { if (vnRec === r) r.wl = w; else w.release().catch(() => {}); }, () => {}); } catch {}   // audit 1 Dec: the screen stays on while recording (it timed out on her phone and the recording was lost)
   (async () => {
     let st = 'granted';
     try { st = (await navigator.permissions.query({ name: 'microphone' })).state; } catch {}
@@ -3716,16 +3782,27 @@ function vnStop(sendIt) {
   document.body.classList.remove('rec', 'recLocked', 'recPaused', 'recHold'); $('recBar').hidden = true; $('recLock').hidden = true;
   micBtn.style.transform = ''; $('recSlide').style.transform = ''; $('recSlide').style.opacity = '';
   const d = r.started ? (r.pausedAt || Date.now()) - r.started : 0;
-  const done = () => { if (r.stream) r.stream.getTracks().forEach(t => t.stop()); if (r.ctx) r.ctx.close().catch(() => {}); };
-  if (!r.rec || r.rec.state === 'inactive') { done(); return; }
-  r.rec.onstop = () => {
+  const done = () => { if (r.stream) r.stream.getTracks().forEach(t => t.stop()); if (r.ctx) r.ctx.close().catch(() => {}); if (r.wl) r.wl.release().catch(() => {}); };
+  const fin = () => {
     done();
     if (!sendIt) return;
     if (d < 800) { notify('Too short. Hold the mic while you talk.'); return; }
     const m = (r.rec.mimeType || VN_MIME).replace(/\s/g, ''), blob = new Blob(r.chunks, { type: m });
     if (blob.size) sendVoice(blob, Math.min(d, VN_MAX), vnWaveOf(r.levels), cleanVn({ d: 1, s: 1, w: '', m }) ? m : 'audio/webm');
   };
+  if (r.parked && r.rec) { if (r.rec.state === 'inactive') fin(); else r.rec.onstop = fin; return; }   // audit 1 Dec: kept when the app left the screen: Send sends what was recorded, the bin throws it away
+  if (!r.rec || r.rec.state === 'inactive') { done(); return; }
+  r.rec.onstop = fin;
   try { r.rec.stop(); } catch { done(); }
+}
+function vnPark() {   // audit 1 Dec: the screen went off or the app left the screen while recording: the part already recorded waits for Send or the bin, like a held one let go (it was thrown away without a word)
+  const r = vnRec; if (!r || r.parked) return;
+  const d = r.started ? (r.pausedAt || Date.now()) - r.started : 0;
+  if (!r.rec || r.rec.state === 'inactive' || d < 1000) { vnStop(false); return; }   // nothing worth keeping yet
+  typingStop(); r.parked = true; r.locked = true; r.held = false; r.upAt = 0; if (!r.pausedAt) r.pausedAt = Date.now();
+  document.body.classList.remove('recHold'); document.body.classList.add('recLocked', 'recPaused'); $('recLock').hidden = true; micBtn.style.transform = ''; $('recSlide').style.transform = ''; $('recSlide').style.opacity = '';
+  r.rec.onstop = () => { if (r.stream) r.stream.getTracks().forEach(t => t.stop()); if (r.ctx) r.ctx.close().catch(() => {}); if (r.wl) r.wl.release().catch(() => {}); };   // the microphone is let go at once: nothing records behind the lock
+  try { r.rec.stop(); } catch {}
 }
 micBtn.addEventListener('contextmenu', ev => ev.preventDefault());
 micBtn.addEventListener('pointerdown', ev => {
@@ -3798,7 +3875,7 @@ $('vnDel').onclick = () => { tap(); vnStop(false); };
 if (navigator.mediaDevices) navigator.mediaDevices.addEventListener('devicechange', () => {   // headphones out or changed: stop at once; the next play looks again
   if (!vnAudio.paused) { vnAudio.pause(); notify('Your headphones changed, so the voice message stopped. Put them back in to listen.'); }
 });
-document.addEventListener('visibilitychange', () => { if (!document.hidden) return; if (vnRec) vnStop(false); if (!vnAudio.paused) vnAudio.pause(); });   // the app locks when it leaves the screen: nothing records or plays behind the lock
+document.addEventListener('visibilitychange', () => { if (!document.hidden) return; if (vnRec) vnPark(); if (!vnAudio.paused) vnAudio.pause(); });   // the app locks when it leaves the screen: nothing records or plays behind the lock
 // ---- photos (Xed 13 Nov): sent like voice notes, in small sealed pieces, and kept only inside the app, never in the phone's
 // gallery. Every photo is redrawn before sending, which drops its location and camera details. No save button, and a long
 // press offers no save. View once (on by default): it opens one time on the other phone, then is deleted from both phones.
@@ -4551,12 +4628,12 @@ function todayGoals(day) {   // 4 goals a day: the target follows your pace (bus
 }
 // Xed 1 Dec: what each of our own stickers counts as
 const OUR_KIND = {}; for (const [kk, list] of Object.entries({
-  kiss: 'makeout makeoutbed lapkiss sorryhug sleepface elov4 kissus cheekkiss smooch foreheadkiss nosekiss choosna fkissw fkiss fkissb fkissh dchumma handkiss dipkiss neckkiss bedkiss flyingkiss mmfkiss',
+  kiss: 'ffmkiss slapcute cheeksquish makeout makeoutbed lapkiss sorryhug sleepface elov4 kissus cheekkiss smooch foreheadkiss nosekiss choosna fkissw fkiss fkissb fkissh dchumma handkiss dipkiss neckkiss bedkiss flyingkiss mmfkiss',
   hug: 'sorryhug sleepchest sleepkoala hugtight hugback huglift hugbed fhug carry shoulder sofa spoon lap umbrella',
   heart: 'elov2 elov3 elov5 hred hpink hspark htwo harrow hgift hfire hblack hblue hpurple hwhite finlove fheart jaan ilu dilruba hearthands jindmeri bushzi',
   ily: 'ilu', gn: 'bedkiss sleepchest sleepback sleepface sleepkoala', miss: 'emissu elonely', dream: 'propose shaadi terihaan terahaan', rose: 'rose', compl: 'cute queen shahzadi sohniye sohneya patola gabru hottie heer',
   pet: 'bushy zee bushra zeeshan bushzi jaan shahzadi queen masomri sohniye sohneya heer ranjha mahi jindmeri channa sajna sanam jaaneman jaanu babu shona laado billo pyaari mithi raja dildar dilruba patola gabru terihaan terahaan',
-  flirt: 'makeout makeoutbed lapkiss pinned kissdown facesit bedforhim sexy khajaon choosna lick wet thirsty drool ontop cowgirl behind standing sixtynine forhim forher neckkiss bath hottie patola gabru patakha nashili shararti fdevil fhot duff dflirt dlick hehe',
+  flirt: 'spank spankbed blindfold cuffs tied ffmbed ffmkiss makeout makeoutbed lapkiss pinned kissdown facesit bedforhim sexy khajaon choosna lick wet thirsty drool ontop cowgirl behind standing sixtynine forhim forher neckkiss bath hottie patola gabru patakha nashili shararti fdevil fhot duff dflirt dlick hehe',
 })) for (const k of list.split(' ')) (OUR_KIND[k] = OUR_KIND[k] || []).push(kk);
 const ST_THANKS = /\b(thank\s*(you|u|uu)|thanks|thanku|thankyou|thnx|thnks|thx|ty|shukriya|shukria|meherbani|mehrbani)\b/gi, ST_PROMISE = /\b(promise|promises|wada|waada|vaada|wadah|qasam|kasam)\b/gi;
 const ST_PROUD = /\bproud\b|\bfakhr\b/gi, ST_DUA = /\b(dua|duaa|duain|duaen|ameen|aameen|inshallah|insha'?allah|mashallah|masha'?allah)\b/gi, ST_ROSE = /🌹|\broses?\b|\bgulab\b/gi;
@@ -5193,7 +5270,8 @@ function goalCheck(force) {   // new levels, wins, hot times, bonuses and gifts:
   if (ch) { const k = Object.keys(L.seen); if (k.length > 300) for (const x of k.slice(0, k.length - 200)) delete L.seen[x]; store.set('love:' + room, L); }
   renderRings();
 }
-function gameNow() { try { const sc = game.score || {}, n = r => sc[r] ? (sc[r].t || 0) + (sc[r].d || 0) : 0; return { lw: ludoWinsKept(), over: tower.over, v: towerV, tod: { host: n('host'), remote: n('remote') } }; } catch { return null; } }   // games load after this code; until then, nothing
+// audit 1 Dec: lw and tod count on across a Reset (and a finished Truth or Dare game), so the payout names never repeat and every win or dare still pays
+function gameNow() { try { const sc = game.score || {}, n = r => sc[r] ? (sc[r].t || 0) + (sc[r].d || 0) + (sc[r].b || 0) : 0, k = ludoWinsKept(), b = ludoBase(); return { lw: { host: k.host + b.host, remote: k.remote + b.remote }, over: tower.over, v: towerV, tod: { host: n('host'), remote: n('remote') } }; } catch { return null; } }   // games load after this code; until then, nothing
 function gameSig() { const g = gameNow(); return g ? `${g.lw.host}.${g.lw.remote}.${g.over || ''}${g.v}.${g.tod.host}.${g.tod.remote}` : ''; }
 function showToast(o) { gtQ.push(o); if (gtQ.length === 1) gtNext(); }
 function gtNext() {   // its own glass capsule under the chat header: not a call, not a message alert; the same width on both sides
@@ -5531,6 +5609,8 @@ const OUR_HINT = { jaan: 'jaan', jan: 'jaan', bushy: 'bushy', bushra: 'bushra', 
   'kha jaon': 'khajaon', 'kha jaun': 'khajaon', 'kha jaoon': 'khajaon', 'love you': 'ilu', 'luv you': 'ilu', 'love u': 'ilu', 'i love': 'ilu', 'on way': 'omw', 'raste mein': 'omw' };   // Xed 29 Nov: our own emojis are hinted first
 // Xed 1 Dec: the names that went lead to the ones kept; feelings come in levels ("bohat sad" offers crying, not a frown);
 // when she has just written something sad, a soft word offers a hug first; stickers you two really send are learned too
+Object.assign(OUR_HINT, { spank: ['spank', 'spankbed'], spanking: ['spank', 'spankbed'], naughty: ['spankbed', 'spank'], blindfold: ['blindfold'], cuffs: ['cuffs'], handcuffs: ['cuffs'], tie: ['tied'], tied: ['tied'],
+  thappar: ['slapcute'], thapar: ['slapcute'], slap: ['slapcute'], chaanta: ['slapcute'], chanta: ['slapcute'], cheeks: ['cheeksquish'], gaal: ['cheeksquish', 'slapcute'], threesome: ['ffmbed', 'ffmkiss'], ffm: ['ffmbed', 'ffmkiss'] });   // Xed 1 Dec (5)
 Object.assign(OUR_HINT, { heer: 'sohniye', sohni: 'sohniye', laado: 'sohniye', lado: 'sohniye', billo: 'sohniye', pyaari: 'sohniye', pyari: 'sohniye', mithi: 'sohniye', meethi: 'sohniye', dilruba: 'sohniye',
   ranjha: 'sohneya', channa: 'sohneya', chann: 'sohneya', raja: 'sohneya', gabru: 'sohneya', sajna: 'jaanu', sajni: 'jaanu', sanam: 'jaanu', jaaneman: 'jaanu', janeman: 'jaanu', dildar: 'jaanu',
   shona: 'babu', sona: 'babu', patola: 'sexy', patakha: 'sexy', pataka: 'sexy', hottie: 'sexy', hot: 'sexy', nashili: 'sexy', shararti: 'dflirt', naughty: 'dflirt', 'teri haan': 'jindmeri', 'tera haan': 'jindmeri',
@@ -5616,7 +5696,7 @@ $('emoHint').onclick = ev => emoHintTap(ev);
 function emoHintTap(ev) {
   const t = $('text'), h = $('emoHint'), sp = ev.target.closest && ev.target.closest('span') || h.firstChild; if (h.hidden || !sp) return;
   const v = t.value, m = v.match(/(?:([A-Za-z-]{2,})(\s+))?([A-Za-z-]{2,}) ?$/), cut = sp.dataset.kb ? +sp.dataset.kb : !m ? v.length : m[1] && sp.dataset.two ? m.index : m.index + (m[1] ? m[1].length + m[2].length : 0);
-  t.value = (v.slice(0, cut) + sp.dataset.e + ' ').slice(0, 500); emoLastIns = t.value; h.hidden = true; tap();   // Xed 29 Nov: the emoji takes the word's place (sad becomes 😔 and a space)
+  t.value = (v.slice(0, cut) + sp.dataset.e + ' ').slice(0, MSG_LEN); emoLastIns = t.value; h.hidden = true; tap();   // Xed 29 Nov: the emoji takes the word's place (sad becomes 😔 and a space)
   txGood = t.value; txFix = 0;
   t.dispatchEvent(new Event('input')); try { t.setSelectionRange(t.value.length, t.value.length); } catch {}
   if (document.activeElement !== t) t.focus({ preventScroll: true });
@@ -6035,7 +6115,7 @@ function renderChat() {
   const ticks = st => st >= 3 ? ''   // Xed 26 Nov: read = no ticks; their tiny photo sits under the newest one they read
     : `<span class="tick st${st}">${st >= 2 ? '✓✓' : st === 1 ? '✓' : '…'}</span>`;
   const quote = r => { if (!r) return ''; const o = msgById(r.id), im = o && o.im && !o.im.vo ? (imUrls.get(o.id) || (o.im.t ? `data:image/jpeg;base64,${o.im.t}` : '')) : '';   // Xed 28 Nov: a reply to a photo shows that photo
-    return `<span class="quote${im ? ' qp' : ''}" data-re="${esc(r.id)}"><span class="qT"><b>${r.w === 'me' ? 'You' : esc(who())}</b><span>${r.x ? ownHtml(esc(r.x)) : 'Message'}</span></span>${im ? `<img class="qIm" src="${esc(im)}" alt="">` : ''}</span>`; };
+    return `<span class="quote${im ? ' qp' : ''}" data-re="${esc(r.id)}"><span class="qT"><b>${r.w === 'me' ? 'You' : esc(who())}</b><span${r.x && emojiOnly(r.x) ? ' class="qEmo"' : ''}>${r.x ? ownHtml(esc(r.x)) : 'Message'}</span></span>${im ? `<img class="qIm" src="${esc(im)}" alt="">` : ''}</span>`; };
   const rxs = c => { const l = [c.rx && c.rx.them, c.rx && c.rx.me].filter(Boolean); return !l.length ? '' : `<span class="rx" role="button" aria-label="Reactions">${l[1] && l[0] === l[1] ? ownHtml(esc(l[0])) + '<small>2</small>' : l.map(x => ownHtml(esc(x))).join('')}</span>`; };
   const view = chatView(), faces = new Set(), seenId = (view.findLast(x => x.who === 'me' && (x.st || 0) >= 3) || {}).id;
   for (let i = 0, last = { me: -9, them: -9 }; i < view.length; i++) {   // Xed 14 Nov: a face where a run of messages starts; in quick back-and-forth only every 6th bubble, so the chat never fills with faces
@@ -6409,6 +6489,15 @@ const OUR_MORE = [
   { k: "sleepback", b: "😤", n: "back to back", u: "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3CradialGradient id=%22f%22 cx=%22.38%22 cy=%22.3%22 r=%22.8%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffe98a%22/%3E%3Cstop offset=%22.65%22 stop-color=%22%23ffc53d%22/%3E%3Cstop offset=%221%22 stop-color=%22%23f29a0c%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect x=%220%22 y=%220%22 width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%231b1442%22/%3E%3Cpath d=%22M50 5a6 6 0 1 0 7 9 4.8 4.8 0 1 1-7-9z%22 fill=%22%23ffe27a%22/%3E%3Cpath transform=%22translate(8 8) scale(0.5)%22 d=%22M0-4L1 -1 4 0 1 1 0 4-1 1-4 0-1-1z%22 fill=%22%23fff%22/%3E%3Crect x=%226%22 y=%2228%22 width=%2252%22 height=%2212%22 rx=%226%22 fill=%22%23f3f0ff%22/%3E%3Cpath d=%22M41.0 34.0 L50.0 40.0%22 stroke=%22%234a2a17%22 stroke-width=%229%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cg transform=%22translate(23 34) rotate(180) scale(1 -1)%22%3E%3Cpath d=%22M-7.0 0.6 A7.1 7.1 0 0 1 3.6 -6.8 Q0.7 -3.0 -2.3 -1.3 Q-3.6 1.6 -7.0 0.6z%22 fill=%22%234a2a17%22/%3E%3Ccircle r=%226.6%22 fill=%22url(%23f)%22/%3E%3Cpath d=%22M-6.6 0.2 A6.6 6.6 0 0 1 3.3 -5.7 Q0.3 -2.6 -2.6 -1.0 Q-4.0 1.3 -6.6 0.2z%22 fill=%22%234a2a17%22/%3E%3Cpath d=%22M0.6 -0.4q1.0 -1.1 1.9 0M3.4 -0.4q0.9 -1.0 1.7 0%22 stroke=%22%233b2412%22 stroke-width=%220.90%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M2.0 2.1q1.2 1.0 2.3 0%22 stroke=%22%233b2412%22 stroke-width=%220.85%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cellipse cx=%220.6%22 cy=%221.6%22 rx=%221.4%22 ry=%220.9%22 fill=%22%23ff6b7a%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate(41 34) rotate(0)%22%3E%3Ccircle cx=%22-1.2%22 cy=%22-1.1%22 r=%227.3%22 fill=%22%234a2a17%22/%3E%3Ccircle r=%226.4%22 fill=%22url(%23f)%22/%3E%3Cpath d=%22M-1.3 -6.7 Q5.8 -5.8 6.1 -1.3 Q1.9 -3.5 -2.2 -2.2z%22 fill=%22%234a2a17%22/%3E%3Cpath d=%22M0.6 -0.4q0.9 -1.0 1.9 0M3.3 -0.4q0.8 -0.9 1.7 0%22 stroke=%22%233b2412%22 stroke-width=%220.88%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M2.0 2.1q1.1 0.9 2.3 0%22 stroke=%22%233b2412%22 stroke-width=%220.83%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cellipse cx=%220.6%22 cy=%221.5%22 rx=%221.3%22 ry=%220.8%22 fill=%22%23ff6b7a%22 opacity=%22.45%22/%3E%3C/g%3E%3Cpath d=%22M2 42q30-8 60 0v16H2z%22 fill=%22%238e5cff%22/%3E%3Cpath d=%22M2 42q30-8 60 0%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%221.2%22 opacity=%22.5%22/%3E%3Crect x=%222%22 y=%2256%22 width=%2260%22 height=%226%22 rx=%223%22 fill=%22%23a77850%22/%3E%3Cpath d=%22M26 16a5 5 0 0 1 4-7 6 6 0 0 1 10 1 4 4 0 0 1 2 7z%22 fill=%22%238e8e93%22/%3E%3Cpath d=%22M30 19l-2 4M35 19l-2 4%22 stroke=%22%235ac8fa%22 stroke-width=%221.4%22 stroke-linecap=%22round%22/%3E%3Cg font-family=%22Arial,sans-serif%22 font-weight=%22900%22 fill=%22%238ab4ff%22%3E%3Ctext x=%224%22 y=%2224%22 font-size=%229%22%3Ez%3C/text%3E%3Ctext x=%2210%22 y=%2218%22 font-size=%227%22%3Ez%3C/text%3E%3Ctext x=%2215%22 y=%2213%22 font-size=%225.5%22%3Ez%3C/text%3E%3C/g%3E%3C/svg%3E" },
   { k: "sleepface", b: "🌙", n: "forehead to forehead", u: "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3CradialGradient id=%22f%22 cx=%22.38%22 cy=%22.3%22 r=%22.8%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffe98a%22/%3E%3Cstop offset=%22.65%22 stop-color=%22%23ffc53d%22/%3E%3Cstop offset=%221%22 stop-color=%22%23f29a0c%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect x=%220%22 y=%220%22 width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%231b1442%22/%3E%3Cpath d=%22M50 5a6 6 0 1 0 7 9 4.8 4.8 0 1 1-7-9z%22 fill=%22%23ffe27a%22/%3E%3Cpath transform=%22translate(8 8) scale(0.5)%22 d=%22M0-4L1 -1 4 0 1 1 0 4-1 1-4 0-1-1z%22 fill=%22%23fff%22/%3E%3Crect x=%226%22 y=%2228%22 width=%2252%22 height=%2212%22 rx=%226%22 fill=%22%23f3f0ff%22/%3E%3Cpath d=%22M37.0 34.0 L46.0 40.0%22 stroke=%22%234a2a17%22 stroke-width=%229%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cg transform=%22translate(27 34) rotate(10)%22%3E%3Cpath d=%22M-7.0 0.6 A7.1 7.1 0 0 1 3.6 -6.8 Q0.7 -3.0 -2.3 -1.3 Q-3.6 1.6 -7.0 0.6z%22 fill=%22%234a2a17%22/%3E%3Ccircle r=%226.6%22 fill=%22url(%23f)%22/%3E%3Cpath d=%22M-6.6 0.2 A6.6 6.6 0 0 1 3.3 -5.7 Q0.3 -2.6 -2.6 -1.0 Q-4.0 1.3 -6.6 0.2z%22 fill=%22%234a2a17%22/%3E%3Cpath d=%22M0.6 -0.4q1.0 -1.1 1.9 0M3.4 -0.4q0.9 -1.0 1.7 0%22 stroke=%22%233b2412%22 stroke-width=%220.90%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M2.0 2.1q1.2 1.0 2.3 0%22 stroke=%22%233b2412%22 stroke-width=%220.85%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cellipse cx=%220.6%22 cy=%221.6%22 rx=%221.4%22 ry=%220.9%22 fill=%22%23ff6b7a%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate(37 34) rotate(170) scale(1 -1)%22%3E%3Ccircle cx=%22-1.2%22 cy=%22-1.1%22 r=%227.3%22 fill=%22%234a2a17%22/%3E%3Ccircle r=%226.4%22 fill=%22url(%23f)%22/%3E%3Cpath d=%22M-1.3 -6.7 Q5.8 -5.8 6.1 -1.3 Q1.9 -3.5 -2.2 -2.2z%22 fill=%22%234a2a17%22/%3E%3Cpath d=%22M0.6 -0.4q0.9 -1.0 1.9 0M3.3 -0.4q0.8 -0.9 1.7 0%22 stroke=%22%233b2412%22 stroke-width=%220.88%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M2.0 2.1q1.1 0.9 2.3 0%22 stroke=%22%233b2412%22 stroke-width=%220.83%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cellipse cx=%220.6%22 cy=%221.5%22 rx=%221.3%22 ry=%220.8%22 fill=%22%23ff6b7a%22 opacity=%22.45%22/%3E%3C/g%3E%3Cpath d=%22M2 42q30-8 60 0v16H2z%22 fill=%22%238e5cff%22/%3E%3Cpath d=%22M2 42q30-8 60 0%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%221.2%22 opacity=%22.5%22/%3E%3Cpath d=%22M24.0 47.0 L31.0 45.0%22 stroke=%22%234a8fff%22 stroke-width=%224%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M40.0 47.0 L33.0 45.0%22 stroke=%22%23ff5c9f%22 stroke-width=%224%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2232%22 cy=%2245%22 r=%222.4%22 fill=%22%23ffca28%22/%3E%3Crect x=%222%22 y=%2256%22 width=%2260%22 height=%226%22 rx=%223%22 fill=%22%23a77850%22/%3E%3Cg font-family=%22Arial,sans-serif%22 font-weight=%22900%22 fill=%22%238ab4ff%22%3E%3Ctext x=%2246%22 y=%2222%22 font-size=%229%22%3Ez%3C/text%3E%3Ctext x=%2252%22 y=%2216%22 font-size=%227%22%3Ez%3C/text%3E%3Ctext x=%2257%22 y=%2211%22 font-size=%225.5%22%3Ez%3C/text%3E%3C/g%3E%3Cpath transform=%22translate(27.28 18.92) scale(0.36)%22 d=%22M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z%22 fill=%22%23ff2d55%22 /%3E%3C/svg%3E" },
   { k: "sleepkoala", b: "🐨", n: "koala cuddle", u: "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3CradialGradient id=%22f%22 cx=%22.38%22 cy=%22.3%22 r=%22.8%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffe98a%22/%3E%3Cstop offset=%22.65%22 stop-color=%22%23ffc53d%22/%3E%3Cstop offset=%221%22 stop-color=%22%23f29a0c%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect x=%220%22 y=%220%22 width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%231b1442%22/%3E%3Cpath d=%22M50 5a6 6 0 1 0 7 9 4.8 4.8 0 1 1-7-9z%22 fill=%22%23ffe27a%22/%3E%3Cpath transform=%22translate(8 8) scale(0.5)%22 d=%22M0-4L1 -1 4 0 1 1 0 4-1 1-4 0-1-1z%22 fill=%22%23fff%22/%3E%3Crect x=%222%22 y=%2251%22 width=%2260%22 height=%225%22 rx=%222.5%22 fill=%22%23f3f0ff%22/%3E%3Crect x=%222%22 y=%2255%22 width=%2260%22 height=%225%22 rx=%222.5%22 fill=%22%23a77850%22/%3E%3Crect x=%222%22 y=%2244%22 width=%224%22 height=%2216%22 rx=%222%22 fill=%22%23a77850%22/%3E%3Crect x=%2258%22 y=%2248%22 width=%224%22 height=%2212%22 rx=%222%22 fill=%22%23a77850%22/%3E%3Cpath d=%22M36.0 44.0 L47.0 45.0 L58.0 46.0%22 stroke=%22%232b366b%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2258%22 cy=%2246%22 r=%222.6%22 fill=%22%23232323%22/%3E%3Cpath d=%22M16.0 44.0 L24.0 49.0 L30.0 50.0%22 stroke=%22%232f6ce0%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2230%22 cy=%2250%22 r=%222.05%22 fill=%22%23f2b01e%22/%3E%3Cpath d=%22M16.0 43.0 L10.0 42.0%22 stroke=%22%23f2b01e%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M15.8 48.0 L35.8 47.9 L36.2 40.1 L16.2 38.0z%22 fill=%22%234a8fff%22 stroke=%22%234a8fff%22 stroke-width=%222.6%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M36.0 44.0 L46.0 46.0 L57.0 48.0%22 stroke=%22%233a4a8c%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2257%22 cy=%2248%22 r=%222.6%22 fill=%22%23232323%22/%3E%3Cg transform=%22translate(10 42) rotate(-90)%22%3E%3Cpath d=%22M-6.6 0.6 A6.7 6.7 0 0 1 3.4 -6.4 Q0.6 -2.8 -2.2 -1.2 Q-3.4 1.6 -6.6 0.6z%22 fill=%22%234a2a17%22/%3E%3Ccircle r=%226.2%22 fill=%22url(%23f)%22/%3E%3Cpath d=%22M-6.2 0.2 A6.2 6.2 0 0 1 3.1 -5.4 Q0.3 -2.5 -2.5 -0.9 Q-3.7 1.2 -6.2 0.2z%22 fill=%22%234a2a17%22/%3E%3Cpath d=%22M0.6 -0.4q0.9 -1.0 1.8 0M3.2 -0.4q0.8 -0.9 1.6 0%22 stroke=%22%233b2412%22 stroke-width=%220.85%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M1.9 2.0q1.1 0.9 2.2 0%22 stroke=%22%233b2412%22 stroke-width=%220.80%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cellipse cx=%220.6%22 cy=%221.5%22 rx=%221.3%22 ry=%220.8%22 fill=%22%23ff6b7a%22 opacity=%22.45%22/%3E%3C/g%3E%3Cpath d=%22M20.0 34.0 L14.0 33.0%22 stroke=%22%23f2b01e%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M19.5 38.4 L37.5 40.2 L38.5 31.8 L20.5 29.6z%22 fill=%22%23ff5c9f%22 stroke=%22%23ff5c9f%22 stroke-width=%222.6%22 stroke-linejoin=%22round%22/%3E%3Cg transform=%22translate(14 33) rotate(-30)%22%3E%3Ccircle cx=%22-1.2%22 cy=%22-1.1%22 r=%227.1%22 fill=%22%234a2a17%22/%3E%3Ccircle r=%226.2%22 fill=%22url(%23f)%22/%3E%3Cpath d=%22M-1.2 -6.5 Q5.6 -5.6 5.9 -1.2 Q1.9 -3.4 -2.2 -2.2z%22 fill=%22%234a2a17%22/%3E%3Cpath d=%22M0.6 -0.4q0.9 -1.0 1.8 0M3.2 -0.4q0.8 -0.9 1.6 0%22 stroke=%22%233b2412%22 stroke-width=%220.85%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M1.9 2.0q1.1 0.9 2.2 0%22 stroke=%22%233b2412%22 stroke-width=%220.80%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cellipse cx=%220.6%22 cy=%221.5%22 rx=%221.3%22 ry=%220.8%22 fill=%22%23ff6b7a%22 opacity=%22.45%22/%3E%3C/g%3E%3Cpath d=%22M14.0 33.0 L7.0 33.0%22 stroke=%22%234a2a17%22 stroke-width=%2210.54%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M38.0 36.0 L47.0 41.0 L55.0 43.0%22 stroke=%22%238f2a60%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2255%22 cy=%2243%22 r=%222.6%22 fill=%22%235e1a40%22/%3E%3Cpath d=%22M20.0 35.0 L26.0 41.0 L33.0 42.0%22 stroke=%22%23e03f80%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2233%22 cy=%2242%22 r=%222.05%22 fill=%22%23f2b01e%22/%3E%3Cg font-family=%22Arial,sans-serif%22 font-weight=%22900%22 fill=%22%238ab4ff%22%3E%3Ctext x=%2230%22 y=%2222%22 font-size=%229%22%3Ez%3C/text%3E%3Ctext x=%2236%22 y=%2216%22 font-size=%227%22%3Ez%3C/text%3E%3Ctext x=%2241%22 y=%2211%22 font-size=%225.5%22%3Ez%3C/text%3E%3C/g%3E%3C/svg%3E" },   // Xed 1 Dec: making out, oral, sorry, sleeping
+  { k: "spank", b: "🍑", n: "spank me", u: "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3CradialGradient id=%22f%22 cx=%22.38%22 cy=%22.3%22 r=%22.8%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffe98a%22/%3E%3Cstop offset=%22.65%22 stop-color=%22%23ffc53d%22/%3E%3Cstop offset=%221%22 stop-color=%22%23f29a0c%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d=%22M13.0 31.0 L10.0 38.0%22 stroke=%22%234a2a17%22 stroke-width=%2210.54%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M36.0 30.0 L37.0 45.0 L38.0 60.0%22 stroke=%22%238f2a60%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2238%22 cy=%2260%22 r=%222.6%22 fill=%22%235e1a40%22/%3E%3Cpath d=%22M19.0 33.0 L22.0 41.0 L25.0 46.0%22 stroke=%22%23e03f80%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2225%22 cy=%2246%22 r=%222.05%22 fill=%22%23f2b01e%22/%3E%3Cpath d=%22M51.0 38.0 L53.0 49.0 L54.0 60.0%22 stroke=%22%232b366b%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2254%22 cy=%2260%22 r=%222.6%22 fill=%22%23232323%22/%3E%3Cpath d=%22M50.0 23.0 L44.0 27.0 L40.0 28.0%22 stroke=%22%232f6ce0%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2240%22 cy=%2228%22 r=%222.05%22 fill=%22%23f2b01e%22/%3E%3Cpath d=%22M19.0 32.0 L13.0 31.0%22 stroke=%22%23f2b01e%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M19.5 36.4 L36.5 34.2 L35.5 25.8 L18.5 27.6z%22 fill=%22%23ff5c9f%22 stroke=%22%23ff5c9f%22 stroke-width=%222.6%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M36.0 30.0 L34.0 45.0 L33.0 60.0%22 stroke=%22%23b8397c%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2233%22 cy=%2260%22 r=%222.6%22 fill=%22%235e1a40%22/%3E%3Cg transform=%22translate(13 31) rotate(-160)%22%3E%3Ccircle cx=%22-1.2%22 cy=%22-1.1%22 r=%227.1%22 fill=%22%234a2a17%22/%3E%3Ccircle r=%226.2%22 fill=%22url(%23f)%22/%3E%3Cpath d=%22M-1.2 -6.5 Q5.6 -5.6 5.9 -1.2 Q1.9 -3.4 -2.2 -2.2z%22 fill=%22%234a2a17%22/%3E%3Cpath d=%22M0.6 -0.4q0.9 -1.0 1.8 0M3.2 -0.4q0.8 -0.9 1.6 0%22 stroke=%22%233b2412%22 stroke-width=%220.85%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M1.9 2.0q1.1 0.9 2.2 0%22 stroke=%22%233b2412%22 stroke-width=%220.80%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cellipse cx=%220.6%22 cy=%221.5%22 rx=%221.3%22 ry=%220.8%22 fill=%22%23ff6b7a%22 opacity=%22.45%22/%3E%3C/g%3E%3Cpath d=%22M20.0 33.0 L24.0 42.0 L28.0 47.0%22 stroke=%22%23ff5c9f%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2228%22 cy=%2247%22 r=%222.05%22 fill=%22%23ffca28%22/%3E%3Cpath d=%22M51.0 20.0 L51.0 12.0%22 stroke=%22%23f2b01e%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M46.0 20.0 L47.1 38.0 L54.9 38.0 L56.0 20.0z%22 fill=%22%234a8fff%22 stroke=%22%234a8fff%22 stroke-width=%222.6%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M51.0 38.0 L48.0 49.0 L47.0 60.0%22 stroke=%22%233a4a8c%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2247%22 cy=%2260%22 r=%222.6%22 fill=%22%23232323%22/%3E%3Cg transform=%22translate(51 12) rotate(170) scale(1 -1)%22%3E%3Cpath d=%22M-6.6 0.6 A6.7 6.7 0 0 1 3.4 -6.4 Q0.6 -2.8 -2.2 -1.2 Q-3.4 1.6 -6.6 0.6z%22 fill=%22%234a2a17%22/%3E%3Ccircle r=%226.2%22 fill=%22url(%23f)%22/%3E%3Cpath d=%22M-6.2 0.2 A6.2 6.2 0 0 1 3.1 -5.4 Q0.3 -2.5 -2.5 -0.9 Q-3.7 1.2 -6.2 0.2z%22 fill=%22%234a2a17%22/%3E%3Cpath d=%22M0.6 -0.4q0.9 -1.0 1.8 0M3.2 -0.4q0.8 -0.9 1.6 0%22 stroke=%22%233b2412%22 stroke-width=%220.85%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M1.9 2.0q1.1 0.9 2.2 0%22 stroke=%22%233b2412%22 stroke-width=%220.80%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cellipse cx=%220.6%22 cy=%221.5%22 rx=%221.3%22 ry=%220.8%22 fill=%22%23ff6b7a%22 opacity=%22.45%22/%3E%3C/g%3E%3Cpath d=%22M51.0 22.0 L45.0 13.0 L42.0 7.0%22 stroke=%22%234a8fff%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2242%22 cy=%227%22 r=%222.05%22 fill=%22%23ffca28%22/%3E%3Cpath d=%22M32 22l2-5M36 23l4-4M37 27l5-1%22 stroke=%22%23ffd60a%22 stroke-width=%221.8%22 stroke-linecap=%22round%22/%3E%3Cpath transform=%22translate(34 20) scale(0.7)%22 d=%22M0-4L1 -1 4 0 1 1 0 4-1 1-4 0-1-1z%22 fill=%22%23fff%22/%3E%3Cg transform=%22translate(38 27) scale(0.7)%22 fill=%22%23ff3b30%22 opacity=%22.75%22%3E%3Cellipse cx=%220%22 cy=%220%22 rx=%222.2%22 ry=%222.8%22/%3E%3Crect x=%22-3.4%22 y=%22-6%22 width=%221.4%22 height=%224%22 rx=%22.7%22/%3E%3Crect x=%22-1.4%22 y=%22-6.6%22 width=%221.4%22 height=%224.4%22 rx=%22.7%22/%3E%3Crect x=%22.6%22 y=%22-6.4%22 width=%221.4%22 height=%224.2%22 rx=%22.7%22/%3E%3Crect x=%222.4%22 y=%22-5.4%22 width=%221.3%22 height=%223.6%22 rx=%22.65%22/%3E%3C/g%3E%3Cpath transform=%22translate(5.20 10.80) scale(0.4)%22 d=%22M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z%22 fill=%22%23ff2d55%22 /%3E%3C/svg%3E" },
+  { k: "spankbed", b: "🔥", n: "naughty girl", u: "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3CradialGradient id=%22f%22 cx=%22.38%22 cy=%22.3%22 r=%22.8%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffe98a%22/%3E%3Cstop offset=%22.65%22 stop-color=%22%23ffc53d%22/%3E%3Cstop offset=%221%22 stop-color=%22%23f29a0c%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect x=%222%22 y=%2251%22 width=%2260%22 height=%225%22 rx=%222.5%22 fill=%22%23f3f0ff%22/%3E%3Crect x=%222%22 y=%2255%22 width=%2260%22 height=%225%22 rx=%222.5%22 fill=%22%23a77850%22/%3E%3Crect x=%222%22 y=%2244%22 width=%224%22 height=%2216%22 rx=%222%22 fill=%22%23a77850%22/%3E%3Crect x=%2258%22 y=%2248%22 width=%224%22 height=%2212%22 rx=%222%22 fill=%22%23a77850%22/%3E%3Cpath d=%22M45.0 38.0 L52.0 45.0 L60.0 46.0%22 stroke=%22%232b366b%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2260%22 cy=%2246%22 r=%222.6%22 fill=%22%23232323%22/%3E%3Cpath d=%22M43.0 25.0 L39.0 33.0 L36.0 40.0%22 stroke=%22%232f6ce0%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2236%22 cy=%2240%22 r=%222.05%22 fill=%22%23f2b01e%22/%3E%3Cpath d=%22M43.0 23.0 L44.0 15.0%22 stroke=%22%23f2b01e%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M38.0 23.7 L41.1 38.5 L48.9 37.5 L48.0 22.3z%22 fill=%22%234a8fff%22 stroke=%22%234a8fff%22 stroke-width=%222.6%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M45.0 38.0 L50.0 47.0 L58.0 49.0%22 stroke=%22%233a4a8c%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2258%22 cy=%2249%22 r=%222.6%22 fill=%22%23232323%22/%3E%3Cpath d=%22M12.0 44.0 L6.0 47.0%22 stroke=%22%234a2a17%22 stroke-width=%2210.54%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M34.0 47.0 L43.0 41.0 L46.0 31.0%22 stroke=%22%238f2a60%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2246%22 cy=%2231%22 r=%222.6%22 fill=%22%235e1a40%22/%3E%3Cpath d=%22M18.0 47.0 L12.0 50.0 L8.0 52.0%22 stroke=%22%23e03f80%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%228%22 cy=%2252%22 r=%222.05%22 fill=%22%23f2b01e%22/%3E%3Cpath d=%22M18.0 46.0 L12.0 44.0%22 stroke=%22%23f2b01e%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M17.7 50.4 L33.7 51.2 L34.3 42.8 L18.3 41.6z%22 fill=%22%23ff5c9f%22 stroke=%22%23ff5c9f%22 stroke-width=%222.6%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M34.0 47.0 L45.0 43.0 L51.0 34.0%22 stroke=%22%23b8397c%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2251%22 cy=%2234%22 r=%222.6%22 fill=%22%235e1a40%22/%3E%3Cg transform=%22translate(12 44) rotate(-80)%22%3E%3Ccircle cx=%22-1.2%22 cy=%22-1.1%22 r=%227.1%22 fill=%22%234a2a17%22/%3E%3Ccircle r=%226.2%22 fill=%22url(%23f)%22/%3E%3Cpath d=%22M-1.2 -6.5 Q5.6 -5.6 5.9 -1.2 Q1.9 -3.4 -2.2 -2.2z%22 fill=%22%234a2a17%22/%3E%3Cpath d=%22M0.6 -0.4q0.9 -1.0 1.8 0M3.2 -0.4q0.8 -0.9 1.6 0%22 stroke=%22%233b2412%22 stroke-width=%220.85%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M1.9 2.0q1.1 0.9 2.2 0%22 stroke=%22%233b2412%22 stroke-width=%220.80%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cellipse cx=%220.6%22 cy=%221.5%22 rx=%221.3%22 ry=%220.8%22 fill=%22%23ff6b7a%22 opacity=%22.45%22/%3E%3C/g%3E%3Cpath d=%22M18.0 47.0 L14.0 52.0 L10.0 54.0%22 stroke=%22%23ff5c9f%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2210%22 cy=%2254%22 r=%222.05%22 fill=%22%23ffca28%22/%3E%3Cg transform=%22translate(44 15) rotate(-160) scale(1 -1)%22%3E%3Cpath d=%22M-6.6 0.6 A6.7 6.7 0 0 1 3.4 -6.4 Q0.6 -2.8 -2.2 -1.2 Q-3.4 1.6 -6.6 0.6z%22 fill=%22%234a2a17%22/%3E%3Ccircle r=%226.2%22 fill=%22url(%23f)%22/%3E%3Cpath d=%22M-6.2 0.2 A6.2 6.2 0 0 1 3.1 -5.4 Q0.3 -2.5 -2.5 -0.9 Q-3.7 1.2 -6.2 0.2z%22 fill=%22%234a2a17%22/%3E%3Cpath d=%22M0.6 -0.4q0.9 -1.0 1.8 0M3.2 -0.4q0.8 -0.9 1.6 0%22 stroke=%22%233b2412%22 stroke-width=%220.85%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M1.9 2.0q1.1 0.9 2.2 0%22 stroke=%22%233b2412%22 stroke-width=%220.80%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cellipse cx=%220.6%22 cy=%221.5%22 rx=%221.3%22 ry=%220.8%22 fill=%22%23ff6b7a%22 opacity=%22.45%22/%3E%3C/g%3E%3Cpath d=%22M44.0 24.0 L37.0 16.0 L33.0 10.0%22 stroke=%22%234a8fff%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2233%22 cy=%2210%22 r=%222.05%22 fill=%22%23ffca28%22/%3E%3Cpath d=%22M29 33l2-5M33 34l4-4M34 38l5-1%22 stroke=%22%23ffd60a%22 stroke-width=%221.8%22 stroke-linecap=%22round%22/%3E%3Cpath transform=%22translate(31 31) scale(0.7)%22 d=%22M0-4L1 -1 4 0 1 1 0 4-1 1-4 0-1-1z%22 fill=%22%23fff%22/%3E%3Cg transform=%22translate(34 40) scale(0.6)%22 fill=%22%23ff3b30%22 opacity=%22.75%22%3E%3Cellipse cx=%220%22 cy=%220%22 rx=%222.2%22 ry=%222.8%22/%3E%3Crect x=%22-3.4%22 y=%22-6%22 width=%221.4%22 height=%224%22 rx=%22.7%22/%3E%3Crect x=%22-1.4%22 y=%22-6.6%22 width=%221.4%22 height=%224.4%22 rx=%22.7%22/%3E%3Crect x=%22.6%22 y=%22-6.4%22 width=%221.4%22 height=%224.2%22 rx=%22.7%22/%3E%3Crect x=%222.4%22 y=%22-5.4%22 width=%221.3%22 height=%223.6%22 rx=%22.65%22/%3E%3C/g%3E%3Cpath d=%22M52 12q3-3 0-6t0-6M58 15q3-3 0-6t0-6%22 stroke=%22%23ff8fc0%22 stroke-width=%221.6%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3C/svg%3E" },
+  { k: "blindfold", b: "🙈", n: "blindfolded for you", u: "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3CradialGradient id=%22f%22 cx=%22.38%22 cy=%22.3%22 r=%22.8%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffe98a%22/%3E%3Cstop offset=%22.65%22 stop-color=%22%23ffc53d%22/%3E%3Cstop offset=%221%22 stop-color=%22%23f29a0c%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect x=%220%22 y=%220%22 width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%233a0f2a%22/%3E%3Cpath d=%22M23.0 35.0 L12.0 50.0%22 stroke=%22%234a2a17%22 stroke-width=%2216%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cg transform=%22translate(23 35) rotate(0)%22%3E%3Ccircle cx=%22-2.1%22 cy=%22-2.0%22 r=%2211.9%22 fill=%22%234a2a17%22/%3E%3Ccircle r=%2211%22 fill=%22url(%23f)%22/%3E%3Cpath d=%22M-2.2 -11.3 Q9.9 -9.9 10.4 -2.2 Q3.3 -6.1 -3.8 -3.8z%22 fill=%22%234a2a17%22/%3E%3Cpath d=%22M1.1 -0.7q1.6 -1.8 3.2 0M5.7 -0.7q1.4 -1.6 2.8 0%22 stroke=%22%233b2412%22 stroke-width=%221.51%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M3.4 3.5q2.0 1.6 3.9 0%22 stroke=%22%233b2412%22 stroke-width=%221.42%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cellipse cx=%221.1%22 cy=%222.7%22 rx=%222.3%22 ry=%221.4%22 fill=%22%23ff6b7a%22 opacity=%22.45%22/%3E%3C/g%3E%3Cpath d=%22M11 31q12 -4 24 0l.3 4.4q-12 -4 -24.6 0z%22 fill=%22%231c1c1e%22/%3E%3Cpath d=%22M11 31.4l-3 3.4 2.4.8M12 33l-4 4%22 stroke=%22%231c1c1e%22 stroke-width=%221.6%22 stroke-linecap=%22round%22/%3E%3Cg transform=%22translate(43 30) rotate(180) scale(1 -1)%22%3E%3Cpath d=%22M-10.9 1.0 A11.0 11.0 0 0 1 5.8 -10.7 Q1.1 -4.7 -3.7 -2.1 Q-5.8 2.6 -10.9 1.0z%22 fill=%22%234a2a17%22/%3E%3Ccircle r=%2210.5%22 fill=%22url(%23f)%22/%3E%3Cpath d=%22M-10.5 0.3 A10.5 10.5 0 0 1 5.2 -9.1 Q0.5 -4.2 -4.2 -1.6 Q-6.3 2.1 -10.5 0.3z%22 fill=%22%234a2a17%22/%3E%3Cpath d=%22M1.0 -0.7q1.5 -1.7 3.0 0M5.4 -0.7q1.4 -1.5 2.7 0%22 stroke=%22%233b2412%22 stroke-width=%221.44%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M3.2 3.4q1.9 1.5 3.7 0%22 stroke=%22%233b2412%22 stroke-width=%221.35%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cellipse cx=%221.0%22 cy=%222.5%22 rx=%222.2%22 ry=%221.4%22 fill=%22%23ff6b7a%22 opacity=%22.45%22/%3E%3C/g%3E%3Cpath d=%22M33 24q2-2 4 0M32 20q3-3 6 0%22 stroke=%22%23ff8fc0%22 stroke-width=%221.3%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cg transform=%22translate(10 54) rotate(-50)%22%3E%3Cpath d=%22M0 0q5-14 0-26q-5 12 0 26z%22 fill=%22%23ffd6e8%22/%3E%3Cpath d=%22M0 0v-24%22 stroke=%22%23ff8fc0%22 stroke-width=%22.9%22/%3E%3Cpath d=%22M-2-8l2 2M2-12l-2 2M-2-16l2 2M2-20l-2 2%22 stroke=%22%23ff8fc0%22 stroke-width=%22.6%22/%3E%3C/g%3E%3Cpath transform=%22translate(45.20 6.80) scale(0.4)%22 d=%22M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z%22 fill=%22%23ff2d55%22 /%3E%3C/svg%3E" },
+  { k: "cuffs", b: "⛓️", n: "cuffed to the bed", u: "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3CradialGradient id=%22f%22 cx=%22.38%22 cy=%22.3%22 r=%22.8%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffe98a%22/%3E%3Cstop offset=%22.65%22 stop-color=%22%23ffc53d%22/%3E%3Cstop offset=%221%22 stop-color=%22%23f29a0c%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect x=%222%22 y=%2251%22 width=%2260%22 height=%225%22 rx=%222.5%22 fill=%22%23f3f0ff%22/%3E%3Crect x=%222%22 y=%2255%22 width=%2260%22 height=%225%22 rx=%222.5%22 fill=%22%23a77850%22/%3E%3Crect x=%222%22 y=%2244%22 width=%224%22 height=%2216%22 rx=%222%22 fill=%22%23a77850%22/%3E%3Crect x=%2258%22 y=%2248%22 width=%224%22 height=%2212%22 rx=%222%22 fill=%22%23a77850%22/%3E%3Cpath d=%22M14.0 44.0 L8.0 46.0%22 stroke=%22%234a2a17%22 stroke-width=%2210.54%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M37.0 47.0 L46.0 45.0 L56.0 48.0%22 stroke=%22%238f2a60%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2256%22 cy=%2248%22 r=%222.6%22 fill=%22%235e1a40%22/%3E%3Cpath d=%22M20.0 45.0 L13.0 39.0 L7.0 36.0%22 stroke=%22%23e03f80%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%227%22 cy=%2236%22 r=%222.05%22 fill=%22%23f2b01e%22/%3E%3Cpath d=%22M20.0 45.0 L14.0 44.0%22 stroke=%22%23f2b01e%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M19.5 49.4 L36.5 51.2 L37.5 42.8 L20.5 40.6z%22 fill=%22%23ff5c9f%22 stroke=%22%23ff5c9f%22 stroke-width=%222.6%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M37.0 47.0 L47.0 47.0 L57.0 50.0%22 stroke=%22%23b8397c%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2257%22 cy=%2250%22 r=%222.6%22 fill=%22%235e1a40%22/%3E%3Cpath d=%22M20.0 45.0 L12.0 41.0 L6.0 39.0%22 stroke=%22%23ff5c9f%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%226%22 cy=%2239%22 r=%222.05%22 fill=%22%23ffca28%22/%3E%3Cg transform=%22translate(14 44) rotate(-90)%22%3E%3Ccircle cx=%22-1.2%22 cy=%22-1.1%22 r=%227.1%22 fill=%22%234a2a17%22/%3E%3Ccircle r=%226.2%22 fill=%22url(%23f)%22/%3E%3Cpath d=%22M-1.2 -6.5 Q5.6 -5.6 5.9 -1.2 Q1.9 -3.4 -2.2 -2.2z%22 fill=%22%234a2a17%22/%3E%3Cpath d=%22M0.6 -0.4q0.9 -1.0 1.8 0M3.2 -0.4q0.8 -0.9 1.6 0%22 stroke=%22%233b2412%22 stroke-width=%220.85%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M1.9 2.0q1.1 0.9 2.2 0%22 stroke=%22%233b2412%22 stroke-width=%220.80%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cellipse cx=%220.6%22 cy=%221.5%22 rx=%221.3%22 ry=%220.8%22 fill=%22%23ff6b7a%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg fill=%22none%22 stroke=%22%23ff5c9f%22 stroke-width=%223.2%22%3E%3Ccircle cx=%227%22 cy=%2236%22 r=%222.6%22/%3E%3Ccircle cx=%226%22 cy=%2239.5%22 r=%222.6%22/%3E%3C/g%3E%3Cpath d=%22M8.5 37.5l-1 1%22 stroke=%22%23c7c7cc%22 stroke-width=%221.4%22/%3E%3Cpath d=%22M4 33q-2-3 1-5%22 stroke=%22%23c7c7cc%22 stroke-width=%221.2%22 fill=%22none%22/%3E%3Cpath d=%22M44.0 39.0 L52.0 45.0 L60.0 46.0%22 stroke=%22%232b366b%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2260%22 cy=%2246%22 r=%222.6%22 fill=%22%23232323%22/%3E%3Cpath d=%22M28.0 36.0 L30.0 43.0 L31.0 49.0%22 stroke=%22%232f6ce0%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2231%22 cy=%2249%22 r=%222.05%22 fill=%22%23f2b01e%22/%3E%3Cpath d=%22M28.0 34.0 L22.0 34.0%22 stroke=%22%23f2b01e%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M26.5 38.8 L42.8 42.7 L45.2 35.3 L29.5 29.2z%22 fill=%22%234a8fff%22 stroke=%22%234a8fff%22 stroke-width=%222.6%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M44.0 39.0 L51.0 47.0 L59.0 48.0%22 stroke=%22%233a4a8c%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2259%22 cy=%2248%22 r=%222.6%22 fill=%22%23232323%22/%3E%3Cg transform=%22translate(22 34) rotate(-145)%22%3E%3Cpath d=%22M-6.6 0.6 A6.7 6.7 0 0 1 3.4 -6.4 Q0.6 -2.8 -2.2 -1.2 Q-3.4 1.6 -6.6 0.6z%22 fill=%22%234a2a17%22/%3E%3Ccircle r=%226.2%22 fill=%22url(%23f)%22/%3E%3Cpath d=%22M-6.2 0.2 A6.2 6.2 0 0 1 3.1 -5.4 Q0.3 -2.5 -2.5 -0.9 Q-3.7 1.2 -6.2 0.2z%22 fill=%22%234a2a17%22/%3E%3Cpath d=%22M0.6 -0.4q0.9 -1.0 1.8 0M3.2 -0.4q0.8 -0.9 1.6 0%22 stroke=%22%233b2412%22 stroke-width=%220.85%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M1.9 2.0q1.1 0.9 2.2 0%22 stroke=%22%233b2412%22 stroke-width=%220.80%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cellipse cx=%220.6%22 cy=%221.5%22 rx=%221.3%22 ry=%220.8%22 fill=%22%23ff6b7a%22 opacity=%22.45%22/%3E%3C/g%3E%3Cpath d=%22M27.0 35.0 L20.0 33.0 L12.0 37.0%22 stroke=%22%234a8fff%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2212%22 cy=%2237%22 r=%222.05%22 fill=%22%23ffca28%22/%3E%3Cpath d=%22M46 16q3-3 0-6t0-6M52 19q3-3 0-6t0-6%22 stroke=%22%23ff8fc0%22 stroke-width=%221.6%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath transform=%22translate(39.20 20.80) scale(0.4)%22 d=%22M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z%22 fill=%22%23ff2d55%22 /%3E%3C/svg%3E" },
+  { k: "tied", b: "🎀", n: "all tied up", u: "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3CradialGradient id=%22f%22 cx=%22.38%22 cy=%22.3%22 r=%22.8%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffe98a%22/%3E%3Cstop offset=%22.65%22 stop-color=%22%23ffc53d%22/%3E%3Cstop offset=%221%22 stop-color=%22%23f29a0c%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d=%22M20.0 15.0 L15.0 24.0%22 stroke=%22%234a2a17%22 stroke-width=%2210.54%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M20.0 40.0 L22.0 50.0 L23.0 60.0%22 stroke=%22%238f2a60%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2223%22 cy=%2260%22 r=%222.6%22 fill=%22%235e1a40%22/%3E%3Cpath d=%22M20.0 25.0 L24.0 30.0 L29.0 31.0%22 stroke=%22%23e03f80%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2229%22 cy=%2231%22 r=%222.05%22 fill=%22%23f2b01e%22/%3E%3Cpath d=%22M47.0 39.0 L49.0 50.0 L50.0 60.0%22 stroke=%22%232b366b%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2250%22 cy=%2260%22 r=%222.6%22 fill=%22%23232323%22/%3E%3Cpath d=%22M46.0 23.0 L43.0 30.0 L41.0 35.0%22 stroke=%22%232f6ce0%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2241%22 cy=%2235%22 r=%222.05%22 fill=%22%23f2b01e%22/%3E%3Cpath d=%22M20.0 23.0 L20.0 15.0%22 stroke=%22%23f2b01e%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M15.6 23.0 L15.8 40.0 L24.2 40.0 L24.4 23.0z%22 fill=%22%23ff5c9f%22 stroke=%22%23ff5c9f%22 stroke-width=%222.6%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M47.0 21.0 L47.0 13.0%22 stroke=%22%23f2b01e%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M42.0 21.0 L43.1 39.0 L50.9 39.0 L52.0 21.0z%22 fill=%22%234a8fff%22 stroke=%22%234a8fff%22 stroke-width=%222.6%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M20.0 40.0 L17.0 50.0 L16.0 60.0%22 stroke=%22%23b8397c%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2216%22 cy=%2260%22 r=%222.6%22 fill=%22%235e1a40%22/%3E%3Cpath d=%22M47.0 39.0 L44.0 50.0 L43.0 60.0%22 stroke=%22%233a4a8c%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2243%22 cy=%2260%22 r=%222.6%22 fill=%22%23232323%22/%3E%3Cg transform=%22translate(20 15) rotate(15)%22%3E%3Ccircle cx=%22-1.2%22 cy=%22-1.1%22 r=%227.1%22 fill=%22%234a2a17%22/%3E%3Ccircle r=%226.2%22 fill=%22url(%23f)%22/%3E%3Cpath d=%22M-1.2 -6.5 Q5.6 -5.6 5.9 -1.2 Q1.9 -3.4 -2.2 -2.2z%22 fill=%22%234a2a17%22/%3E%3Cpath d=%22M0.6 -0.4q0.9 -1.0 1.8 0M3.2 -0.4q0.8 -0.9 1.6 0%22 stroke=%22%233b2412%22 stroke-width=%220.85%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M1.9 2.0q1.1 0.9 2.2 0%22 stroke=%22%233b2412%22 stroke-width=%220.80%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cellipse cx=%220.6%22 cy=%221.5%22 rx=%221.3%22 ry=%220.8%22 fill=%22%23ff6b7a%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate(47 13) rotate(170) scale(1 -1)%22%3E%3Cpath d=%22M-6.6 0.6 A6.7 6.7 0 0 1 3.4 -6.4 Q0.6 -2.8 -2.2 -1.2 Q-3.4 1.6 -6.6 0.6z%22 fill=%22%234a2a17%22/%3E%3Ccircle r=%226.2%22 fill=%22url(%23f)%22/%3E%3Cpath d=%22M-6.2 0.2 A6.2 6.2 0 0 1 3.1 -5.4 Q0.3 -2.5 -2.5 -0.9 Q-3.7 1.2 -6.2 0.2z%22 fill=%22%234a2a17%22/%3E%3Cpath d=%22M0.6 -0.4q0.9 -1.0 1.8 0M3.2 -0.4q0.8 -0.9 1.6 0%22 stroke=%22%233b2412%22 stroke-width=%220.85%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M1.9 2.0q1.1 0.9 2.2 0%22 stroke=%22%233b2412%22 stroke-width=%220.80%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cellipse cx=%220.6%22 cy=%221.5%22 rx=%221.3%22 ry=%220.8%22 fill=%22%23ff6b7a%22 opacity=%22.45%22/%3E%3C/g%3E%3Cpath d=%22M21.0 25.0 L25.0 31.0 L30.0 32.0%22 stroke=%22%23ff5c9f%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2230%22 cy=%2232%22 r=%222.05%22 fill=%22%23ffca28%22/%3E%3Cpath d=%22M47.0 23.0 L43.0 27.0 L40.0 26.0%22 stroke=%22%234a8fff%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2240%22 cy=%2226%22 r=%222.05%22 fill=%22%23ffca28%22/%3E%3Cpath d=%22M30 31.5q5 3 10-5.5%22 stroke=%22%23e8173f%22 stroke-width=%222%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M27 29l3 3-3 3M33 29l-3 3 3 3%22 stroke=%22%23e8173f%22 stroke-width=%222.2%22 fill=%22none%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath transform=%22translate(29.10 2.65) scale(0.45)%22 d=%22M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z%22 fill=%22%23ff2d55%22 /%3E%3C/svg%3E" },
+  { k: "slapcute", b: "👋", n: "thappar 😤💕", u: "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3CradialGradient id=%22f%22 cx=%22.38%22 cy=%22.3%22 r=%22.8%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffe98a%22/%3E%3Cstop offset=%22.65%22 stop-color=%22%23ffc53d%22/%3E%3Cstop offset=%221%22 stop-color=%22%23f29a0c%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d=%22M42.0 41.0 L44.0 51.0 L45.0 60.0%22 stroke=%22%232b366b%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2245%22 cy=%2260%22 r=%222.6%22 fill=%22%23232323%22/%3E%3Cpath d=%22M41.0 25.0 L45.0 33.0 L47.0 40.0%22 stroke=%22%232f6ce0%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2247%22 cy=%2240%22 r=%222.05%22 fill=%22%23f2b01e%22/%3E%3Cpath d=%22M21.0 16.0 L16.0 25.0%22 stroke=%22%234a2a17%22 stroke-width=%2210.54%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M21.0 41.0 L23.0 51.0 L24.0 60.0%22 stroke=%22%238f2a60%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2224%22 cy=%2260%22 r=%222.6%22 fill=%22%235e1a40%22/%3E%3Cpath d=%22M21.0 26.0 L17.0 33.0 L16.0 40.0%22 stroke=%22%23e03f80%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2216%22 cy=%2240%22 r=%222.05%22 fill=%22%23f2b01e%22/%3E%3Cpath d=%22M41.0 23.0 L40.0 15.0%22 stroke=%22%23f2b01e%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M36.0 23.3 L38.1 41.2 L45.9 40.8 L46.0 22.7z%22 fill=%22%234a8fff%22 stroke=%22%234a8fff%22 stroke-width=%222.6%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M21.0 24.0 L21.0 16.0%22 stroke=%22%23f2b01e%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M16.6 24.0 L16.8 41.0 L25.2 41.0 L25.4 24.0z%22 fill=%22%23ff5c9f%22 stroke=%22%23ff5c9f%22 stroke-width=%222.6%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M42.0 41.0 L39.0 51.0 L38.0 60.0%22 stroke=%22%233a4a8c%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2238%22 cy=%2260%22 r=%222.6%22 fill=%22%23232323%22/%3E%3Cpath d=%22M21.0 41.0 L18.0 51.0 L17.0 60.0%22 stroke=%22%23b8397c%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2217%22 cy=%2260%22 r=%222.6%22 fill=%22%235e1a40%22/%3E%3Cg transform=%22translate(40 15) rotate(160) scale(1 -1)%22%3E%3Cpath d=%22M-6.6 0.6 A6.7 6.7 0 0 1 3.4 -6.4 Q0.6 -2.8 -2.2 -1.2 Q-3.4 1.6 -6.6 0.6z%22 fill=%22%234a2a17%22/%3E%3Ccircle r=%226.2%22 fill=%22url(%23f)%22/%3E%3Cpath d=%22M-6.2 0.2 A6.2 6.2 0 0 1 3.1 -5.4 Q0.3 -2.5 -2.5 -0.9 Q-3.7 1.2 -6.2 0.2z%22 fill=%22%234a2a17%22/%3E%3Cpath d=%22M0.6 -0.4q0.9 -1.0 1.8 0M3.2 -0.4q0.8 -0.9 1.6 0%22 stroke=%22%233b2412%22 stroke-width=%220.85%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M1.9 2.0q1.1 0.9 2.2 0%22 stroke=%22%233b2412%22 stroke-width=%220.80%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cellipse cx=%220.6%22 cy=%221.5%22 rx=%221.3%22 ry=%220.8%22 fill=%22%23ff6b7a%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate(21 16) rotate(15)%22%3E%3Ccircle cx=%22-1.2%22 cy=%22-1.1%22 r=%227.1%22 fill=%22%234a2a17%22/%3E%3Ccircle r=%226.2%22 fill=%22url(%23f)%22/%3E%3Cpath d=%22M-1.2 -6.5 Q5.6 -5.6 5.9 -1.2 Q1.9 -3.4 -2.2 -2.2z%22 fill=%22%234a2a17%22/%3E%3Cpath d=%22M0.6 -0.4q0.9 -1.0 1.8 0M3.2 -0.4q0.8 -0.9 1.6 0%22 stroke=%22%233b2412%22 stroke-width=%220.85%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M1.9 2.0q1.1 0.9 2.2 0%22 stroke=%22%233b2412%22 stroke-width=%220.80%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cellipse cx=%220.6%22 cy=%221.5%22 rx=%221.3%22 ry=%220.8%22 fill=%22%23ff6b7a%22 opacity=%22.45%22/%3E%3C/g%3E%3Cpath d=%22M42.0 25.0 L38.0 33.0 L37.0 40.0%22 stroke=%22%234a8fff%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2237%22 cy=%2240%22 r=%222.05%22 fill=%22%23ffca28%22/%3E%3Cpath d=%22M22.0 26.0 L28.0 20.0 L34.0 16.0%22 stroke=%22%23ff5c9f%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2234%22 cy=%2216%22 r=%222.05%22 fill=%22%23ffca28%22/%3E%3Cg transform=%22translate(42 18) scale(0.6)%22 fill=%22%23ff3b30%22 opacity=%22.75%22%3E%3Cellipse cx=%220%22 cy=%220%22 rx=%222.2%22 ry=%222.8%22/%3E%3Crect x=%22-3.4%22 y=%22-6%22 width=%221.4%22 height=%224%22 rx=%22.7%22/%3E%3Crect x=%22-1.4%22 y=%22-6.6%22 width=%221.4%22 height=%224.4%22 rx=%22.7%22/%3E%3Crect x=%22.6%22 y=%22-6.4%22 width=%221.4%22 height=%224.2%22 rx=%22.7%22/%3E%3Crect x=%222.4%22 y=%22-5.4%22 width=%221.3%22 height=%223.6%22 rx=%22.65%22/%3E%3C/g%3E%3Cpath transform=%22translate(36 9) scale(0.8)%22 d=%22M0-4L1 -1 4 0 1 1 0 4-1 1-4 0-1-1z%22 fill=%22%23ffd60a%22/%3E%3Cpath transform=%22translate(46 8) scale(0.6)%22 d=%22M0-4L1 -1 4 0 1 1 0 4-1 1-4 0-1-1z%22 fill=%22%23fff%22/%3E%3Cpath transform=%22translate(49.24 16.86) scale(0.38)%22 d=%22M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z%22 fill=%22%23ff2d55%22 /%3E%3C/svg%3E" },
+  { k: "cheeksquish", b: "🥰", n: "squishy cheeks", u: "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3CradialGradient id=%22f%22 cx=%22.38%22 cy=%22.3%22 r=%22.8%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffe98a%22/%3E%3Cstop offset=%22.65%22 stop-color=%22%23ffc53d%22/%3E%3Cstop offset=%221%22 stop-color=%22%23f29a0c%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect x=%220%22 y=%220%22 width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%233a0f2a%22/%3E%3Cg transform=%22translate(32 33) rotate(0)%22%3E%3Cpath d=%22M-12.4 1.2 A12.5 12.5 0 0 1 6.6 -12.2 Q1.2 -5.4 -4.2 -2.4 Q-6.6 3.0 -12.4 1.2z%22 fill=%22%234a2a17%22/%3E%3Ccircle r=%2212%22 fill=%22url(%23f)%22/%3E%3Cpath d=%22M-12.0 0.4 A12.0 12.0 0 0 1 6.0 -10.4 Q0.6 -4.8 -4.8 -1.8 Q-7.2 2.4 -12.0 0.4z%22 fill=%22%234a2a17%22/%3E%3Cpath d=%22M1.2 -0.8q1.7 -1.9 3.5 0M6.2 -0.8q1.5 -1.7 3.1 0%22 stroke=%22%233b2412%22 stroke-width=%221.65%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M3.7 3.9q2.1 1.7 4.3 0%22 stroke=%22%233b2412%22 stroke-width=%221.55%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cellipse cx=%221.2%22 cy=%222.9%22 rx=%222.5%22 ry=%221.5%22 fill=%22%23ff6b7a%22 opacity=%22.45%22/%3E%3C/g%3E%3Cellipse cx=%2232%22 cy=%2241%22 rx=%223.6%22 ry=%223%22 fill=%22%23e8173f%22/%3E%3Cg fill=%22%23f2c08f%22 stroke=%22%23d99a5e%22 stroke-width=%22.6%22%3E%3Cellipse cx=%2218%22 cy=%2238%22 rx=%225%22 ry=%226.5%22/%3E%3Cellipse cx=%2246%22 cy=%2238%22 rx=%225%22 ry=%226.5%22/%3E%3C/g%3E%3Cpath d=%22M12 40q-6 4-8 14M52 40q6 4 8 14%22 stroke=%22%23ff5c9f%22 stroke-width=%225%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath transform=%22translate(21.00 6.50) scale(0.5)%22 d=%22M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z%22 fill=%22%23ff2d55%22 /%3E%3Cpath transform=%22translate(35.20 4.80) scale(0.4)%22 d=%22M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z%22 fill=%22%23ff2d55%22 /%3E%3C/svg%3E" },
+  { k: "ffmbed", b: "🛏️", n: "two of us + you", u: "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3CradialGradient id=%22f%22 cx=%22.38%22 cy=%22.3%22 r=%22.8%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffe98a%22/%3E%3Cstop offset=%22.65%22 stop-color=%22%23ffc53d%22/%3E%3Cstop offset=%221%22 stop-color=%22%23f29a0c%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect x=%220%22 y=%220%22 width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%233a0f2a%22/%3E%3Crect x=%224%22 y=%2228%22 width=%2256%22 height=%2212%22 rx=%226%22 fill=%22%23f3f0ff%22/%3E%3Cpath d=%22M18.0 36.0 L9.0 42.0%22 stroke=%22%234a2a17%22 stroke-width=%229%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M46.0 36.0 L55.0 42.0%22 stroke=%22%23e0a93a%22 stroke-width=%229%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cg transform=%22translate(32 33) rotate(0)%22%3E%3Cpath d=%22M-7.2 0.7 A7.3 7.3 0 0 1 3.7 -7.0 Q0.7 -3.1 -2.4 -1.4 Q-3.7 1.7 -7.2 0.7z%22 fill=%22%234a2a17%22/%3E%3Ccircle r=%226.8%22 fill=%22url(%23f)%22/%3E%3Cpath d=%22M-6.8 0.2 A6.8 6.8 0 0 1 3.4 -5.9 Q0.3 -2.7 -2.7 -1.0 Q-4.1 1.4 -6.8 0.2z%22 fill=%22%234a2a17%22/%3E%3Cpath d=%22M0.7 -0.4q1.0 -1.1 2.0 0M3.5 -0.4q0.9 -1.0 1.8 0%22 stroke=%22%233b2412%22 stroke-width=%220.93%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M2.1 2.2q1.2 1.0 2.4 0%22 stroke=%22%233b2412%22 stroke-width=%220.88%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cellipse cx=%220.7%22 cy=%221.6%22 rx=%221.4%22 ry=%220.9%22 fill=%22%23ff6b7a%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate(18 36) rotate(20)%22%3E%3Ccircle cx=%22-1.2%22 cy=%22-1.1%22 r=%227.3%22 fill=%22%234a2a17%22/%3E%3Ccircle r=%226.4%22 fill=%22url(%23f)%22/%3E%3Cpath d=%22M-1.3 -6.7 Q5.8 -5.8 6.1 -1.3 Q1.9 -3.5 -2.2 -2.2z%22 fill=%22%234a2a17%22/%3E%3Cpath d=%22M0.6 -0.4q0.9 -1.0 1.9 0M3.3 -0.4q0.8 -0.9 1.7 0%22 stroke=%22%233b2412%22 stroke-width=%220.88%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M2.0 2.1q1.1 0.9 2.3 0%22 stroke=%22%233b2412%22 stroke-width=%220.83%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cellipse cx=%220.6%22 cy=%221.5%22 rx=%221.3%22 ry=%220.8%22 fill=%22%23ff6b7a%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate(46 36) rotate(160) scale(1 -1)%22%3E%3Ccircle cx=%22-1.2%22 cy=%22-1.1%22 r=%227.3%22 fill=%22%23e0a93a%22/%3E%3Ccircle r=%226.4%22 fill=%22url(%23f)%22/%3E%3Cpath d=%22M-1.3 -6.7 Q5.8 -5.8 6.1 -1.3 Q1.9 -3.5 -2.2 -2.2z%22 fill=%22%23e0a93a%22/%3E%3Cpath d=%22M0.6 -0.4q0.9 -1.0 1.9 0M3.3 -0.4q0.8 -0.9 1.7 0%22 stroke=%22%233b2412%22 stroke-width=%220.88%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M2.0 2.1q1.1 0.9 2.3 0%22 stroke=%22%233b2412%22 stroke-width=%220.83%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cellipse cx=%220.6%22 cy=%221.5%22 rx=%221.3%22 ry=%220.8%22 fill=%22%23ff6b7a%22 opacity=%22.45%22/%3E%3C/g%3E%3Cpath d=%22M2 42q30-8 60 0v16H2z%22 fill=%22%23b0306f%22/%3E%3Cpath d=%22M2 42q30-8 60 0%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%221.2%22 opacity=%22.5%22/%3E%3Crect x=%222%22 y=%2256%22 width=%2260%22 height=%226%22 rx=%223%22 fill=%22%23a77850%22/%3E%3Cpath transform=%22translate(25.20 12.80) scale(0.4)%22 d=%22M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z%22 fill=%22%23ff2d55%22 /%3E%3Cpath transform=%22translate(31.36 9.04) scale(0.32)%22 d=%22M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z%22 fill=%22%23ff2d55%22 /%3E%3Cpath d=%22M48 14q3-3 0-6t0-6M54 17q3-3 0-6t0-6%22 stroke=%22%23ff8fc0%22 stroke-width=%221.6%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3C/svg%3E" },
+  { k: "ffmkiss", b: "💋", n: "double kiss", u: "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3CradialGradient id=%22f%22 cx=%22.38%22 cy=%22.3%22 r=%22.8%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffe98a%22/%3E%3Cstop offset=%22.65%22 stop-color=%22%23ffc53d%22/%3E%3Cstop offset=%221%22 stop-color=%22%23f29a0c%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d=%22M22.0 15.0 L17.0 24.0%22 stroke=%22%234a2a17%22 stroke-width=%2210.54%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M18.0 40.0 L20.0 50.0 L21.0 60.0%22 stroke=%22%238f2a60%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2221%22 cy=%2260%22 r=%222.6%22 fill=%22%235e1a40%22/%3E%3Cpath d=%22M19.0 25.0 L25.0 26.0 L30.0 25.0%22 stroke=%22%23e03f80%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2230%22 cy=%2225%22 r=%222.05%22 fill=%22%23f2b01e%22/%3E%3Cpath d=%22M42.0 15.0 L47.0 24.0%22 stroke=%22%23e0a93a%22 stroke-width=%2210.54%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M46.0 40.0 L44.0 50.0 L43.0 60.0%22 stroke=%22%23432b73%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2243%22 cy=%2260%22 r=%222.6%22 fill=%22%232a1a4a%22/%3E%3Cpath d=%22M45.0 25.0 L39.0 26.0 L34.0 25.0%22 stroke=%22%237d3fe0%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2234%22 cy=%2225%22 r=%222.05%22 fill=%22%23f2b01e%22/%3E%3Cpath d=%22M32.0 41.0 L34.0 51.0 L35.0 60.0%22 stroke=%22%232b366b%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2235%22 cy=%2260%22 r=%222.6%22 fill=%22%23232323%22/%3E%3Cpath d=%22M31.0 25.0 L24.0 30.0 L19.0 33.0%22 stroke=%22%232f6ce0%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2219%22 cy=%2233%22 r=%222.05%22 fill=%22%23f2b01e%22/%3E%3Cpath d=%22M19.0 23.0 L22.0 15.0%22 stroke=%22%23f2b01e%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M14.6 22.7 L13.8 39.8 L22.2 40.2 L23.4 23.3z%22 fill=%22%23ff5c9f%22 stroke=%22%23ff5c9f%22 stroke-width=%222.6%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M45.0 23.0 L42.0 15.0%22 stroke=%22%23f2b01e%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M40.6 23.3 L41.8 40.2 L50.2 39.8 L49.4 22.7z%22 fill=%22%23a35cff%22 stroke=%22%23a35cff%22 stroke-width=%222.6%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M32.0 23.0 L32.0 15.0%22 stroke=%22%23f2b01e%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M27.0 23.0 L28.1 41.0 L35.9 41.0 L37.0 23.0z%22 fill=%22%234a8fff%22 stroke=%22%234a8fff%22 stroke-width=%222.6%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M18.0 40.0 L15.0 50.0 L14.0 60.0%22 stroke=%22%23b8397c%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2214%22 cy=%2260%22 r=%222.6%22 fill=%22%235e1a40%22/%3E%3Cpath d=%22M46.0 40.0 L49.0 50.0 L50.0 60.0%22 stroke=%22%235a3a9c%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2250%22 cy=%2260%22 r=%222.6%22 fill=%22%232a1a4a%22/%3E%3Cpath d=%22M32.0 41.0 L29.0 51.0 L28.0 60.0%22 stroke=%22%233a4a8c%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2228%22 cy=%2260%22 r=%222.6%22 fill=%22%23232323%22/%3E%3Cg transform=%22translate(32 15) rotate(0)%22%3E%3Cpath d=%22M-6.6 0.6 A6.7 6.7 0 0 1 3.4 -6.4 Q0.6 -2.8 -2.2 -1.2 Q-3.4 1.6 -6.6 0.6z%22 fill=%22%234a2a17%22/%3E%3Ccircle r=%226.2%22 fill=%22url(%23f)%22/%3E%3Cpath d=%22M-6.2 0.2 A6.2 6.2 0 0 1 3.1 -5.4 Q0.3 -2.5 -2.5 -0.9 Q-3.7 1.2 -6.2 0.2z%22 fill=%22%234a2a17%22/%3E%3Cpath d=%22M0.6 -0.4q0.9 -1.0 1.8 0M3.2 -0.4q0.8 -0.9 1.6 0%22 stroke=%22%233b2412%22 stroke-width=%220.85%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M1.9 2.0q1.1 0.9 2.2 0%22 stroke=%22%233b2412%22 stroke-width=%220.80%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cellipse cx=%220.6%22 cy=%221.5%22 rx=%221.3%22 ry=%220.8%22 fill=%22%23ff6b7a%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate(22 15) rotate(15)%22%3E%3Ccircle cx=%22-1.2%22 cy=%22-1.1%22 r=%227.1%22 fill=%22%234a2a17%22/%3E%3Ccircle r=%226.2%22 fill=%22url(%23f)%22/%3E%3Cpath d=%22M-1.2 -6.5 Q5.6 -5.6 5.9 -1.2 Q1.9 -3.4 -2.2 -2.2z%22 fill=%22%234a2a17%22/%3E%3Cpath d=%22M0.6 -0.4q0.9 -1.0 1.8 0M3.2 -0.4q0.8 -0.9 1.6 0%22 stroke=%22%233b2412%22 stroke-width=%220.85%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M1.9 2.0q1.1 0.9 2.2 0%22 stroke=%22%233b2412%22 stroke-width=%220.80%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cellipse cx=%220.6%22 cy=%221.5%22 rx=%221.3%22 ry=%220.8%22 fill=%22%23ff6b7a%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate(42 15) rotate(165) scale(1 -1)%22%3E%3Ccircle cx=%22-1.2%22 cy=%22-1.1%22 r=%227.1%22 fill=%22%23e0a93a%22/%3E%3Ccircle r=%226.2%22 fill=%22url(%23f)%22/%3E%3Cpath d=%22M-1.2 -6.5 Q5.6 -5.6 5.9 -1.2 Q1.9 -3.4 -2.2 -2.2z%22 fill=%22%23e0a93a%22/%3E%3Cpath d=%22M0.6 -0.4q0.9 -1.0 1.8 0M3.2 -0.4q0.8 -0.9 1.6 0%22 stroke=%22%233b2412%22 stroke-width=%220.85%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M1.9 2.0q1.1 0.9 2.2 0%22 stroke=%22%233b2412%22 stroke-width=%220.80%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cellipse cx=%220.6%22 cy=%221.5%22 rx=%221.3%22 ry=%220.8%22 fill=%22%23ff6b7a%22 opacity=%22.45%22/%3E%3C/g%3E%3Cpath d=%22M33.0 25.0 L40.0 30.0 L45.0 33.0%22 stroke=%22%234a8fff%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2245%22 cy=%2233%22 r=%222.05%22 fill=%22%23ffca28%22/%3E%3Cpath d=%22M20.0 25.0 L14.0 32.0 L13.0 39.0%22 stroke=%22%23ff5c9f%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2213%22 cy=%2239%22 r=%222.05%22 fill=%22%23ffca28%22/%3E%3Cpath d=%22M44.0 25.0 L50.0 32.0 L51.0 39.0%22 stroke=%22%23a35cff%22 stroke-width=%224.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2251%22 cy=%2239%22 r=%222.05%22 fill=%22%23ffca28%22/%3E%3Cpath transform=%22translate(23.20 2.80) scale(0.4)%22 d=%22M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z%22 fill=%22%23ff2d55%22 /%3E%3Cpath transform=%22translate(35.20 2.80) scale(0.4)%22 d=%22M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z%22 fill=%22%23ff2d55%22 /%3E%3Cpath d=%22M54 14q3-3 0-6t0-6M60 17q3-3 0-6t0-6%22 stroke=%22%23ff8fc0%22 stroke-width=%221.6%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3C/svg%3E" },   // Xed 1 Dec (5): spanking, blindfold, cuffs, tied, cute slaps, threesome (her, her, him)
 ];
 OURS.splice(OURS.findIndex(x => x.k === 'piggyback') + 1, 0, ...OUR_MORE.filter(o => !o.k.startsWith('mmf')));
 OURS.splice(OURS.findIndex(x => x.k === 'forher') + 1, 0, ...OUR_MORE.filter(o => o.k.startsWith('mmf')));
@@ -6421,7 +6510,7 @@ const ourOf = m => { const k = [...m].map(ch => String.fromCodePoint(ch.codePoin
 var OWN_BY = null;   // a normal emoji (no variation mark) → our drawing of it
 const ownKey = e => e.replace(/\uFE0F/g, ''), OWN_ANY = /(\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}\uFE0F?)*)(?:\u{E006C}\u{E006C}((?:[\u{E0061}-\u{E007A}\u{E0030}-\u{E0039}])+)\u{E007F})?/gu;
 function ownHtml(h) {   // Xed 30 Nov: our own emoji for every feeling: a tagged one shows its drawing, a normal face or heart shows ours; anything else stays as it is
-  if (!OWN_BY || !h) return h; return String(h).replace(OWN_ANY, (all, b, t) => { const o = t ? ourOf(t) : OWN_BY[ownKey(b)]; return o ? `<img class="ourE" src="${o.u}" alt="${[...b].map(c => '&#' + c.codePointAt(0) + ';').join('')}" draggable="false">` : t ? b : all; }); }   // the alt is written as numbers, so a second pass never touches it
+  if (!OWN_BY || !h) return h; return String(h).replace(OWN_ANY, (all, b, t) => { const o = t ? ourOf(t) : OWN_BY[ownKey(b)]; return o ? `<img class="ourE${o.p ? ' ourP' : ''}" src="${o.u}" alt="${[...b].map(c => '&#' + c.codePointAt(0) + ';').join('')}" draggable="false">` : t ? b : all; }); }   // the alt is written as numbers, so a second pass never touches it
 const ourHtml = ownHtml;
 OWN_BY = {}; for (const o of OURS) if (o.own && !o.nb) for (const e of [o.b, ...o.a]) OWN_BY[ownKey(e)] = o;
 const ownCount = t => { let n = 0; for (const m of String(t || '').matchAll(OWN_ANY)) if (!m[2] && OWN_BY[ownKey(m[1])]) n++; return n; };   // normal faces and hearts that show as ours (for the "our emojis" goal)
@@ -6447,18 +6536,18 @@ function chatFx(text) { if (emojiOnly(text) && emojiCount(text) === 1) setTimeou
 let burstAt = 0;
 function burst(text) {   // full-screen moment: the emoji pops big in the middle, then a shower rises
   if (hiding) return;   // Xed 26 Nov: in disguise nothing pops, floats or vibrates
-  const busy = Date.now() - burstAt < 1500; if (!busy) burstAt = Date.now();   // several at once: only the first gets the whole show
+  const busy = Date.now() - burstAt < 2400; if (!busy) burstAt = Date.now();   // several at once: only the first gets the whole show
   const e = (text.match(/\p{Extended_Pictographic}(\uFE0F|\u200D\p{Extended_Pictographic}|\p{Emoji_Modifier})*/u) || ['❤️'])[0], our = ourFirst(text) || (OWN_BY && OWN_BY[ownKey(e)]);
   const add = (cls, txt, life) => { const n = document.createElement('div'); n.className = cls; if (our && txt) n.innerHTML = `<img class="ourE" src="${our.u}" alt="">`; else n.textContent = txt; document.body.appendChild(n); setTimeout(() => n.remove(), life); return n; };
-  add('pop', e, 1200);
+  add('pop', e, 2100);
   if (busy) return;   // another moment is still playing: just the emoji
-  add('veil', '', 1300);
-  add('ring', '', 1100);   // one soft heartbeat ring
+  add('veil', '', 2300);
+  add('ring', '', 1700); add('ring', '', 2300).style.animationDelay = '.45s';   // two soft heartbeat rings
   if (navigator.vibrate) navigator.vibrate(30);
-  for (let i = 0; i < 5; i++) {   // Xed 29 Nov: lighter: 5 small ones drift up, mostly see-through, over in about 2 s
-    const s = add('float', e, 2400);
-    s.style.left = (4 + Math.random() * 88) + 'vw'; s.style.fontSize = (18 + Math.random() * 22) + 'px';
-    s.style.animationDelay = (.1 + i * .06) + 's'; s.style.animationDuration = (1.2 + Math.random() * .6) + 's';
+  for (let i = 0; i < 10; i++) {   // Xed 1 Dec (5): 10 rise for about 3 s (was 5 in 2 s: too light)
+    const s = add('float', e, 3800);
+    s.style.left = (4 + Math.random() * 88) + 'vw'; s.style.fontSize = (22 + Math.random() * 28) + 'px';
+    s.style.animationDelay = (.1 + i * .09) + 's'; s.style.animationDuration = (2.2 + Math.random() * 1) + 's';
     s.style.setProperty('--dx', (Math.random() * 30 - 15) + 'vw'); s.style.setProperty('--r', (Math.random() * 60 - 30) + 'deg');
   }
 }
@@ -7720,7 +7809,7 @@ const myRole = isRemote ? 'remote' : 'host';
 // ---- Our Tower: we take turns dropping a floor. It stays saved on both phones and keeps growing.
 const TW = 34, TH = 17, TFALL = .3, TKEEP = 60, TPERFECT = 3.4, TGROUND = 12, TOVER = .5, TCHECK = TKEEP;   // a box more than half off its floor falls; every floor carries the weight of all floors above it
 const TCOL = [['#ff6b9d', '#c2185b'], ['#7c86ff', '#3b3fc4']];   // her floors, his floors
-const blankTower = best => ({ f: 0, hearts: 3, turn: 'host', best: best || 0, n: { host: 0, remote: 0 }, b: [], sw: 0, c: 0, lv: { host: TLIVES, remote: TLIVES }, over: null, p: { host: 0, remote: 0 } });
+const blankTower = best => ({ f: 0, hearts: 3, turn: 'host', best: best || 0, n: { host: 0, remote: 0 }, b: [], sw: 0, c: 0, lv: { host: TLIVES, remote: TLIVES }, over: null, p: { host: 0, remote: 0 }, rs: +store.get('resetAt:' + room) || 0 });   // audit 1 Dec: the tower carries the last Reset time, like Ludo
 const TLIVES = 3, TBREAK = 6, TRESULT_MS = 3600, TGOAL = 10, TCOMBO_MS = 8000, TCOMBO_MAX = 5;   // each player's own lives (a missed box or a broken top costs the dropper one); shorter towers never break; how long the win/lose screen shows
 function cleanFloors(list, most) {
   if (!Array.isArray(list) || list.length > most) return null;
@@ -7734,7 +7823,7 @@ function cleanTower(t) {
   if (f === null || hearts === null || best === null || !b || b.length > f) return null;
   const sw = Number.isFinite(t.sw) ? Math.max(0, Math.min(1, t.sw)) : 0, c = n(t.c, 999) || 0;
   const life = r => n(t.lv && t.lv[r], TLIVES) ?? TLIVES;
-  return { f, hearts, turn: t.turn, best: Math.max(best, f), n: { host: n(t.n && t.n.host, 1e6) || 0, remote: n(t.n && t.n.remote, 1e6) || 0 }, b, sw, c, lv: { host: life('host'), remote: life('remote') }, over: ['host', 'remote'].includes(t.over) ? t.over : null, p: { host: n(t.p && t.p.host, 1e9) || 0, remote: n(t.p && t.p.remote, 1e9) || 0 } };
+  return { f, hearts, turn: t.turn, best: Math.max(best, f), n: { host: n(t.n && t.n.host, 1e6) || 0, remote: n(t.n && t.n.remote, 1e6) || 0 }, b, sw, c, lv: { host: life('host'), remote: life('remote') }, over: ['host', 'remote'].includes(t.over) ? t.over : null, p: { host: n(t.p && t.p.host, 1e9) || 0, remote: n(t.p && t.p.remote, 1e9) || 0 }, rs: Number.isFinite(t.rs) && t.rs > 0 ? t.rs : 0 };
 }
 const savedTower = store.get('tower:' + room) || {};
 let tower = cleanTower(savedTower.t) || blankTower(), towerV = Number.isFinite(savedTower.v) ? savedTower.v : 0;
@@ -7935,8 +8024,12 @@ function ludoWinsKept() {   // every Ludo win ever, kept on this phone too so a 
   const w = store.get('ludoWins:' + room) || {}, n = x => Number.isInteger(x) && x >= 0 ? x : 0;
   return { host: n(w.host), remote: n(w.remote) };
 }
+function ludoBase() {   // audit 1 Dec: the Ludo wins from before every Reset, so a win after a Reset gets a new payout name and still pays its hearts
+  const w = store.get('ludoBase:' + room) || {}, n = x => Number.isInteger(x) && x >= 0 && x < 1e6 ? x : 0;
+  return { host: n(w.host), remote: n(w.remote) };
+}
 function blankLudo(turn, random) {
-  const l = { turn: turn || 'host', die: 0, rolled: false, pc: { host: [0, 0], remote: [0, 0] }, out: { host: [false, false], remote: [false, false] }, ev: { host: [false, false], remote: [false, false] }, sk: { host: 0, remote: 0 }, win: null, bo: [4, 20, 28], kl: [12, 30], cap: { host: false, remote: false }, wins: ludoWinsKept(), rs: +store.get('resetAt:' + room) || 0 };   // the win count carries over into every new game
+  const l = { turn: turn || 'host', die: 0, rolled: false, pc: { host: [0, 0], remote: [0, 0] }, out: { host: [false, false], remote: [false, false] }, ev: { host: [false, false], remote: [false, false] }, sk: { host: 0, remote: 0 }, win: null, bo: [4, 20, 28], kl: [12, 30], cap: { host: false, remote: false }, wins: ludoWinsKept(), rs: +store.get('resetAt:' + room) || 0, wb: ludoBase() };   // the win count carries over into every new game
   if (random) { l.bo = []; l.kl = []; for (let k = 0; k < 3; k++) l.bo.push(lSpot(l)); for (let k = 0; k < 2; k++) l.kl.push(lSpot(l)); }
   return l;
 }
@@ -7952,7 +8045,8 @@ function cleanLudo(l) {
   const hits = r => l.sk && Number.isInteger(l.sk[r]) && l.sk[r] >= 0 && l.sk[r] <= 9 ? l.sk[r] : 0;   // how often a skull hit that side
   const evs = (r, o) => o.map((x, j) => x || !!(l.ev && Array.isArray(l.ev[r]) && l.ev[r][j] === true));   // been out before: no 6 needed to come out again
   const won = r => l.wins && Number.isInteger(l.wins[r]) && l.wins[r] >= 0 && l.wins[r] < 1e6 ? l.wins[r] : ludoWinsKept()[r];
-  return { rs: Number.isFinite(l.rs) && l.rs > 0 ? l.rs : 0, wins: { host: won('host'), remote: won('remote') }, turn: l.turn, die: Number.isInteger(l.die) && l.die >= 0 && l.die <= 6 ? l.die : 0, rolled: l.rolled === true, pc, out: { host: outs('host'), remote: outs('remote') }, win: ['host', 'remote'].includes(l.win) ? l.win : null, bo, kl, ev: { host: evs('host', outs('host')), remote: evs('remote', outs('remote')) }, sk: { host: hits('host'), remote: hits('remote') }, cap: { host: !!(l.cap && l.cap.host === true) || h.some(q => q >= LN), remote: !!(l.cap && l.cap.remote === true) || m.some(q => q >= LN) }, lap: l.lap === true };
+  const base = r => l.wb && Number.isInteger(l.wb[r]) && l.wb[r] >= 0 && l.wb[r] < 1e6 ? l.wb[r] : ludoBase()[r];   // audit 1 Dec: the wins before the last Reset travel with the board, so both phones count on from the same number
+  return { rs: Number.isFinite(l.rs) && l.rs > 0 ? l.rs : 0, wins: { host: won('host'), remote: won('remote') }, wb: { host: base('host'), remote: base('remote') }, turn: l.turn, die: Number.isInteger(l.die) && l.die >= 0 && l.die <= 6 ? l.die : 0, rolled: l.rolled === true, pc, out: { host: outs('host'), remote: outs('remote') }, win: ['host', 'remote'].includes(l.win) ? l.win : null, bo, kl, ev: { host: evs('host', outs('host')), remote: evs('remote', outs('remote')) }, sk: { host: hits('host'), remote: hits('remote') }, cap: { host: !!(l.cap && l.cap.host === true) || h.some(q => q >= LN), remote: !!(l.cap && l.cap.remote === true) || m.some(q => q >= LN) }, lap: l.lap === true };
 }
 const savedLudo = store.get('ludo:' + room) || {};
 let lrings = [], lflash = null, lhome = null, lwin = null, lkl = null, ludo = cleanLudo(savedLudo.l) || blankLudo(), ludoV = Number.isFinite(savedLudo.v) ? savedLudo.v : 0, lrun = 0, lhop = null, ldie = null, ltaps = [], lfly = null, lfx = [], lland = {}, lpops = [];
@@ -8113,7 +8207,7 @@ function applyLudo(l, v, act) {
   if (l.kl.join() !== ludo.kl.join()) lkl = { from: ludo.kl.slice(), t: performance.now() / 1000 };
   if (l.bo.join() !== ludo.bo.join()) lbo = { from: ludo.bo.slice(), t: performance.now() / 1000 };
   ludo = l; ludoV = v; store.set('ludo:' + room, { l, v });
-  if (l.rs > (+store.get('resetAt:' + room) || 0)) { wipeScores(l.rs); notify(`${who()} reset all game scores. Every game starts fresh.`); }   // the other phone pressed Reset, maybe while this one was away
+  if (l.rs > (+store.get('resetAt:' + room) || 0)) { wipeScores(l.rs, l.wb); notify(`${who()} reset all game scores. Every game starts fresh.`); }   // the other phone pressed Reset, maybe while this one was away
   const kept = ludoWinsKept(); store.set('ludoWins:' + room, { host: Math.max(kept.host, l.wins.host), remote: Math.max(kept.remote, l.wins.remote) });
   if (act && panel === 'ludo' && !document.hidden) {
     if (act.k === 'roll') dieThrow(act.d, act.s, act.tv, act.p, act.r);
@@ -8599,6 +8693,8 @@ function towerEnd() {   // only the phone that lost deals the dare and starts a 
 function gotTower(m) {
   if (!(m.v > towerV)) return;
   const t = cleanTower(m.tower); if (!t) return;
+  const rs0 = +store.get('resetAt:' + room) || 0;
+  if (t.rs < rs0) { const nt = tower.rs >= rs0 ? { ...tower } : { ...blankTower(0), turn: tower.turn }, nv = nextV(Math.max(towerV, m.v)); applyTower(nt, nv, null); send({ t: 'tower', tower: nt, v: nv }); renderTower(); return; }   // audit 1 Dec: a tower from before this phone's Reset (dropped on while cut off): the Reset wins and is sent again
   const d = m.drop, fell = d && cleanFloors(d.fell, TKEEP + 1);
   const drop = d && ['perfect', 'good', 'miss', 'topple', 'collapse'].includes(d.kind) && Number.isFinite(d.rel) && Math.abs(d.rel) < 1e4 && fell ? { rel: d.rel, v: Number.isFinite(d.v) ? Math.max(-200, Math.min(200, d.v)) : 0, kind: d.kind, o: d.o ? 1 : 0, fell, combo: d.combo === true, over: d.over === true, slid: d.slid === true, g: Number.isInteger(d.g) && d.g >= 0 && d.g < 1000 ? d.g : 0 } : null;
   applyTower(t, m.v, drop);
@@ -8790,7 +8886,8 @@ $('fakeCodeBtn').onclick = () => {   // Xed 14 Nov: a second passcode that opens
 };
 addEventListener('lockopen', fakeLabel); fakeLabel();
 $('lockChangeBtn').onclick = () => { tap(); $('nameSheet').hidden = true; if (window.lockChange) window.lockChange(); };
-function wipeScores(rs) {   // what only this phone keeps: every Ludo win and the tap streak best
+function wipeScores(rs, wb) {   // what only this phone keeps: every Ludo win and the tap streak best
+  const k = ludoWinsKept(), b0 = ludoBase(); store.set('ludoBase:' + room, wb || { host: b0.host + k.host, remote: b0.remote + k.remote });   // audit 1 Dec: the wins so far move into the base (the other phone takes the base from the board), so the next win is a new payout
   store.set('resetAt:' + room, rs); store.set('ludoWins:' + room, { host: 0, remote: 0 });
   tapBest = 0; store.set('tapBest', 0);
   for (const k in usedCards) delete usedCards[k];
@@ -8802,7 +8899,7 @@ $('resetAll').onclick = () => {
   wipeScores(Date.now());
   ludoCommit(blankLudo(ludo.turn), null);   // carries the reset to the other phone, now or when it comes back
   const t = blankTower(0), v = nextV(towerV); t.turn = tower.turn; applyTower(t, v, null); send({ t: 'tower', tower: t, v });
-  setGame({ turn: game.turn, k: null, i: -1, score: blankScore() });
+  setGame({ turn: game.turn, k: null, i: -1, score: carryScore(game.score) });   // audit 1 Dec: points show 0, the hearts count goes on
   $('nameSheet').hidden = true; notify('All game scores reset on both phones. Every game starts fresh.');
 };
 let newAsk = null, newTick = 0;
@@ -8894,7 +8991,8 @@ const newPen = old => {   // never the same one twice in a row
   return left[Math.floor(Math.random() * left.length)];
 };
 const blankScore = () => ({ host: { t: 0, d: 0, s: 0, p: 0, r: 0, l: 0 }, remote: { t: 0, d: 0, s: 0, p: 0, r: 0, l: 0 } });
-const cleanScore = s => { const n = x => Number.isInteger(x) && x >= 0 && x < 10000 ? x : 0, one = o => ({ t: n(o && o.t), d: n(o && o.d), s: n(o && o.s), p: n(o && o.p), r: n(o && o.r), l: n(o && o.l) }); return s && typeof s === 'object' ? { host: one(s.host), remote: one(s.remote) } : null; };
+const cleanScore = s => { const n = x => Number.isInteger(x) && x >= 0 && x < 10000 ? x : 0, one = o => ({ t: n(o && o.t), d: n(o && o.d), s: n(o && o.s), p: n(o && o.p), r: n(o && o.r), l: n(o && o.l), b: Number.isInteger(o && o.b) && o.b >= 0 && o.b < 1e5 ? o.b : 0 }); return s && typeof s === 'object' ? { host: one(s.host), remote: one(s.remote) } : null; };   // audit 1 Dec: b = truths and dares done before the score last started again (kept for the hearts, never shown)
+const carryScore = s => { const o = blankScore(); for (const r of ['host', 'remote']) o[r].b = (s && s[r] ? (s[r].b || 0) + (s[r].t || 0) + (s[r].d || 0) : 0); return o; };   // audit 1 Dec: a fresh score that remembers how many were done before
 const points = o => o.t + o.d - o.l;   // a done truth or dare is one point; a skip is none; a lie takes one away
 const many = (n, one, more) => `${n} ${n === 1 ? one : more}`;
 let game = { turn: 'host', k: null, i: -1, score: cleanScore(store.get('gameScore:' + room)) || blankScore() };
@@ -9052,7 +9150,7 @@ $('cardBan').onclick = () => {   // a bad card: gone for good on both phones, an
 $('gameEnd').onclick = () => {
   if (!confirm('Finish this game and show who won? The score starts again.')) return;
   const over = { host: points(game.score.host), remote: points(game.score.remote) };
-  burst('🏆'); setGame({ turn: game.turn, k: null, i: -1, score: blankScore(), over });
+  burst('🏆'); setGame({ turn: game.turn, k: null, i: -1, score: carryScore(game.score), over });   // audit 1 Dec: the same for a finished game: dares after it still pay hearts
 };
 renderGame();
 
@@ -9585,7 +9683,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261201-132138';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261201-170036';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -10326,15 +10424,16 @@ async function fromRemote(m, viaLink) {
   if (m.t === 'rtc') gotRtc(m);
   if (m.t === 'lead') {
     if (!allow || lead === 'host') refuse(!allow ? 'paused' : 'leading');
-    else if (m.sn < herStops) refuse('stopped');
+    else if (m.sn < herStops || fkDuress()) refuse('stopped');   // audit 1 Dec: nothing restarts the toys while her fake office screen shows
     else if (!(m.n <= heardLead)) { heardLead = m.n; setLead(m.lead); }
     publishStateSoon();
   }
+  if (m.t === 'mix' && m.on && fkDuress()) { refuse('stopped'); publishStateSoon(); render(); return; }   // audit 1 Dec: no Mix while her fake office screen shows
   if (m.t === 'rename' && m.egg in KINDS && typeof m.label === 'string' && m.label.trim()) rename(m.egg, m.label.trim().slice(0, 16), m.face);
   if (m.t === 'set') {
     const e = state[m.egg];
     const lowers = m.level === 0 && e && e.by === 'partner';   // his finger lifting always counts, or the egg would stay where he left it
-    const why = !allow && !lowers ? 'paused' : lead === 'host' && !lowers ? 'leading' : Date.now() - stoppedAt <= 1500 || m.ts < partnerStopTs || m.sn < herStops ? 'stopped' : !(e && e.connected) ? 'off' : '';
+    const why = !allow && !lowers ? 'paused' : lead === 'host' && !lowers ? 'leading' : Date.now() - stoppedAt <= 1500 || m.ts < partnerStopTs || m.sn < herStops || fkDuress() ? 'stopped' : !(e && e.connected) ? 'off' : '';   // audit 1 Dec: fkDuress = her fake office screen shows: nothing restarts the toys until the real passcode
     if (why === 'stopped' && e && m.n > e.heardN) { e.heardN = m.n; publishStateSoon(); }   // answered: its repeats change nothing
     if (why) refuse(why, m.egg);
     else {
@@ -10621,7 +10720,10 @@ const CALL_MIC = { audio: { echoCancellation: true, noiseSuppression: true, auto
 const callOk = id => typeof id === 'string' && /^[\w-]{6,40}$/.test(id);
 const callLen = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 let callAc = null, callToneT = 0, callMini = false, callPocketOn = false, rpt = null, rptT = 0, callLoud = null;
+let callHidePend = false;   // audit 1 Dec: Open in office chat waits for a call to end before it hides the app (hiding mutes the call both ways)
+const callAway = new Set(), callHid = new Map();   // audit 1 Dec: calls answered or declined on her other phone; calls that rang under the office chat (kept as missed)
 function callPush(kind, id) {   // c: ring her phone through its alert address; x: it stopped ringing. Only a random call id travels, sealed.
+  pushOthers(kind, id);   // audit 1 Dec: a call rings the other person's other phones too, like Thinking of you ('x' stops it there)
   if (!partnerPush || !partnerKeys) return;
   const back = kind === 'c' && partnerBox >= 3 && myPush && myKeys ? { e: myPush, k: myKeys } : undefined;   // Xed 27 Nov: her phone says "it is ringing here" back to this address the moment it shows the call
   fetch(BUZZ, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: partnerPush, keys: partnerKeys, kind, id, back }) })
@@ -10683,8 +10785,17 @@ function callTick() {
   callPaintText();
 }
 const callRun = () => { if (!callT) callT = setInterval(callTick, 500); };
+function callTwin(t) { return t === 'call' && !isRemote; }   // audit 1 Dec: her phone open beside her connected one rings and calls through it (his phones hand over instead: takeNow)
+function callElse(id) {   // audit 1 Dec: answered or declined on her other phone: this one stops ringing, quietly, with no record
+  if (!callOk(id)) return; callAway.add(id);
+  const c = call; if (!c || c.id !== id || c.dir !== 'in' || c.st !== 'ring') return;
+  call = null; callTone(''); callShow(); lockNote(true); logLink('call: taken on the other phone', 'call', {});
+}
+function callHidEnd(id) { const h = callHid.get(id); if (!h) return; clearTimeout(h.t); callHid.delete(id); callRec({ id, at: h.at, dir: 'in' }, 'miss', 0); }   // audit 1 Dec: a call that rang under the office chat shows as missed in the real chat
 function callIncoming(id) {
-  if (call || callDone.has(id) || hiding) return;   // the fake office chat is showing: no sign of a call
+  if (call || callDone.has(id) || callAway.has(id)) return;   // audit 1 Dec: answered or declined on her other phone
+  if (hiding) { const h = callHid.get(id) || { at: Date.now() }; clearTimeout(h.t); h.t = setTimeout(() => callHidEnd(id), CALL_IDLE_MS); callHid.set(id, h); return; }   // the fake office chat is showing: no sign of a call (audit 1 Dec: kept as missed for the real chat)
+  if (callHid.has(id)) { clearTimeout(callHid.get(id).t); callHid.delete(id); }   // audit 1 Dec: back in the real app while it still rings: it rings here now
   if (rpt) { rpt = null; clearTimeout(rptT); }   // the other one calls in the middle of repeat calls: that call is the answer
   call = { id, dir: 'in', st: 'ring', at: Date.now(), last: Date.now() + (online ? 0 : 15000), ice: [], nIn: 0 };   // review 29 Nov: opened from the call alert, still connecting: the caller's rings need time to arrive
   callMini = false;
@@ -10694,7 +10805,7 @@ function callIncoming(id) {
 async function callStart(ringMs) {
   if (call) { callMin(false); return; }
   if (hiding) return;
-  if (!pairKey) { notify(`${who()} is not connected yet.`); rpt = null; callShow(); return; }
+  if (!pairKey && !mirror()) { notify(`${who()} is not connected yet.`); rpt = null; callShow(); return; }   // audit 1 Dec: a phone open beside the connected one calls through it
   let m; try { m = await navigator.mediaDevices.getUserMedia(CALL_MIC); } catch { notify('Allow the microphone to make a call.'); rpt = null; callShow(); return; }
   if (call && call.dir === 'in' && call.st === 'ring') { callAnswer(m); return; }   // the other one called at the same moment: this press answers it
   if (call) { m.getTracks().forEach(t => t.stop()); callShow(); return; }
@@ -10712,6 +10823,7 @@ async function callAnswer(m) {
   if (call !== c) { m.getTracks().forEach(t => t.stop()); return; }
   c.mic = m; c.st = 'conn'; c.connAt = Date.now();
   callSend('ok'); callShow(); lockNote(true); getIce(); callRoute(c, false);
+  if (!isRemote && twinMirror()) twinSend({ t: 'callElse', id: c.id });   // audit 1 Dec: answered here: her other phone stops ringing
   logLink('call: answered', 'call', {});
 }
 // Small and steady on slow internet: Opus at about 24 kbps for one voice, with lost pieces rebuilt from the next ones (FEC) and nothing sent
@@ -10765,6 +10877,7 @@ function callRestart(c) {
 }
 async function callConnect() {   // the caller, once the other phone answered: it makes the offer
   const c = call; c.st = 'conn'; c.connAt = Date.now(); callTone(''); callShow();
+  pushOthers('x', c.id);   // audit 1 Dec: answered: the other phones that were rung through their alert stop ringing
   try { await getIce(); if (call !== c || c.pc) return; callPc(c); await callOffer(c); }
   catch (e) { logLink('call: offer failed ' + String(e && e.name), 'call', {}); if (call === c) callStop('fail'); }
 }
@@ -10841,7 +10954,7 @@ function callPocket() {   // Xed 26 Nov: no proximity sensor on a website, so th
 }
 function callPocketOff() { if (!callPocketOn) return; callPocketOn = false; try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch {} if (call) { callMini = true; callShow(); } }
 addEventListener('lockopen', callPocketOff); addEventListener('lockfake', callPocketOff);
-addEventListener('lockfake', () => { stopAll('Everything stopped'); if (call) callStop(call.dir === 'in' && call.st === 'ring' ? 'no' : 'end'); });   // review 28 Nov: the fake passcode stops every toy at once (Stop is not on that screen)
+addEventListener('lockfake', () => { if (!isRemote) herStops++; stopAll('Everything stopped'); if (call) callStop(call.dir === 'in' && call.st === 'ring' ? 'no' : 'end'); });   // review 28 Nov: the fake passcode stops every toy at once (Stop is not on that screen) (audit 1 Dec: counted like her Stop, so his held finger and moves already on the way stay dead)
 function callRec(c, r, s) {   // every call goes into the chat on this phone: who called, how it ended, how long
   if (callLog.some(x => x.id === c.id)) return;
   callLog.push({ id: c.id, at: c.at || Date.now(), d: c.dir, r, s: s || 0 }); if (callLog.length > 300) callLog.splice(0, callLog.length - 300);
@@ -10851,6 +10964,7 @@ function callStop(why, quiet) {   // why: end (this phone hung up), no (declined
   const c = call; if (!c) return;
   call = null; callDone.add(c.id);
   if (!quiet) send({ t: 'call', k: why === 'no' ? 'no' : 'end', id: c.id });
+  if (!isRemote && why === 'no' && c.dir === 'in' && c.st === 'ring' && twinMirror()) twinSend({ t: 'callElse', id: c.id });   // audit 1 Dec: declined here: her other phone stops ringing
   if (c.dir === 'out' && c.st === 'ring') callPush('x', c.id);   // her phone stops buzzing and shows a missed call
   if (c.pc) try { c.pc.close(); } catch {}
   if (c.mic) c.mic.getTracks().forEach(t => t.stop());
@@ -10861,20 +10975,21 @@ function callStop(why, quiet) {   // why: end (this phone hung up), no (declined
     : why === 'fail' ? 'The call could not connect. Try Wi-Fi on both phones.' : why === 'drop' ? 'The call dropped.'
     : c.dir === 'in' && ring ? `Missed call from ${name}.` : ring && why === 'end' ? 'Call cancelled.' : 'Call ended.';
   notify(say, 5000);
-  callRec(c, c.onAt ? 'ok' : c.dir === 'in' ? (why === 'no' ? 'no' : 'miss') : why === 'no' ? 'no' : why === 'busy' ? 'busy' : why === 'fail' || why === 'drop' ? 'fail' : why === 'end' ? 'cancel' : 'none', c.onAt ? Math.round((Date.now() - c.onAt) / 1000) : 0);
+  callRec(c, c.onAt ? 'ok' : c.dir === 'in' ? (why === 'no' ? 'no' : c.mic ? 'fail' : 'miss') : why === 'no' ? 'no' : why === 'busy' ? 'busy' : why === 'fail' || why === 'drop' ? 'fail' : why === 'end' ? 'cancel' : 'none', c.onAt ? Math.round((Date.now() - c.onAt) / 1000) : 0);   // audit 1 Dec: answered but never connected: failed, not missed
   logLink(`call ended: ${why}${len ? ' after ' + len : ''}`, 'call', { why, on: c.onAt ? 1 : 0 });
   if (rpt && c.dir === 'out') {   // repeat calls: the next one after a short gap, unless it was answered (when set so), stopped here, or the last
     if ((why === 'end' && !c.onAt) || (c.onAt && rpt.stop) || rpt.n >= rpt.total) { if (rpt.n >= rpt.total && !c.onAt && why !== 'end') notify(`${name} didn't answer ${rpt.total} calls.`, 5000); rpt = null; }
     else { const g = rpt.gap || RPT_GAP_MS; rpt.next = Date.now() + g; clearTimeout(rptT); rptT = setTimeout(rptNext, g); callRun(); }
   }
   callShow(); lockNote(true);
+  if (callHidePend) { callHidePend = false; if (document.hidden && !hiding && store.get('fkStart', false)) { store.set('fake', null); hideSet(true, panel !== 'chat' && !chatIsOpen()); } }   // audit 1 Dec: Open in office chat: the app hides now the call is over
 }
 function gotCall(m) {
   if (!callOk(m.id)) return;
   const c = call, mine = !!c && c.id === m.id;
   if (m.k === 'ring') {
     if (callDone.has(m.id)) { send({ t: 'call', k: 'end', id: m.id }); return; }   // a late copy of a call that is already over here
-    if (mine) { if (c.dir === 'in') { c.last = Date.now(); if (c.st === 'ring') send({ t: 'call', k: 'rang', id: m.id }); } return; }
+    if (mine) { if (c.dir === 'in') { c.last = Date.now(); if (c.st === 'ring') send({ t: 'call', k: 'rang', id: m.id }); else if (c.st === 'conn' && !c.pc) callSend('ok'); } return; }   // audit 1 Dec: answered here but it still rings there: the answer was lost (an internet blip), so it goes again
     if (c) {
       if (c.dir === 'out' && c.st === 'ring') {   // both called at the same moment: the lower call id wins, and the other phone answers it
         if (m.id < c.id) { send({ t: 'call', k: 'end', id: c.id }); callDone.add(c.id); const mic = c.mic; call = null; callTone(''); callIncoming(m.id); if (call) callAnswer(mic); else mic.getTracks().forEach(t => t.stop()); }
@@ -10884,6 +10999,7 @@ function gotCall(m) {
     }
     callIncoming(m.id); return;
   }
+  if (callHid.has(m.id) && (m.k === 'end' || m.k === 'no')) { callHidEnd(m.id); return; }   // audit 1 Dec: the call that rang under the office chat ended: missed
   if (!mine) return;
   if (m.k === 'rang' && c.dir === 'out' && !c.heard) { c.heard = true; callShow(); }
   if (m.k === 'ok' && c.dir === 'out' && c.st === 'ring') callConnect();
@@ -10933,7 +11049,7 @@ function rptPaint() {
   $('rptStop').checked = rptCfg.stop;
   $('rptSum').textContent = `${rptCfg.n ? rptCfg.n + ' calls' : 'Calls until answered or you end one'}, each ringing ${rptCfg.ring} s, ${rptGapTx(rptCfg.gap)} apart.${rptCfg.stop || !rptCfg.n ? ' Stops as soon as one is answered.' : ' Keeps going after an answered call ends.'}`;
 }
-function rptNext() { if (!rpt) return; rpt.next = 0; if (rpt.n >= rpt.total) { rpt = null; callShow(); return; } rpt.n++; callStart(rpt.ring * 1000); }
+function rptNext() { if (!rpt) return; if (hiding) { rpt.next = Date.now() + rpt.gap; clearTimeout(rptT); rptT = setTimeout(rptNext, rpt.gap); callRun(); callShow(); return; } rpt.next = 0; if (rpt.n >= rpt.total) { rpt = null; callShow(); return; } rpt.n++; callStart(rpt.ring * 1000); }   // audit 1 Dec: in the office chat the next call waits one more gap (it froze before)
 $('rptBtn').onclick = ev => { ev.stopPropagation(); tap(); if (call || rpt) { callMin(false); return; } $('rptWho').textContent = `Calls ${who()} again and again until answered.`; rptPaint(); $('rptSheet').hidden = false; };
 $('rptRing').onclick = ev => { const b = ev.target.closest('button'); if (!b) return; tap(); rptCfg.ring = +b.dataset.v; rptPaint(); };
 $('rptMinus').onclick = () => { tap(); rptCfg.n = rptCfg.n === 0 ? RPT_MAX : Math.max(2, rptCfg.n - 1); rptPaint(); };
@@ -11043,7 +11159,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { car
 // there, locked on this phone first, for up to a week; the other phone takes it when it next opens, even if this one is off by
 // then. The mailbox address comes from the room and the private link key, so only these two phones know it.
 const BOXES = ['https://13.215.146.59:8443/box', 'https://3.11.52.88:8443/box'];
-let boxA = null, boxInAt = 0, boxInBusy = false, boxFileBusy = false;
+let boxA = null, boxInAt = 0, boxInBusy = false, boxFileBusy = false, boxGetBusy = false;   // audit 1 Dec: downloads have their own flag, so an upload no longer holds them up
 const boxSending = new Set(), boxTried = new Map(), boxWait = new Map();   // boxWait: after a failure, wait longer each time (a full server: an hour) before sending again
 const boxFailed = (k, status) => { const n = ((boxWait.get(k) || {}).n || 0) + 1; boxWait.set(k, { n, until: Date.now() + (status === 507 ? 3600e3 : [60e3, 300e3, 1800e3][n - 1] || 3600e3) }); };
 const boxWaiting = k => (boxWait.get(k) || {}).until > Date.now();
@@ -11079,9 +11195,17 @@ async function boxMsg(c) {
     const a = await boxAddr(), o = { ...msgOf(c), from: me, ts: Date.now() }, body = 'P.' + await seal(o, pairKey);
     const st = await Promise.all(BOXES.map(b => fetch(`${b}/m/${a.them}`, { method: 'POST', body, signal: AbortSignal.timeout(15000) }).then(r => r.status, () => 0))), ok = st.filter(x => x === 200).length;
     for (const x of await ppOthers()) { const b2 = 'P.' + await seal(o, x.key); BOXES.forEach(b => fetch(`${b}/m/${a.them}`, { method: 'POST', body: b2, signal: AbortSignal.timeout(15000) }).catch(() => {})); }   // Xed 30 Nov: a copy the other person's other phone can open
-    if (ok) { c.bx = 1; saveChat(); } else boxFailed('m' + c.id, Math.max(...st));
+    if (ok) { c.bx = 1; if ((c.st || 0) < 1) { c.st = 1; renderChat(); } saveChat(); } else boxFailed('m' + c.id, Math.max(...st));   // audit 1 Dec: the mailbox has it: one tick
     logEv('box_out', { id: c.id, ok });
   } catch {} finally { boxSending.delete('m' + c.id); }
+}
+async function boxNote(o) {   // audit 1 Dec: a delete or edit for a phone that is away, left in the mailbox like a message (after it, so it is taken in after it)
+  if (!pairKey) return;
+  try {
+    const a = await boxAddr(), n = { ...o, from: me, ts: Date.now() }, body = 'P.' + await seal(n, pairKey);
+    BOXES.forEach(b => fetch(`${b}/m/${a.them}`, { method: 'POST', body, signal: AbortSignal.timeout(15000) }).catch(() => {}));
+    for (const x of await ppOthers()) { const b2 = 'P.' + await seal(n, x.key); BOXES.forEach(b => fetch(`${b}/m/${a.them}`, { method: 'POST', body: b2, signal: AbortSignal.timeout(15000) }).catch(() => {})); }   // the other person's other phone too
+  } catch {}
 }
 async function boxFile(c) {
   if (boxFileBusy || boxSending.has('f' + c.id)) return;   // one file at a time
@@ -11115,10 +11239,10 @@ const pairLive = () => isRemote ? !takenOver && !!hostPair && !!pairKey : Date.n
 const mirror = () => twinLive() && Date.now() - twinOnAt < 25000 && !pairLive() && (!isRemote || takenOver);   // this phone works through the other one
 const twinMirror = () => twinLive() && Date.now() - twinMirAt < 25000 && pairLive();   // the other phone works through this one
 const MINE = new Set(['game', 'tower', 'ludo', 'panel', 'wplay', 'wbeat', 'draw', 'stroke', 'pin', 'pins', 'pdare', 'cardBan', 'seen']);
-const VIA = new Set(['game', 'tower', 'ludo', 'panel', 'wplay', 'draw', 'stroke', 'pin', 'pins', 'pdare', 'cardBan', 'seen', 'typing', 'combo', 'ldrag', 'towerReact', 'ludoReact', 'react', 'edit', 'del', 'buzz', 'stop', 'solo', 'listening']);
+const VIA = new Set(['game', 'tower', 'ludo', 'panel', 'wplay', 'draw', 'stroke', 'pin', 'pins', 'pdare', 'cardBan', 'seen', 'typing', 'combo', 'ldrag', 'towerReact', 'ludoReact', 'react', 'edit', 'del', 'buzz', 'stop', 'solo', 'listening', 'mix', 'rename']);   // audit 1 Dec: Mix and a new toy name from his other phone reach her too
 const FW = new Set(['front', 'typing', 'state', 'game', 'tower', 'ludo', 'panel', 'draw', 'stroke', 'wplay', 'wbeat', 'vlib', 'pin', 'pins', 'pdare', 'combo', 'ldrag', 'towerReact', 'ludoReact', 'cardBan', 'cardBans', 'buzz', 'listening', 'solo', 'toyst', 'mix', 'vcount', 'cantplay']);
 const TAKE = new Set(['set', 'lead', 'mix', 'rename', 'stop', 'call', 'rtc']);
-const fwLast = new Map(), viaSent = new Map();
+const fwLast = new Map(), viaSent = new Map(), viaLate = new Map();
 function fwNew(m) {   // her phone repeats its state and "on screen" notes every second or so: only a change goes across (typing and moves always go)
   if (!['state', 'front', 'toyst', 'listening', 'solo', 'vlib', 'pins'].includes(m.t)) return true;
   const { ts, from, gh, ...rest } = m, k = m.t + (m.egg || ''), j = JSON.stringify(rest);
@@ -11128,8 +11252,12 @@ function fwNew(m) {   // her phone repeats its state and "on screen" notes every
 function takeNow() { if (!isRemote || !takenOver || Date.now() - helloAt < 3000) return; takenOver = false; blocked = false; logLink('used here: taking over from his other phone'); hello(); }
 function viaThis(o) {   // on the phone open beside the connected one: its move goes through that one
   if (isRemote && (TAKE.has(o.t) || o.t === 'msg' && (o.vn || o.im))) takeNow();   // the toy, a call, a photo or voice note: this phone becomes the connected one
-  if (!VIA.has(o.t) || ghostAt && o.t === 'typing') return false;
-  if (!['typing', 'ldrag', 'combo', 'towerReact', 'ludoReact', 'buzz'].includes(o.t)) {   // a repeat of the same thing (a reaction sent again every few seconds) goes once a minute at most
+  if (isRemote && (o.t === 'mix' || o.t === 'rename')) {   // audit 1 Dec: her phone may switch to this phone before the copy sent through the other one arrives, and then drops it: once this phone is the connected one, it sends it again itself
+    const k = o.t + (o.egg || ''), sn = sawHerStops; viaLate.set(k, o);
+    setTimeout(() => { if (viaLate.get(k) === o && !mirror() && (o.t !== 'mix' || !!mixTimer === !!o.on && sn === sawHerStops)) { viaLate.delete(k); send({ ...o }); } }, 3000);   // a Mix he has since switched off, or one she stopped, is never sent again
+  }
+  if (!(VIA.has(o.t) || callTwin(o.t)) || ghostAt && o.t === 'typing') return false;   // audit 1 Dec: her calls go through her connected phone too
+  if (!['typing', 'ldrag', 'combo', 'towerReact', 'ludoReact', 'buzz', 'call', 'mix', 'rename'].includes(o.t)) {   // a repeat of the same thing (a reaction sent again every few seconds) goes once a minute at most (audit 1 Dec: never a call's rings)
     const k = JSON.stringify(o), now = Date.now(); if (now - (viaSent.get(k) || 0) < 60000) return true;
     viaSent.set(k, now); if (viaSent.size > 300) viaSent.delete(viaSent.keys().next().value);
   }
@@ -11138,6 +11266,7 @@ function viaThis(o) {   // on the phone open beside the connected one: its move 
 function viaOut(o) {   // on the connected phone: a move made on the other one, shown here too and sent on
   const x = { ...o }; delete x.from; delete x.gh;
   if (MINE.has(x.t)) mineIn({ ...x, from: me, ts: +x.ts || Date.now() });
+  if (x.t === 'call' && (x.k === 'ok' || x.k === 'no')) callElse(x.id);   // audit 1 Dec: she answered or declined on her other phone: this one stops ringing
   delete x.ts; send(x, false, true);
 }
 function mineIn(m) {   // this person's own move from the other phone: the same state here, nothing sent
@@ -11274,7 +11403,7 @@ function twinTake(items) {   // what the other phone has: new messages slot in b
       let cc = false;
       if (c.who === 'me' && st > (c.st || 0)) { c.st = st; cc = true; }
       if (it.pl && !c.pl && !twinVo(c)) { c.pl = true; cc = true; }
-      if (+it.ed > (c.ed || 0) && !c.vn && !c.im && !c.gif) { c.text = it.x.slice(0, 500); c.ed = +it.ed; cc = true; }
+      if (+it.ed > (c.ed || 0) && !c.vn && !c.im && !c.gif) { c.text = it.x.slice(0, MSG_LEN); c.ed = +it.ed; cc = true; }
       const rx = twinRx(it.rx);
       for (const k of ['me', 'them']) if ((+rxAt[k] || 0) > ((c.rxAt || {})[k] || 0)) { c.rx = c.rx || {}; c.rxAt = c.rxAt || {}; if (rx[k]) c.rx[k] = rx[k]; else delete c.rx[k]; c.rxAt[k] = +rxAt[k]; cc = true; }
       if (cc) { twinSigs.set(c.id, twinSig(c)); ch = true; }
@@ -11293,7 +11422,7 @@ const twinOk = it => !!it && typeof it.id === 'string' && /^[\w-]{1,24}$/.test(i
 function twinNc(it) {   // a message as this side's other phone has it, made safe
     const st = Math.min(3, Math.max(0, +it.st || 0) | 0), rxAt = it.rxAt && typeof it.rxAt === 'object' ? it.rxAt : {};
     const re = cleanRe(it.re), vn = cleanVn(it.vn), im = !vn && cleanIm(it.im), gif = !vn && !im && cleanGif(it.gif), rx = twinRx(it.rx);
-    return { id: it.id, who: it.w, text: vn ? vnText(vn.d) : im ? imText(im.vo) : gif ? gifText(gif.x) : it.x.slice(0, 500), at: +it.at || Date.now(), st, ...(+it.ed > 0 && !vn && !im && !gif ? { ed: +it.ed } : {}), ...(!vn && !im && !gif && lpFor(it.x, it.lp) ? { lp: lpFor(it.x, it.lp) } : {}), ...(re ? { re } : {}), ...(vn ? { vn } : {}), ...(im ? { im } : {}), ...(gif ? { gif } : {}), ...((im && im.vo) || it.pl ? { pl: true } : {}), ...(Object.keys(rx).length ? { rx, rxAt: { me: +rxAt.me || 0, them: +rxAt.them || 0 } } : {}) };   // a view-once photo opens only on the phone it reached first
+    return { id: it.id, who: it.w, text: vn ? vnText(vn.d) : im ? imText(im.vo) : gif ? gifText(gif.x) : it.x.slice(0, MSG_LEN), at: +it.at || Date.now(), st, ...(+it.ed > 0 && !vn && !im && !gif ? { ed: +it.ed } : {}), ...(!vn && !im && !gif && lpFor(it.x, it.lp) ? { lp: lpFor(it.x, it.lp) } : {}), ...(re ? { re } : {}), ...(vn ? { vn } : {}), ...(im ? { im } : {}), ...(gif ? { gif } : {}), ...((im && im.vo) || it.pl ? { pl: true, ...(im && im.vo ? { tw: 1 } : {}) } : {}), ...(Object.keys(rx).length ? { rx, rxAt: { me: +rxAt.me || 0, them: +rxAt.them || 0 } } : {}) };   // a view-once photo opens only on the phone it reached first
 }
 // Xed 28 Nov: a phone linked later had only the newest 200 messages; now the older ones come from the other phone too,
 // 200 every 10 s while both are open, straight into the kept messages (pictures and voice come when they are scrolled to)
@@ -11325,17 +11454,18 @@ async function gotTwin(txt) {
   twinHeard.add(txt); if (twinHeard.size > 600) twinHeard.delete(twinHeard.values().next().value);
   const m = await unseal(txt, twinKey);
   if (!m || typeof m.from !== 'string' || m.from === phoneId || !(Math.abs(Date.now() - (+m.ts || 0)) < 600000)) return;   // a note played back much later is ignored
-  twinIdSee(m.from); if (m.t === 'hi' && !m.mp && twinPush.e && aoOff(m.from)) { twinPush = {}; store.set('twinPush:' + room, twinPush); if (pairLive() && myPush) pushSay(); }
+  twinIdSee(m.from); if (m.t === 'hi' && !m.mp && twinPush.e && aoOff(m.from)) { twinPush = {}; store.set('twinPush:' + room, twinPush); if (pairLive()) pushSay(); }   // audit 1 Dec: told even when this phone's own alerts are off
   const back = !twinLive(); twinSeen = Date.now(); if (Date.now() - twinAt > 60000) store.set('twinAt:' + room, Date.now()); twinAt = Date.now(); if (back && !$('nameSheet').hidden) twinSay();
   if (m.t === 'pf') { pfTake(m.v); return; }
   if (m.t === 'lg') { lgTake(m.ev); return; }
   if (m.t === 'cb') { banTake(m.all); return; }
   if (m.t === 'shopEd') { seTake(m.ed); return; }
-  if (m.t === 'fw' && m.m && typeof m.m === 'object' && typeof m.m.t === 'string') { if (m.mine) { if (MINE.has(m.m.t)) mineIn(m.m); } else if (FW.has(m.m.t) && mirror()) partnerIn(m.m); return; }
-  if (m.t === 'via' && m.m && typeof m.m === 'object' && VIA.has(m.m.t)) { if (pairLive()) viaOut(m.m); return; }
+  if (m.t === 'fw' && m.m && typeof m.m === 'object' && typeof m.m.t === 'string') { if (m.mine) { if (MINE.has(m.m.t)) mineIn(m.m); } else if (FW.has(m.m.t) && mirror()) partnerIn(m.m); else if (callTwin(m.m.t) && mirror()) gotCall(m.m); return; }   // audit 1 Dec: his calls ring her phone open beside her connected one too (straight in: that phone may never have paired itself)
+  if (m.t === 'via' && m.m && typeof m.m === 'object' && (VIA.has(m.m.t) || callTwin(m.m.t))) { if (pairLive()) viaOut(m.m); return; }   // audit 1 Dec: her calls from the phone beside this one too
+  if (m.t === 'callElse') { callElse(m.id); return; }   // audit 1 Dec: she answered or declined on her other phone
   if (m.t === 'bye') { twinSeen = 0; twinOnAt = 0; twinMirAt = 0; if (isRemote && takenOver && !document.hidden) takeNow(); mirrorTick(); return; }
   if (m.t === 'hi') { twinOnAt = m.on === true ? Date.now() : 0; twinMirAt = m.mi === true ? Date.now() : 0; if (mirror() && +m.ps > partnerSeen) partnerSeen = Math.min(Date.now(), +m.ps); twinFx(m.fx); mirrorTick(); }
-  if (m.t === 'hi') { ppAdd(m.pp); const e = m.mp && m.mp.e; if (typeof e === 'string' && okEndpoint(e) && m.mp.k && e !== twinPush.e) { twinPush = { e, k: m.mp.k }; store.set('twinPush:' + room, twinPush); if (pairLive() && myPush) pushSay(); } }   // Xed 30 Nov: the other person learns this person's other phone's alert address too
+  if (m.t === 'hi') { ppAdd(m.pp); const e = m.mp && m.mp.e; if (typeof e === 'string' && okEndpoint(e) && m.mp.k && e !== twinPush.e) { twinPush = { e, k: m.mp.k }; store.set('twinPush:' + room, twinPush); if (pairLive()) pushSay(); } }   // Xed 30 Nov: the other person learns this person's other phone's alert address too (audit 1 Dec: even when this phone's own alerts are off)
   if (m.t === 'hi' && Number.isFinite(m.se) && m.se < (shopEd.v || 0)) twinSend({ t: 'shopEd', ed: shopEd });
   if (m.t === 'hi') { rdTake(m.rd); if (typeof m.lg === 'string' && m.lg !== lgSig()) lgOut(); if (Number.isInteger(m.cb) && m.cb < banCount()) twinSend({ t: 'cb', all: store.get('cardBan:' + room) || {} }); }
   if (m.t === 'hi' && +m.pv !== pfTop() && pfTop()) twinSend({ t: 'pf', v: pfAll() });   // settings differ: send them all, the newer of each wins there
@@ -11514,13 +11644,23 @@ async function tfOut() {
     if (st.some(Boolean)) { tfSent.add(c.id); store.set('tfSent:' + room, [...tfSent].slice(-400)); logEv('tf_out', { id: c.id, kb: Math.round(body.length / 1024) }); }
   } catch {} finally { tfBusy = false; }
 }
+let tfInBusy = false;   // audit 1 Dec: its own flag, apart from sending
 async function tfIn() {
-  if (tfBusy || !twinKey || !vnReady || document.hidden) return;
-  const now = Date.now(), c = [...chat, ...[...viewMap.values()].filter(x => !chat.includes(x))].reverse().find(x => (x.vn || x.im) && !twinVo(x) && !vnHave.has(x.id) && !vnPend.has(x.id) && !imSpentNow(x) && now - x.at < 7 * 864e5 && now - (tfTried.get(x.id) || 0) > 60000);
-  if (!c) return;
-  tfTried.set(c.id, now); tfBusy = true;
+  if (tfInBusy || !twinKey || !vnReady || document.hidden) return;
+  tfInBusy = true;
   try {
-    const a = await tfAddr(), md = c.vn || c.im;
+    const a = await tfAddr();
+    for (;;) {   // audit 1 Dec: 3 at a time until none is left (it was one every 6 s)
+      const now = Date.now(), cs = [...chat, ...[...viewMap.values()].filter(x => !chat.includes(x))].reverse().filter(x => (x.vn || x.im) && !twinVo(x) && !vnHave.has(x.id) && !vnPend.has(x.id) && !imSpentNow(x) && now - x.at < 7 * 864e5 && now - (tfTried.get(x.id) || 0) > 60000).slice(0, 3);
+      if (!cs.length || document.hidden) break;
+      cs.forEach(c => tfTried.set(c.id, now));
+      await Promise.all(cs.map(c => tfGet(c, a)));
+    }
+  } catch {} finally { tfInBusy = false; }
+}
+async function tfGet(c, a) {   // one file the other phone left in the mailbox
+  try {
+    const md = c.vn || c.im;
     for (const b of BOXES) {
       const r = await fetch(`${b}/f/${a}/${c.id}`, { cache: 'no-store', signal: AbortSignal.timeout(180000) }).catch(() => null);
       if (!r || !r.ok) continue;
@@ -11533,7 +11673,7 @@ async function tfIn() {
       BOXES.forEach(x => fetch(`${x}/f/${a}/${c.id}`, { method: 'DELETE', signal: AbortSignal.timeout(15000) }).catch(() => {}));
       break;
     }
-  } catch {} finally { tfBusy = false; }
+  } catch {}
 }
 steady(() => { tfOut(); tfIn(); }, 6000);
 document.addEventListener('visibilitychange', () => { if (document.hidden) tfOut(); });
@@ -11555,18 +11695,29 @@ async function boxIn() {   // messages left in this phone's mailbox while it sle
         if (!r.more || !r.m.length) return;
       }
     }));
-    const fresh = [...got].filter(([t]) => !seenPayloads.has(t)).sort((x, y) => x[1] - y[1]);
+    const fresh = [...got].filter(([t]) => !seenPayloads.has(t));
+    for (const f of fresh) { let m = await unseal(f[0].slice(2), pairKey).catch(() => null); if (!m) for (const o of await ppOthers()) { m = await unseal(f[0].slice(2), o.key).catch(() => null); if (m) break; } f.push(m && +(m.t === 'msg' ? m.at : m.ts) || f[1]); }   // audit 1 Dec: the mailbox stamps each one as it lands and the uploads race: put back in the order they were written (a delete or edit after its message)
+    fresh.sort((x, y) => x[2] - y[2]);
     if (fresh.length) logEv('box_in', { n: fresh.length });
     fresh.forEach(([t]) => incoming(t, true));   // like a message kept from an alert: only chat, and it says nothing about who is online now
   } finally { boxInBusy = false; }
 }
 async function boxFiles() {   // a photo or voice note that cannot come from the other phone right now: is it in the mailbox?
-  if (boxFileBusy || !pairKey || !vnReady) return;
-  const now = Date.now(), c = [...chat, ...[...viewMap.values()].filter(x => !chat.includes(x))].find(x => x.who === 'them' && (x.vn || x.im) && !vnHave.has(x.id) && !imSpentNow(x) && now - x.at < 7 * 86400e3 && now - (boxTried.get(x.id) || 0) > 60000 && (!partnerOnline() || vnGone.has(x.id) || now - x.at > 20000));
-  if (!c) return;
-  boxTried.set(c.id, now); boxFileBusy = true;
+  if (boxGetBusy || !pairKey || !vnReady) return;
+  boxGetBusy = true;
   try {
-    const a = await boxAddr(), md = c.vn || c.im;
+    const a = await boxAddr();
+    for (;;) {   // audit 1 Dec: 3 at a time until none is left, on screen and newest first (it was one every 5 s: a 10-photo album took 50 s)
+      const now = Date.now(), cs = [...chat, ...[...viewMap.values()].filter(x => !chat.includes(x))].reverse().filter(x => x.who === 'them' && (x.vn || x.im) && !vnHave.has(x.id) && !imSpentNow(x) && now - x.at < 7 * 86400e3 && now - (boxTried.get(x.id) || 0) > 60000 && (!partnerOnline() || vnGone.has(x.id) || now - x.at > 20000)).slice(0, 3);
+      if (!cs.length) break;
+      cs.forEach(c => boxTried.set(c.id, now));
+      await Promise.all(cs.map(c => boxGet(c, a)));
+    }
+  } catch {} finally { boxGetBusy = false; }
+}
+async function boxGet(c, a) {   // one file from the mailbox; tried again in a minute when it is not there
+  try {
+    const md = c.vn || c.im;
     for (const b of BOXES) {
       const r = await fetch(`${b}/f/${a.fMe}/${c.id}`, { cache: 'no-store', signal: AbortSignal.timeout(180000) }).catch(() => null);
       if (!r || !r.ok) continue;
@@ -11580,7 +11731,7 @@ async function boxFiles() {   // a photo or voice note that cannot come from the
       boxDel(c.id, true);
       break;
     }
-  } catch {} finally { boxFileBusy = false; }
+  } catch {}
 }
 steady(() => { boxFiles(); if (!document.hidden && Date.now() - boxInAt > 60000) boxIn(); }, 5000);
 // ---- Xed 29 Nov: one love ledger for both phones, kept on our own servers (Singapore and London, each a full copy).
@@ -11695,8 +11846,8 @@ function pushKeep(m) {
   pushAll = Object.fromEntries(Object.entries(pushAll).sort((x, y) => y[1].at - x[1].at).slice(0, 3)); store.set('pushAll:' + room, pushAll);
 }
 const pushExtras = () => Object.entries(pushAll).filter(([, x]) => x.e !== partnerPush && Date.now() - x.at < 30 * 864e5);
-function pushOthers(kind) {   // a wordless alert to the other phones of the other person
-  for (const [id, x] of pushExtras()) fetch(BUZZ, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: x.e, ...(kind ? { keys: x.k, kind } : {}) }) }).then(r => r.json()).then(a => {
+function pushOthers(kind, cid) {   // a wordless alert to the other phones of the other person (audit 1 Dec: cid: a call's id, so a call rings there too)
+  for (const [id, x] of pushExtras()) fetch(BUZZ, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: x.e, ...(kind ? { keys: x.k, kind, id: cid } : {}) }) }).then(r => r.json()).then(a => {
     logEv('alert_x', { kind: kind || 'buzz', status: a.status });
     if (a.status === 404 || a.status === 410) { delete pushAll[id]; store.set('pushAll:' + room, pushAll); }
   }).catch(() => {});
@@ -11764,7 +11915,7 @@ async function alertsOn(quiet) {
 async function checkPush(renew) {   // alerts can stop without this phone knowing: Chrome blocked them, or the address ran out
   if (!myPush || aoOff(phoneId) || !navigator.serviceWorker || !('PushManager' in window) || !('Notification' in window)) return;
   if (Notification.permission !== 'granted') {   // blocked: say so here, and tell the other phone the truth
-    myPush = null; store.set('myPush:' + room, null); send({ t: 'pushsub', endpoint: null }); showAlerts(); alertHelp(blockedText()); return;
+    myPush = null; store.set('myPush:' + room, null); pushSay(); showAlerts(); alertHelp(blockedText()); return;   // audit 1 Dec: pushSay, so the other phone's alert address still goes along
   }
   try {
     const reg = await navigator.serviceWorker.ready;
@@ -11777,7 +11928,7 @@ async function checkPush(renew) {   // alerts can stop without this phone knowin
 }
 async function alertsOff() {
   try { const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); if (sub) await sub.unsubscribe(); } catch {}
-  myPush = null; store.set('myPush:' + room, null); send({ t: 'pushsub', endpoint: null }); alertHelp(''); showAlerts();
+  myPush = null; store.set('myPush:' + room, null); pushSay(); alertHelp(''); showAlerts();   // audit 1 Dec: pushSay, so the other phone's alert address still goes along
 }
 document.querySelectorAll('.group .switchSide').forEach(b => b.insertAdjacentHTML('beforebegin', `<label class="row"><span>Alerts when Loveline is closed</span><input type="checkbox" class="switch alertsOn"></label><p class="alertHelp" hidden></p><button class="row alertTest" hidden>Send me a test alert</button><p class="alertNote">A phone on silent keeps alerts quiet; no website can change that. To let them through Do Not Disturb, open phone Settings, then Do Not Disturb, then Apps, and add Chrome.</p><p class="alertNote pAlerts"></p><label class="row"><span>Chime for Thinking of you</span><input type="checkbox" class="switch buzzSound" checked></label>`));
 // Xed 1 Dec: notifications on or off for each phone, his and hers. The choice is kept on the phone and goes to the person's other phone
@@ -11871,9 +12022,11 @@ if (window.visualViewport) {   // Xed 27 Nov: every phone (iPhone, and Android b
   const soon = () => { if (!q) q = requestAnimationFrame(glue); };
   visualViewport.addEventListener('resize', soon); visualViewport.addEventListener('scroll', soon);
 }
-const sendTyped = () => { if (editing) { sendEdit($('text').value); return; } sendChat($('text').value); $('text').value = ''; $('sendBtn').disabled = true; };
+$('text').addEventListener('input', () => { if ($('text').value.length >= MSG_LEN) notify('A message can be up to 4,000 characters.', 3500); });   // audit 1 Dec: say so instead of cutting the end off silently
+const sendTyped = () => { if (!chatGate($('text').value, $('text'), !!editing)) return; if (editing) { sendEdit($('text').value); return; } sendChat($('text').value); $('text').value = ''; $('sendBtn').disabled = true; };
 $('text').addEventListener('keydown', ev => { if ((ev.key === 'Enter' || ev.keyCode === 13) && !ev.shiftKey) { ev.preventDefault(); sendTyped(); } });   // the keyboard's Enter sends
 $('msgs').addEventListener('scroll', toEndState, { passive: true });
+{ const m = $('msgs'); let end = true, h = m.clientHeight; m.addEventListener('scroll', () => { if (m.clientHeight && m.clientHeight === h) end = m.scrollHeight - m.scrollTop - m.clientHeight < 40; }, { passive: true }); new ResizeObserver(() => { h = m.clientHeight; if (end && h) m.scrollTop = m.scrollHeight; }).observe(m); }   // audit 1 Dec: the emoji, GIF or reply bar (or the keyboard) makes the list shorter: someone at the newest message stays there, like WhatsApp; someone reading older messages stays where they are
 let jumpT = 0;
 $('msgs').addEventListener('scroll', () => { if (Date.now() < jumpUntil) { jumpUntil = Date.now() + 300; clearTimeout(jumpT); jumpT = setTimeout(() => $('msgs').dispatchEvent(new Event('scroll')), 320); return; } const m = $('msgs'); if (m.scrollTop < Math.max(400, m.clientHeight * 1.5)) showOlder(); }, { passive: true });   // Xed 28 Nov: older messages are drawn well before the top is reached
 $('toEnd').onclick = () => {
@@ -11887,7 +12040,7 @@ $('quick').querySelectorAll('button').forEach(b => b.onclick = () => {   // with
   if (!t.value.trim()) { sendChat(e); backToTyping(); return; }
   tap();
   const a = t.selectionStart == null ? t.value.length : t.selectionStart, z = t.selectionEnd == null ? a : t.selectionEnd;
-  if (t.value.length - (z - a) + e.length > 500) return;
+  if (t.value.length - (z - a) + e.length > MSG_LEN) return;
   t.value = t.value.slice(0, a) + e + t.value.slice(z); t.setSelectionRange(a + e.length, a + e.length);
   t.dispatchEvent(new Event('input')); backToTyping();
 });
@@ -11965,10 +12118,12 @@ function dropMsgs(ids) {
   findAll = null; saveChat(); vnGc(); renderChat();
 }
 function deleteMsgs(ids) {   // for both phones
+  const boxIt = !(partnerOnline() && !partnerBgAt) || chatAll().some(c => ids.includes(c.id) && c.bx);   // audit 1 Dec: her app is away (or the message waits in the mailbox): the delete waits there too
   for (const c of chatAll()) if (ids.includes(c.id) && c.who === 'me' && (c.vn || c.im) && c.bf) boxDel(c.id, false);   // a photo or voice note still waiting in the mailbox goes from there too
   dropMsgs(ids); delGone(ids);
   delOut = [...delOut.filter(x => !ids.includes(x)), ...ids].slice(-300); store.set('delOut:' + room, delOut);
   send({ t: 'del', ids });
+  if (boxIt) boxNote({ t: 'del', ids });
 }
 function gotDel(m) {
   if (!Array.isArray(m.ids)) return;
@@ -12199,21 +12354,36 @@ const FK_TALKS = isRemote ? [
 const FK_EMO = ['👍', '👌', '✅', '🙂', '🙏'], FK_DOC = ['Invoice', 'Quotation', 'Report', 'Statement', 'Receipt', 'Agenda', 'Schedule', 'Proposal'];
 const fkHash = id => { let h = 2166136261; for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619); return h >>> 0; };
 let fkLines = new Map();
-function fkTalk() {   // the line each real text wears; Xed 1 Dec: topics are handed out from the newest talk back, the newest from topics not seen lately
-  const map = new Map(), seed = (fk && fk.seed) || 0, rows = []; let seg = -1, k = { m: 0, t: 0 }, last = 0, len = 8;
+// Xed 1 Dec (4): every answer belongs to the question it answers. Before, each side's lines were counted on their own, so two of her
+// messages in a row put every later answer under a different question. Now: their message is the topic's next question (or, while
+// the last one is still unanswered, a nudge like "Kahan ho?"); mine is the answer to that question (or, with nothing to answer, a short
+// "Theek hai"). A topic is used up after 5 to 8 questions. Which topic each conversation wears is fixed when the disguise goes on
+// (the newest from topics not seen lately), so older lines never change on screen when a new conversation starts.
+const FK_ACK = isRemote ? ['Theek hai', 'Ji', 'Acha', 'Done ✅', 'Ok 👍', 'Haan ji', 'Ek minute', 'Dekhta hun', 'Noted', 'Sure'] : ['Theek hai', 'Acha', 'Ok 👍', 'Haan', 'Hmm', 'Done ✅', 'Ek sec', 'Dekhti hun', 'Sahi', 'Pakka'];
+function fkTalk() {
+  const map = new Map(), seed = (fk && fk.seed) || 0, rows = []; let seg = -1, last = 0, q = 0, open = false, len = 8;
+  const newSeg = id => { seg++; q = 0; open = false; len = 5 + fkHash(seed + ':' + seg + ':' + id) % 4; };
   for (const c of chat) {
-    if (seg < 0 || +c.at - last > 3 * 3600e3) { seg++; k = { m: 0, t: 0 }; len = 5 + fkHash(seed + ':' + c.id) % 4; }   // a new conversation
+    if (seg < 0 || +c.at - last > 3 * 3600e3) newSeg(c.id);   // a new conversation
     last = +c.at;
     if (c.im || c.gif || c.vn) continue;
     if (emojiOnly(c.text || '')) { map.set(c.id, FK_EMO[fkHash(seed + c.id) % FK_EMO.length]); continue; }
-    const w = c.who === 'me' ? 'm' : 't';
-    if (k[w] >= len) { seg++; len = 5 + fkHash(seed + ':' + seg + c.id) % 4; k = { m: 0, t: 0 }; }   // the talk moves on to another topic at a random point
-    rows.push([c.id, seg, w, k[w]++]);
+    if (c.who !== 'me') {
+      if (open) { rows.push([c.id, seg, 'n']); continue; }   // the last question still unanswered: a nudge, not a new question
+      if (q >= len) newSeg(c.id);   // the topic is used up: the talk moves on
+      rows.push([c.id, seg, 't', q++]); open = true;
+    } else if (open) { rows.push([c.id, seg, 'm', q - 1]); open = false; }   // the answer to their last question
+    else rows.push([c.id, seg, 'a']);   // nothing to answer: a short reply
   }
   const tops = ((fk && fk.tops) || []).filter(t => t < FK_TALKS.length), used = new Set(tops), rest = FK_TALKS.map((x, i) => i).filter(i => !used.has(i)), r = fkRand(fkHash(seed + ':rest'));
   for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
-  const order = [...tops, ...rest], S = seg + 1;
-  for (const [id, sg, w, n] of rows) map.set(id, FK_TALKS[order[(S - 1 - sg) % order.length]][w === 'm' ? 1 : 0][n]);
+  const order = [...tops, ...rest], L = order.length, S = seg + 1;
+  if (fk && !(fk.s0 >= 0)) { fk.s0 = S; if (hiding) store.set('fake', fk); }   // fixed once: later conversations take the next topics, earlier ones keep theirs
+  const base = fk && fk.s0 >= 0 ? fk.s0 : S;
+  for (const [id, sg, k, n] of rows) {
+    const T = FK_TALKS[order[(((base - 1 - sg) % L) + L) % L]];
+    map.set(id, k === 't' ? T[0][n % T[0].length] : k === 'm' ? T[1][n % T[1].length] : k === 'n' ? FK_MORE[fkHash(seed + id) % FK_MORE.length] : FK_ACK[fkHash(seed + id) % FK_ACK.length]);
+  }
   fkLines = map;
 }
 const fkMask = (id, w, text) => fkLines.get(id) || (emojiOnly(text || '') ? FK_EMO[0] : w === 'me' ? 'Ok 👍' : 'Theek hai');   // an old message beyond the talk: a plain line
@@ -12327,7 +12497,8 @@ function fkForm(dock) {   // the message box of the office chat: what is typed g
   rb.innerHTML = '<div><b></b><span></span></div><button type="button" aria-label="Cancel the reply">✕</button>'; rb.querySelector('button').onclick = () => fkReply(null);
   dock.querySelector('.bar').before(rb);
   form.onsubmit = ev => {   // Xed 26 Nov: sent for real (as an answer when one was picked); here it shows in disguise like the rest
-    ev.preventDefault(); const x = input.value.trim().slice(0, 500); if (!x || !fk) return;
+    ev.preventDefault(); const x = input.value.trim().slice(0, MSG_LEN); if (!x || !fk) return;
+    if (!fkDuress() && !chatGate(input.value, input, false)) return;   // Xed 1 Dec: the same daily limits, in office words
     if (fkDuress()) { input.value = ''; form.classList.remove('typed'); fk.list.push({ w: 'm', x, at: Date.now() }); fkToEnd = true; fkDraw(); return; }   // fake passcode: it looks sent, but stays on this phone and goes nowhere
     replyTo = fkRe ? { id: fkRe.id, x: fkRe.text.slice(0, 100), w: fkRe.who } : null;   // review 28 Nov: a reply picked earlier in the real chat never rides along
     input.value = ''; form.classList.remove('typed'); fkReply(null); fkToEnd = true; sendChat(x);
@@ -12362,7 +12533,7 @@ function fkDraw() {   // the real chat's own bubbles, times and ticks: the colle
     if (first) { const f = document.createElement('span'); f.className = 'dp bdp'; fkDp(f); b.appendChild(f); }
     if (m.c) {
       b.dataset.rid = m.c.id;
-      if (m.c.re) { const q = document.createElement('span'), qb = document.createElement('b'), qx = document.createElement('span'); q.className = 'quote'; q.dataset.re = m.c.re.id; qb.textContent = m.c.re.w === 'me' ? 'You' : fk.name; qx.textContent = fkMask(m.c.re.id, m.c.re.w, m.c.re.x); q.append(qb, qx); b.appendChild(q); }   // an answer quotes the disguise too
+      if (m.c.re) { const q = document.createElement('span'), qb = document.createElement('b'), qx = document.createElement('span'); q.className = 'quote'; q.dataset.re = m.c.re.id; qb.textContent = m.c.re.w === 'me' ? 'You' : fk.name; qx.textContent = fkMask(m.c.re.id, m.c.re.w, m.c.re.x); if (emojiOnly(qx.textContent)) qx.className = 'qEmo'; q.append(qb, qx); b.appendChild(q); }   // an answer quotes the disguise too
     }
     tx.className = 'fkTx'; tx.dataset.x = m.x; if (peek) tx.innerHTML = ownHtml(esc(m.c.text)); else tx.textContent = m.x; b.appendChild(tx);   // Xed 29 Nov: held, it shows our own emojis too
     meta.className = 'meta'; meta.textContent = t(m.at);
@@ -12503,7 +12674,7 @@ addEventListener('lockopen', () => {   // Xed 27 Nov: back from the fake passcod
   if (f.m === 'mini') { if (chatIsOpen()) closeChat(); hideSet(true, true); } else if (f.m === 'open') hideSet(true, 'open'); else hideSet(true);
 });   // the real passcode: the tabs work again   // the fake passcode was typed: the office chat (stays if it was already showing)
 addEventListener('lockopen', () => { if (hiding && hideAskAt && Date.now() - hideAskAt < 600000) { hideAskAt = 0; hideSet(false); } });
-document.addEventListener('visibilitychange', () => { if (document.hidden && !hiding && store.get('fkStart', false)) { store.set('fake', null); hideSet(true, panel !== 'chat' && !chatIsOpen()); } });   // Xed 26 Nov: an accidental switch back never lands on the real chat
+document.addEventListener('visibilitychange', () => { if (document.hidden && !hiding && store.get('fkStart', false)) { if (call) { callHidePend = true; return; } store.set('fake', null); hideSet(true, panel !== 'chat' && !chatIsOpen()); } });   // Xed 26 Nov: an accidental switch back never lands on the real chat   // audit 1 Dec: not during a call (hiding mutes it both ways): it hides when the call ends
 if ((store.get('fake') && (isRemote || fkDuress() || fkThisOpen())) || store.get('fkStart', false)) hideSet(true);   // it stays hidden after the app is closed and opened again; with Open in office chat on, every open starts hidden   // Xed 26 Nov: her phone opens in the real chat after the app is closed (she does not know how to unhide yet), unless she turns Open in office chat on herself; a refresh keeps the cover (review: the fake passcode must never refresh its way to the real chat)
 new MutationObserver(() => { if (fkMini && !fkOpen && chatIsOpen()) hideSet(true, chatTab ? false : 'open'); }).observe($('dock'), { attributes: true, attributeFilter: ['class'] });   // the real chat opened (Chat tab): the big office chat instead
 // Xed 26 Nov: a tap gesture anywhere on the chat (27 Nov: messages too, small or full) or the call bar, buttons included, brings the office chat at once.
