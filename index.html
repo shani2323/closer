@@ -3336,6 +3336,7 @@ async function archCap() {   // audit 13 Nov: the old clean-up deleted kept phot
 steady(archCap, 600000);
 const saveChat = () => {
   const keep = archBad ? 1000 : 200, drop = chat.slice(0, -keep);
+  if (drop.length) try { gLogSync(); } catch {}   // Xed 1 Dec: goals note these before they leave
   if (drop.length) { if (!archBad) archPut(drop); if (older.length) older.push(...drop); olderDone = false; }   // 8: newly kept messages can be scrolled to again
   chat = chat.slice(-keep); store.set('chat:' + room, chat); archSave(); twinChanged();
 };
@@ -4273,18 +4274,19 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) imClo
 // message is counted once, when it first lands in this phone's chat; the totals keep growing even after old messages
 // leave the chat (it keeps the newest 200). Nothing here is ever sent anywhere.
 const ST_LOVE = /\b(love|luv|lov|jaan|jan|janu|jaanu|jani|pyar|pyaar|piyar|ishq|mohabbat|darling|sweetheart|baby|babe|babu|hubby|husband|husbnd|wifey|wife|cutie|honey|sona|shona)\b/gi;
-const ST_ILY = /(\b(lo+ve?|luv)\s*(u+|you+|yu|ya)\b|\bily\b|pya+r\s*(kart|krt))/gi;
+const ST_ILY = /(\b(lo+ve?|luv+|lub+|lv)\s*(u+|yo+u+|yu|ya+)\b|\bily(sm)?\b|\bilu\b|pya+r\s*(kart|krt)|\bmohabbat\s+(kart|krt)|\bishq\s+(hai|ho)\b)/gi;
 // Xed 30 Nov: words for the romantic goals (English and Roman Urdu)
-const ST_PET = /\b(jaan|jaanu|janu|jaani|jan|baby|babe|babu|shona|sona|shahzadi|shehzadi|shahzada|princess|queen|king|sweetheart|darling|cutie|hubby|wifey|meri\s+jaan|my\s+love)\b/gi;
-const ST_COMPL = /\b(beautiful|pretty|gorgeous|handsome|stunning|lovely|cute|sexy|hot|khoobsurat|khubsurat|pyari|pyaari|pyara|pyaara|haseen|kamal|kamaal|perfect|amazing|smart)\b/gi;
+const ST_PET = /\b(jaan|jaanu|janu|jaani|jan|baby|babe|babu|shona|sona|shahzadi|shehzadi|shahzada|princess|queen|king|sweetheart|darling|cutie|hubby|wifey|meri\s+jaan|my\s+love|sohniye|sohneya|sohni|sohna|heer|ranjha|mahi|mahiya|jind|channa|sajna|sajni|sanam|jaaneman|janeman|laado|lado|billo|mithi|raja|rani|dildar|dilruba|patola|gabru|pyaari|pyari|bushy|zee)\b/gi;   // Xed 1 Dec: the Punjabi and Indian love names too
+const ST_COMPL = /\b(beautiful|beautifull|pretty|gorgeous|handsome|stunning|lovely|cute|sexy|hot|khoobsurat|khubsurat|pyari|pyaari|pyara|pyaara|haseen|kamal|kamaal|perfect|amazing|smart|sohni|sohna|ghaint|zabardast|awesome|hottie)\b/gi;
 const ST_DREAM = /\b(when we meet|jab (hum )?mil(e|ein|enge|ain)|milenge|milna|shaadi|shadi|marry|married|honeymoon|forever|hamesha|future|ek din|one day|our (home|house|kids|life)|saath (rahen|rahenge|hon|honge)|together)\b/i;
 const ST_FLIRT = /😏|🔥|😈|🫦|🥵|\b(sexy|naughty|bed|touch|bite|lick|cuddle|tight|neck|lips|body|choo|chhoo|kiss me|aa jao|come here)\b/gi;
-const ST_KISSME = /\b(kiss me|kiss do|kissi do|ek kiss|chummi do|chumma do|pappi do|mwah do)\b/i;
-const ST_KISS = /😘|💋|😚|😙|\bkiss|\bmwa+h?\b|\bmua+h?\b|\bchumm?i/gi;
-const ST_MISS = /\bmiss(ing)?\s*(u+|you|ya)\b|\byaad\b/gi;
-const ST_HUG = /🤗|🫂|\bhugs?\b|\bjhappi/gi;
-const ST_HEART = /❤️|❤|💕|💖|💗|💓|💞|💘|💝|🥰|😍|💜|🧡|💛|💚|💙|🤍|🖤|❣️|💌/g;
-const ST_GM = /\b(gm|good\s*morning|gud\s*mo?rn?ing?|morning|subha?\s*bakhair)\b/i, ST_GN = /\b(gn|good\s*night|gud\s*ni(gh)?t|nyt|shab\s*bakhair|night\s*night)\b/i;
+const ST_KISSME = /\b(kiss me|kiss do|kiss de|kiss dedo|kiss karo|kiss kro|kissi do|ek kiss|ek chummi|chummi do|chumma do|chumma de|pappi do|ek pappi|mwah do)\b/i;
+// Xed 1 Dec: every way of sending a kiss counts (😗 💏 😽 🫦, chumma, pappi, muah, mwaaah); our own kiss stickers are counted by what they are, below
+const ST_KISS = /😘|💋|😚|😙|😗|💏|😽|🫦|\bkiss|\bmw+u*a+h*\b|\bmu+a+h+\b|\bchumm?(i|a|ii|ay|iyan|iyaan)+\b|\bpappi(yan|yaan|ya)?\b/gi;
+const ST_MISS = /\bmis+(ing|in)?\s*(u+|yo+u+|ya+|yu)\b|\bmissu+\b|\bmiss\s+(kar|kr)|\byaa?d\b/gi;
+const ST_HUG = /🤗|🫂|\bhu+g+s*\b|\bhugz\b|\bhugging\b|\bjhapp?i(yan|yaan)?\b|\bjapp?i\b|\bgale\s+lag/gi;
+const ST_HEART = /❤️‍🔥|❤️|❤|♥️|♥|💕|💖|💗|💓|💞|💘|💝|🥰|😍|💜|🧡|💛|💚|💙|🤍|🖤|🤎|🩷|🩵|🩶|💟|❣️|💌|🫶/g;
+const ST_GM = /\b(gm|good\s*mo?r?n(ing|in|g)?|gud\s*mo?r?n(ing|in|g)?|gd\s*mrng|morning|subha?\s*bakhair|rise\s+and\s+shine)\b/i, ST_GN = /\b(gn|good\s*ni(gh)?te?|gud\s*ni(gh)?te?|gd\s*n(y|igh)t|nyt|good\s*nyt|shab+a?\s*(ba)?khair|night\s*night|sweet\s*dreams|so\s*jao)\b/i;
 const stBlank = () => ({ n: 0, w: 0, love: 0, ily: 0, kiss: 0, miss: 0, hug: 0, heart: 0, gm: 0, gn: 0, late: 0, first: 0, vn: 0, vnS: 0, im: 0, rt: 0, rc: 0, emo: {} });
 let stats = store.get('stats:' + room, null);
 if (!stats || typeof stats !== 'object' || !stats.p) stats = { since: 0, p: { me: stBlank(), them: stBlank() }, days: {}, firsts: {}, hours: Array(24).fill(0) };
@@ -4393,7 +4395,75 @@ var GOAL_POOL = [{ k: 'kiss', n: 10, ic: '💋', one: 'kiss', many: 'kisses', na
   { k: 'love', n: 12, ic: '🥰', one: 'sweet word', many: 'sweet words', name: '12 sweet words today', t: 'Sweet words' },
   { k: 'pet', n: 8, ic: '💞', one: 'sweet name', many: 'sweet names', name: 'Call each other jaan 8 times', t: 'Sweet names' }, { k: 'compl', n: 5, ic: '😍', one: 'compliment', many: 'compliments', name: '5 compliments for each other', t: 'Compliments' },
   { k: 'dream', n: 3, ic: '💍', one: 'dream together', many: 'dreams together', name: 'Dream about us 3 times', t: 'Dreams together', L: [1, 2, 3, 4] }, { k: 'flirt', n: 4, ic: '😏', one: 'flirt', many: 'flirts', name: 'Flirt with each other 4 times', t: 'Flirts' },
-  { k: 'ours', n: 6, ic: '💗', one: 'of our emojis', many: 'of our emojis', name: 'Send 6 of our own emojis', t: 'Our emojis' }];
+  { k: 'ours', n: 6, ic: '💗', one: 'of our emojis', many: 'of our emojis', name: 'Send 6 of our own emojis', t: 'Our emojis' },
+  // Xed 1 Dec: more things to aim for
+  { k: 'scene', n: 3, ic: '💑', one: 'couple sticker', many: 'couple stickers', name: 'Send 3 of our couple stickers', t: 'Couple stickers', L: [1, 2, 3, 5] },
+  { k: 'thanks', n: 3, ic: '🙏', one: '“thank you”', many: '“thank you”s', name: '3 “thank you”s', t: 'Thank yous', L: [1, 2, 3, 4] },
+  { k: 'promise', n: 2, ic: '🤞', one: 'promise', many: 'promises', name: 'Make each other 2 promises', t: 'Promises', L: [1, 2, 3, 4] },
+  { k: 'proud', n: 1, ic: '🏅', one: '“proud of you”', many: '“proud of you”s', name: 'Say “proud of you” 1 time', t: 'Proud of you', L: [1, 2, 3] },
+  { k: 'dua', n: 3, ic: '🤲', one: 'dua', many: 'duas', name: '3 duas for each other', t: 'Duas', L: [1, 2, 3, 4] },
+  { k: 'ha', n: 5, ic: '😂', one: 'laugh', many: 'laughs', name: 'Laugh together 5 times', t: 'Laughs' },
+  { k: 'q', n: 6, ic: '❓', one: 'question', many: 'questions', name: 'Ask each other 6 questions', t: 'Questions' },
+  { k: 'gif', n: 3, ic: '🎞️', one: 'GIF', many: 'GIFs', name: '3 GIFs today', t: 'GIFs', L: [1, 2, 3, 4] },
+  { k: 'long', n: 2, ic: '💌', one: 'long love message', many: 'long love messages', name: '2 long love messages (20+ words)', t: 'Long messages', L: [1, 2, 3, 4] },
+  { k: 'rose', n: 3, ic: '🌹', one: 'rose', many: 'roses', name: 'Send 3 roses 🌹', t: 'Roses', L: [1, 2, 3, 5] }];
+const GOAL_KINDS = [...new Set(GOAL_POOL.map(g => g.k))];
+// Xed 1 Dec: about a hundred goals, three a day, each one once before any comes back (the same on both phones, from the date, so a
+// restart or an update never starts them again); from 2 Dec. A day's three are kept on the phone, so a later update never swaps them mid-day.
+const GOAL_EPOCH = '2026-12-02', GOAL_SET = [
+  ['g01', 'kiss', 10, '10 kisses today'], ['g02', 'kiss', 15, 'Shower each other with 15 kisses'], ['g03', 'kiss', 6, '6 sweet kisses'], ['g04', 'kiss', 12, '12 kisses, any kind: 😘 💋 mwah'],
+  ['g05', 'kiss', 20, 'Kiss storm: 20 kisses'], ['g06', 'kiss', 8, '8 chummis today'], ['g07', 'kiss', 14, '14 kisses, one for every reason'], ['g08', 'kiss', 25, 'Kiss marathon: 25 kisses'],
+  ['g09', 'kiss', 9, '9 mwahs today'], ['g10', 'kiss', 16, '16 kisses for good luck'], ['g11', 'kiss', 5, 'Start slow: 5 kisses'], ['g12', 'kiss', 18, '18 kisses, and we are counting'],
+  ['g13', 'ily', 5, '5 “I love you” today'], ['g14', 'ily', 3, 'Say “I love you” 3 times'], ['g15', 'ily', 7, '7 “I love you”s, mean every one'], ['g16', 'ily', 4, '4 “I love you” today'],
+  ['g17', 'ily', 10, '“I love you” ×10'], ['g18', 'ily', 6, '6 “I love you”s, any way you say it'], ['g19', 'ily', 2, '2 “I love you”s, slow and sweet'], ['g20', 'ily', 8, '8 “I love you” today'],
+  ['g21', 'hug', 5, '5 hugs today'], ['g22', 'hug', 8, '8 tight hugs'], ['g23', 'hug', 3, '3 big jhappis'], ['g24', 'hug', 10, '10 hugs, no letting go'],
+  ['g25', 'hug', 6, '6 warm hugs'], ['g26', 'hug', 4, '4 hugs, the long kind'], ['g27', 'hug', 12, 'Hug attack: 12 hugs'], ['g28', 'hug', 7, '7 hugs today'],
+  ['g29', 'miss', 3, 'Say “miss you” 3 times'], ['g30', 'miss', 5, '5 “miss you”s today'], ['g31', 'miss', 2, 'Miss each other out loud 2 times'], ['g32', 'miss', 4, '4 “yaad aa rahi ho”s'], ['g33', 'miss', 6, '6 “miss you”s, make it ache'],
+  ['g34', 'heart', 15, '15 hearts today'], ['g35', 'heart', 20, 'Fill the chat: 20 hearts'], ['g36', 'heart', 10, '10 hearts, any colour'], ['g37', 'heart', 25, 'Heart rain: 25 hearts'],
+  ['g38', 'heart', 12, '12 hearts today'], ['g39', 'heart', 30, '30 hearts, go wild'], ['g40', 'heart', 8, '8 hearts, one at a time'], ['g41', 'heart', 18, '18 hearts today'],
+  ['g42', 'love', 12, '12 sweet words today'], ['g43', 'love', 15, '15 sweet words: jaan, baby, love…'], ['g44', 'love', 8, '8 sweet words today'], ['g45', 'love', 20, 'Sweet talk: 20 sweet words'],
+  ['g46', 'love', 10, '10 sweet words today'], ['g47', 'love', 25, 'Honey day: 25 sweet words'],
+  ['g48', 'pet', 8, 'Call each other jaan 8 times'], ['g49', 'pet', 6, '6 sweet names: sohniye, mahi, jaanu…'], ['g50', 'pet', 10, '10 pet names today'], ['g51', 'pet', 5, 'Call each other 5 sweet names'],
+  ['g52', 'pet', 12, '12 sweet names today'], ['g53', 'pet', 4, '4 sweet names, say them softly'], ['g54', 'pet', 7, '7 sweet names or name stickers'], ['g55', 'pet', 9, '9 sweet names today'],
+  ['g56', 'compl', 5, '5 compliments for each other'], ['g57', 'compl', 3, '3 compliments that make them blush'], ['g58', 'compl', 8, '8 compliments today'], ['g59', 'compl', 4, '4 compliments today'],
+  ['g60', 'compl', 6, '6 compliments: sohni, cute, gorgeous…'], ['g61', 'compl', 10, 'Compliment storm: 10 of them'], ['g62', 'compl', 2, '2 really sweet compliments'],
+  ['g63', 'vn', 2, '2 sweet voice notes today'], ['g64', 'vn', 1, '1 voice note just to say hi'], ['g65', 'vn', 3, '3 voice notes today'], ['g66', 'vn', 1, 'Sing them 1 voice note'], ['g67', 'vn', 2, '2 voice notes, let them hear you'],
+  ['g68', 'im', 3, '3 photos of you today'], ['g69', 'im', 1, '1 selfie for your love'], ['g70', 'im', 2, '2 photos of where you are'], ['g71', 'im', 4, '4 photos today'], ['g72', 'im', 2, '2 cute photos today'],
+  ['g73', 'gm', 2, 'Good morning, both of you'], ['g74', 'gm', 2, 'Start the day with a good morning'], ['g75', 'gn', 2, 'Good night, both of you'], ['g76', 'gn', 2, 'End the day with a good night'],
+  ['g77', 'kissme', 3, 'Ask for a kiss 3 times'], ['g78', 'kissme', 2, 'Ask for a kiss 2 times'], ['g79', 'kissme', 4, 'Beg for 4 kisses'], ['g80', 'kissme', 3, 'Ask for a pappi 3 times'],
+  ['g81', 'flirt', 4, 'Flirt with each other 4 times'], ['g82', 'flirt', 6, '6 naughty lines today'], ['g83', 'flirt', 3, 'Make them blush 3 times'], ['g84', 'flirt', 8, 'Spicy day: 8 flirts'],
+  ['g85', 'flirt', 5, '5 flirts today'], ['g86', 'flirt', 10, 'Turn up the heat: 10 flirts'],
+  ['g87', 'dream', 3, 'Dream about us 3 times'], ['g88', 'dream', 2, 'Plan 2 things for when we meet'], ['g89', 'dream', 4, 'Talk about our future 4 times'], ['g90', 'dream', 1, '1 dream about forever'],
+  ['g91', 'ours', 6, 'Send 6 of our own emojis'], ['g92', 'ours', 10, '10 of our own emojis'], ['g93', 'ours', 4, '4 of our own emojis'], ['g94', 'ours', 8, '8 of our emojis today'],
+  ['g95', 'scene', 3, 'Send 3 of our couple stickers'], ['g96', 'scene', 5, '5 couple stickers today'], ['g97', 'scene', 2, '2 couple stickers that say it all'], ['g98', 'scene', 4, '4 couple stickers'],
+  ['g99', 'thanks', 3, '3 “thank you”s for each other'], ['g100', 'thanks', 5, '5 thank-yous today'], ['g101', 'promise', 2, 'Make each other 2 promises'], ['g102', 'promise', 3, '3 promises today'],
+  ['g103', 'proud', 1, 'Say “proud of you” 1 time'], ['g104', 'dua', 3, '3 duas for each other'], ['g105', 'dua', 5, '5 duas today'], ['g106', 'ha', 5, 'Laugh together 5 times'], ['g107', 'ha', 8, '8 laughs today'],
+  ['g108', 'q', 6, 'Ask each other 6 questions'], ['g109', 'q', 10, 'Get to know: 10 questions'], ['g110', 'gif', 3, '3 GIFs today'], ['g111', 'long', 2, '2 long love messages (20+ words)'],
+  ['g112', 'long', 1, '1 long love letter (20+ words)'], ['g113', 'rose', 3, 'Send 3 roses 🌹'], ['g114', 'rose', 5, '5 roses today'],
+].map(([id, k, n, name]) => ({ ...GOAL_POOL.find(g => g.k === k), id, n, name }));
+const goalPerm = c => { const r = rng('gperm' + c), a = GOAL_SET.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const gRot = new Map();
+function goalRot(day) {   // the three for a day: walk from the first day, three at a time through a shuffled hundred, never two of one kind in a day
+  if (gRot.has(day)) return gRot.get(day);
+  let cyc = 0, q = goalPerm(0), d = GOAL_EPOCH, out = [], n = 0; const used = {};
+  for (let guard = 0; guard < 5000; guard++) {
+    const pick = [], kinds = new Set(); let tries = 0;
+    while (pick.length < 3) {
+      if (!q.length || tries > q.length) { const nx = goalPerm(++cyc).map((g, i) => [used[g.id] ?? -1, i, g]).sort((x, y) => x[0] - y[0] || x[1] - y[1]).map(x => x[2]); q = q.concat(nx); tries = 0; }   // the next round starts with the ones seen longest ago
+      const g = q.shift(); if (kinds.has(g.k)) { q.push(g); tries++; continue; } kinds.add(g.k); pick.push(g.id); used[g.id] = n++;
+    }
+    if (d >= day) { out = pick; break; }
+    d = stDay(dayStart(d) + 864e5 + 36e5);
+  }
+  if (gRot.size > 20) gRot.clear(); gRot.set(day, out); return out;
+}
+function goalIdsFor(day) {   // kept once worked out: an update that changes the list never swaps today's goals
+  const kept = store.get('gPick:' + room, {}) || {}, ids = kept[day];
+  if (Array.isArray(ids) && ids.length === 3 && ids.every(id => GOAL_SET.some(g => g.id === id))) return ids;
+  const out = goalRot(day);
+  if (day >= stDay(Date.now() - 864e5) && day <= stDay(Date.now())) { for (const d in kept) if (d < stDay(Date.now() - 3 * 864e5)) delete kept[d]; kept[day] = out; store.set('gPick:' + room, kept); }
+  return out;
+}
 const GOAL_ROM = new Set(['kiss', 'ily', 'hug', 'miss', 'compl', 'pet', 'vn', 'im', 'gm', 'gn', 'kissme', 'flirt']);   // Xed 29 Nov: daily goals are only the romantic ones, 3 a day
 const GOAL_COL = ['#ff375f', '#30d158', '#0a84ff', '#ff9f0a'], LV_DEF = [1, 2, 3, 5, 8], LV_COIN = [4, 9, 13, 22, 35], LV_NAME = ['Sweet', 'Warm', 'Hot', 'On fire', 'Legend'];
 const DAY_CAP = 130, MONTH_CAP = 4000, DAY_WIN = 9, TOG_COIN = 4, STREAK_COIN = 45, CL_COIN = 20, LUDO_COIN = 9, TOWER_COIN = 7, TOD_COIN = 2, EV_COIN = 15;   // Xed 29 Nov: 1 💗 = Rs 5; at most Rs 20,000 a month; a Rs 15,000 dress (3,000 💗) takes 3-4 weeks
@@ -4469,28 +4539,69 @@ function adaptAvg(day) {   // the average count of each thing a day over the 7 d
 }
 function todayGoals(day) {   // 4 goals a day: the target follows your pace (busy week: harder; quiet week: easier) and the day's mood
   day = day || stDay(Date.now()); const md = dayMood(day), avg = GOAL_VARY ? adaptAvg(day) : null;
-  return dayPick(GOAL_POOL.filter(g => GOAL_ROM.has(g.k)), 3, 'goals', day).map(g => { const L = g.L || LV_DEF; if (!GOAL_VARY || L.length === 1) return g;
+  const base = day >= GOAL_EPOCH ? goalIdsFor(day).map(id => GOAL_SET.find(g => g.id === id)) : dayPick(GOAL_POOL.filter(g => GOAL_ROM.has(g.k)), 3, 'goals', day);   // before 2 Dec: exactly as it was
+  return base.map(g => { const L = g.L || LV_DEF; if (!GOAL_VARY || L.length === 1) return g;
     const a = avg[g.k] || 0, pace = a ? Math.min(1.6 * g.n, Math.max(.6 * g.n, .5 * g.n + .55 * a)) : .8 * g.n, mf = !md.only || md.only.includes(g.k) ? md.g : 1;
     const n = Math.max(1, Math.round(pace * mf * (.9 + rng(day + g.k)() * .2))); return { ...g, n, name: (n === 1 ? g.name.replace(g.many, g.one) : g.name).replace(/\d+/, n).replace(/\b1 times\b/, 'once') }; });   // 1 voice note, not 1 voice notes
 }
+// Xed 1 Dec: what each of our own stickers counts as
+const OUR_KIND = {}; for (const [kk, list] of Object.entries({
+  kiss: 'kissus cheekkiss smooch foreheadkiss nosekiss choosna fkissw fkiss fkissb fkissh dchumma handkiss dipkiss neckkiss bedkiss flyingkiss mmfkiss',
+  hug: 'hugtight hugback huglift hugbed fhug carry shoulder sofa spoon lap umbrella',
+  heart: 'hred hpink hspark htwo harrow hgift hfire hblack hblue hpurple hwhite finlove fheart jaan ilu dilruba hearthands jindmeri bushzi',
+  ily: 'ilu', gn: 'bedkiss', dream: 'propose shaadi terihaan terahaan', rose: 'rose', compl: 'cute queen shahzadi sohniye sohneya patola gabru hottie heer',
+  pet: 'bushy zee bushra zeeshan bushzi jaan shahzadi queen masomri sohniye sohneya heer ranjha mahi jindmeri channa sajna sanam jaaneman jaanu babu shona laado billo pyaari mithi raja dildar dilruba patola gabru terihaan terahaan',
+  flirt: 'sexy khajaon choosna lick wet thirsty drool ontop cowgirl behind standing sixtynine forhim forher neckkiss bath hottie patola gabru patakha nashili shararti fdevil fhot duff dflirt dlick hehe',
+})) for (const k of list.split(' ')) (OUR_KIND[k] = OUR_KIND[k] || []).push(kk);
+const ST_THANKS = /\b(thank\s*(you|u|uu)|thanks|thanku|thankyou|thnx|thnks|thx|ty|shukriya|shukria|meherbani|mehrbani)\b/gi, ST_PROMISE = /\b(promise|promises|wada|waada|vaada|wadah|qasam|kasam)\b/gi;
+const ST_PROUD = /\bproud\b|\bfakhr\b/gi, ST_DUA = /\b(dua|duaa|duain|duaen|ameen|aameen|inshallah|insha'?allah|mashallah|masha'?allah)\b/gi, ST_ROSE = /🌹|\broses?\b|\bgulab\b/gi;
+const msgParts = new WeakMap();
+function msgPart(c) {   // the words without our stickers, and which stickers (worked out once per message)
+  const x = String(c.text || ''); let p = msgParts.get(c); if (p && p.x === x) return p;
+  try { OUR_RE; } catch { return { x, plain: x, tags: [] }; }   // still loading: not cached
+  const tags = []; const plain = x.replace(OUR_RE, (a, b, t) => { const o = ourOf(t); if (!o) return b; tags.push(o.k); return ' '; });
+  p = { x, plain, tags }; msgParts.set(c, p); return p;
+}
 function msgCount(c, k) {   // how much of one thing a message holds (at most PER_MSG); a gift message counts for nothing
   if (k === 'n') return shopLine(String(c.text || '')) ? 0 : 1; if (c.vn) return k === 'vn' ? 1 : 0; if (c.im) return k === 'im' ? 1 : 0; if (c.gif) return k === 'gif' ? 1 : 0;
-  const x = String(c.text || ''); if (shopLine(x)) return 0; let v;
-  switch (k) { case 'kiss': v = stCount(ST_KISS, x); break; case 'ily': v = stCount(ST_ILY, x); break; case 'hug': v = stCount(ST_HUG, x); break; case 'miss': v = stCount(ST_MISS, x); break; case 'heart': v = stCount(ST_HEART, x); break;
+  const P = msgPart(c), raw = P.x; if (shopLine(raw)) return 0; const x = P.plain; let v;
+  const tg = P.tags.reduce((n, t) => n + (OUR_KIND[t] && OUR_KIND[t].includes(k) ? 1 : 0), 0);
+  switch (k) { case 'scene': v = P.tags.filter(t => OUR_PEOPLE.includes(t)).length; break; case 'thanks': v = stCount(ST_THANKS, x); break; case 'promise': v = stCount(ST_PROMISE, x); break;
+    case 'proud': v = stCount(ST_PROUD, x); break; case 'dua': v = stCount(ST_DUA, x); break; case 'rose': v = stCount(ST_ROSE, x); break; case 'long': v = x.trim().split(/\s+/).length >= 20 ? 1 : 0; break;
+    case 'kiss': v = stCount(ST_KISS, x); break; case 'ily': v = stCount(ST_ILY, x); break; case 'hug': v = stCount(ST_HUG, x); break; case 'miss': v = stCount(ST_MISS, x); break; case 'heart': v = stCount(ST_HEART, x); break;
     case 'love': v = stCount(ST_LOVE, x); break; case 'gm': v = ST_GM.test(x) ? 1 : 0; break; case 'gn': v = ST_GN.test(x) ? 1 : 0; break; case 'ha': v = LAUGH_RE.test(x) ? 1 : 0; break; case 'q': v = x.includes('?') ? 1 : 0; break;
     case 'pet': v = stCount(ST_PET, x); break; case 'compl': v = stCount(ST_COMPL, x); break; case 'dream': v = ST_DREAM.test(x) ? 1 : 0; break; case 'flirt': v = stCount(ST_FLIRT, x); break; case 'kissme': v = ST_KISSME.test(x) ? 1 : 0; break;
-    case 'ours': OUR_RE.lastIndex = 0; v = (x.match(OUR_RE) || []).length + ownCount(x); OUR_RE.lastIndex = 0; break; default: v = 0; }
-  return Math.min(v, PER_MSG);
+    case 'ours': OUR_RE.lastIndex = 0; v = (raw.match(OUR_RE) || []).length + ownCount(raw); OUR_RE.lastIndex = 0; break; default: v = 0; }
+  return Math.min(v + (k === 'ours' ? 0 : tg), PER_MSG);
 }
 function feed(start, end, fn) {   // the messages between two times, oldest first, without the too-fast ones
   const last = {};
   for (const c of chat) { if (!c || cleared.has(c.id)) continue; const t = +c.at; if (t < start - SPAM_GAP || t >= end) continue;
     const fast = last[c.who] != null && t - last[c.who] < SPAM_GAP; last[c.who] = t; if (fast || t < start) continue; fn(c, t); }
 }
+// Xed 1 Dec: goals went back down on a busy day: this phone keeps only the newest 200 messages, and the morning's kisses left.
+// Every message of yesterday and today is now noted once with what it counted, so a busy day, a restart or an update never takes progress away.
+var gLog = null;
+function gLogSync() {
+  if (!gLog) { gLog = store.get('gLog:' + room, null); if (!gLog || typeof gLog !== 'object') gLog = {}; }
+  const now = Date.now(), yd = stDay(now - 864e5), td = stDay(now), from = dayStart(yd); let ch = false;
+  for (const d in gLog) if (d !== yd && d !== td) { delete gLog[d]; ch = true; }
+  for (const c of chat) { if (!c || !c.id || !(+c.at >= from)) continue; const d = stDay(+c.at), L = gLog[d] || (gLog[d] = {}); if (L[c.id]) continue;
+    const k = {}; for (const g of GOAL_KINDS) { const v = msgCount(c, g); if (v) k[g] = v; } L[c.id] = [+c.at, c.who === 'me' ? 1 : 0, k]; ch = true; }
+  if (ch) store.set('gLog:' + room, gLog);
+}
+function feedDay(day, fn) {   // a day's messages: those still in the chat, and the noted ones that left it
+  const s = dayStart(day), e = s + 864e5, L = (gLog && gLog[day]) || {}, have = new Set(), list = [];
+  for (const c of chat) { if (!c || cleared.has(c.id)) continue; const t = +c.at; if (t < s - SPAM_GAP || t >= e) continue; have.add(c.id); list.push([t, c.who, k => msgCount(c, k)]); }
+  for (const id in L) if (!have.has(id) && !cleared.has(id)) { const [t, m, k] = L[id]; list.push([t, m ? 'me' : 'them', x => Math.min(k[x] || 0, PER_MSG)]); }
+  list.sort((a, b) => a[0] - b[0]); const last = {};
+  for (const [t, w, cnt] of list) { const fast = last[w] != null && t - last[w] < SPAM_GAP; last[w] = t; if (fast || t < s) continue; fn(cnt, t); }
+}
 function dayRun(day) {   // one day: totals for everything, and when each goal passed each level
   day = day || stDay(Date.now()); const goals = todayGoals(day), tot = {}, when = {}; for (const g of GOAL_POOL) tot[g.k] = 0;
-  feed(dayStart(day), dayStart(day) + 864e5, (c, t) => {
-    for (const k in tot) { const b = tot[k], g = goals.find(x => x.k === k); tot[k] += msgCount(c, k); if (g) (g.L || LV_DEF).forEach((m, l) => { if (b < g.n * m && tot[k] >= g.n * m) (when[k] = when[k] || [])[l] = t; }); }
+  try { gLogSync(); } catch {}
+  feedDay(day, (cnt, t) => {
+    for (const k in tot) { const b = tot[k], g = goals.find(x => x.k === k); tot[k] += cnt(k); if (g) (g.L || LV_DEF).forEach((m, l) => { if (b < g.n * m && tot[k] >= g.n * m) (when[k] = when[k] || [])[l] = t; }); }
   });
   return { tot, when };
 }
@@ -9390,7 +9501,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261201-114444';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261201-120239';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -12223,7 +12334,7 @@ addEventListener('pointerdown', ev => {
     if (dt.n < 3) return;   // the second tap works as usual (typing, placing the cursor)
     const mode = dt.mode; dt = null; ev.preventDefault(); ev.stopImmediatePropagation(); dtEatAt = Date.now();
     clearTimeout(chatTapT); clearTimeout(fkMiniT);   // the earlier taps do nothing
-    tap(); dtHide(mode); return;
+    try { navigator.vibrate && navigator.vibrate([40, 70, 40]); } catch {} dtHide(mode); return;   // Xed 1 Dec: two short buzzes, felt without looking; nothing is shown anywhere
   }
   dt = { n: 1, at: ev.timeStamp, x: ev.clientX, y: ev.clientY, mode: !z.closest('#dock') || chatTab ? 'full' : chatIsOpen() ? 'open' : 'mini' };
 }, true);
@@ -12323,7 +12434,7 @@ function chatSpring(from, to, v, paint, done) {   // critically damped (a slight
       ft = null; ev.preventDefault(); ev.stopImmediatePropagation(); dtEatAt = Date.now();
       clearTimeout(fkMiniT); clearTimeout(fkHoldT); fkHoldT = 0;   // the earlier taps do nothing
       if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-      tap(); fkUnhide(); return;
+      fkUnhide(); return;   // Xed 1 Dec: coming back makes no buzz
     }
     ft = { n: 1, at: ev.timeStamp, x: ev.clientX, y: ev.clientY };
   }, true);
