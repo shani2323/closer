@@ -385,6 +385,7 @@
   .gtSide { width: 40px; height: 40px; display: grid; place-items: center; }
   .gtBadge { border-radius: 50%; background: linear-gradient(145deg, color-mix(in srgb, var(--tc) 85%, #fff), var(--tc)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35); font-weight: 700; font-size: 15px; }
   .gtEm { font-size: 26px; line-height: 1; }
+  .goalToast.gtWrap .gtTx small { white-space: pre-line; }   /* Xed 1 Dec (9) */
   .gtTx { min-width: 0; } .gtTx b { display: block; font-size: 14px; font-weight: 600; letter-spacing: -.01em; } .gtTx small { display: block; margin-top: 1px; font-size: 12px; opacity: .82; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .gtSpark { position: absolute; left: 50%; top: 50%; font-style: normal; font-size: 15px; pointer-events: none; opacity: 0; animation: gtSpark 1.1s cubic-bezier(.15, .7, .3, 1) both; }
   @keyframes gtSpark { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.4); } 20% { opacity: .95; } 100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.1) rotate(20deg); } }
@@ -703,6 +704,10 @@
   .statSheet { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; background: radial-gradient(120% 60% at 50% 0%, #2a1030 0%, #0b0610 55%, #000 100%); animation: stIn 320ms cubic-bezier(.2, .8, .2, 1); }
   .statSheet[hidden] { display: none; }
   #shopEdSheet { z-index: 46; }   /* above Us */
+  #dlvSheet { z-index: 46; } body.hiding #dlvSheet { display: none !important; }   /* Xed 1 Dec (9): never in the office chat */
+  .gfProof { display: flex; align-items: center; gap: 7px; max-width: 100%; margin-top: 6px; padding: 4px 10px 4px 4px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, .1); color: #fff; font: inherit; font-size: 12px; font-weight: 600; text-align: left; }
+  .gfProof img { flex: none; width: 40px; height: 40px; border-radius: 9px; object-fit: cover; } .gfProof span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .gfProof:active { transform: scale(.97); }
+  .gfCash .gfBtn.gfNo { opacity: .5; } .gfWhy.on { color: #ff9f0a; font-weight: 600; }
   .seItem { display: grid; grid-template-columns: 64px 1fr; gap: 8px; margin-bottom: 8px; } .seItem #seIc { text-align: center; font-size: 22px; padding: 0; }
   .sePrice { grid-column: 1 / -1; position: relative; display: block; } .sePrice span { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); pointer-events: none; }
   #seText { height: auto; min-height: 84px; padding: 12px 14px; line-height: 1.35; resize: none; margin-bottom: 8px; font: inherit; font-size: 16px; color: var(--label); }
@@ -2047,6 +2052,14 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
   <button type="button" class="primary" id="seSave">Save</button>
   <button type="button" class="ghost seDel" id="seDel">Remove</button>
   <button type="button" class="ghost" id="seNo">Cancel</button>
+</form></div>
+<div class="sheet" id="dlvSheet" hidden><form class="glass" onsubmit="return false"><!-- Xed 1 Dec (9): deliver with proof -->
+  <div class="grabber"></div>
+  <h2 id="dlvTitle">Deliver</h2>
+  <p>Send proof that it’s done: a photo or a voice note. It goes in the chat and shows on the order.</p>
+  <button type="button" class="primary" id="dlvPhoto">📷 Send a photo</button>
+  <button type="button" class="ghost" id="dlvVoice">🎤 Record a voice note</button>
+  <button type="button" class="ghost" id="dlvNo">Cancel</button>
 </form></div>
 <div class="sheet" id="askSheet" hidden>
   <form id="askForm" class="glass">
@@ -3614,6 +3627,7 @@ async function sendVoice(blob, d, w, m) {
   setReply(null); toEndNext = true;
   chat.push(c); saveChat(); renderChat(); tap();
   send({ t: 'msg', id, text: c.text, at: c.at, re: c.re, vn }).then(ok => { if (ok && c.st < 1) { c.st = 1; saveChat(); renderChat(); } });
+  dlvAfter(c);   // Xed 1 Dec (9): the proof for an order
 }
 // fetching: ask for up to 8 missing pieces at a time; each answer asks for the next ones, a silence of 4 s asks again
 function vnWant(id, c) {
@@ -4010,6 +4024,7 @@ function imEdOut(e = imEd) {   // the finished photo: the cropped part with the 
 }
 async function sendPhoto(p, vo, cap) {
   cap = !vo && typeof cap === 'string' ? cap.trim().slice(0, 500) : '';
+  if (!vo && !cap && dlvLive()) cap = `📦 Proof: ${dlvFor.ic} ${dlvFor.name}`;   // Xed 1 Dec (9)
   const id = b64url(rand(8)), im = { s: p.blob.size, w: p.w, h: p.h, m: 'image/jpeg', t: vo ? '' : p.t, vo, ...(cap ? { c: cap } : {}) };
   if (!(await vnTx('readwrite', s => { s.put({ b: p.blob, m: im.m }, id); }).then(() => true, () => false))) { notify('This phone could not save the photo, so it was not sent. Its storage may be full.', 8000); return; }
   vnHave.add(id);
@@ -4018,6 +4033,7 @@ async function sendPhoto(p, vo, cap) {
   setReply(null); toEndNext = true;
   chat.push(c); saveChat(); renderChat(); tap();
   send({ t: 'msg', id, text: c.text, at: c.at, re: c.re, im }).then(ok => { if (ok && c.st < 1) { c.st = 1; saveChat(); renderChat(); } });
+  dlvAfter(c);   // Xed 1 Dec (9): the proof for an order
 }
 const ONCE_IC = '<span class="onceIc" aria-hidden="true">1</span>';
 function imHtml(c, meta) {
@@ -4292,7 +4308,7 @@ function imGridFit() {
   g.style.justifyContent = scroll ? '' : 'center'; g.style.alignContent = scroll ? '' : 'center';
 }
 new MutationObserver(imGridFit).observe($('imGrid'), { childList: true, attributes: true, attributeFilter: ['hidden'] }); addEventListener('resize', imGridFit);
-function imCancel() { if (!imPrep) return false; typingStop(); imPrep = imEd = imDrag = imMany = null; imCaps = []; imCapAt = 0; imEdits = []; imEdAt = -1; $('imEdDone').hidden = true; $('imPrev').classList.remove('multiEd'); $('imCapIn').value = ''; $('imCapIn').blur(); $('imPrev').hidden = true; $('imPrev').style.bottom = ''; $('imPrev').classList.remove('multi'); $('imGrid').hidden = true; $('imGrid').replaceChildren(); imEdTools(); return true; }
+function imCancel() { if (!imPrep) return false; typingStop(); imPrep = imEd = imDrag = imMany = null; imCaps = []; imCapAt = 0; imEdits = []; imEdAt = -1; $('imEdDone').hidden = true; $('imPrev').classList.remove('multiEd'); $('imCapIn').value = ''; $('imCapIn').blur(); $('imPrev').hidden = true; $('imPrev').style.bottom = ''; $('imPrev').classList.remove('multi'); $('imGrid').hidden = true; $('imGrid').replaceChildren(); imEdTools(); if (dlvOnce != null) setTimeout(() => { if (dlvOnce != null) { imOnce = dlvOnce; dlvOnce = null; } }, 0); return true; }   // Xed 1 Dec (9): after a proof photo, view once is as it was
 let imSending = false;   // a batch of photos is going out one by one (no update restart meanwhile)
 let imMany = null, imManyVo = new Set(), imEdits = [], imEdAt = -1;   // imEdits: the photos changed (crop, drawing), by place; imEdAt: the one open big, -1 = the grid
 async function imMulti(files) {   // Xed 26 Nov: up to 50 at once: a grid to look at, one tap sends them all (in order, made small one by one)
@@ -4566,11 +4582,15 @@ function goalIdsFor(day) {   // kept once worked out: an update that changes the
 const GOAL_ROM = new Set(['kiss', 'ily', 'hug', 'miss', 'compl', 'pet', 'vn', 'im', 'gm', 'gn', 'kissme', 'flirt']);   // Xed 29 Nov: daily goals are only the romantic ones, 3 a day
 const GOAL_COL = ['#ff375f', '#30d158', '#0a84ff', '#ff9f0a'], LV_DEF = [1, 2, 3, 5, 8], LV_COIN = [4, 9, 13, 22, 35], LV_NAME = ['Sweet', 'Warm', 'Hot', 'On fire', 'Legend'];
 const DAY_CAP = 130, MONTH_CAP = 4000, DAY_WIN = 9, TOG_COIN = 4, STREAK_COIN = 45, CL_COIN = 20, LUDO_COIN = 9, TOWER_COIN = 7, TOD_COIN = 2, EV_COIN = 15;   // Xed 29 Nov: 1 💗 = Rs 5; at most Rs 20,000 a month; a Rs 15,000 dress (3,000 💗) takes 3-4 weeks
+const FRESH_AT = Date.UTC(2026, 11, 1, 13, 0), FRESH_OLD = /^(?:g|d|sk|cl):/;   // Xed 1 Dec (9): hearts, goals, levels and the shop start again from 1 Dec, 6 pm Pakistan time; the same time is built into every phone, so no phone (offline, reinstalled, or an old copy) can bring old hearts back
+const evLive = (k, a) => +a[2] >= FRESH_AT && !FRESH_OLD.test(k);   // Xed 1 Dec (9): payouts from before the fresh start, and the old equal-share kind, no longer count (they stay kept, nothing is deleted)
+function splitPay(T, mine, theirs) {   // Xed 1 Dec (9): a shared reward is split by who did more, at least 1 💗 each; worked out from her side first, so both phones get the very same numbers
+  const h = isRemote ? theirs : mine, r = isRemote ? mine : theirs, hs = h + r ? Math.max(1, Math.min(T - 1, Math.round(T * h / (h + r)))) : T / 2;
+  return isRemote ? [T - hs, hs] : [hs, T - hs];
+}
 var PER_MSG = 2, SPAM_GAP = 4000, GOAL_VARY = true;   // the slow-down guard: one message counts at most 2 of a thing; a message within 4 s of your last one counts for nothing
 const CL = [[0, 'New crush', '🌱'], [130, 'Sweethearts', '💕'], [350, 'Lovebirds', '🕊️'], [800, 'Hearts on fire', '🔥'], [1600, 'Partners in crime', '😈'], [3000, 'Soulmates', '💍'], [5200, 'Power couple', '👑'], [8700, 'Legends', '🌟'], [14000, 'Forever', '♾️'], [22000, 'Beyond forever', '🌌']];
-const SHOP_BASE = [   // Xed 29 Nov: only things worth earning, none that repeat: one meet-up holds all the little dates; romantic, gifts, kinky (1 💗 = Rs 5)
-  { id: 'love', ic: '💞', name: 'Romantic', items: [['🎤', 'A love song in your voice', 60], ['📞', 'A whole night on call', 80], ['🤝', 'A meet-up day, all yours', 1200], ['🕯️', 'Candle-light dinner', 2000],
-    ['📸', 'Couple photo shoot', 3000], ['🏨', 'A night together in a hotel', 4000], ['🏔️', 'A weekend away, just us', 10000], ['💑', 'Honeymoon trip', 120000]] },
+const SHOP_BASE = [   // Xed 29 Nov: only things worth earning (1 💗 = Rs 5). Xed 1 Dec (9): the romantic activities and dates are gone; gifts and spicy stay
   { id: 'gift', ic: '🎁', name: 'Gifts', items: [['💌', 'Handwritten love letter', 60], ['🌹', 'Roses', 400], ['🍫', 'Chocolates', 400], ['❓', 'Mystery gift', 500, ['a scented candle 🕯️', 'a keychain with our initials 🔑', 'a handmade card 🎨', 'a mug with our photo ☕', 'a phone cover with our photo 📱', 'pretty hair clips 🎀']],   // Xed 29 Nov: surprises that are not already in the list
     ['🧸', 'Teddy', 600], ['📸', 'Polaroid album of us', 800], ['📿', 'Bracelet', 1200], ['🧴', 'Perfume', 1600], ['🔤', 'Name necklace', 2400], ['✨', 'Earrings', 3000], ['👗', 'A dress, your pick', 3000], ['💍', 'Ring', 12000]] },
   { id: 'fantasy', ic: '😈', name: 'Spicy', items: [   // Xed 29 Nov: exactly his list, his words
@@ -4583,6 +4603,7 @@ function stBadgesHtml() { const b = dayBadges(); if (!b.length) return '<p class
   return `<div class="stGoals stBadges" data-t="Badges"><h3>Today’s badges 🏅</h3>${b.length ? `<div class="bdDay">${b.map(x => `<span style="--bc:${x.col}">${x.ic} ${esc(x.name)}</span>`).join('')}</div>` : ''}</div>`; }
 // Xed 29 Nov: a bought thing waits until both say it's done; before that it can be sold back for its full price; hearts can be cashed out (1 💗 = Rs HEART_RS)
 const DONE_RE = /^✅ Done: ([^\s<>&"']+) (.+)$/u, SOLD_RE = /^↩️ Sold back: ([^\s<>&"']+) (.+) \(\+(\d+) 💗\)$/u, CASH_RE = /^💵 Cash-out: ([\d,]+) 💗 = Rs ([\d,.]+)$/u, PAID_RE = /^✅ Paid: Rs ([\d,.]+)$/u, UNCASH_RE = /^↩️ Cash-out cancelled: ([\d,]+) 💗$/u, HEART_RS = 5;
+const UNDO_RE = /^↩️ Buy undone: ([\w-]{4,24}) \(\+(\d+) 💗\)$/u, DLV_RE = /^📦 Delivered: ([\w-]{4,24}) · proof ([\w-]{4,24})$/u, NOTGOT_RE = /^↩️ Not received: ([\w-]{4,24})$/u;   // Xed 1 Dec (9): undo a buy, delivered with proof, not received: each names the order by its message
 const DSALE_RE = /^🎨 Drawing for sale: ([\w-]{4,24}) \((\d+) 💗\)$/u, DOFFER_RE = /^🤝 Offer for drawing ([\w-]{4,24}): (\d+) 💗$/u, DSOLD_RE = /^🖼️ Drawing sold: ([\w-]{4,24}) \((\d+) 💗\)$/u, DBUY_RE = /^🖼️ Drawing bought: ([\w-]{4,24}) \((\d+) 💗\)$/u;
 const DW_CAP = '🎨 My drawing, for you to buy', isDw = c => !!(c && c.im && c.im.c === DW_CAP);   // Xed 29 Nov: a drawing for sale stays hidden from the buyer until it is bought
 let dwLk = { t: 0, s: new Set() };
@@ -4593,8 +4614,10 @@ function dwLocked(c) {   // from the other phone, not bought by you yet
 }
 const dwShow = t => { let x; t = String(t || '');   // the drawing lines carry the drawing's code for both phones; people see plain words
   if ((x = DSALE_RE.exec(t))) return `🎨 My drawing is for sale · ${x[2]} 💗`; if ((x = DOFFER_RE.exec(t))) return `🤝 I offer ${x[2]} 💗 for your drawing`;
-  if ((x = DSOLD_RE.exec(t))) return `🖼️ Deal! The drawing is yours for ${x[2]} 💗`; if ((x = DBUY_RE.exec(t))) return `🖼️ I bought your drawing for ${x[2]} 💗`; return t; };
-const shopLine = x => DSALE_RE.test(x) || DOFFER_RE.test(x) || DSOLD_RE.test(x) || DBUY_RE.test(x) || GIFT_RE.test(x) || DONE_RE.test(x) || SOLD_RE.test(x) || CASH_RE.test(x) || PAID_RE.test(x) || UNCASH_RE.test(x), isRefund = k => k.startsWith('rg:') || k.startsWith('rc:') || k.startsWith('dw:');   // a drawing sale only moves hearts between you: not earning   // money back is not earning
+  if ((x = DSOLD_RE.exec(t))) return `🖼️ Deal! The drawing is yours for ${x[2]} 💗`; if ((x = DBUY_RE.exec(t))) return `🖼️ I bought your drawing for ${x[2]} 💗`;
+  if ((x = UNDO_RE.exec(t))) return `↩️ I undid my buy (+${x[2]} 💗)`; if (DLV_RE.test(t)) return '📦 Delivered, with proof'; if (NOTGOT_RE.test(t)) return '↩️ Not received yet'; return t; };   // Xed 1 Dec (9)
+const shopLine = x => DSALE_RE.test(x) || DOFFER_RE.test(x) || DSOLD_RE.test(x) || DBUY_RE.test(x) || GIFT_RE.test(x) || DONE_RE.test(x) || SOLD_RE.test(x) || CASH_RE.test(x) || PAID_RE.test(x) || UNCASH_RE.test(x) || UNDO_RE.test(x) || DLV_RE.test(x) || NOTGOT_RE.test(x), isRefund = k => k.startsWith('rg:') || k.startsWith('rc:') || k.startsWith('dw:');   // a drawing sale only moves hearts between you: not earning   // money back is not earning
+const orderOf = id => { const m = chat.find(c => c && c.id === id), x = GIFT_RE.exec(m && typeof m.text === 'string' ? m.text : ((loveLed().sh || {})[id] || [])[1] || ''); return x ? { ic: x[1], name: x[2] } : { ic: '🎁', name: 'An order' }; };   // Xed 1 Dec (9): what an order line is about
 function shopCard(c) {   // Xed 29 Nov: shop, drawing and cash-out messages are cards, not plain text (like Apple Cash in Messages)
   if (hiding || c.vn || c.im || c.gif || typeof c.text !== 'string') return null;
   const t = c.text, me = c.who === 'me', h = n => `${(+String(n).replace(/,/g, '')).toLocaleString('en-US')} <i>💗</i>`, rs = n => `Rs ${esc(n)}`, tabOf = name => { const k = shopCats().find(g => g.items.some(i => i.name === name)); return k ? k.id : 'gift'; };
@@ -4605,6 +4628,9 @@ function shopCard(c) {   // Xed 29 Nov: shop, drawing and cash-out messages are 
   else if ((x = CASH_RE.exec(t))) o = { cl: 'cash', kind: 'Cash-out', ic: '💵', name: rs(x[2]), big: 1, raw: 1, amt: '· ' + h(x[1]), sub: me ? 'Waiting' : 'Tap to pay' };
   else if ((x = PAID_RE.exec(t))) o = { cl: 'ok', kind: 'Paid', ic: '✅', name: rs(x[1]), big: 1, raw: 1, amt: '✓', sub: me ? 'You paid' : 'To you' };
   else if ((x = UNCASH_RE.exec(t))) o = { cl: 'off', kind: 'Cash-out cancelled', ic: '↩️', name: h(x[1]), big: 1, raw: 1, amt: '', sub: 'Hearts back' };
+  else if ((x = UNDO_RE.exec(t))) { const r = orderOf(x[1]); o = { cl: 'back', kind: 'Buy undone', ic: r.ic, name: r.name, amt: '+' + h(x[2]), sub: me ? 'Hearts back' : '' }; }   // Xed 1 Dec (9)
+  else if ((x = DLV_RE.exec(t))) { const r = orderOf(x[1]); o = { cl: 'ok', kind: 'Delivered', ic: r.ic, name: r.name, amt: '✓', sub: me ? 'Proof sent' : 'Proof in the shop' }; }
+  else if ((x = NOTGOT_RE.exec(t))) { const r = orderOf(x[1]); o = { cl: 'off', kind: 'Not received', ic: r.ic, name: r.name, amt: '', sub: me ? 'Asked again' : 'Deliver it again' }; }
   else if ((x = DSALE_RE.exec(t))) o = { cl: 'draw', kind: 'Drawing for sale', ic: '🎨', name: me ? 'My drawing' : 'A drawing for you', amt: h(x[2]), sub: me ? 'Waiting' : 'Tap to buy', tab: 'draw' };
   else if ((x = DOFFER_RE.exec(t))) o = { cl: 'offer', kind: 'Offer', ic: '🤝', name: me ? 'For your drawing' : 'For my drawing', amt: h(x[2]), sub: me ? 'Waiting' : 'Tap to answer', tab: 'draw' };
   else if ((x = DSOLD_RE.exec(t))) o = { cl: 'ok', kind: 'Drawing sold', ic: '🖼️', name: me ? 'Deal! It’s yours' : 'Deal! It’s mine', amt: h(x[2]), sub: '', tab: 'draw' };
@@ -4690,19 +4716,20 @@ function gLogSync() {
   if (ch) store.set('gLog:' + room, gLog);
 }
 function feedDay(day, fn) {   // a day's messages: those still in the chat, and the noted ones that left it
-  const s = dayStart(day), e = s + 864e5, L = (gLog && gLog[day]) || {}, have = new Set(), list = [];
+  const s0 = dayStart(day), e = s0 + 864e5, s = Math.max(s0, FRESH_AT), L = (gLog && gLog[day]) || {}, have = new Set(), list = [];   // Xed 1 Dec (9): goals count from the fresh start
   for (const c of chat) { if (!c || cleared.has(c.id)) continue; const t = +c.at; if (t < s - SPAM_GAP || t >= e) continue; have.add(c.id); list.push([t, c.who, k => msgCount(c, k)]); }
   for (const id in L) if (!have.has(id) && !cleared.has(id)) { const [t, m, k] = L[id]; list.push([t, m ? 'me' : 'them', x => Math.min(k[x] || 0, PER_MSG)]); }
   list.sort((a, b) => a[0] - b[0]); const last = {};
-  for (const [t, w, cnt] of list) { const fast = last[w] != null && t - last[w] < SPAM_GAP; last[w] = t; if (fast || t < s) continue; fn(cnt, t); }
+  for (const [t, w, cnt] of list) { const fast = last[w] != null && t - last[w] < SPAM_GAP; last[w] = t; if (fast || t < s) continue; fn(cnt, t, w); }
 }
 function dayRun(day) {   // one day: totals for everything, and when each goal passed each level
-  day = day || stDay(Date.now()); const goals = todayGoals(day), tot = {}, when = {}; for (const g of GOAL_POOL) tot[g.k] = 0;
+  day = day || stDay(Date.now()); const goals = todayGoals(day), tot = {}, when = {}, eff = {}, per = { me: { $n: 0 }, them: { $n: 0 } }; for (const g of GOAL_POOL) tot[g.k] = per.me[g.k] = per.them[g.k] = 0;
   try { gLogSync(); } catch {}
-  feedDay(day, (cnt, t) => {
-    for (const k in tot) { const b = tot[k], g = goals.find(x => x.k === k); tot[k] += cnt(k); if (g) (g.L || LV_DEF).forEach((m, l) => { if (b < g.n * m && tot[k] >= g.n * m) (when[k] = when[k] || [])[l] = t; }); }
+  feedDay(day, (cnt, t, w) => {
+    per[w].$n++;   // Xed 1 Dec (9): each one's own part, so a shared goal is split by who did more
+    for (const k in tot) { const b = tot[k], g = goals.find(x => x.k === k), v = cnt(k); tot[k] += v; per[w][k] += v; if (g) (g.L || LV_DEF).forEach((m, l) => { if (b < g.n * m && tot[k] >= g.n * m) { (when[k] = when[k] || [])[l] = t; (eff[k] = eff[k] || [])[l] = [per.me[k], per.them[k]]; } }); }
   });
-  return { tot, when };
+  return { tot, when, eff, per };
 }
 const dayCounts = day => dayRun(day).tot;
 const goalState = (d, day) => todayGoals(day).map((g, i) => {   // each goal has levels on the same day: 10 kisses, then 20, 30, 50, 80
@@ -4715,11 +4742,11 @@ const xMult = () => 1;   // Xed 29 Nov: no bonus hours or day moods any more
 const leftTxt = ms => { const m = Math.max(1, Math.ceil(ms / 60000)); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : ''); };
 const hourTxt = h => stHourName(h);
 function loveLed() { const L = store.get('love:' + room, null); return L && L.ev ? { seen: {}, ...L } : { ev: {}, gifts: [], seen: {} }; }   // coins, gifts and what was announced, kept on each phone; both phones see the same messages, so both agree
-function coins(L) { let me = 0, them = 0; for (const a of Object.values((L || loveLed()).ev)) { me += a[0]; them += a[1]; } return { me: Math.max(0, me), them: Math.max(0, them) }; }
-function earnedMonth(L, day) { const y = +day.slice(0, 4), m = +day.slice(5, 7), s = dayStart(day.slice(0, 7) + '-01'), e = dayStart(m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, '0')}-01`); let me = 0, them = 0; for (const [k, a] of Object.entries(L.ev)) if (!isRefund(k) && a[2] >= s && a[2] < e) { me += Math.max(0, a[0]); them += Math.max(0, a[1]); } return { me, them }; }
+function coins(L) { let me = 0, them = 0; for (const [k, a] of Object.entries((L || loveLed()).ev)) if (evLive(k, a)) { me += a[0]; them += a[1]; } return { me: Math.max(0, me), them: Math.max(0, them) }; }   // Xed 1 Dec (9): only from the fresh start
+function earnedMonth(L, day) { const y = +day.slice(0, 4), m = +day.slice(5, 7), s = dayStart(day.slice(0, 7) + '-01'), e = dayStart(m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, '0')}-01`); let me = 0, them = 0; for (const [k, a] of Object.entries(L.ev)) if (!isRefund(k) && evLive(k, a) && a[2] >= s && a[2] < e) { me += Math.max(0, a[0]); them += Math.max(0, a[1]); } return { me, them }; }   // Xed 1 Dec (9): evLive
 const fmtH = n => n >= 10000 ? new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(n) : n.toLocaleString('en-US');   // 300,000 → 300K on the small tiles
-function earnedOn(L, day) { const s = dayStart(day), e = s + 864e5; let me = 0, them = 0; for (const [k, a] of Object.entries(L.ev)) if (!isRefund(k) && a[2] >= s && a[2] < e) { me += Math.max(0, a[0]); them += Math.max(0, a[1]); } return { me, them }; }
-function coupleLv(L) { let xp = 0; for (const [k, a] of Object.entries((L || loveLed()).ev)) if (!isRefund(k)) xp += Math.max(0, a[0]) + Math.max(0, a[1]); let i = 0; while (i + 1 < CL.length && xp >= CL[i + 1][0]) i++;
+function earnedOn(L, day) { const s = dayStart(day), e = s + 864e5; let me = 0, them = 0; for (const [k, a] of Object.entries(L.ev)) if (!isRefund(k) && evLive(k, a) && a[2] >= s && a[2] < e) { me += Math.max(0, a[0]); them += Math.max(0, a[1]); } return { me, them }; }
+function coupleLv(L) { let xp = 0; for (const [k, a] of Object.entries((L || loveLed()).ev)) if (!isRefund(k) && evLive(k, a)) xp += Math.max(0, a[0]) + Math.max(0, a[1]); let i = 0; while (i + 1 < CL.length && xp >= CL[i + 1][0]) i++;
   const nx = CL[i + 1]; return { i, xp, name: CL[i][1], ic: CL[i][2], next: nx && nx[0], nextName: nx && nx[1], frac: nx ? (xp - CL[i][0]) / (nx[0] - CL[i][0]) : 1 }; }
 function ringSvg(frac, col, ic, sz) {   // an Apple-Activity-style ring with the goal's emoji inside
   const r = 10.5, C = 2 * Math.PI * r;
@@ -4732,7 +4759,7 @@ function stGoalsHtml() {
     <i class="stGBar"><i style="width:${Math.round(cl.frac * 100)}%"></i></i>
     <div class="stPurse"><span class="${lead === 'me' ? 'lead' : ''}">${lead === 'me' ? '👑 ' : ''}${esc(I)} <b>${b.me}</b> 💗<small>+${td.me} today</small></span><span class="${lead === 'them' ? 'lead' : ''}">${lead === 'them' ? '👑 ' : ''}${esc(U)} <b>${b.them}</b> 💗<small>+${td.them} today</small></span></div></div>`;
   const goals = goalState(dayCounts()).map(g => `<div class="stGoal${g.done ? ' gDone' : ''}" data-t="goal:${g.k}">${ringSvg(g.frac, g.col, g.ic, 38)}<div><b>${esc(g.name)}</b><span class="stLv" title="${g.done ? 'All levels done' : `Level ${g.lv + 1} of ${g.L.length}`}">${g.L.map((_, j) => `<i class="${j < g.lv ? 'on' : ''}"></i>`).join('')}</span><i class="stGBar" style="--rc:${g.col}"><i style="width:${Math.round(g.frac * 100)}%"></i></i></div><em>${g.done ? '✓' : `${g.v} / ${g.target}`}</em></div>`).join('');
-  return togetherHtml() + momentsHtml() + eventsHtml() + loveHtml + `<div class="stGoals" data-t="Today"><h3>Today’s goals</h3>${goals}<details class="stHow"><summary>How hearts work</summary><p class="stFair">Fair play: one message counts at most ${PER_MSG} of a thing, quick repeats don’t count, and each of you can earn up to ${DAY_CAP.toLocaleString('en-US')} 💗 a day and ${MONTH_CAP.toLocaleString('en-US')} 💗 (Rs ${(MONTH_CAP * HEART_RS).toLocaleString('en-US')}) a month. Games pay too: a Ludo win +${LUDO_COIN}, a Tower win +${TOWER_COIN}, each truth or dare done +${TOD_COIN}.</p></details></div>` + stBadgesHtml() + stShopHtml();
+  return togetherHtml() + momentsHtml() + eventsHtml() + loveHtml + `<div class="stGoals" data-t="Today"><h3>Today’s goals</h3>${goals}<details class="stHow"><summary>How hearts work</summary><p class="stFair">Fair play: one message counts at most ${PER_MSG} of a thing, quick repeats don’t count, and each of you can earn up to ${DAY_CAP.toLocaleString('en-US')} 💗 a day and ${MONTH_CAP.toLocaleString('en-US')} 💗 (Rs ${(MONTH_CAP * HEART_RS).toLocaleString('en-US')}) a month. Games pay too: a Ludo win +${LUDO_COIN}, a Tower win +${TOWER_COIN}, each truth or dare done +${TOD_COIN}. A goal you reach together is split by who did more (at least 1 💗 each). Only hearts you earned yourself can be cashed out. Everything started fresh on 1 Dec at 6 pm.</p></details></div>` + stBadgesHtml() + stShopHtml();
 }
 // Xed 29 Nov: special days. Met 17 Oct 2017; her birthday 19 April (her phone), his 8 April. Islamic days follow the Umm al-Qura moon calendar;
 // Pakistan often sees the moon a day later, so those days last 2 (Eid 3) to cover both.
@@ -4798,7 +4825,7 @@ function seGone(cid) { const c = SHOP_BASE.find(x => x.id === cid); return c ? c
 function stShopHtml() {
   const b = coins(), cats = shopCats().concat([{ id: 'draw', ic: '🎨', name: 'Drawings', items: [] }]), cur = cats.find(c => c.id === shopTab) || cats[0];
   return `<div class="stShop${shopEditing ? ' seOn' : ''}" data-t="Shop"><div class="stShopTop"><h3>🛍️ Love shop</h3><span class="stWallet">You have <b>${b.me.toLocaleString('en-US')}</b> 💗</span>${isRemote ? `<button type="button" class="seBtn" data-sedit="1">${shopEditing ? 'Done' : 'Edit'}</button>` : ''}</div>${shopEditing ? '<p class="seHint">Tap an item or a line to change or remove it. Her phone shows the change too.</p>' : ''}
-    <p class="stShopSub">Real prices · 1 💗 = Rs ${HEART_RS} · you have Rs ${(b.me * HEART_RS).toLocaleString('en-US')}</p>
+    <p class="stShopSub">Real prices · 1 💗 = Rs ${HEART_RS} · ${(() => { const cm = cashable(); return cm < b.me ? `${fmtH(cm)} 💗 can be cashed out` : `you have Rs ${(b.me * HEART_RS).toLocaleString('en-US')}`; })()}</p>
     ${shopNextHtml(b.me)}<div class="shopTabs">${cats.map(c => `<button type="button" class="shopTab${c.id === cur.id ? ' on' : ''}" data-tab="${c.id}"><i class="tbIc">${c.ic} </i>${esc(c.name)}</button>`).join('')}</div>
     ${cur.id === 'draw' ? drawsHtml() : ''}<div class="shopGrid">${cur.items.map((x, i) => `<button type="button" class="shopItem${b.me < x.p ? ' poor' : ''}${x.was ? ' deal' : ''}${x.mys ? ' mys' : ''}" data-c="${cur.id}" data-i="${i}" data-n="${esc(x.name)}"><span>${esc(x.ic)}</span><b>${esc(x.name)}</b><small>${x.was ? `<s>${fmtH(x.was)}</s> ` : ''}${fmtH(x.p)} 💗</small><i class="shopSave"${b.me < x.p ? '' : ' hidden'}><i style="width:${b.me < x.p ? Math.round(b.me / x.p * 100) : 100}%"></i></i></button>`).join('')}</div>
     ${shopEditing && seGone(cur.id).length ? `<div class="seGoneRow"><small>Removed:</small>${seGone(cur.id).map(g => `<button type="button" data-serest="${esc(g.key)}">${esc(g.ic)} ${esc(g.name)} ↺</button>`).join('')}</div>` : ''}
@@ -4818,36 +4845,58 @@ function shopRec(L) { const sh = L.sh || (L.sh = {}); let ch = false;
   return ch; }
 function giftBook(L) {   // what was bought, what both said was done, what was sold back, and cash-outs: every line in the order it was sent, the same on both phones
   L = L || loveLed(); const sh = L.sh || {}, f = n => n.toLocaleString('en-US'), num = v => +String(v).replace(/,/g, '');
-  const ids = Object.keys(sh).sort((a, b) => sh[a][2] - sh[b][2] || (a < b ? -1 : a > b ? 1 : 0)), gifts = [], cash = [], draws = [], dw = {}, ev = {}, bal = { me: 0, them: 0 }, two = (w, v, t) => [w === 'me' ? v : 0, w === 'me' ? 0 : v, t];
-  const base = Object.entries(L.ev).filter(([k]) => !(SHOP_OWN.test(k) && sh[shopId(k)])).map(([, a]) => a).sort((a, b) => a[2] - b[2]); let i = 0;
+  const ids = Object.keys(sh).sort((a, b) => sh[a][2] - sh[b][2] || (a < b ? -1 : a > b ? 1 : 0)), gifts = [], cash = [], draws = [], dw = {}, ev = {}, bal = { me: 0, them: 0 }, rec = { me: 0, them: 0 }, two = (w, v, t) => [w === 'me' ? v : 0, w === 'me' ? 0 : v, t];
+  const base = Object.entries(L.ev).filter(([k, a]) => evLive(k, a) && !(SHOP_OWN.test(k) && sh[shopId(k)])).map(([, a]) => a).sort((a, b) => a[2] - b[2]); let i = 0;   // Xed 1 Dec (9): from the fresh start
   const open = g => !g.sold && !(g.done.me && g.done.them), can = (w, p) => bal[w] + (w === 'them' ? 2 * DAY_CAP : 0) >= p;   // the other phone's count of your hearts can be a little behind: a small allowance, never a big one
+  // Xed 1 Dec (9): rec = hearts that came from the other one (a drawing they bought). They buy things, but are never cashed out, so hearts can't go round in a loop.
+  // A cash-out gets no allowance for late hearts (it could not tell them from hearts that came from you, and the two phones would disagree); one that came too early counts once the hearts arrive.
+  const canCash = (w, p) => bal[w] - rec[w] >= p, spend = (w, p) => { const r = Math.max(0, Math.min(rec[w], p)); rec[w] -= r; bal[w] -= p; return r; };   // shop buys use those first
   for (const id of ids) { const r = (shopEd.rec || {})[id]; if (r && r.del) continue; const [w, t0, at] = sh[id], t = r && typeof r.t === 'string' ? r.t : t0; let x;   // Xed 30 Nov: his changes to the shop lines count
+    if (at < FRESH_AT) {   // Xed 1 Dec (9): before the fresh start no hearts move; only a cash-out not paid yet still shows (real money may be owed)
+      if ((x = CASH_RE.exec(t))) { const p = num(x[1]); if (p > 0 && x[2] === f(p * HEART_RS)) cash.push({ id, from: w, p, rs: x[2], at, paid: 0, off: 0, old: 1 }); }
+      else if ((x = PAID_RE.exec(t))) { const c = cash.find(c => !c.paid && !c.off && c.from !== w && c.rs === x[1]); if (c) c.paid = at; }
+      else if ((x = UNCASH_RE.exec(t))) { const c = cash.find(c => !c.paid && !c.off && c.from === w && c.p === num(x[1])); if (c) c.off = id; }
+      continue; }
     while (i < base.length && base[i][2] <= at) { bal.me += base[i][0]; bal.them += base[i][1]; i++; }   // what each of you had at that moment
     if ((x = DSALE_RE.exec(t))) { const p = +x[2], pc = chat.find(c => c && c.id === x[1]); if (!dw[x[1]] && p >= 1 && p <= 100 && (!pc || (isDw(pc) && pc.who === w && +pc.at <= at))) draws.push(dw[x[1]] = { id: x[1], seller: w, p, at, offers: [], sold: null }); continue; }
     if ((x = DOFFER_RE.exec(t))) { const d = dw[x[1]], p = +x[2]; if (d && !d.sold && w !== d.seller && p >= 1 && p < d.p) d.offers.push({ p, at }); continue; }
     if ((x = DSOLD_RE.exec(t) || DBUY_RE.exec(t))) { const d = dw[x[1]], p = +x[2], seller = t.startsWith('🖼️ Drawing sold'), buyer = d && (d.seller === 'me' ? 'them' : 'me');
-      if (d && !d.sold && (seller ? w === d.seller && (p === d.p || d.offers.some(o => o.p === p)) : w !== d.seller && p === d.p) && can(buyer, p)) { bal[buyer] -= p; bal[d.seller] += p; ev['dw:' + id] = buyer === 'me' ? [-p, p, at] : [p, -p, at]; d.sold = { by: buyer, p, at }; }
+      if (d && !d.sold && (seller ? w === d.seller && (p === d.p || d.offers.some(o => o.p === p)) : w !== d.seller && p === d.p) && can(buyer, p)) { spend(buyer, p); bal[d.seller] += p; rec[d.seller] += p; ev['dw:' + id] = buyer === 'me' ? [-p, p, at] : [p, -p, at]; d.sold = { by: buyer, p, at }; }
       continue; }
-    if ((x = GIFT_RE.exec(t))) { const p = +x[3]; if (p > 0 && can(w, p)) { bal[w] -= p; ev['gift:' + id] = two(w, -p, at); gifts.push({ id, from: w, ic: x[1], name: x[2], p, at, done: {}, sold: 0 }); } }   // a gift nobody could pay for doesn't count
-    else if ((x = CASH_RE.exec(t))) { const p = num(x[1]); if (p > 0 && x[2] === f(p * HEART_RS) && can(w, p)) { bal[w] -= p; ev['cash:' + id] = two(w, -p, at); cash.push({ id, from: w, p, rs: x[2], at, paid: 0, off: 0 }); } }   // the rupees must match the hearts
+    if ((x = GIFT_RE.exec(t))) { const p = +x[3]; if (p > 0 && can(w, p)) { const r = spend(w, p); ev['gift:' + id] = two(w, -p, at); gifts.push({ id, from: w, ic: x[1], name: x[2], p, r, at, done: {}, sold: 0, dlv: null, dlvd: 0, back: 0 }); } }   // a gift nobody could pay for doesn't count
+    else if ((x = CASH_RE.exec(t))) { const p = num(x[1]); if (p > 0 && x[2] === f(p * HEART_RS) && canCash(w, p)) { bal[w] -= p; ev['cash:' + id] = two(w, -p, at); cash.push({ id, from: w, p, rs: x[2], at, paid: 0, off: 0 }); } }   // the rupees must match the hearts; only earned hearts
     else if ((x = DONE_RE.exec(t))) { const g = gifts.find(g => open(g) && g.ic === x[1] && g.name === x[2] && !g.done[w]); if (g) g.done[w] = at; }
-    else if ((x = SOLD_RE.exec(t))) { const ok = g => !g.sold && !Object.keys(g.done).length && g.ic === x[1] && g.name === x[2], g = gifts.find(g => g.from === w && ok(g)) || gifts.find(g => g.from !== w && ok(g));
-      if (g) { g.sold = id; bal[g.from] += g.p; ev['rg:' + id] = two(g.from, g.p, at); } }   // never once someone said Done; the hearts go back to whoever paid
+    else if ((x = SOLD_RE.exec(t))) { const ok = g => !g.sold && !g.dlvd && !Object.keys(g.done).length && g.ic === x[1] && g.name === x[2], g = gifts.find(g => g.from === w && ok(g)) || gifts.find(g => g.from !== w && ok(g));
+      if (g) { g.sold = id; bal[g.from] += g.p; rec[g.from] += g.r; ev['rg:' + id] = two(g.from, g.p, at); } }   // never once someone said Done; the hearts go back to whoever paid
+    else if ((x = UNDO_RE.exec(t))) { const g = gifts.find(g => g.id === x[1]);   // Xed 1 Dec (9): only the buyer, only before it was ever delivered; the same hearts come back
+      if (g && g.from === w && !g.sold && !g.dlvd && !Object.keys(g.done).length && +x[2] === g.p) { g.sold = id; bal[w] += g.p; rec[w] += g.r; ev['rg:' + id] = two(w, g.p, at); } }
+    else if ((x = DLV_RE.exec(t))) { const g = gifts.find(g => g.id === x[1]), pc = chat.find(c => c && c.id === x[2]);   // Xed 1 Dec (9): only the other one delivers, and only with a photo or voice note of their own
+      if (g && !g.sold && !g.dlv && w !== g.from && at >= g.at && (!pc || ((pc.im || pc.vn) && pc.who === w))) { g.dlv = { at, pf: x[2] }; g.dlvd = 1; } }
+    else if ((x = NOTGOT_RE.exec(t))) { const g = gifts.find(g => g.id === x[1]); if (g && g.dlv && w === g.from && at - g.dlv.at <= 864e5) { g.dlv = null; g.back = at; } }   // Xed 1 Dec (9): within 24 h: open again, the hearts stay spent
     else if ((x = PAID_RE.exec(t))) { const c = cash.find(c => !c.paid && !c.off && c.from !== w && c.rs === x[1]); if (c) c.paid = at; }
-    else if ((x = UNCASH_RE.exec(t))) { const c = cash.find(c => !c.paid && !c.off && c.from === w && c.p === num(x[1])); if (c) { c.off = id; bal[w] += c.p; ev['rc:' + id] = two(w, c.p, at); } } }
-  return { gifts, cash, ev, draws };
+    else if ((x = UNCASH_RE.exec(t))) { const c = cash.find(c => !c.paid && !c.off && c.from === w && c.p === num(x[1])); if (c) { c.off = id; if (!c.old) { bal[w] += c.p; ev['rc:' + id] = two(w, c.p, at); } } } }
+  while (i < base.length) { bal.me += base[i][0]; bal.them += base[i][1]; i++; }   // Xed 1 Dec (9): and what came after the last shop line
+  return { gifts, cash, ev, draws, bal, rec };
 }
-const giftKey = g => g.from + '|' + g.ic + '|' + g.name;
-function giftsHtml() {
-  const B = giftBook(), U = esc(who()), b = coins(), f = n => n.toLocaleString('en-US'), open = B.gifts.filter(g => !g.sold && !(g.done.me && g.done.them)), done = B.gifts.filter(g => g.done.me && g.done.them).length, grp = [];
-  for (const g of open) { const k = giftKey(g), o = grp.find(x => x.k === k); if (o) o.n++; else grp.push({ k, g, n: 1 }); }   // bought more than once: one row, ×2
-  const row = ({ k, g, n }) => `<div class="gfRow"><span>${esc(g.ic)}</span><div><b>${esc(g.name)}${n > 1 ? ` <em>×${n}</em>` : ''}</b><small>${g.from === 'me' ? 'You gave' : `From ${U}`} · ${fmtH(g.p)} 💗${g.done.me ? ` · waiting for ${U}` : g.done.them ? ` · ${U} said done` : ''}</small></div>
-    <button type="button" class="gfBtn gfDone" data-gact="done" data-k="${esc(k)}"${g.done.me ? ' disabled' : ''}>${g.done.me ? 'Waiting' : 'Done ✓'}</button>${Object.keys(g.done).length ? '<span></span>' : `<button type="button" class="gfBtn gfSell" data-gact="sell" data-k="${esc(k)}">Sell back</button>`}</div>`;
+const gfOver = g => (g.done.me && g.done.them) || (g.dlv && Date.now() - g.dlv.at > 864e5);   // Xed 1 Dec (9): enjoyed: both said done (old way), or delivered and 24 h passed
+const cashable = B => Math.max(0, Math.min(coins().me, (B = B || giftBook()).bal.me - B.rec.me));   // Xed 1 Dec (9): only hearts you earned yourself
+function giftsHtml() {   // Xed 1 Dec (9): orders: the buyer can undo until it is delivered; the other one delivers with a photo or voice note; the buyer has 24 h to say not received
+  const B = giftBook(), U = esc(who()), b = coins(), f = n => n.toLocaleString('en-US'), cm = cashable(B), live = B.gifts.filter(g => !g.sold && !gfOver(g)), done = B.gifts.filter(gfOver).length, grp = [];
+  for (const g of live) { const k = g.dlv ? g.id : [g.from, g.ic, g.name, g.dlvd].join('|'), o = grp.find(x => x.k === k); if (o) o.n++; else grp.push({ k, g, n: 1 }); }   // bought more than once: one row, ×2
+  const row = ({ g, n }) => { const mine = g.from === 'me', id = esc(g.id), st = g.dlv ? (mine ? `Delivered by ${U}` : 'Delivered · proof sent') : mine ? `${fmtH(g.p)} 💗 · waiting for ${U}${g.back ? ' again' : ''}` : `${U} bought it · ${fmtH(g.p)} 💗${g.back ? ' · again' : ''}`;
+    const btn = g.dlv ? (mine ? `<button type="button" class="gfBtn gfSell" data-gact="notgot" data-id="${id}">Not received</button>` : '<span></span>') : mine ? (g.dlvd ? '<span></span>' : `<button type="button" class="gfBtn gfSell" data-gact="undo" data-id="${id}">Undo buy</button>`) : `<button type="button" class="gfBtn gfDone" data-gact="dlv" data-id="${id}">Deliver</button>`;
+    return `<div class="gfRow"><span>${esc(g.ic)}</span><div><b>${esc(g.name)}${n > 1 ? ` <em>×${n}</em>` : ''}</b><small>${st}</small>${g.dlv ? proofHtml(g.dlv.pf) : ''}</div><span></span>${btn}</div>`; };
   const cashRows = B.cash.filter(c => !c.paid && !c.off).map(c => `<div class="gfRow"><span>💵</span><div><b>Rs ${esc(c.rs)} cash-out</b><small>${f(c.p)} 💗 · ${c.from === 'me' ? `waiting for ${U} to pay` : 'you pay it, then tap Paid'}</small></div><span></span>${c.from === 'me'
-    ? `<button type="button" class="gfBtn gfSell" data-gact="uncash" data-id="${esc(String(c.id))}">Cancel</button>` : `<button type="button" class="gfBtn gfDone" data-gact="paid" data-id="${esc(String(c.id))}">Paid ✓</button>`}</div>`).join('');
+    ? (c.old ? '<span></span>' : `<button type="button" class="gfBtn gfSell" data-gact="uncash" data-id="${esc(String(c.id))}">Cancel</button>`) : `<button type="button" class="gfBtn gfDone" data-gact="paid" data-id="${esc(String(c.id))}">Paid ✓</button>`}</div>`).join('');
   const opts = [100, 200, 1000, 2000];   // Rs 500, 1,000, 5,000, 10,000; the ones you can't afford yet stay, greyed
-  return `<div class="gfBox"><h4>Your gifts</h4>${grp.length ? grp.map(row).join('') : '<p class="gfNone">Nothing waiting. What you buy stays here until you both say it’s done.</p>'}${done ? `<p class="gfNone">${f(done)} enjoyed together 💞</p>` : ''}${cashRows}
-    <div class="gfCashTop"><b>💵 Cash out</b><small>1 💗 = Rs ${HEART_RS}</small></div><div class="gfCash">${opts.map(v => `<button type="button" class="gfBtn" data-gact="cash" data-p="${v}"${v > b.me ? ' disabled' : ''}><b>Rs ${f(v * HEART_RS)}</b><small>${fmtH(v)} 💗</small></button>`).join('')}</div></div>`;
+  return `<div class="gfBox"><h4>Orders</h4>${grp.length ? grp.map(row).join('') : '<p class="gfNone">Nothing waiting. What you buy waits here until it is delivered.</p>'}${done ? `<p class="gfNone">${f(done)} enjoyed together 💞</p>` : ''}${cashRows}
+    <div class="gfCashTop"><b>💵 Cash out</b><small>1 💗 = Rs ${HEART_RS}${cm < b.me ? ` · ${fmtH(cm)} 💗 can be cashed out` : ''}</small></div><div class="gfCash">${opts.map(v => `<button type="button" class="gfBtn${v > cm && v <= b.me ? ' gfNo' : ''}" data-gact="cash" data-p="${v}"${v > b.me ? ' disabled' : ''}><b>Rs ${f(v * HEART_RS)}</b><small>${fmtH(v)} 💗</small></button>`).join('')}</div>
+    ${cm < b.me ? `<p class="gfNone gfWhy">Hearts from ${U} can buy things, not be cashed out.</p>` : ''}</div>`;
+}
+function proofHtml(pf) {   // Xed 1 Dec (9): the proof on the order: the photo itself (small), or the voice note; a tap shows it in the chat
+  const c = msgById(pf), t = c && c.im && !c.im.vo && typeof c.im.t === 'string' && /^[A-Za-z0-9+/=]{1,20000}$/.test(c.im.t) ? c.im.t : '';
+  const what = !c ? '📦 Proof in the chat' : c.vn ? `🎤 Voice note · ${vnFmt(c.vn.d)}` : c.im && c.im.vo ? '📸 View-once photo' : '📸 Photo';
+  return `<button type="button" class="gfProof" data-gact="proof" data-id="${esc(pf)}">${t ? `<img alt="" src="data:image/jpeg;base64,${t}">` : ''}<span>${what}</span></button>`;
 }
 function seActHtml() {   // every shop line ever, newest first: tap to change or remove it, a removed one comes back with a tap
   const sh = loveLed().sh || {}, ids = Object.keys(sh).sort((a, b) => sh[b][2] - sh[a][2]).slice(0, 200);
@@ -4880,17 +4929,32 @@ function seApply(del) {
   }
   seClose(); seSave(next); notify(del ? 'Removed. It is gone on her phone too.' : 'Changed on both phones.');
 }
-function giftAct(bt) {   // Done, Sell back, cash-out: each is one short line in the chat, so both phones agree
-  goalCheck(true); const a = bt.dataset.gact, B = giftBook(), g = bt.dataset.k && B.gifts.find(g => giftKey(g) === bt.dataset.k && !g.sold && !(g.done.me && g.done.them) && (bt.dataset.gact !== 'sell' || !Object.keys(g.done).length)), c = bt.dataset.id && B.cash.find(c => String(c.id) === bt.dataset.id);
-  if ((a === 'sell' || a === 'uncash' || a === 'cash') && !bt.classList.contains('arm')) { tap(); bt.classList.add('arm'); if (a === 'cash') bt.innerHTML = '<b>Sure?</b><small>tap again</small>'; else bt.textContent = 'Sure?'; setTimeout(() => { if (bt.isConnected) shopPaint(); }, 3000); return; }   // money moves: a second tap
-  if (a === 'done' && g && !g.done.me) sendChat(`✅ Done: ${g.ic} ${g.name}`);
-  else if (a === 'sell' && g) sendChat(`↩️ Sold back: ${g.ic} ${g.name} (+${g.p} 💗)`);
-  else if (a === 'cash' && coins().me >= +bt.dataset.p) sendChat(`💵 Cash-out: ${(+bt.dataset.p).toLocaleString('en-US')} 💗 = Rs ${(+bt.dataset.p * HEART_RS).toLocaleString('en-US')}`);
+function giftAct(bt) {   // undo, deliver, not received, cash-out: each is one short line in the chat, so both phones agree
+  goalCheck(true); const a = bt.dataset.gact, B = giftBook(), g = bt.dataset.id && B.gifts.find(g => g.id === bt.dataset.id && !g.sold && !gfOver(g)), c = bt.dataset.id && B.cash.find(c => String(c.id) === bt.dataset.id);
+  if (a === 'proof') { tap(); closeStats(); openPanel('chat'); setTimeout(() => jumpTo(bt.dataset.id, 'That proof is no longer in the chat on this phone.'), 250); return; }
+  if (a === 'cash' && +bt.dataset.p > cashable(B)) { tap(); bt.querySelector('small').textContent = `${fmtH(cashable(B))} 💗 earned`; const w = $('statBody').querySelector('.gfWhy'); if (w) w.classList.add('on'); setTimeout(() => { if (bt.isConnected) shopPaint(); }, 3000); return; }   // Xed 1 Dec (9): no loop; said right there (a notice would sit under the shop)
+  if (a === 'dlv' && g && g.from === 'them' && !g.dlv) { dlvAsk(g); return; }
+  if ((a === 'undo' || a === 'notgot' || a === 'uncash' || a === 'cash') && !bt.classList.contains('arm')) { tap(); bt.classList.add('arm'); if (a === 'cash') bt.innerHTML = '<b>Sure?</b><small>tap again</small>'; else bt.textContent = 'Sure?'; setTimeout(() => { if (bt.isConnected) shopPaint(); }, 3000); return; }   // money moves: a second tap
+  if (a === 'undo' && g && g.from === 'me' && !g.dlvd && !Object.keys(g.done).length) sendChat(`↩️ Buy undone: ${g.id} (+${g.p} 💗)`);
+  else if (a === 'notgot' && g && g.from === 'me' && g.dlv && Date.now() - g.dlv.at <= 864e5) sendChat(`↩️ Not received: ${g.id}`);
+  else if (a === 'cash' && cashable(B) >= +bt.dataset.p) sendChat(`💵 Cash-out: ${(+bt.dataset.p).toLocaleString('en-US')} 💗 = Rs ${(+bt.dataset.p * HEART_RS).toLocaleString('en-US')}`);
   else if (a === 'paid' && c && !c.paid && c.from !== 'me') sendChat(`✅ Paid: Rs ${c.rs}`);
-  else if (a === 'uncash' && c && !c.paid && !c.off && c.from === 'me') sendChat(`↩️ Cash-out cancelled: ${c.p.toLocaleString('en-US')} 💗`);
+  else if (a === 'uncash' && c && !c.paid && !c.off && !c.old && c.from === 'me') sendChat(`↩️ Cash-out cancelled: ${c.p.toLocaleString('en-US')} 💗`);
   else return;
   tap(); setTimeout(() => { goalCheck(true); shopPaint(); }, 80);
 }
+// Xed 1 Dec (9): delivering needs proof: a photo or a voice note sent from here goes in the chat, and the order is marked delivered with it
+var dlvFor = null, dlvOnce = null;   // the order the next photo or voice note you send is the proof for (10 minutes); dlvOnce: view once as it was before the proof photo
+const dlvLive = () => !!(dlvFor && dlvFor.at && Date.now() - dlvFor.at < 600000 && !hiding);
+function dlvAsk(g) { if (hiding) return; dlvFor = { id: g.id, ic: g.ic, name: g.name, at: 0 }; $('dlvTitle').textContent = `Deliver ${g.ic} ${g.name}`; $('dlvSheet').hidden = false; tap(); }
+function dlvClose() { if ($('dlvSheet').hidden) return false; $('dlvSheet').hidden = true; return true; }
+function dlvAfter(c) { if (!dlvLive()) return; const d = dlvFor; dlvFor = null; setTimeout(() => { sendChat(`📦 Delivered: ${d.id} · proof ${c.id}`); setTimeout(() => goalCheck(true), 80); }, 300); }
+$('dlvNo').onclick = () => { tap(); dlvFor = null; dlvClose(); };
+$('imFile').addEventListener('cancel', () => { if (dlvOnce != null) { imOnce = dlvOnce; dlvOnce = null; } });   // no photo picked: view once as it was
+$('dlvSheet').addEventListener('click', ev => { if (ev.target === $('dlvSheet')) { dlvFor = null; dlvClose(); } });
+$('dlvPhoto').onclick = () => { if (!dlvFor) return; tap(); dlvFor.at = Date.now(); dlvClose(); if (dlvOnce == null) dlvOnce = imOnce; imOnce = false;   // a proof photo stays on the order, so view once starts off (it can still be turned on)
+  closeStats(); openPanel('chat'); $('imFile').value = ''; $('imFile').click(); };
+$('dlvVoice').onclick = () => { if (!dlvFor) return; tap(); dlvFor.at = Date.now(); dlvClose(); closeStats(); openPanel('chat'); notify('Hold the mic and talk. Your voice note is the proof.', 7000); };
 const dwUrls = new Map();
 function drawsHtml() {   // Xed 29 Nov: sell a drawing (up to 100 💗); the other buys it or makes an offer; the seller accepts; it goes to the buyer's collection
   const B = giftBook(), U = esc(who()), b = coins(), open = B.draws.filter(d => !d.sold).reverse(), mine = B.draws.filter(d => d.sold && d.sold.by === 'me').reverse(), sold = B.draws.filter(d => d.sold && d.seller === 'me').length;
@@ -5250,6 +5314,7 @@ function goalCheck(force) {   // new levels, wins, hot times, bonuses and gifts:
   if (sig === gSig && !force) return; const quiet = !gSig; gSig = sig; stSync();
   const L = loveLed(), U = who(); let ch = false;
   const put = (id, a, t) => {   // one coin event, once; each of you can earn at most DAY_CAP a day
+    if ((t || now) < FRESH_AT) return false;   // Xed 1 Dec (9): nothing from before the fresh start is paid
     if (L.ev[id]) { if (!(L.nw && L.nw[id])) return false; delete L.nw[id]; ch = true; return true; }   // learned from the servers first: kept as it is, still announced here
     t = t || now; const e = earnedOn(L, stDay(t)), mo = earnedMonth(L, stDay(t)), cap = (v, got, gm) => v > 0 && !isRefund(id) ? Math.max(0, Math.min(v, DAY_CAP - got, MONTH_CAP - gm)) : v;
     L.ev[id] = [cap(a[0], e.me, mo.me), cap(a[1], e.them, mo.them), t]; ch = true; return true; };
@@ -5257,20 +5322,21 @@ function goalCheck(force) {   // new levels, wins, hot times, bonuses and gifts:
   for (const day of [yday, today]) {
     const run = dayRun(day);
     for (const g of goalState(run.tot, day)) for (let l = 1; l <= g.lv; l++) {
-      const at = (run.when[g.k] || [])[l - 1] || now, x = xMult(at), c = Math.round((LV_COIN[l - 1] || 40) * x);
-      if (put(`g:${day}:${g.k}:${l}`, [c, c], at) && !quiet && day === today) showToast({ left: ringSvg(1, g.col, g.ic, 38), title: `${LV_NAME[l - 1]} badge 🏅`, sub: `${l === 1 ? g.base : `${g.n * g.L[l - 1]} ${g.many} today`} · +${c} 💗 each`, badge: l === g.L.length ? '🏆' : String(l), col: g.col, jump: 'goal:' + g.k, spark: g.ic });
+      const at = (run.when[g.k] || [])[l - 1] || now, x = xMult(at), c = Math.round((LV_COIN[l - 1] || 40) * x), ef = (run.eff[g.k] || [])[l - 1] || [1, 1], id = `G:${day}:${g.k}:${l}`;   // Xed 1 Dec (9): both shares together, split by who did more (new name: old equal payouts never mix in)
+      if (put(id, splitPay(2 * c, ef[0], ef[1]), at) && !quiet && day === today) showToast({ left: ringSvg(1, g.col, g.ic, 38), title: `${LV_NAME[l - 1]} badge 🏅`, sub: `${l === 1 ? g.base : `${g.n * g.L[l - 1]} ${g.many} today`}\n${effTxt(ef, L.ev[id], '')}`, wrap: 1, badge: l === g.L.length ? '🏆' : String(l), col: g.col, jump: 'goal:' + g.k, spark: g.ic });
     }
-    if (stats.days[day] === 3 && put('d:' + day, [TOG_COIN, TOG_COIN], Math.min(now, dayStart(day) + 864e5 - 1)) && !quiet && day === today) showToast({ left: '<span class="gtEm">🫶</span>', title: 'Together today', sub: `You both wrote today · +${TOG_COIN} 💗 each`, badge: '+' + TOG_COIN, col: '#ff9f0a', jump: 'Level', spark: '💗' });
+    if (day === yday && stats.days[day] === 3) { const n = [run.per.me.$n, run.per.them.$n];   // Xed 1 Dec (9): "together" is paid once the day is over, split by the messages each of you wrote; said once, even if the app was closed at midnight
+      if (put('D:' + day, splitPay(2 * TOG_COIN, n[0], n[1]), dayStart(day) + 864e5 - 1)) { const a = L.ev['D:' + day]; say('D' + day, { left: '<span class="gtEm">🫶</span>', title: 'Together yesterday', sub: effTxt(n, a, ' msgs'), wrap: 1, badge: '+' + a[0], col: '#ff9f0a', jump: 'Level', spark: '💗' }); } }
   }
   const yd = earnedOn(L, yday); if ((ledOk || performance.now() > 120000) && yd.me !== yd.them && put('w:' + yday, yd.me > yd.them ? [DAY_WIN, 0] : [0, DAY_WIN], dayStart(today) - 1));   // yesterday's champion: hearts, no pop-up (Xed 29 Nov: fewer pop-ups)
-  const sk = stStreaks().cur; if (sk >= 7 && sk % 7 === 0 && put(`sk:${today}:${sk}`, [STREAK_COIN, STREAK_COIN]) && !quiet) showToast({ left: '<span class="gtEm">🔥</span>', title: `${sk}-day streak!`, sub: `+${STREAK_COIN} 💗 each`, badge: '+' + STREAK_COIN, col: '#ff9f0a', jump: 'Streak', spark: '🔥' });
+  const sk = Math.min(stStreaks().cur, Math.round((dayStart(today) - dayStart(stDay(FRESH_AT))) / 864e5) + 1); if (sk >= 7 && sk % 7 === 0 && put(`SK:${today}:${sk}`, [STREAK_COIN, STREAK_COIN]) && !quiet) showToast({ left: '<span class="gtEm">🔥</span>', title: `${sk}-day streak!`, sub: `+${STREAK_COIN} 💗 each`, badge: '+' + STREAK_COIN, col: '#ff9f0a', jump: 'Streak', spark: '🔥' });
   if (shopRec(L)) { ch = true; setTimeout(renderPins, 0); }
   { const B = giftBook(L);
     for (const k of Object.keys(L.ev)) if (SHOP_OWN.test(k) && L.sh[shopId(k)] && !B.ev[k]) { delete L.ev[k]; ch = true; }
     for (const k in B.ev) { const a = L.ev[k], v = B.ev[k]; if (!a || a[0] !== v[0] || a[1] !== v[1]) { L.ev[k] = v; ch = true; } }
     for (const g of B.gifts) { const r = L.sh[g.id]; if (r[3]) continue; r[3] = 1; ch = true; L.gifts.push({ from: g.from, ic: g.ic, name: g.name, at: g.at }); if (L.gifts.length > 200) L.gifts.splice(0, L.gifts.length - 200);
       if (!quiet && g.from === 'them') showToast({ left: '<span class="gtEm">🎁</span>', title: `${U} sent you a gift`, sub: `${g.ic} ${g.name}`, badge: g.ic, col: '#ff2d92', jump: 'Shop', spark: g.ic }); } }
-  for (let i = 1; i <= coupleLv(L).i; i++) if (put('cl:' + i, [CL_COIN, CL_COIN]) && !quiet)   // a level-up bonus can lift you to the next level too
+  for (let i = 1; i <= coupleLv(L).i; i++) if (put('CL:' + i, [CL_COIN, CL_COIN]) && !quiet)   // Xed 1 Dec (9): new names (CL, SK, G, D), so these pay again after the fresh start   // a level-up bonus can lift you to the next level too
     showToast({ left: `<span class="gtEm">${CL[i][2]}</span>`, title: `You are now ${CL[i][1]}`, sub: `Couple level ${i + 1} · +${CL_COIN} 💗 each`, badge: String(i + 1), col: '#ff2d92', jump: 'Level', spark: CL[i][2] });
   const gs = gameNow(), gb = L.gb || (L.gb = {}), me = myRoleNow(), sideOf = (r, c) => r === me ? [c, 0] : [0, c];
   if (gs) {   // games pay: a Ludo win, a Tower win, each truth or dare done (both phones see the same game, so both agree)
@@ -5287,6 +5353,7 @@ function goalCheck(force) {   // new levels, wins, hot times, bonuses and gifts:
   renderRings();
 }
 // audit 1 Dec: lw and tod count on across a Reset (and a finished Truth or Dare game), so the payout names never repeat and every win or dare still pays
+const effTxt = (ef, a, u) => `You ${ef[0]}${u} → +${a[0]} 💗 · ${who()} ${ef[1]}${u} → +${a[1]} 💗`;   // Xed 1 Dec (9): what each of you did, and what each got
 function gameNow() { try { const sc = game.score || {}, n = r => sc[r] ? (sc[r].t || 0) + (sc[r].d || 0) + (sc[r].b || 0) : 0, k = ludoWinsKept(), b = ludoBase(); return { lw: { host: k.host + b.host, remote: k.remote + b.remote }, over: tower.over, v: towerV, tod: { host: n('host'), remote: n('remote') } }; } catch { return null; } }   // games load after this code; until then, nothing
 function gameSig() { const g = gameNow(); return g ? `${g.lw.host}.${g.lw.remote}.${g.over || ''}${g.v}.${g.tod.host}.${g.tod.remote}` : ''; }
 function showToast(o) { gtQ.push(o); if (gtQ.length === 1) gtNext(); }
@@ -5294,7 +5361,7 @@ function gtNext() {   // its own glass capsule under the chat header: not a call
   const o = gtQ[0]; if (!o) return;
   if (hiding) { gtQ.length = 0; return; }   // never in disguise
   if (call || document.hidden) { setTimeout(gtNext, 4000); return; }
-  const n = document.createElement('button'); n.type = 'button'; n.className = 'goalToast'; n.setAttribute('role', 'status'); n.style.setProperty('--tc', o.col || '#ff375f');
+  const n = document.createElement('button'); n.type = 'button'; n.className = 'goalToast' + (o.wrap ? ' gtWrap' : ''); n.setAttribute('role', 'status'); n.style.setProperty('--tc', o.col || '#ff375f');   // Xed 1 Dec (9): gtWrap: two short lines, never cut
   n.innerHTML = ownHtml(`<span class="gtSide">${o.left}</span><span class="gtTx"><b>${esc(o.title)}</b><small>${esc(o.sub)}</small></span><span class="gtSide gtBadge">${esc(o.badge)}</span>`);
   n.onclick = () => { tap(); openStats(); statJump(o.jump); };
   const top = document.querySelector('.chatTop'), r = top && top.getBoundingClientRect(); if (r && r.bottom > 0 && r.bottom < innerHeight / 2) n.style.top = Math.round(r.bottom + 6) + 'px';   // just under the chat header, never over the tabs
@@ -6588,7 +6655,7 @@ function pinTrim() { const k = Object.keys(pins); if (k.length > 200) for (const
 const pinList = () => Object.entries(pins).filter(([, p]) => p.on).sort((a, b) => b[1].at - a[1].at).map(([id, p]) => ({ id, ...p })).concat(todoList());
 function todoList() {   // Xed 29 Nov: a gift, a cash-out or a drawing offer stays at the top of the chat until both of you settle it
   if (hiding) return []; let B; try { B = giftBook(); } catch (e) { return []; } const U = who(), out = [];
-  for (const g of B.gifts) if (!g.sold && !(g.done.me && g.done.them)) out.push({ id: g.id, todo: 1, at: g.at, w: g.from, h: '🎁 Gift to enjoy', x: `${g.ic} ${g.name}${g.done.me ? ` · waiting for ${U}` : ' · tap Done in the shop when it’s done'}` });
+  for (const g of B.gifts) if (!g.sold && !gfOver(g) && !(g.dlv && g.from === 'them')) out.push({ id: g.id, todo: 1, at: g.dlv ? g.dlv.at : g.at, w: g.from, h: g.dlv ? '📦 Delivered' : '🎁 Order', x: `${g.ic} ${g.name} · ${g.dlv ? 'see the proof in the shop' : g.from === 'me' ? `waiting for ${U}` : 'deliver it in the shop'}` });   // Xed 1 Dec (9)
   for (const c of B.cash) if (!c.paid && !c.off) out.push({ id: c.id, todo: 1, at: c.at, w: c.from, h: '💵 Cash-out', x: c.from === 'me' ? `Rs ${c.rs} · waiting for ${U} to pay` : `Rs ${c.rs} · pay it, then tap Paid in the shop` });
   for (const d of B.draws) if (!d.sold && d.seller === 'me' && d.offers.length) out.push({ id: d.id, todo: 1, at: d.offers[d.offers.length - 1].at, w: 'them', h: '🎨 Offer for your drawing', x: `${U} offered ${d.offers[d.offers.length - 1].p} 💗` });
   return out.sort((a, b) => b.at - a.at);
@@ -9712,7 +9779,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261201-174503';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261201-185143';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -11769,11 +11836,11 @@ steady(() => { boxFiles(); if (!document.hidden && Date.now() - boxInAt > 60000)
 // each payout, so both show the same hearts. Shop lines are not sent: they come from the chat, which both phones already share.
 let ledA = null, ledBusy = false, ledAt = 0, ledOk = false, clockAt = 0, clockRef = null;
 const ledSkip = k => SHOP_OWN.test(k);
-const LED_OK = /^(?:cl:\d{1,3}|d:\d{4}-\d\d-\d\d|w:\d{4}-\d\d-\d\d|ev:[\w:.-]{1,60}|g:\d{4}-\d\d-\d\d:\w{1,16}:\d{1,2}|lw:(?:host|remote):\d{1,6}|sk:\d{4}-\d\d-\d\d:\d{1,5}|td:(?:host|remote):\d{4}-\d\d-\d\d:\d{1,5}|tw:\d{4}-\d\d-\d\d:\d{1,9})$/;   // review 29 Nov: the payout names this app makes, nothing else
+const LED_OK = /^(?:CL:\d{1,3}|D:\d{4}-\d\d-\d\d|G:\d{4}-\d\d-\d\d:\w{1,16}:\d{1,2}|SK:\d{4}-\d\d-\d\d:\d{1,5}|cl:\d{1,3}|d:\d{4}-\d\d-\d\d|w:\d{4}-\d\d-\d\d|ev:[\w:.-]{1,60}|g:\d{4}-\d\d-\d\d:\w{1,16}:\d{1,2}|lw:(?:host|remote):\d{1,6}|sk:\d{4}-\d\d-\d\d:\d{1,5}|td:(?:host|remote):\d{4}-\d\d-\d\d:\d{1,5}|tw:\d{4}-\d\d-\d\d:\d{1,9})$/;   // review 29 Nov: the payout names this app makes, nothing else
 function ledFit(L, k, a) {   // a copy from the servers: whole numbers 0-45, not in the future, inside what each of you could still earn that day and month
   if (!LED_OK.test(k) || !a.every(Number.isFinite) || a[2] > Date.now() + 864e5 || a[2] < Date.UTC(2020, 0, 1)) return null;
   const dk = (k.match(/\d{4}-\d\d-\d\d/) || [])[0]; if (dk && dk > stDay(Date.now() + 864e5)) return null;
-  const v = x => Math.max(0, Math.min(45, Math.round(x))), d = stDay(a[2]), rest = { ...L, ev: { ...L.ev } }; delete rest.ev[k];
+  const v = x => Math.max(0, Math.min(k.startsWith('G:') ? 70 : 45, Math.round(x))), d = stDay(a[2]), rest = { ...L, ev: { ...L.ev } }; delete rest.ev[k];   // Xed 1 Dec (9): one of you can get most of a split goal (up to 69 of 70)
   const e = earnedOn(rest, d), mo = earnedMonth(rest, d), cap = (x, got, gm) => Math.max(0, Math.min(x, DAY_CAP - got, MONTH_CAP - gm));
   return [cap(v(a[0]), e.me, mo.me), cap(v(a[1]), e.them, mo.them), a[2]];
 }
@@ -12918,7 +12985,7 @@ addEventListener('popstate', () => {
   if (location.hash !== startHash) return;
   if (!$('delSheet').hidden) { $('delSheet').hidden = true; delFor = null; history.pushState(null, ''); return; }
   if (sel) { selEnd(); history.pushState(null, ''); return; }   // Back leaves select mode first
-  if (dpCropShut() || imBack() || closeInfo() || seClose() || closeStats() || closeFind() || (!$('gifPanel').hidden && (gifOpen(false), true))) { history.pushState(null, ''); return; }
+  if (dpCropShut() || imBack() || closeInfo() || seClose() || dlvClose() || closeStats() || closeFind() || (!$('gifPanel').hidden && (gifOpen(false), true))) { history.pushState(null, ''); return; }
   if (chatIsOpen() && !chatTab) closeChat();
   else if (panel !== 'chat') { if (okToLeave('chat')) openPanel('chat'); }
   else if (outQ.length) { if (confirm('Your video is still sending. Leave Loveline?')) { leaving = true; history.back(); return; } }
