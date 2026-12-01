@@ -9580,7 +9580,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261201-122858';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261201-123238';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -12472,7 +12472,11 @@ new MutationObserver(() => { if (fkMini && !fkOpen && chatIsOpen()) hideSet(true
 // Buttons there wait a quarter second before acting (after a second tap a little longer), so the taps of a triple tap never start a call,
 // end one or close the chat.
 const DT_ZONE = '#dock, #callBar', DT_WAIT = '#dock .chatTop button, #chatGrab, #callBar button';
-let dt = null, dtEatAt = 0, dtHeld = null, dtPass = false;   // dt: the taps so far (n), the last one's time, where the first was
+let dt = null, dtEatAt = 0, dtHeld = null, dtPass = false, dtBuzz = 0;
+// Xed 1 Dec (2): no buzz on his phone. Chrome on Android lets a page vibrate only from a finished tap (finger lifted), not the finger landing,
+// and 40 ms pulses were too short to feel on many phones: buzz when the third tap lifts (or soon after, if no lift comes), longer pulses
+function dtBuzzNow() { if (!dtBuzz) return; clearTimeout(dtBuzz); dtBuzz = 0; try { navigator.vibrate && navigator.vibrate([90, 80, 90]); } catch {} }
+for (const t of ['pointerup', 'touchend']) addEventListener(t, () => { if (dtBuzz) dtBuzzNow(); }, true);   // dt: the taps so far (n), the last one's time, where the first was
 function dtHide(mode) {
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   store.set('fake', null);
@@ -12491,7 +12495,7 @@ addEventListener('pointerdown', ev => {
     if (dt.n < 3) return;   // the second tap works as usual (typing, placing the cursor)
     const mode = dt.mode; dt = null; ev.preventDefault(); ev.stopImmediatePropagation(); dtEatAt = Date.now();
     clearTimeout(chatTapT); clearTimeout(fkMiniT);   // the earlier taps do nothing
-    try { navigator.vibrate && navigator.vibrate([40, 70, 40]); } catch {} dtHide(mode); return;   // Xed 1 Dec: two short buzzes, felt without looking; nothing is shown anywhere
+    dtBuzz = setTimeout(dtBuzzNow, 450); dtHide(mode); return;   // Xed 1 Dec: two short buzzes, felt without looking; nothing is shown anywhere
   }
   dt = { n: 1, at: ev.timeStamp, x: ev.clientX, y: ev.clientY, mode: !z.closest('#dock') || chatTab ? 'full' : chatIsOpen() ? 'open' : 'mini' };
 }, true);
