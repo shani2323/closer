@@ -1152,7 +1152,7 @@
   #ytBox .ytCtl .ytPP i { width: 26px; height: 26px; background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Crect x='6' y='5' width='4' height='14' rx='1'/%3E%3Crect x='14' y='5' width='4' height='14' rx='1'/%3E%3C/svg%3E"); }
   #ytBox .ytCtl[data-pl="0"] .ytPP i { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M8 5.5v13l10.5-6.5z'/%3E%3C/svg%3E"); margin-left: 3px; }
   #ytBox .ytTime { position: absolute; left: 50%; bottom: calc(100% + 12px); transform: translateX(-50%); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .7); white-space: nowrap; }
-  #entPanel.calm:not(.paused) #ytBox .ytCtl, #ytBox.ad .ytCtl { opacity: 0; pointer-events: none; } #ytBox .ytCtl[data-pl="0"] { opacity: 1 !important; pointer-events: auto !important; }
+  #entPanel.calm:not(.paused) #ytBox .ytCtl, #ytBox.ad .ytCtl { opacity: 0; pointer-events: none; } #ytBox:not(.ad) .ytCtl[data-pl="0"] { opacity: 1 !important; pointer-events: auto !important; } #ytBox.ad .ytCtl { display: none; }   /* an advert: only YouTube's own Skip, nothing of ours over it */
   #ytBox:has(.ytCtl[data-pl="0"]) .ytPause i { display: none; }
   #ytBox .ytPause i { width: 64px; height: 64px; border-radius: 50%; background: rgba(28, 28, 30, .55) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M8 5.5v13l10.5-6.5z'/%3E%3C/svg%3E") center / 30px no-repeat; -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
   #ytBox::before, #entFeed .slide.cur:not(.on):not(.bad) .tapz::before, .entLoad::before { content: ''; position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .22); border-top-color: #fff; animation: entSpin .8s linear 25, entFadeIn .3s .35s both; }   /* stops by itself after 20 s: nothing on screen turns forever */
@@ -7825,7 +7825,7 @@ async function feedLoad(k, more) {   // fill a feed: Shorts by topic, TikTok by 
       if (!got.length && !f.length) throw new Error('nothing came');
       const have = new Set(f.map(x => x.u)); for (const x of ENT.cre >= 0 ? got : shuffle(got)) if (!have.has(x.u)) { have.add(x.u); f.push(x); } }
     else if (ENT.igc !== -1) {   // For you: creators mixed at random; a name: only that one
-      const have = new Set(f.map(x => x.u)); if (!more) for (const x of entLinks()) if (!have.has(x.u)) { have.add(x.u); f.push({ u: x.u, by: x.from === 'me' ? 'You' : who(), at: x.at }); }
+      const have = new Set(f.map(x => x.u));   // Xed 2 Dec (45): trending only, no shared reels mixed in (a reel tapped in chat still plays first)
       let why = '', got = [];   // Xed 2 Dec (44): Instagram's own Explore mix, random and trending, real reels only (never YouTube)
       if (more && ENT.igMore === '') { got = []; } else try { const { j } = await socGet('/s/igexplore' + (more && ENT.igMore ? '?max=' + encodeURIComponent(ENT.igMore) : ''), more ? 1 : 0);
         ENT.igMore = j.next || ''; got = (j.items || []).filter(x => socOk(x.u)).map(x => ({ u: x.u, thumb: x.thumb, cap: x.title, by: x.by })); } catch (e) { why = String(e.message || e); }
@@ -10737,7 +10737,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261202-195921';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261202-201123';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
