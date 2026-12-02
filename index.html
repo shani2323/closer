@@ -7769,8 +7769,8 @@ setInterval(() => {   // an advert: YouTube says "not started" while a clock run
 }, 500);
 
 // -- Shorts, Reels, TikTok: one full-height swipe feed; at most 3 videos are ever loaded, the rest wait as pictures --
-function feedTop() {
-  const t = $('entTop');
+function feedTop() {   // Xed 2 Dec (39): just videos, no rows of topics or creators
+  const t = $('entTop'); t.innerHTML = ''; t.hidden = true; return;
   if (entKind === 'shorts') t.innerHTML = `<div class="entChips">${SHORT_TOPICS.map(([n], i) => `<button type="button" data-t="${i}" aria-pressed="${i === ENT.topic}">${n}</button>`).join('')}</div>`;
   else if (entKind === 'tiktok') t.innerHTML = `<div class="entWho"><button type="button" data-cr="-1" aria-pressed="${ENT.cre < 0}"><i>✦</i><span>For you</span></button>${ENT.creators.map((c, i) => `<button type="button" data-cr="${i}" aria-pressed="${i === ENT.cre}"><i>${esc(c.slice(0, 1).toUpperCase())}</i><span>${esc(c)}</span></button>`).join('')}<button type="button" data-cr="add" class="add"><i>+</i><span>Add</span></button></div>`;
   else if (entKind === 'reels') t.innerHTML = `<div class="entWho"><button type="button" data-ig="-2" aria-pressed="${ENT.igc === -2}"><i>✦</i><span>For you</span></button><button type="button" data-ig="-1" aria-pressed="${ENT.igc === -1}"><i>↗</i><span>Shared</span></button>${ENT.ig.map((c, i) => `<button type="button" data-ig="${i}" aria-pressed="${i === ENT.igc}"><i>${esc(c.slice(0, 1).toUpperCase())}</i><span>${esc(c)}</span></button>`).join('')}<button type="button" data-ig="add" class="add"><i>+</i><span>Add</span></button></div>`;
@@ -7786,8 +7786,9 @@ function mixNext(key, list, n) {   // the next creators of a shuffled round; a n
 async function feedLoad(k, more) {   // fill a feed: Shorts by topic, TikTok by creator, Reels from the links the two of you shared
   const f = ENT.feed[k];
   try {
-    if (k === 'shorts') { const q = SHORT_TOPICS[ENT.topic][1] + (more ? ' ' + ['new', 'best', 'viral', 'today', 'trending'][f.length / 25 % 5 | 0] : ''), r = await fetch(YTS + '/yt/shorts?q=' + encodeURIComponent(q)), j = await r.json();
-      const have = new Set(f.map(x => x.y)); for (const x of j) if (!have.has(x.id)) f.push({ y: x.id, thumb: x.thumb }); }
+    if (k === 'shorts') { const qs = shuffle(SHORT_TOPICS).slice(0, more ? 1 : 2).map(t => t[1] + (more ? ' ' + ['new', 'best', 'viral', 'today', 'trending'][f.length / 25 % 5 | 0] : ''));   // the topics mixed at random
+      const j = (await Promise.all(qs.map(q => fetch(YTS + '/yt/shorts?q=' + encodeURIComponent(q)).then(r => r.json()).catch(() => [])))).flat(); if (!j.length && !f.length) throw new Error('nothing came');
+      const have = new Set(f.map(x => x.y)); for (const x of shuffle(j)) if (x && x.id && !have.has(x.id) && !ytBad.has(x.id)) { have.add(x.id); f.push({ y: x.id, thumb: x.thumb }); } }
     else if (k === 'tiktok') {   // Xed 2 Dec (36): "For you" mixes every creator at random, like TikTok; a name shows only that one
       let got = [];
       if (ENT.cre < 0) try { const j = await (await fetch(TTS + '/tt/feed', { cache: 'no-store' })).json(); got = (j.items || []).filter(x => socOk(x.u)); } catch {}   // the real mix: thousands of creators
@@ -7798,8 +7799,9 @@ async function feedLoad(k, more) {   // fill a feed: Shorts by topic, TikTok by 
     else if (ENT.igc !== -1) {   // For you: creators mixed at random; a name: only that one
       const pick = ENT.igc >= 0 ? [ENT.ig[ENT.igc % ENT.ig.length]] : mixNext('ig', ENT.ig, more ? 1 : 2); let why = '';
       const got = (await Promise.all(pick.map(c => socGet('/s/feed?ig=' + encodeURIComponent(c)).then(({ j }) => j.map(x => ({ u: x.u, thumb: x.thumb, cap: x.title, by: '@' + c }))).catch(e => { why = String(e.message || e); return []; })))).flat();
+      const have = new Set(f.map(x => x.u)); if (!more) for (const x of entLinks()) if (!have.has(x.u)) { have.add(x.u); f.push({ u: x.u, by: x.from === 'me' ? 'You' : who(), at: x.at }); }
       if (!got.length && !f.length) throw new Error(why || 'nothing came');
-      const have = new Set(f.map(x => x.u)); for (const x of ENT.igc >= 0 ? got : shuffle(got)) if (!have.has(x.u)) { have.add(x.u); f.push(x); } }
+      for (const x of ENT.igc >= 0 ? got : shuffle(got)) if (!have.has(x.u)) { have.add(x.u); f.push(x); } }
     else { const have = new Set(f.map(x => x.u)); for (const x of entLinks()) if (!have.has(x.u)) f.push({ u: x.u, by: x.from === 'me' ? 'You' : who(), at: x.at }); }
   } catch (e) { if (!f.length) { ENT.feedErr = /login/.test(String(e.message || e)) ? 'login' : 'net'; } }
 }
@@ -7842,6 +7844,7 @@ function slidePlay(i) {
   if (x.y) return shortPlay(i);
   const v = slideVid(i); if (!v) return; v.muted = false; v.playbackRate = 1; v.play().catch(() => { v.muted = true; v.play().catch(() => {}); notify('Tap the video for sound.'); });
 }
+const ytBad = new Set(store.get('ytBad', []));
 function shortPlay(i, at = 0, playing = true) {   // one YouTube player for the Short on screen; it moves into whichever slide is showing
   const s = $('entFeed').children[i], x = ENT.feed[entKind][i]; if (!s || !x) return;
   loadYt().then(() => {
@@ -7851,6 +7854,8 @@ function shortPlay(i, at = 0, playing = true) {   // one YouTube player for the 
     ENT.fyt = new YT.Player(spot, { videoId: x.y, playerVars: { playsinline: 1, controls: 0, rel: 0, loop: 1, playlist: x.y, start: Math.floor(at), autoplay: 1, origin: location.origin }, events: {
       onReady: e => { if (!playing) e.target.pauseVideo(); },
       onStateChange: e => { if (e.data === 1) s.classList.add('on'); if (e.data === 0) e.target.playVideo(); },   // shown only once it really plays
+      onError: () => { ytBad.add(x.y); store.set('ytBad', [...ytBad].slice(-400)); s.classList.remove('on'); s.classList.add('bad'); try { ENT.fyt.destroy(); } catch {} ENT.fyt = null;   // Xed 2 Dec (39): a Short YouTube will not play outside YouTube
+        s.querySelector('.vbox').innerHTML = '<div class="entBad">Not allowed outside YouTube<small>The next one is coming</small></div>'; setTimeout(() => { if (ENT.cur === i) feedGo($('entFeed'), i + 1); }, 900); },
     } });
     clearInterval(ENT.fytT); ENT.fytT = setInterval(() => { try { const p = ENT.fyt, d = p.getDuration(); if (d && !ENT.barDrag) document.querySelector('.feedBar i').style.width = (p.getCurrentTime() / d * 100) + '%'; } catch {} }, 250);
   }).catch(() => notify('YouTube did not load. Check the internet and try again.'));
@@ -7998,7 +8003,7 @@ function entPlayLink(u, from) {   // a video link tapped in chat: YouTube links 
   if (!okToLeave('ent')) return;
   if (y && !/\/shorts\//.test(u)) { entKind = 'yt'; store.set('entKind', 'yt'); if (panel !== 'ent') openPanel('ent'); else entShow(); setTimeout(() => ytPlay(y), 50); return; }
   const k = y ? 'shorts' : 'reels'; ENT.userOpen = true; entKind = k; store.set('entKind', k);
-  if (!y) { entAddLink(u, from || 'them'); if (ENT.igc !== -1) { ENT.igc = -1; ENT.feed.reels = []; } }
+  if (!y) entAddLink(u, from || 'them');
   const f = ENT.feed[k], it = y ? { y, thumb: `https://i.ytimg.com/vi/${y}/oardefault.jpg` } : { u, by: from === 'me' ? 'You' : who() };
   const at = f.findIndex(x => slideKey(x) === slideKey(it)); if (at >= 0) f.splice(at, 1); f.unshift(it); ENT.idx[k] = 0;
   if (panel !== 'ent') openPanel('ent'); else entShow();
@@ -10703,7 +10708,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261202-112923';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261202-113720';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
