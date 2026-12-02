@@ -7607,11 +7607,6 @@ const ENT = { mode: 'together', lead: false, touchAt: 0, userOpen: false, feed: 
 // Xed 2 Dec (40): mostly Pakistani, Indian and brown, some of the world. Her side: girls, fun memes, trending. His side: fun memes, funny, trending.
 const SHORT_TOPICS = isRemote ? [['Memes', 'desi memes funny'], ['Funny', 'pakistani indian funny'], ['Trending', 'trending india pakistan'], ['Brown', 'brown memes comedy'], ['Bold', 'desi hot dance'], ['World', 'funny memes viral']]
   : [['Girls', 'pakistani girls trending'], ['Memes', 'pakistani memes funny'], ['Trending', 'trending pakistan india'], ['Style', 'desi fashion makeup'], ['Bold', 'desi bold dance'], ['World', 'girls funny memes viral']];
-// Xed 2 Dec (42): Pakistan's most-followed TikTok creators (HypeAuditor's Pakistan list, 2 Dec) and desi meme pages; every name checked to answer on 2 Dec
-const TT_MEMES = ['pakistanimemes', 'brownmemes', 'desi.vines', 'desimemesofficial', 'zaidalit', 'rajabbutt94', 'irfanjunejo', 'shahzaibkhanzada'];
-const TT_GIRLS = ['jannatmirza', 'aimankhanofficial', 'sistrology', 'iqrakanwal', 'zainabchottani', 'kanwal.aftab', 'sabeenafarooq', 'alishbaanjum', 'maimoonashah_', 'minahilmalik727', 'minahilsattire', 'nimramehra1', 'rabeecak', 'rubiali110', 'sameerabutt.001', 'romaisa.khan._', 'theraheenbasharat', 'wardakhan.official5', 'ridaqueen9283', 'officialbatool', 'gulpanra888'];
-const TT_GUYS = ['ahmii_mughal2', 'ali_khan110', 'asadsanaullah', 'bilalbutt524', 'bilalmarth07', 'fawad.khann11', 'toxic_boy333', 'zahid_sami', 'shayankhan4840', 'mr.fandi', 'sohailgujjar994', 'malikabubaker', 'king_khilji', 'yaseenmalak7', 'syed_ali_asghar', 'stone_xd1', 'umarmehsud786', 'shahabbaluch0'];
-const TT_DESI = isRemote ? TT_MEMES.concat(TT_GUYS, TT_GIRLS) : TT_GIRLS.concat(TT_MEMES, TT_GIRLS.slice(0, 8));   // her side: girls first and twice as likely; his: everyone
 async function ytShortsFind(qs, f, by) {   // YouTube Shorts for some searches, mixed, none already in the list or refused before
   const j = (await Promise.all(qs.map(q => fetch(YTS + '/yt/shorts?q=' + encodeURIComponent(q)).then(r => r.json()).catch(() => [])))).flat();
   const have = new Set(f.map(x => x.y)); let n = 0;
@@ -7822,11 +7817,11 @@ async function feedLoad(k, more) {   // fill a feed: Shorts by topic, TikTok by 
     if (k === 'shorts') { const qs = shuffle(SHORT_TOPICS).slice(0, more ? 1 : 2).map(t => t[1] + (more ? ' ' + ['new', 'best', 'viral', 'today', 'trending'][f.length / 25 % 5 | 0] : ''));   // the topics mixed at random
       if (!(await ytShortsFind(qs, f)) && !f.length) throw new Error('nothing came'); }
     else if (k === 'tiktok') {   // Xed 2 Dec (36): "For you" mixes every creator at random, like TikTok; a name shows only that one
-      // Xed 2 Dec (42): mostly Pakistan's top creators (6 at random a load, 3 videos each) and the rest TikTok's worldwide funny and trending lists (London server, no Arabic)
-      const pick = ENT.cre >= 0 ? [ENT.creators[ENT.cre % ENT.creators.length]] : [...new Set(mixNext('tt', TT_DESI, 6))];
+      // Xed 2 Dec (43): no fixed creators: everything random and trending, TikTok's own lists from both servers (English, Urdu, Hindi, Punjabi only)
+      const pick = ENT.cre >= 0 ? [ENT.creators[ENT.cre % ENT.creators.length]] : [];
       const [desi, world] = await Promise.all([Promise.all(pick.map((c, n) => socGet('/s/feed?c=' + encodeURIComponent(c), n % 2).then(({ j }) => shuffle(j).slice(0, ENT.cre >= 0 ? 99 : 3).map(x => ({ u: x.u, thumb: x.thumb, cap: x.title, by: '@' + c }))).catch(() => []))).then(a => a.flat()),   // at most 7 each, so no one creator fills the list
-        ENT.cre >= 0 ? [] : fetch(SOC[1] + '/s/explore', { cache: 'no-store' }).then(r => r.json()).then(j => (Array.isArray(j) ? j : []).filter(x => socOk(x.u)).map(x => ({ u: x.u, thumb: x.thumb, cap: x.title, by: x.by }))).catch(() => [])]);
-      let got = shuffle(desi.concat(shuffle(world).slice(0, Math.ceil(desi.length * .7) || 20)));   // about 6 in 10 Pakistani
+        ENT.cre >= 0 ? [] : Promise.all(SOC.map(b => fetch(b + '/s/explore', { cache: 'no-store' }).then(r => r.json()).then(j => (Array.isArray(j) ? j : []).filter(x => socOk(x.u)).map(x => ({ u: x.u, thumb: x.thumb, cap: x.title, by: x.by }))).catch(() => []))).then(a => a.flat())]);
+      let got = shuffle(desi.concat(world));
       if (!got.length && !f.length) throw new Error('nothing came');
       const have = new Set(f.map(x => x.u)); for (const x of ENT.cre >= 0 ? got : shuffle(got)) if (!have.has(x.u)) { have.add(x.u); f.push(x); } }
     else if (ENT.igc !== -1) {   // For you: creators mixed at random; a name: only that one
@@ -10741,7 +10736,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261202-130231';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261202-131214';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
