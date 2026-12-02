@@ -232,6 +232,7 @@
   .infoCard { position: absolute; left: 0; right: 0; bottom: 0; top: calc(max(env(safe-area-inset-top), 10px) + 10px); margin: 0 auto; max-width: 560px; display: flex; flex-direction: column; overflow: hidden; border-radius: 14px 14px 0 0; background: #1c1c1e; transform: translateY(100%); transition: transform 500ms var(--ease); will-change: transform; }
   .infoSheet.on .infoScrim { opacity: 1; } .infoSheet.on .infoCard { transform: none; }
   .infoSheet.drag .infoCard, .infoSheet.drag .infoScrim { transition: none; }
+  body:has(#callBar:not([hidden])) .infoCard { top: calc(max(env(safe-area-inset-top), 6px) + 66px); }   /* Xed 2 Dec (46): in a call the call bar sat over Done; the sheet now starts under it */
   .infoNav { position: absolute; z-index: 3; top: 0; left: 0; right: 0; height: 54px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; padding: 0 6px 8px 16px; touch-action: none; transition: background-color 200ms ease, box-shadow 200ms ease; }
   .infoNav.solid { background: rgba(28, 28, 30, .78); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); box-shadow: 0 .5px 0 rgba(255, 255, 255, .14); }
   .infoGrab { position: absolute; top: 6px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: 3px; background: rgba(235, 235, 245, .3); }
@@ -463,10 +464,10 @@
   .nmChip { flex: none; height: 18px; padding: 0 7px; border-radius: 9px; background: rgba(255, 255, 255, .1); font-size: 11px; font-weight: 600; line-height: 18px; color: var(--label); white-space: nowrap; }
   .nmChip.lead { background: linear-gradient(135deg, rgba(255, 214, 10, .35), rgba(255, 159, 10, .3)); color: #ffe27a; box-shadow: 0 0 10px rgba(255, 214, 10, .25); }
   .nmChip { max-width: 140px; overflow: hidden; transition: max-width .5s cubic-bezier(.2, .8, .2, 1), opacity .4s, padding .5s; } .nmChip.nmAway { max-width: 0; padding: 0; opacity: 0; }
-  .nmChip.hpeek { height: 34px; margin: -8px 0; padding: 0 2px; max-width: 130px; display: inline-flex; gap: 3px; align-items: flex-start; background: none; overflow: visible; }
-  .nmChip .hb { position: relative; width: 36px; height: 34px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 7px; box-sizing: border-box; background: no-repeat center top / 36px 33px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath fill='%23ff375f' d='M12 21.5S1 14.8 1 7.3C1 3.7 3.7 1 7 1c2.2 0 3.9 1.2 5 3 1.1-1.8 2.8-3 5-3 3.3 0 6 2.7 6 6.3 0 7.5-11 14.2-11 14.2z'/%3E%3C/svg%3E"); }
-  .nmChip .hb.me { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath fill='%23ff6fae' d='M12 21.5S1 14.8 1 7.3C1 3.7 3.7 1 7 1c2.2 0 3.9 1.2 5 3 1.1-1.8 2.8-3 5-3 3.3 0 6 2.7 6 6.3 0 7.5-11 14.2-11 14.2z'/%3E%3C/svg%3E"); }
-  .nmChip .hb i { display: block; font-style: normal; font-size: 11px; font-weight: 800; line-height: 12px; color: #fff; letter-spacing: -.02em; } .nmChip .hb small { display: block; margin: 1px 0 0; font-size: 7px; font-weight: 700; line-height: 8px; color: rgba(255, 255, 255, .92); max-width: 24px; overflow: hidden; white-space: nowrap; text-overflow: clip; }
+  .nmChip.hpeek { height: 24px; padding: 0 10px; border-radius: 12px; max-width: 220px; display: inline-flex; align-items: center; gap: 8px; overflow: visible; background: rgba(44, 44, 46, .96); box-shadow: inset 0 .5px 0 rgba(255, 255, 255, .2), 0 2px 10px rgba(0, 0, 0, .3); }
+  .nmChip .hp { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; } .nmChip .hp i { font-style: normal; font-size: 11px; line-height: 1; color: #ff375f; } .nmChip .hp i.hy { color: #ff6fae; }
+  .nmChip .hp b { font-size: 12.5px; font-weight: 700; letter-spacing: -.01em; font-variant-numeric: tabular-nums; color: #fff; } .nmChip .hp small { font-size: 10.5px; font-weight: 500; color: rgba(235, 235, 245, .6); }
+  .nmChip .hs { width: 1px; height: 12px; background: rgba(255, 255, 255, .22); }
   .nmChip[hidden], body.hiding .nmChip, body.kbSlim .nmChip { display: none; } .nmChip.nmPop { animation: rbIn .5s cubic-bezier(.2, .9, .3, 1.3); }
   .rbI.rbHot .gring { animation: hotPulse 1.6s ease-in-out infinite; } @keyframes hotPulse { 50% { transform: scale(1.12); filter: drop-shadow(0 0 6px rgba(255, 69, 58, .8)); } }
   .stLove { margin: 12px 0; padding: 14px; border-radius: 20px; background: radial-gradient(120% 100% at 100% 0%, rgba(255, 45, 146, .35), transparent 60%), radial-gradient(100% 100% at 0% 100%, rgba(255, 214, 10, .16), transparent 60%), var(--fill); }
@@ -1173,7 +1174,8 @@
   body.entFull .fsExit { transition: opacity .35s; } body.entFull:has(#entPanel.calm:not(.paused)) .fsExit { opacity: 0; }
   .fsAsk { left: 50% !important; right: auto !important; top: auto !important; bottom: calc(var(--dock, 90px) + 14px); transform: translateX(-50%); white-space: nowrap; animation: fsAskIn .45s cubic-bezier(.2, .9, .3, 1); }
   @keyframes fsAskIn { from { opacity: 0; transform: translate(-50%, 16px) scale(.96); filter: blur(6px); } }
-  body.appFs .topbar { padding-top: max(24px, env(safe-area-inset-top)); }   /* full screen: the status bar is gone, so the name keeps clear of the camera */
+  body.appFs .topbar { padding-top: max(6px, env(safe-area-inset-top)); }   /* Xed 2 Dec (46): full screen: the name goes right up to the top */
+  body.appFs:not(.entFull) :is(.topbar, #entTop, .entSrch, .entChips, .compose, .chatTop, .msgs .bubble, .panelBox) { zoom: 1.08; }   /* and everything grows a little to fill the screen; parts sized from the screen height are left alone */   /* full screen: the status bar is gone, so the name keeps clear of the camera */
   .entAsk [data-fs="1"], .entAsk [data-f="x"] { background: #fff; color: #000; } .entAsk [data-fs="0"] { width: 34px; padding: 0; background: rgba(118, 118, 128, .28); color: #fff; }
   body.appFs.entFull #entFeed .cap { bottom: calc(env(safe-area-inset-bottom) + 40px); }   /* the exit corner sits below the caption */
   body.entFull { overflow: hidden; }
@@ -1678,6 +1680,7 @@
   .callBtn:active { transform: scale(.88); }
   .callBtn svg { width: 16px; height: 16px; }
   .callBtn.rpt svg { width: 18px; height: 18px; }
+  body.hiding.ringOut .callBar { display: none !important; }
   .callBar { position: fixed; top: 0; left: 0; right: 0; z-index: 55; padding: max(6px, env(safe-area-inset-top)) 12px 6px; background: var(--bg); }
   .callBar > div { display: flex; align-items: center; gap: 8px; max-width: 456px; height: 48px; margin: 0 auto; padding: 0 6px; border-radius: 24px; background: rgba(0, 92, 75, .55); box-shadow: inset 0 0 0 1px rgba(78, 188, 167, .35); animation: cbIn .42s cubic-bezier(.32, .72, 0, 1) both; }
   @keyframes cbIn { from { opacity: 0; transform: translateY(-10px) scale(.96); } }
@@ -5868,7 +5871,7 @@ function nameChipPeek() {   // Xed 1 Dec (8): long press on the name: the other 
   const off = () => { c.classList.remove('hpeek', 'nmPop'); c.classList.add('nmAway'); c.dataset.k = ''; };
   if (c.classList.contains('hpeek')) { off(); return; }
   const n = coins(), k = v => v < 1000 ? String(v) : v < 9950 ? (v / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : Math.round(v / 1000) + 'k';   // Xed 2 Dec (40): both balances, one in each heart
-  c.hidden = false; c.innerHTML = `<span class="hb me"><i>${k(n.me)}</i><small>You</small></span><span class="hb"><i>${k(n.them)}</i><small>${esc(String(who()).slice(0, 6))}</small></span>`; c.setAttribute('aria-label', `You have ${n.me} hearts, ${who()} has ${n.them}`);
+  c.hidden = false; c.innerHTML = `<span class="hp"><i class="hy">♥</i><b>${k(n.me)}</b><small>You</small></span><span class="hs"></span><span class="hp"><i>♥</i><b>${k(n.them)}</b><small>${esc(String(who()).slice(0, 8))}</small></span>`;   // Xed 2 Dec (46): one slim pill, both balances c.setAttribute('aria-label', `You have ${n.me} hearts, ${who()} has ${n.them}`);
   c.classList.add('hpeek'); c.classList.remove('nmAway', 'nmPop'); void c.offsetWidth; c.classList.add('nmPop'); if (navigator.vibrate) navigator.vibrate(15);
   nameChip.t = setTimeout(off, 6000);
 }
@@ -7668,19 +7671,20 @@ const EDGE = window.__edge ?? (matchMedia('(display-mode: fullscreen)').matches 
 const fsIn = () => EDGE || !!document.fullscreenElement, fsCan = () => !EDGE && !!document.documentElement.requestFullscreen;
 async function appFsOn() {
   if (!fsCan()) { notify('This phone does not let a web app go full screen. Added to the home screen, it already has the most room.', 6000); return; }
-  try { if (!fsIn()) await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); appFsMine = true; } catch {}
+  try { if (!fsIn()) await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); appFsMine = true; store.set('fsWant', true); } catch {}
   appFsPaint(); if (panel === 'ent' && fsIn() && !ENT.full) { ENT.wantChat = false; entFullOn(); }
 }
-function appFsOff() { appFsMine = false; ENT.fsOn = false; if (ENT.full) entFullOff(); if (fsIn()) document.exitFullscreen().catch(() => {}); appFsPaint(); }
+function appFsOff() { appFsMine = false; store.set('fsWant', false); ENT.fsOn = false; if (ENT.full) entFullOff(); if (fsIn()) document.exitFullscreen().catch(() => {}); appFsPaint(); }
 function appFsPaint() { const on = fsIn(); document.body.classList.toggle('appFs', on); const x = $('fsExit'); if (x) x.hidden = EDGE || !on; if (on && !ENT.full) try { screen.orientation.lock('portrait').catch(() => {}); } catch {} }
 setTimeout(appFsPaint);   // once the page is all there
 function fsAskTick() {   // once a second: at the start (and after coming back, if it was on), the app offers full screen once it is open
-  if (EDGE || fsAsked && !fsAgain || document.hidden || fsIn() || !fsCan() || !$('lock').hidden || !$('nameSheet').hidden || document.querySelector('.entAsk')) return;
+  if (EDGE || store.get('fsWant', false) || fsAsked && !fsAgain || document.hidden || fsIn() || !fsCan() || !$('lock').hidden || !$('nameSheet').hidden || document.querySelector('.entAsk')) return;
   fsAsked = true; fsAgain = false;
   const a = document.createElement('div'); a.className = 'entAsk fsAsk'; a.innerHTML = '<span>Full screen?</span><button type="button" data-fs="1">Full screen</button><button type="button" data-fs="0" aria-label="No">✕</button>';
   a.style.top = 'calc(env(safe-area-inset-top) + 72px)'; document.body.appendChild(a); ENT.askT = setTimeout(entAskShut, 8000);
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden && fsIn() && appFsMine) fsAgain = true; });
+for (const t of ['click', 'touchend']) document.addEventListener(t, () => { if (store.get('fsWant', false) && !fsIn() && fsCan() && !document.hidden) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => { appFsMine = true; appFsPaint(); }).catch(() => {}); }, true);   // Xed 2 Dec (46): once chosen, full screen comes back by itself at the first touch (a phone allows it only on a touch)
 document.addEventListener('fullscreenchange', () => { appFsPaint();   // Xed 2 Dec (36): a phone resizes the page in steps as its bars come and go: every part measures itself again once it settles
   for (const t of [120, 400, 900]) setTimeout(() => { if (t === 900 && !typingBox()) fullH = innerHeight; dispatchEvent(new Event('resize')); }, t); });   // Android only, and only in full screen; on iPhone the phone is turned by hand
 async function entFullOn() {   // Xed 2 Dec: no chat, nothing but the video, every pixel used
@@ -7949,7 +7953,7 @@ function entFeedStop() {
   const proj = v => v / 1000 * .998 / (1 - .998);   // where a flick would coast to (Apple's normal scroll deceleration)
   const rub = (x, h) => x * h * .55 / (h + .55 * Math.abs(x));
   function spring(f, to, v) {
-    cancelAnimationFrame(anim); let x = f.scrollTop, last = performance.now(); const k = 440, c = 2 * Math.sqrt(k); window.feedBusy = true;
+    cancelAnimationFrame(anim); let x = f.scrollTop, last = performance.now(); const k = 700, c = 2 * Math.sqrt(k); window.feedBusy = true;   // Xed 2 Dec (46): stiffer, a harder lock (about 0.24 s, still no wobble)
     const step = now => { const dt = Math.min(.034, (now - last) / 1000); last = now; v += (-k * (x - to) - c * v) * dt; x += v * dt;
       if (Math.abs(x - to) < .5 && Math.abs(v) < 30) { f.scrollTop = to; anim = 0; window.feedBusy = false; return; } f.scrollTop = x; anim = requestAnimationFrame(step); };
     anim = requestAnimationFrame(step);
@@ -7960,7 +7964,7 @@ function entFeedStop() {
     d = { f, id: e.pointerId, y: e.clientY, x: e.clientX, top: f.scrollTop, base: Math.round(f.scrollTop / H(f)), on: false, pts: [[e.clientY, e.timeStamp]] }; }, { passive: true, capture: true });
   document.addEventListener('pointermove', e => { if (!d || e.pointerId !== d.id) return; const dy = e.clientY - d.y;
     if (!d.on) { if (Math.abs(dy) < 6 || Math.abs(dy) < Math.abs(e.clientX - d.x)) return; d.on = true; window.feedBusy = true; try { d.f.setPointerCapture(d.id); } catch {} }
-    const max = d.f.scrollHeight - H(d.f), t = d.top - dy;
+    const max = d.f.scrollHeight - H(d.f), t = Math.max((d.base - 1) * H(d.f), Math.min((d.base + 1) * H(d.f), d.top - dy));   // Xed 2 Dec (46): one video at most per swipe, even while dragging
     d.f.scrollTop = Math.max(0, Math.min(max, t)); d.f.style.transform = t < 0 ? `translateY(${rub(-t, H(d.f))}px)` : t > max ? `translateY(${-rub(t - max, H(d.f))}px)` : '';
     d.pts.push([e.clientY, e.timeStamp]); if (d.pts.length > 6) d.pts.shift(); }, { passive: true, capture: true });
   const up = e => { if (!d || e.pointerId !== d.id) return; const x = d; d = null; if (!x.on) return;
@@ -7969,7 +7973,7 @@ function entFeedStop() {
     const land = x.f.scrollTop - proj(v), dy = b[0] - x.y;   // finger up = list down
     let i = Math.round(land / h); if (i === x.base && Math.abs(dy) > h * .22) i += dy < 0 ? 1 : -1;
     i = Math.max(x.base - 1, Math.min(x.base + 1, i)); i = Math.max(0, Math.min(n(x.f) - 1, i));
-    ENT.touchAt = Date.now(); feedGo(x.f, i, -v); };
+    ENT.touchAt = Date.now(); if (i !== x.base && navigator.vibrate) navigator.vibrate(8); feedGo(x.f, i, -v); };   // a small tick as it locks on
   document.addEventListener('pointerup', up, true); document.addEventListener('pointercancel', up, true);
   document.addEventListener('wheel', e => { const f = e.target.closest && e.target.closest('#entFeed'); if (!f || !e.deltaY || Date.now() - wheelAt < 500) return; wheelAt = Date.now();
     feedGo(f, Math.max(0, Math.min(n(f) - 1, Math.round(f.scrollTop / H(f)) + Math.sign(e.deltaY)))); }, { passive: true });
@@ -8026,7 +8030,10 @@ function entPlayLink(u, from) {   // a video link tapped in chat: YouTube links 
   const y = ytIdOf(u);
   if (!okToLeave('ent')) return;
   if (y && !/\/shorts\//.test(u)) { entKind = 'yt'; store.set('entKind', 'yt'); if (panel !== 'ent') openPanel('ent'); else entShow(); setTimeout(() => ytPlay(y), 50); return; }
-  const k = y ? 'shorts' : 'reels'; ENT.userOpen = true; entKind = k; store.set('entKind', k);
+  const host = (() => { try { return new URL(u).hostname; } catch { return ''; } })();   // Xed 2 Dec (46): each link in its own section; one with no section of its own plays in Watch
+  const k = y ? 'shorts' : /(^|\.)tiktok\.com$/.test(host) ? 'tiktok' : /(^|\.)instagram\.com$/.test(host) ? 'reels' : '';
+  if (!k) { if (!okToLeave('watch')) return; openPanel('watch'); $('linkForm').hidden = false; $('linkText').value = u; $('linkForm').requestSubmit(); return; }
+  ENT.userOpen = true; entKind = k; store.set('entKind', k);
   if (!y) entAddLink(u, from || 'them');
   const f = ENT.feed[k], it = y ? { y, thumb: `https://i.ytimg.com/vi/${y}/oardefault.jpg` } : { u, by: from === 'me' ? 'You' : who() };
   const at = f.findIndex(x => slideKey(x) === slideKey(it)); if (at >= 0) f.splice(at, 1); f.unshift(it); ENT.idx[k] = 0;
@@ -10737,7 +10744,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261202-201123';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261202-204639';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -11814,6 +11821,7 @@ function callText() {
 }
 function callPaintText() { const t = callText(); for (const id of ['callState', 'cbState']) if ($(id).textContent !== t) $(id).textContent = t; }
 function callShow() {
+  document.body.classList.toggle('ringOut', !!(call && call.dir === 'out' && call.st === 'ring'));   // office mode hides the bar while it rings out
   const v = $('callView'), bar = $('callBar'), c = call, gap = !c && !!(rpt && rpt.next), full = !!c && !callMini;
   if (!full) { if (!v.hidden && !v.classList.contains('out')) { v.classList.add('out'); setTimeout(() => { if (!(call && !callMini)) { v.hidden = true; v.classList.remove('out'); } }, 300); } }
   else if (v.hidden || v.classList.contains('out')) { v.classList.remove('out'); v.hidden = false; }
@@ -11862,18 +11870,18 @@ function callIncoming(id) {
   send({ t: 'call', k: 'rang', id }); callTone('in'); callRun(); callShow(); lockNote(true);
   logLink('call: ringing here', 'call', { s: 'in' });
 }
-async function callStart(ringMs) {
-  if (call) { callMin(false); return; }
-  if (hiding) return;
+async function callStart(ringMs, quiet) {   // quiet: from office mode (Xed 2 Dec 46): no sound, no bar; it ends when answered
+  if (call) { if (!quiet) callMin(false); return; }
+  if (hiding && !quiet) return;
   if (!pairKey && !mirror()) { notify(`${who()} is not connected yet.`); rpt = null; callShow(); return; }   // audit 1 Dec: a phone open beside the connected one calls through it
   let m; try { m = await navigator.mediaDevices.getUserMedia(CALL_MIC); } catch { notify('Allow the microphone to make a call.'); rpt = null; callShow(); return; }
   if (call && call.dir === 'in' && call.st === 'ring') { callAnswer(m); return; }   // the other one called at the same moment: this press answers it
   if (call) { m.getTracks().forEach(t => t.stop()); callShow(); return; }
   const id = [...crypto.getRandomValues(new Uint8Array(9))].map(x => x.toString(16).padStart(2, '0')).join('');
-  call = { id, dir: 'out', st: 'ring', at: Date.now(), sent: Date.now(), mic: m, ice: [], ringMs: ringMs || CALL_RING_MS, nOut: 0 };
+  call = { id, dir: 'out', st: 'ring', at: Date.now(), sent: Date.now(), mic: m, ice: [], ringMs: ringMs || CALL_RING_MS, nOut: 0, quiet: !!quiet };
   callMini = true;   // Xed 26 Nov: calling shrinks to the bar at once; the rest of Loveline stays usable
   callSend('ring'); callPush('c', id); for (const t of [4000, 12000]) setTimeout(() => { const c = call; if (c && c.id === id && c.st === 'ring' && !c.heard) callPush('c', id); }, t);   // Xed 27 Nov: not ringing there yet: the alert goes again (her phone rings once per call)
-  callTone('back'); callRun(); callShow(); getIce(); callRoute(call, false);
+  if (!quiet) callTone('back'); callRun(); callShow(); getIce(); callRoute(call, false);
   logLink('call: calling', 'call', { s: 'out', on: partnerOnline() ? 1 : 0, rpt: rpt ? rpt.n : 0 });
 }
 async function callAnswer(m) {
@@ -11936,6 +11944,7 @@ function callRestart(c) {
   setTimeout(() => { if (call === c && c.lost && c.pc && c.pc.signalingState === 'stable') { logLink('call: finding a new way through', 'call', {}); callOffer(c, true).catch(() => {}); } }, 1500);
 }
 async function callConnect() {   // the caller, once the other phone answered: it makes the offer
+  if (hiding) { callStop('end'); return; }   // Xed 2 Dec (46): answered while this phone shows the office chat: the call is dropped
   const c = call; c.st = 'conn'; c.connAt = Date.now(); callTone(''); callShow();
   pushOthers('x', c.id);   // audit 1 Dec: answered: the other phones that were rung through their alert stop ringing
   try { await getIce(); if (call !== c || c.pc) return; callPc(c); await callOffer(c); }
@@ -13589,6 +13598,10 @@ const fkHold = el => { let t = 0, x = 0, y = 0; const stop = () => clearTimeout(
   el.addEventListener('pointerdown', ev => { stop(); x = ev.clientX; y = ev.clientY; t = setTimeout(() => { if (hiding) { tap(); fkUnhide(); } }, 600); });
   el.addEventListener('pointermove', ev => { if (Math.hypot(ev.clientX - x, ev.clientY - y) > 10) stop(); });
   for (const e of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(e, stop); };
+const fkCallHold = el => { if (!el) return; let t = 0, x = 0, y = 0; const stop = () => clearTimeout(t);   // Xed 2 Dec (46): hold the colleague's photo 0.6 s: a hidden call to the real person
+  el.addEventListener('pointerdown', ev => { stop(); x = ev.clientX; y = ev.clientY; t = setTimeout(() => { if (!hiding || fkDuress() || call) return; tap(); if (navigator.vibrate) navigator.vibrate(12); callStart(0, true); notify('Sent ✓', 1800); }, 600); });
+  el.addEventListener('pointermove', ev => { if (Math.hypot(ev.clientX - x, ev.clientY - y) > 10) stop(); });
+  for (const e of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(e, stop); el.addEventListener('contextmenu', ev => ev.preventDefault()); };
 const fkDbl = (el, fn) => { let at = 0; el.addEventListener('pointerdown', ev => { if (ev.timeStamp - at < 350) { at = 0; fn(); } else at = ev.timeStamp; }); };
 const EYE_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.4 12c1-3.6 4.6-7.6 9.6-7.6s8.6 4 9.6 7.6c-1 3.6-4.6 7.6-9.6 7.6S3.4 15.6 2.4 12z"/><circle cx="12" cy="12" r="3.4"/></svg>';
 const fkCopy = el => { const c = el.cloneNode(true); for (const x of [c, ...c.querySelectorAll('[id]')]) x.removeAttribute('id'); for (const x of c.querySelectorAll('[hidden]')) x.remove(); c.inert = false; c.removeAttribute('aria-hidden'); return c; };   // the real part's exact look, with nothing that acts on the real app
@@ -13620,7 +13633,8 @@ addEventListener('resize', () => requestAnimationFrame(() => fkFit()));
 function fkTopFill(dock) {   // the banner of the office chat: the colleague's name and picture; its buttons look real and do nothing
   const sb = dock.querySelector('[aria-label="Our stats"]'); if (sb) sb.textContent = '📊 Stats';
   for (const b of dock.querySelectorAll('.chatTop button')) b.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); });   // call, repeat call, search, stats, close: look real, do nothing
-  const who = dock.querySelector('.chatWho'); if (who) { fkDp(who.querySelector('.dp'), true); who.querySelector('b').textContent = fk.name; const sn = fkSeen(); who.querySelector('small').textContent = sn; who.querySelector('small').classList.toggle('live', sn === 'online'); }   // green only when online, whatever the real header showed
+  const who = dock.querySelector('.chatWho'); if (who) fkCallHold(who.querySelector('.dp'));
+  if (who) { fkDp(who.querySelector('.dp'), true); who.querySelector('b').textContent = fk.name; const sn = fkSeen(); who.querySelector('small').textContent = sn; who.querySelector('small').classList.toggle('live', sn === 'online'); }   // green only when online, whatever the real header showed
 }
 function fkForm(dock) {   // the message box of the office chat: what is typed goes to the real chat
   for (const x of [...dock.querySelector('.msgs').children]) if (!x.classList.contains('e2e')) x.remove();   // nothing of the real chat comes along (call rows included)
@@ -13694,7 +13708,8 @@ steady(() => { if (hiding && fk && !$('fake').hidden) fkSeenPaint(); }, 500);   
 function fkPeekPaint() {   // held: that one bubble shows its real words; let go: the office line again
   for (const b of $('fake').querySelectorAll('.bubble[data-rid]')) {
     const tx = b.querySelector('.fkTx'), c = b.dataset.rid === fkPeekId && chat.find(x => x.id === fkPeekId); if (!tx) continue;
-    if (c) { if (c.text) tx.innerHTML = ownHtml(esc(c.text)); b.classList.add('fkPeek'); } else if (b.classList.contains('fkPeek')) { tx.innerHTML = feHtml(esc(tx.dataset.x)); b.classList.remove('fkPeek'); }
+    if (c) { if (c.text) tx.innerHTML = ownHtml(esc(c.text)); b.classList.add('fkPeek'); const big = ['big', 'bigR'].find(k => b.classList.contains(k)); if (big && !emojiOnly(c.text || '')) { b.dataset.bk = big; b.classList.remove(big); } }   // Xed 2 Dec (46): the real words were shown at the size of the office emoji
+    else if (b.classList.contains('fkPeek')) { tx.innerHTML = feHtml(esc(tx.dataset.x)); b.classList.remove('fkPeek'); if (b.dataset.bk) { b.classList.add(b.dataset.bk); delete b.dataset.bk; } }
     const q = b.querySelector('.quote > span');   // Xed 26 Nov: an answer also shows the real message it answers
     if (q && c && c.re) { if (q.dataset.x == null) q.dataset.x = q.textContent; q.innerHTML = ownHtml(esc(c.re.x || '')); } else if (q && !c && q.dataset.x != null) { q.textContent = q.dataset.x; delete q.dataset.x; }   // Xed 1 Dec: our own emoji in the quote, not the plain one
   }
@@ -13731,7 +13746,8 @@ swipeReply($('fake'), { sel: '.bubble[data-rid]', id: el => el.dataset.rid, skip
 let fkMini = false, fkMiniT = 0;
 function hideSet(on, mini) {
   if (on && call && call.dir === 'in' && call.st === 'ring') callStop('no');   // review 28 Nov: a call ringing under the office chat is declined (its screen stayed on top, dead)
-  if (on && call && !call.muted) { call.hidMute = true; callMuteSet(true); }   // every way into the office chat turns the microphone off (the call stays on, as before)
+  if (on && call && !call.muted) { call.hidMute = true; callMuteSet(true); }
+  if (on && call && call.dir === 'out' && call.st === 'ring') { call.quiet = true; callTone(''); }   // Xed 2 Dec (46): a call ringing out keeps ringing there, silently here; answered in office mode, it is dropped   // every way into the office chat turns the microphone off (the call stays on, as before)
   try { on ? sessionStorage.setItem('closer:fkOpen', '1') : sessionStorage.removeItem('closer:fkOpen'); } catch {}   // hidden in this open of the app: a refresh keeps it
   if (on && !$('statSheet').hidden) { closeStats(); mini = false; }   // Xed 1 Dec: Us has no office look: it closes and the big office chat covers everything (it stayed on screen, love meter and all)
   if (on && ['play', 'game'].includes(panel)) mini = false;   // Xed 26 Nov: Play and Truth or Dare are not part of the disguise: the big office chat covers them, and the other phone stays where it is
@@ -13762,7 +13778,8 @@ function fkNames() { document.body.classList.toggle('duress', hiding && fkDuress
 }   // game scores and turns say the colleague's name
 const fkThisOpen = () => { try { return sessionStorage.getItem('closer:fkOpen') === '1'; } catch { return false; } };
 const fkDuress = on => { try { if (on === undefined) return sessionStorage.getItem('closer:fkDuress') === '1'; on ? sessionStorage.setItem('closer:fkDuress', '1') : sessionStorage.removeItem('closer:fkDuress'); } catch { return false; } };
-function fkGo(p) { if (fkDuress()) return; openPanel(p); if (chatIsOpen()) closeChat(); hideSet(true, true); }   // review 26 Nov: opened with the fake passcode, the tabs lead nowhere real   // a section from the office chat: its small chat stays the office chat
+function fkGo(p) { if (fkDuress()) return; p = p === 'games' ? lastGame() : p === 'watch' ? entLastPart() : p; openPanel(p);   // Xed 2 Dec (46): the office copy of the tabs passed 'games', which is no section, so Games did nothing
+  if (chatIsOpen()) closeChat(); hideSet(true, true); }   // review 26 Nov: opened with the fake passcode, the tabs lead nowhere real   // a section from the office chat: its small chat stays the office chat
 fkDbl($('topbar').querySelector('h1'), () => { if (hiding) fkBuzz($('topbar').querySelector('h1')); else if ($('lock').hidden) { if (EDGE) { $('hideBtn').onclick(); return; } const h = $('topbar').querySelector('h1'), go = () => fsIn() ? appFsOff() : appFsOn(); h.addEventListener('click', go, { once: true }); setTimeout(() => h.removeEventListener('click', go), 800); } }); fkHold($('topbar').querySelector('h1'));   // Xed 2 Dec (37): the installed app is always full screen, so two taps open the office chat again; in a plain browser tab they switch full screen   // Xed 27 Nov: in the real app, two taps on the name: the office chat   // Xed 26 Nov: in disguise, a double tap on the app's name sends Thinking of you   // every name and picture on screen follows: the colleague while hidden, the real one after
 let hideAskAt = 0;
 $('hideBtn').onclick = () => {   // Xed 26 Nov: in Watch or a game, that screen stays and only the chat goes into disguise
