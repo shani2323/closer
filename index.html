@@ -1239,6 +1239,9 @@
   #entFeed .slide.on .poster { opacity: 0; pointer-events: none; }
   #entFeed .slide:not(.on) .vbox { opacity: 0; } #entFeed .slide.bad .vbox { opacity: 1; }
   #entFeed .vbox video { background: transparent; }
+  #entFeed .vbox { container-type: size; } #entFeed .vbox video { object-fit: cover; } #entFeed .vbox video.wide { object-fit: contain; }   /* Xed 2 Dec (49): no black bars at the sides */
+  #entFeed .vbox iframe { inset: auto; left: 50%; top: 50%; transform: translate(-50%, -50%); width: max(100cqw, 100cqh * 9 / 16); height: calc(max(100cqh, 100cqw * 16 / 9) + 120px); }   /* a Short fills the frame too */
+  body.entFull #ytBox .entSync { display: none; }   /* Xed 2 Dec (49): no Together/Alone switch over a full-screen YouTube video */
   #entFeed .tapz { position: absolute; inset: 0; z-index: 2; touch-action: none; -webkit-tap-highlight-color: transparent; }
   #entFeed .slide::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(to bottom, rgba(0, 0, 0, .35), transparent 22%, transparent 66%, rgba(0, 0, 0, .7)); }
   #entFeed .side { position: absolute; z-index: 3; right: 10px; bottom: 76px; display: flex; flex-direction: column; gap: 16px; }
@@ -7628,12 +7631,13 @@ function entScanText(text, from) { for (const m of String(text || '').matchAll(/
 const entTogether = () => ENT.mode === 'together' && partnerLive();
 async function socGet(path, from = 0) {   // Singapore first, then London (or London first: from 1, to share the work); each found video stays on the server that found it
   let last = new Error('no server answered');
-  for (const b of from ? SOC.slice(from).concat(SOC.slice(0, from)) : SOC) { try { const r = await fetch(b + path, { cache: 'no-store' }); const j = await r.json(); if (r.ok) return { j, b }; last = new Error(j.error || r.status); if (r.status < 500) break; } catch (e) { last = e; } }
+  for (const b of from ? SOC.slice(from).concat(SOC.slice(0, from)) : SOC) { try { const r = await fetch(b + path, { cache: 'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined });   // Xed 2 Dec (49): a slow server never holds a video up: the other one is asked
+      const j = await r.json(); if (r.ok) return { j, b }; last = new Error(j.error || r.status); if (r.status < 500) break; } catch (e) { last = e; } }
   throw last;
 }
-async function entInfo(u) {   // the real video behind a link, asked once and kept for 30 minutes
+async function entInfo(u, from = 0) {   // the real video behind a link, asked once and kept for 30 minutes (from: which server first)
   const c = ENT.info.get(u); if (c && Date.now() - c.at < 1800000) return c.p;
-  const p = socGet('/s/info?u=' + encodeURIComponent(u)).then(({ j, b }) => ({ ...j, src: j.hls ? j.src : b + j.src }));
+  const p = socGet('/s/info?u=' + encodeURIComponent(u), from).then(({ j, b }) => ({ ...j, src: j.hls ? j.src : b + j.src }));
   ENT.info.set(u, { p, at: Date.now() }); p.catch(() => ENT.info.delete(u)); return p;
 }
 function entSync(extra) {   // tell the other phone what is on and where, only when watching together
@@ -7836,6 +7840,7 @@ async function feedLoad(k, more) {   // fill a feed: Shorts by topic, TikTok by 
       let why = '', got = [];   // Xed 2 Dec (44): Instagram's own Explore mix, random and trending, real reels only (never YouTube)
       if (more && ENT.igMore === '') { got = []; } else try { const { j } = await socGet('/s/igexplore' + (more && ENT.igMore ? '?max=' + encodeURIComponent(ENT.igMore) : ''), more ? 1 : 0);
         ENT.igMore = j.next || ''; got = (j.items || []).filter(x => socOk(x.u)).map(x => ({ u: x.u, thumb: x.thumb, cap: x.title, by: x.by })); } catch (e) { why = String(e.message || e); }
+      if (!got.length && !more) try { const { j } = await socGet('/s/igexplore', 1); ENT.igMore = j.next || ''; got = (j.items || []).filter(x => socOk(x.u)).map(x => ({ u: x.u, thumb: x.thumb, cap: x.title, by: x.by })); } catch (e) { why = why || String(e.message || e); }   // Xed 2 Dec (49): nothing came: once more through the other server
       if (!got.length && !f.length) throw new Error(why || 'nothing came');
       for (const x of shuffle(got)) if (!have.has(x.u)) { have.add(x.u); f.push(x); } }
     else { const have = new Set(f.map(x => x.u)); for (const x of entLinks()) if (!have.has(x.u)) f.push({ u: x.u, by: x.from === 'me' ? 'You' : who(), at: x.at }); }
@@ -7866,7 +7871,8 @@ async function slideLoad(i) {   // put the real video into one slide (YouTube Sh
   try { const v = await entInfo(x.u); if (entKind !== k || !s.isConnected || !s.dataset.ld) return;
     if (!x.cap && v.title) { x.cap = v.title; const c = s.querySelector('.cap span'); if (c) c.textContent = v.title.slice(0, 110); }
     if (!x.thumb && v.thumb) { const im = document.createElement('img'); im.className = 'poster'; im.src = v.thumb; im.referrerPolicy = 'no-referrer'; s.prepend(im); }
-    const el = document.createElement('video'); el.playsInline = true; el.loop = true; el.preload = 'auto'; el.src = v.src; s.querySelector('.vbox').appendChild(el);
+    const el = document.createElement('video'); el.playsInline = true; el.loop = true; el.preload = i === ENT.cur || (i === ENT.cur + 1 && !slowNet()) ? 'auto' : 'metadata'; el.src = v.src; s.querySelector('.vbox').appendChild(el);   // Xed 2 Dec (49): on a slow line the next ones do not take the bandwidth from the one playing
+    slideMend(el, x, i);
     el.addEventListener('playing', () => s.classList.add('on'));
     el.addEventListener('loadedmetadata', () => el.classList.toggle('wide', el.videoWidth > el.videoHeight * 0.8));
     el.addEventListener('timeupdate', () => { if (i === ENT.cur && el.duration && !ENT.barDrag) document.querySelector('.feedBar i').style.width = (el.currentTime / el.duration * 100) + '%'; });
@@ -7874,11 +7880,20 @@ async function slideLoad(i) {   // put the real video into one slide (YouTube Sh
   } catch (e) { s.dataset.ld = ''; s.classList.add('bad'); s.querySelector('.vbox').innerHTML = '<div class="entBad">Couldn’t play this one<small>Swipe for the next</small></div>';
     if (i === ENT.cur) setTimeout(() => { if (ENT.cur === i && Date.now() - ENT.touchAt > 2000) feedGo($('entFeed'), i + 1); }, 2200); }   // like the real apps: a broken one moves on by itself
 }
+const slowNet = () => { const c = navigator.connection; return !!c && (c.saveData || /2g|3g/.test(c.effectiveType || '') || (c.downlink > 0 && c.downlink < 1.5)); };
+function slideMend(el, x, i) {   // Xed 2 Dec (49): a video that fails or sits stuck for 10 s is fetched again through the other server, from the same second, once
+  let t = 0, done = false;
+  const again = async () => { if (done || !el.isConnected) return; done = true; const at = el.currentTime || 0;
+    try { ENT.info.delete(x.u); const v = await entInfo(x.u, 1); if (!el.isConnected) return; el.src = v.src; el.currentTime = at; if (ENT.cur === i) el.play().catch(() => {}); } catch {} };
+  el.addEventListener('error', again);
+  el.addEventListener('waiting', () => { clearTimeout(t); const was = el.currentTime; t = setTimeout(() => { if (ENT.cur === i && !el.paused && el.currentTime === was) again(); }, 10000); });
+  el.addEventListener('playing', () => clearTimeout(t));
+}
 function slideFree(i) { const s = $('entFeed').children[i]; if (!s || !s.dataset.ld) return; const v = s.querySelector('video'); if (v) { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); } s.dataset.ld = ''; s.classList.remove('on'); }
 function slidePlay(i) {
   const x = ENT.feed[entKind][i]; if (!x) return;
   if (x.y) return shortPlay(i);
-  const v = slideVid(i); if (!v) return; v.muted = false; v.playbackRate = 1; v.play().catch(() => { v.muted = true; v.play().catch(() => {}); notify('Tap the video for sound.'); });
+  const v = slideVid(i); if (!v) return; v.preload = 'auto'; v.muted = false; v.playbackRate = 1; v.play().catch(() => { v.muted = true; v.play().catch(() => {}); notify('Tap the video for sound.'); });
 }
 const ytBad = new Set(store.get('ytBad', []));
 function shortPlay(i, at = 0, playing = true) {   // one YouTube player for the Short on screen; it moves into whichever slide is showing
@@ -7904,7 +7919,8 @@ function slideOn(i) {
   if (ENT.fyt) { try { ENT.fyt.destroy(); } catch {} ENT.fyt = null; clearInterval(ENT.fytT); }
   $('entFeed').querySelectorAll('.slide').forEach((s, j) => { if (j < i - 1 || j > i + 2) slideFree(j); });   // at most this one, the one before and the next two hold a video
   const bar = document.querySelector('.feedBar i'); if (bar) bar.style.width = '0';
-  slideLoad(i); slidePlay(i); slideLoad(i + 1); slideLoad(i + 2);
+  slideLoad(i); slidePlay(i);
+  if (!slowNet()) { slideLoad(i + 1); slideLoad(i + 2); } else { const t0 = Date.now(), nx = setInterval(() => { const v = slideVid(i); if (ENT.cur !== i || (v && v.currentTime > 0) || Date.now() - t0 > 12000) { clearInterval(nx); if (ENT.cur === i) slideLoad(i + 1); } }, 300); }   // Xed 2 Dec (49): on a slow line the next video waits until this one plays
   if (i >= f.length - 4 && (k !== 'reels' || ENT.igc !== -1)) feedLoad(k, true).then(() => { if (entKind === k) feedMore(); });
   const mine = ENT.userOpen || Date.now() - ENT.touchAt < 2500; ENT.userOpen = false;   // only a real swipe or tap moves the other phone; catching up never echoes back
   if (mine && !ENT.inbound) entSync({ s: slideKey(f[i]), pos: 0, pl: 1, ...(f[i].u ? { u: f[i].u } : { y: f[i].y }) });
@@ -8115,6 +8131,7 @@ function entTick() {   // once a second while Entertainment is open: the other o
   if (ENT.lead && entTogether()) { const now = Date.now(); if (now - (ENT.beatAt || 0) > 4000) { ENT.beatAt = now; entResync(); } }   // the one who acted last keeps both in step
 }
 addEventListener('resize', () => requestAnimationFrame(entFit));
+new ResizeObserver(() => requestAnimationFrame(entFit)).observe($('dock'));   // Xed 2 Dec (49): dragging the chat divider moves the bottom of TikTok, Reels and Shorts with it (the chat covered them)
 setInterval(() => { entTick(); shareTake(); fsAskTick(); }, 1000);
 async function dataCheck() {   // Xed 2 Dec: each own server may move 1 TB a month; from 70% his phone says so, once a day per server
   if (!isRemote || !online) return; const day = new Date().toDateString();
@@ -10748,7 +10765,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261202-213958';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261202-223848';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -13916,12 +13933,13 @@ function chatSpring(from, to, v, paint, done) {   // critically damped (a slight
   const stick = () => { if (pin && pin.isConnected) pin.scrollTop = pin.scrollHeight; };
   const setSmall = h => { cl.add('chatSized'); cl.remove('peekFit', 'peekNone', 'peekSlim', 'peekTight'); st.setProperty('--chatH', Math.max(0, h) + 'px'); stick(); };   // Xed 30 Nov: a chat squeezed for a game on a short phone (iPhone) grows with the finger too   // one value: the real chat and the office chat follow it alike
   const cur = () => hiding ? $('fake').querySelector('.dock') : $('dock');
-  const roomOf = dock => { const m = dock.querySelector('.msgs'); return Math.max(0, m.getBoundingClientRect().height + dock.getBoundingClientRect().top - $('topbar').getBoundingClientRect().bottom - 8); };   // up to just under the top bar (not the tabs: its black edge hid the handle), so it can always be pulled down again (Xed 27 Nov)
+  const topLim = () => Math.max($('topbar').getBoundingClientRect().bottom + 8, panel === 'ent' && entKind !== 'yt' && !ENT.full && !$('entFeed').hidden ? $('entFeed').getBoundingClientRect().top + 266 : 0);   // Xed 2 Dec (49): over TikTok, Reels and Shorts the chat stops where the video would get too small
+  const roomOf = dock => { const m = dock.querySelector('.msgs'); return Math.max(0, m.getBoundingClientRect().height + dock.getBoundingClientRect().top - topLim()); };   // up to just under the top bar (not the tabs: its black edge hid the handle), so it can always be pulled down again (Xed 27 Nov)
   const paint = () => { raf = 0; if (!d || !d.on) return; setSmall(d.h); };
   // Xed 27 Nov: whatever grows the small chat later (a pinned message, the office copy, another screen size), its top never goes
   // behind the top bar: it gives up just that much height, so the line to pull it down by is always there
   const clamp = () => { if (d || run || chatTab || !cl.contains('chatSized')) return; const dock = cur(); if (!dock || (hiding && !fkMini)) return;
-    const over = $('topbar').getBoundingClientRect().bottom + 8 - dock.getBoundingClientRect().top; if (over < 1) return;
+    const over = topLim() - dock.getBoundingClientRect().top; if (over < 1) return;
     st.setProperty('--chatH', Math.max(0, (parseFloat(st.getPropertyValue('--chatH')) || 0) - over) + 'px'); };
   window.chatClamp = () => requestAnimationFrame(clamp);
   new ResizeObserver(() => chatClamp()).observe($('dock')); addEventListener('resize', () => chatClamp());
