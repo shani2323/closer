@@ -10537,7 +10537,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261202-042923';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261202-063305';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -10996,7 +10996,7 @@ async function fromHost(m, viaLink) {
     if (m.t === 'busy' && !partnerOnline() && !(blocked === 'code' && !m.why && myV() === refusedV)) { blocked = m.why === 'code' || m.why === 'tries' ? m.why : m.no ? 'no' : 'ask'; render(); }   // a refused passcode stays shown until it is changed
     if (m.t === 'welcome' && typeof m.from === 'string') {
       if (phoneGone(m.from)) return;   // Xed 2 Dec: removed as lost
-      if (!hostPair && ppAdd([]).length && !ppKnown(m)) { newHost(m); return; }   // her connected phone was removed: a new one still needs his yes
+      if (!hostPair && (ppAdd([]).length || store.get(GONE_K(), []).length) && !ppKnown(m)) { newHost(m); return; }   // her connected phone was removed: a new one still needs his yes
       if (hostPair && !sameKey(hostPair.pub, m.pub)) { if (!partnerOnline() || eggCount(m) > eggsOn() || herMoved(m)) newHost(m); return; }
       await takeHost(m);
     }
@@ -11268,7 +11268,7 @@ async function fromRemote(m, viaLink) {
     if (m.t === 'busy') { if (m.to === me && m.why === 'code' && m.from === askedBy && pair && pair.id === m.from) { refusedV = myV(); if (window.lockRefused) window.lockRefused(); } return; }   // only the calculator shows
     if (phoneGone(m.from)) { send({ t: 'busy', to: m.from, no: true }, true); return; }   // Xed 2 Dec: removed as lost
     const known = !refused.has(m.from) && store.get('hisPhones:' + room, []).some(x => x.id === m.from && sameKey(x.pub, m.pub));   // one of his phones paired here before: it takes over with no check (18 Nov: he has two)
-    if ((pair || store.get('hisPhones:' + room, []).length) && !(pair && pair.id === m.from && sameKey(pair.pub, m.pub)) && !known) newPhone(m);   // Xed 2 Dec: also after the paired phone was removed
+    if ((pair || store.get('hisPhones:' + room, []).length || store.get(GONE_K(), []).length) && !(pair && pair.id === m.from && sameKey(pair.pub, m.pub)) && !known) newPhone(m);   // Xed 2 Dec: also after the paired phone was removed (review: removing the last one must never reopen first-time pairing)   // Xed 2 Dec: also after the paired phone was removed
     else await letIn(m);
     return;
   }
