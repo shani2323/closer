@@ -1222,6 +1222,7 @@
   .ytRow .sv[aria-pressed=true] { color: #fff; } .ytRow .sv[aria-pressed=true] path { fill: currentColor; }
   /* Shorts, Reels, TikTok: one video per screen, snapping like TikTok (one flick = one video, never two) */
   #entFeedWrap { position: relative; margin: 0 -12px; }
+  body:has(#entPanel:not([hidden]) #entFeedWrap:not([hidden])) { padding-bottom: 0; } body:has(#entPanel:not([hidden]) #entFeedWrap:not([hidden])) main { min-height: 0; }   /* Xed 3 Dec (50): over TikTok, Reels and Shorts the page is never taller than the screen, so it cannot slide up under the top bar (iPhone) */
   #entTop { padding: 0 12px; }
   .entWho { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 10px; } .entWho::-webkit-scrollbar { display: none; }
   .entWho button { flex: none; display: flex; flex-direction: column; align-items: center; gap: 5px; border: 0; background: none; color: rgba(235, 235, 245, .7); font: 500 11px system-ui, sans-serif; max-width: 66px; }
@@ -7666,7 +7667,6 @@ function entShow() {
   if (entKind === 'yt') { entFeedStop(); ytShow(); } else { ytPause(); feedShow(); }
   entOrient(); entOvPaint(true); requestAnimationFrame(entFit);
   if (ENT.full && entKind === 'yt' && !ENT.ytId) { ENT.fullBack = true; entFullOff(true); }   // Xed 2 Dec (36): YouTube never starts by itself: with nothing chosen, its list shows; the chosen video comes back full
-  else if (fsIn() && !ENT.full && !ENT.wantChat && (entKind !== 'yt' || ENT.ytId)) entFullOn();   // the app already full screen: the video alone, no button needed
 }
 function entLeave() { ENT.wantChat = false; ENT.fullBack = false; if (ENT.full) entFullOff(); ytPause(); entFeedStop(); document.body.classList.remove('entNoChat'); }
 function entOrient() { const o = screen.orientation; if (ENT.full && o && o.lock) o.lock(entKind === 'yt' ? 'landscape' : 'portrait').catch(() => {}); }
@@ -7743,7 +7743,8 @@ setInterval(() => {   // the YouTube bar follows the video
 function entFit() {   // the feed fills the screen from under the row down to the chat strip (or the bottom when the chat is hidden)
   if (panel !== 'ent' || entKind === 'yt') return;
   if (ENT.full) { const f = $('entFeed'), h = Math.round(window.visualViewport ? visualViewport.height : innerHeight); if (f.style.height !== h + 'px') { f.style.height = h + 'px'; const s2 = f.children[ENT.idx[entKind]]; if (s2) f.scrollTop = s2.offsetTop; } return; }
-  const f = $('entFeed'), top = f.getBoundingClientRect().top, dk = $('dock'), v = window.visualViewport, low = v ? v.offsetTop + v.height : innerHeight;
+  if (window.chatClamp) chatClamp();   // Xed 3 Dec (50): a chat made tall elsewhere (YouTube) gives way to the video here
+  const f = $('entFeed'), top = f.getBoundingClientRect().top, dk = hiding && fkMini ? $('fake').querySelector('.dock') || $('dock') : $('dock'), v = window.visualViewport, low = v ? v.offsetTop + v.height : innerHeight;
   const bottom = ENT.noChat || getComputedStyle(dk).display === 'none' ? low : Math.min(low, dk.getBoundingClientRect().top);
   const h = Math.max(260, Math.round(bottom - top - 6)); if (f.style.height !== h + 'px') { f.style.height = h + 'px'; const s = f.children[ENT.idx[entKind]]; if (s) f.scrollTop = s.offsetTop; }
 }
@@ -7780,7 +7781,7 @@ async function ytPlay(id, at = 0, playing = true, fromPartner = false) {
   ENT.ytId = id; const row = (ENT.rows || []).find(v => v.id === id) || ENT.hist.find(v => v.id === id) || { id, title: '', author: '' };
   ENT.hist = [row, ...ENT.hist.filter(v => v.id !== id)].slice(0, 40); store.set('ytHist', ENT.hist);
   $('ytBox').hidden = false; $('ytBox').classList.remove('ad'); ytLook(-1); entWake();
-  if (!ENT.full && panel === 'ent' && (ENT.fullBack || fsIn() && !ENT.wantChat)) { ENT.fullBack = false; ENT.wantChat = false; entFullOn(); }   // chosen in full screen: straight to the video alone
+  if (!ENT.full && panel === 'ent' && ENT.fullBack) { ENT.fullBack = false; ENT.wantChat = false; entFullOn(); }   // chosen in full screen: straight to the video alone
   try { await loadYt(); } catch { notify('YouTube did not load. Check the internet and try again.'); return; }
   if (ENT.yt && ENT.yt.loadVideoById) { ENT.yt.loadVideoById({ videoId: id, startSeconds: at }); if (!playing) setTimeout(() => ENT.yt.pauseVideo && ENT.yt.pauseVideo(), 600); }
   else ENT.yt = new YT.Player('ytSpot', { videoId: id, playerVars: { playsinline: 1, controls: 0, rel: 0, fs: 0, disablekb: 1, iv_load_policy: 3, cc_load_policy: 0, modestbranding: 1, start: Math.floor(at), autoplay: 1, origin: location.origin }, events: {
@@ -8194,6 +8195,7 @@ function chatTabRoom() {   // the chat fills the space between the tabs and the 
 let ctrQ = 0; const chatTabRoomSoon = () => { if (!ctrQ) ctrQ = requestAnimationFrame(() => { ctrQ = 0; chatTabRoom(); }); };   // Xed 27 Nov (speed): many changes in a row are measured once, just before the screen is drawn, instead of the whole layout each time
 addEventListener('resize', chatTabRoomSoon);
 addEventListener('scroll', () => { if (scrollX) scrollTo(0, scrollY); }, { passive: true });   // Xed 27 Nov: never sideways
+addEventListener('scroll', () => { if (panel === 'ent' && scrollY && !typingBox()) scrollTo(0, 0); }, { passive: true });   // Xed 3 Dec (50): Entertainment never slides up under the top bar (iPhone)
 new MutationObserver(ms => { if (ms.some(m => (m.oldValue === null) !== !m.target.hasAttribute('hidden'))) chatTabRoomSoon(); }).observe(document.querySelector('main'), { subtree: true, attributes: true, attributeFilter: ['hidden'], attributeOldValue: true });   // only a real change: the regular refresh sets the same value again and again   // a card above the chat came or went
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { if (b.dataset.p === 'us') { if ($('statSheet').hidden) { tap(); openStats(); } return; } const to = b.dataset.p === 'games' ? lastGame() : b.dataset.p === 'watch' ? entLastPart() : b.dataset.p; if (!okToLeave(to)) return; tap(); closeStats(); openPanel(to); });   // Us opens stats and the shop under the tabs; another tab leaves it for that section
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => { if (okToLeave('chat')) openPanel('chat'); });   // Done goes home: the chat
@@ -10765,7 +10767,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261202-223848';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261203-022518';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -13796,7 +13798,7 @@ function hideSet(on, mini) {
   if (!on) { renderChat(); render(); if (call && call.hidMute) { call.hidMute = false; callMuteSet(false); } if (call) callBoost(); }   // back from the office chat: the microphone comes back on
   fkNames();
 }
-function fkNames() { document.body.classList.toggle('duress', hiding && fkDuress()); $('topbar').querySelector('h1').textContent = hiding ? fkApp() : 'Loveline'; if (panel === 'draw') redraw(); render(); dpPaint(); if (call) callShow(); for (const f of [renderTower, renderLudo, renderGame, renderPins, renderVids, showAlerts]) try { f(); } catch {}
+function fkNames() { document.body.classList.toggle('duress', hiding && fkDuress()); $('topbar').querySelector('h1').textContent = hiding ? fkApp() : 'Loveline'; if (panel === 'draw') redraw(); render(); dpPaint(); if (call) callShow(); for (const f of [renderTower, renderLudo, renderGame, renderPins, renderVids, showAlerts, entOvPaint, entFit]) try { f(); } catch {}
   if (replyTo) $('replyWho').textContent = replyTo.w === 'me' ? 'You' : who();
   if (hiding) $('updCard').hidden = true; else updPaint();   // Xed 27 Nov: the pinned message, the video list, the reply bar, the alerts note and the update card also kept the other name: all repainted at every switch, both ways
 }   // game scores and turns say the colleague's name
@@ -13938,8 +13940,9 @@ function chatSpring(from, to, v, paint, done) {   // critically damped (a slight
   const paint = () => { raf = 0; if (!d || !d.on) return; setSmall(d.h); };
   // Xed 27 Nov: whatever grows the small chat later (a pinned message, the office copy, another screen size), its top never goes
   // behind the top bar: it gives up just that much height, so the line to pull it down by is always there
-  const clamp = () => { if (d || run || chatTab || !cl.contains('chatSized')) return; const dock = cur(); if (!dock || (hiding && !fkMini)) return;
+  const clamp = () => { if (d || run || chatTab) return; const dock = cur(); if (!dock || (hiding && !fkMini)) return;
     const over = topLim() - dock.getBoundingClientRect().top; if (over < 1) return;
+    if (!cl.contains('chatSized')) { const m = dock.querySelector('.msgs'); if (m && panel === 'ent') setSmall(m.getBoundingClientRect().height - over); return; }   // Xed 3 Dec (50): the office chat at its own size covered the video's bottom
     st.setProperty('--chatH', Math.max(0, (parseFloat(st.getPropertyValue('--chatH')) || 0) - over) + 'px'); };
   window.chatClamp = () => requestAnimationFrame(clamp);
   new ResizeObserver(() => chatClamp()).observe($('dock')); addEventListener('resize', () => chatClamp());
