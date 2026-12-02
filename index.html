@@ -7598,8 +7598,6 @@ const ENT = { mode: 'together', lead: false, touchAt: 0, userOpen: false, feed: 
 // Xed 2 Dec (40): mostly Pakistani, Indian and brown, some of the world. Her side: girls, fun memes, trending. His side: fun memes, funny, trending.
 const SHORT_TOPICS = isRemote ? [['Memes', 'desi memes funny'], ['Funny', 'pakistani indian funny'], ['Trending', 'trending india pakistan'], ['Brown', 'brown memes comedy'], ['Bold', 'desi hot dance'], ['World', 'funny memes viral']]
   : [['Girls', 'pakistani girls trending'], ['Memes', 'pakistani memes funny'], ['Trending', 'trending pakistan india'], ['Style', 'desi fashion makeup'], ['Bold', 'desi bold dance'], ['World', 'girls funny memes viral']];
-const REEL_TOPICS = isRemote ? ['desi reels funny', 'instagram reels memes india pakistan', 'brown reels comedy', 'desi hot reels', 'viral reels funny']
-  : ['instagram reels pakistani girls', 'desi reels trending', 'pakistani reels funny', 'indian instagram reels viral', 'desi girls reels memes'];
 const TT_DESI = isRemote ? ['pakistanimemes', 'brownmemes', 'desi.vines', 'desimemesofficial', 'zaidalit', 'rajabbutt94', 'irfanjunejo', 'shahzaibkhanzada', 'aimankhanofficial', 'kanwal.aftab']
   : ['aimankhanofficial', 'sistrology', 'iqrakanwal', 'zainabchottani', 'kanwal.aftab', 'sabeenafarooq', 'jannatmirza', 'alishbaanjum', 'pakistanimemes', 'desi.vines', 'desimemesofficial', 'zaidalit', 'rajabbutt94'];   // checked 2 Dec: these answer
 async function ytShortsFind(qs, f, by) {   // YouTube Shorts for some searches, mixed, none already in the list or refused before
@@ -7805,17 +7803,19 @@ async function feedLoad(k, more) {   // fill a feed: Shorts by topic, TikTok by 
     if (k === 'shorts') { const qs = shuffle(SHORT_TOPICS).slice(0, more ? 1 : 2).map(t => t[1] + (more ? ' ' + ['new', 'best', 'viral', 'today', 'trending'][f.length / 25 % 5 | 0] : ''));   // the topics mixed at random
       if (!(await ytShortsFind(qs, f)) && !f.length) throw new Error('nothing came'); }
     else if (k === 'tiktok') {   // Xed 2 Dec (36): "For you" mixes every creator at random, like TikTok; a name shows only that one
-      // Xed 2 Dec (40): mostly Pakistani and Indian creators (2 at random each time), and a third from TikTok's worldwide English mix (London server, no Arabic)
-      const pick = ENT.cre >= 0 ? [ENT.creators[ENT.cre % ENT.creators.length]] : mixNext('tt', TT_DESI, 3);
-      const [desi, world] = await Promise.all([Promise.all(pick.map(c => socGet('/s/feed?c=' + encodeURIComponent(c)).then(({ j }) => shuffle(j).slice(0, ENT.cre >= 0 ? 99 : 7).map(x => ({ u: x.u, thumb: x.thumb, cap: x.title, by: '@' + c }))).catch(() => []))).then(a => a.flat()),   // at most 7 each, so no one creator fills the list
+      // Xed 2 Dec (41): as random as TikTok: mostly its funny and trending lists (40-odd creators a load, London server, no Arabic), with 4 Pakistani/Indian creators sprinkled in, 2 videos each
+      const pick = ENT.cre >= 0 ? [ENT.creators[ENT.cre % ENT.creators.length]] : mixNext('tt', TT_DESI, 4);
+      const [desi, world] = await Promise.all([Promise.all(pick.map(c => socGet('/s/feed?c=' + encodeURIComponent(c)).then(({ j }) => shuffle(j).slice(0, ENT.cre >= 0 ? 99 : 2).map(x => ({ u: x.u, thumb: x.thumb, cap: x.title, by: '@' + c }))).catch(() => []))).then(a => a.flat()),   // at most 7 each, so no one creator fills the list
         ENT.cre >= 0 ? [] : fetch(SOC[1] + '/s/explore', { cache: 'no-store' }).then(r => r.json()).then(j => (Array.isArray(j) ? j : []).filter(x => socOk(x.u)).map(x => ({ u: x.u, thumb: x.thumb, cap: x.title, by: x.by }))).catch(() => [])]);
-      let got = shuffle(desi).concat(shuffle(world).slice(0, Math.max(4, Math.ceil(desi.length / 2))));
+      let got = shuffle(desi.concat(world));
       if (!got.length && !f.length) throw new Error('nothing came');
       const have = new Set(f.map(x => x.u)); for (const x of ENT.cre >= 0 ? got : shuffle(got)) if (!have.has(x.u)) { have.add(x.u); f.push(x); } }
     else if (ENT.igc !== -1) {   // For you: creators mixed at random; a name: only that one
       const have = new Set(f.map(x => x.u)); if (!more) for (const x of entLinks()) if (!have.has(x.u)) { have.add(x.u); f.push({ u: x.u, by: x.from === 'me' ? 'You' : who(), at: x.at }); }
-      const qs = shuffle(REEL_TOPICS).slice(0, more ? 1 : 2).map(q => q + (more ? ' ' + ['new', 'best', 'viral', 'today', 'trending'][f.length / 25 % 5 | 0] : ''));   // Xed 2 Dec (40): reels found by search, played in our player
-      if (!(await ytShortsFind(qs, f, 'Reels')) && !f.length) throw new Error('nothing came'); }
+      const pick = ENT.igc >= 0 ? [ENT.ig[ENT.igc % ENT.ig.length]] : mixNext('ig', ENT.ig, more ? 1 : 2); let why = '';   // Xed 2 Dec (41): real Instagram reels only, never YouTube
+      const got = (await Promise.all(pick.map(c => socGet('/s/feed?ig=' + encodeURIComponent(c)).then(({ j }) => j.map(x => ({ u: x.u, thumb: x.thumb, cap: x.title, by: '@' + c }))).catch(e => { why = String(e.message || e); return []; })))).flat();
+      if (!got.length && !f.length) throw new Error(why || 'nothing came');
+      for (const x of shuffle(got)) if (!have.has(x.u)) { have.add(x.u); f.push(x); } }
     else { const have = new Set(f.map(x => x.u)); for (const x of entLinks()) if (!have.has(x.u)) f.push({ u: x.u, by: x.from === 'me' ? 'You' : who(), at: x.at }); }
   } catch (e) { if (!f.length) { ENT.feedErr = /login/.test(String(e.message || e)) ? 'login' : 'net'; } }
 }
@@ -7831,7 +7831,7 @@ function feedPaint() {
     box.innerHTML = `<div class="entBad">${e === 'login' ? 'Reels from creators are not switched on yet<small>Shared reels still play: send one in chat, or share it from Instagram to 1+1=1.</small>' : e ? 'Couldn’t load videos<small>Check the internet.</small><button type="button" data-a="retry">Try again</button>' : k === 'reels' ? 'No shared reels yet<small>Send one in chat, or share it from Instagram to 1+1=1.</small>' : 'Nothing here yet'}</div>`; return; }
   box.innerHTML = f.map((x, i) => `<div class="slide" data-i="${i}">${x.thumb ? `<img class="poster" src="${esc(x.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}<div class="vbox"></div><div class="tapz"></div>
     <div class="side"><button type="button" data-a="like" aria-pressed="${ENT.liked.has(slideKey(x))}">${SEG_S('<path d="M12 20s-7-4.3-8.9-8.6C1.7 8.3 3.7 4.75 7.1 4.75c1.95 0 3.25 1 4.9 2.95 1.65-1.95 2.95-2.95 4.9-2.95 3.4 0 5.4 3.55 4 6.65C19 15.7 12 20 12 20z"/>')}<span>Like</span></button><button type="button" data-a="send">${SEG_S('<path d="M20.25 3.75 10.5 13.5"/><path d="M20.25 3.75 14 20.25l-3.5-6.75-6.75-3.5z"/>')}<span>Send</span></button><button type="button" data-a="save">${SEG_S('<path d="M12 3.75v11.5M7 10.5l5 5 5-5M4.75 19.25h14.5"/>')}<span>Save</span></button><button type="button" data-a="share">${SEG_S('<path d="M8.6 10.7l6.8-3.9M8.6 13.3l6.8 3.9"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="5.5" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/>')}<span>Share</span></button></div>
-    <div class="cap"><b>${esc(x.by || (x.y ? (entKind === 'reels' ? 'Reels' : 'YouTube Shorts') : ''))}</b><span>${esc((x.cap || '').slice(0, 110))}</span></div></div>`).join('') ;
+    <div class="cap"><b>${esc(x.by || (x.y ? 'YouTube Shorts' : ''))}</b><span>${esc((x.cap || '').slice(0, 110))}</span></div></div>`).join('') ;
   if (!ENT.io) ENT.io = new IntersectionObserver(es => { if (window.feedBusy) return; for (const e of es) if (e.isIntersecting && e.intersectionRatio > .6) slideOn(+e.target.dataset.i); }, { root: box, threshold: [.6] });
   ENT.io.disconnect(); box.querySelectorAll('.slide').forEach(s => ENT.io.observe(s));
   entFit(); const i = Math.min(ENT.idx[k], f.length - 1); box.scrollTop = box.children[i].offsetTop; ENT.cur = -1; slideOn(i);
@@ -7896,7 +7896,7 @@ function feedPaintRange(into, a, b) {   // same slide drawing as feedPaint, for 
   const save = ENT.feed[entKind], part = save.slice(a, b); const wrap = document.createElement('div');
   wrap.innerHTML = part.map((x, j) => `<div class="slide" data-i="${a + j}">${x.thumb ? `<img class="poster" src="${esc(x.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}<div class="vbox"></div><div class="tapz"></div>
     <div class="side"><button type="button" data-a="like" aria-pressed="${ENT.liked.has(slideKey(x))}">${SEG_S('<path d="M12 20s-7-4.3-8.9-8.6C1.7 8.3 3.7 4.75 7.1 4.75c1.95 0 3.25 1 4.9 2.95 1.65-1.95 2.95-2.95 4.9-2.95 3.4 0 5.4 3.55 4 6.65C19 15.7 12 20 12 20z"/>')}<span>Like</span></button><button type="button" data-a="send">${SEG_S('<path d="M20.25 3.75 10.5 13.5"/><path d="M20.25 3.75 14 20.25l-3.5-6.75-6.75-3.5z"/>')}<span>Send</span></button><button type="button" data-a="save">${SEG_S('<path d="M12 3.75v11.5M7 10.5l5 5 5-5M4.75 19.25h14.5"/>')}<span>Save</span></button><button type="button" data-a="share">${SEG_S('<path d="M8.6 10.7l6.8-3.9M8.6 13.3l6.8 3.9"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="5.5" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/>')}<span>Share</span></button></div>
-    <div class="cap"><b>${esc(x.by || (x.y ? (entKind === 'reels' ? 'Reels' : 'YouTube Shorts') : ''))}</b><span>${esc((x.cap || '').slice(0, 110))}</span></div></div>`).join('');
+    <div class="cap"><b>${esc(x.by || (x.y ? 'YouTube Shorts' : ''))}</b><span>${esc((x.cap || '').slice(0, 110))}</span></div></div>`).join('');
   [...wrap.children].forEach(c => into.appendChild(c));
 }
 function entFeedStop() {
@@ -10718,7 +10718,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261202-122758';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261202-124355';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
