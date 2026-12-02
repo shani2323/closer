@@ -7826,8 +7826,9 @@ async function feedLoad(k, more) {   // fill a feed: Shorts by topic, TikTok by 
       const have = new Set(f.map(x => x.u)); for (const x of ENT.cre >= 0 ? got : shuffle(got)) if (!have.has(x.u)) { have.add(x.u); f.push(x); } }
     else if (ENT.igc !== -1) {   // For you: creators mixed at random; a name: only that one
       const have = new Set(f.map(x => x.u)); if (!more) for (const x of entLinks()) if (!have.has(x.u)) { have.add(x.u); f.push({ u: x.u, by: x.from === 'me' ? 'You' : who(), at: x.at }); }
-      const pick = ENT.igc >= 0 ? [ENT.ig[ENT.igc % ENT.ig.length]] : mixNext('ig', ENT.ig, more ? 1 : 2); let why = '';   // Xed 2 Dec (41): real Instagram reels only, never YouTube
-      const got = (await Promise.all(pick.map(c => socGet('/s/feed?ig=' + encodeURIComponent(c)).then(({ j }) => j.map(x => ({ u: x.u, thumb: x.thumb, cap: x.title, by: '@' + c }))).catch(e => { why = String(e.message || e); return []; })))).flat();
+      let why = '', got = [];   // Xed 2 Dec (44): Instagram's own Explore mix, random and trending, real reels only (never YouTube)
+      if (more && ENT.igMore === '') { got = []; } else try { const { j } = await socGet('/s/igexplore' + (more && ENT.igMore ? '?max=' + encodeURIComponent(ENT.igMore) : ''), more ? 1 : 0);
+        ENT.igMore = j.next || ''; got = (j.items || []).filter(x => socOk(x.u)).map(x => ({ u: x.u, thumb: x.thumb, cap: x.title, by: x.by })); } catch (e) { why = String(e.message || e); }
       if (!got.length && !f.length) throw new Error(why || 'nothing came');
       for (const x of shuffle(got)) if (!have.has(x.u)) { have.add(x.u); f.push(x); } }
     else { const have = new Set(f.map(x => x.u)); for (const x of entLinks()) if (!have.has(x.u)) f.push({ u: x.u, by: x.from === 'me' ? 'You' : who(), at: x.at }); }
@@ -10736,7 +10737,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261202-131214';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261202-195921';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
