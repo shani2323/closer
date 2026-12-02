@@ -7803,6 +7803,7 @@ setInterval(() => {   // an advert: YouTube says "not started" while a clock run
   const b = $('ytBox'); if (!b || b.hidden || !ENT.yt || !ENT.yt.getPlayerState) return;
   try { const st = ENT.yt.getPlayerState(), t = ENT.yt.getCurrentTime(), now = Date.now();
     const ran = Math.abs(t - ytLast.t) > .2;
+    if (now - (ENT.sizeAt || 0) < 2000) { ytLast = { t, at: now }; return; }   // Xed 3 Dec (52): while the chat divider moves, the phone holds YouTube's clock: that is not an advert (the picture jumped and flickered)
     const adOn = () => { b.classList.add('ad'); if (!ENT.adMute && !ENT.yt.isMuted()) { ENT.yt.mute(); ENT.adMute = true; } };   // Xed 2 Dec (36): adverts play silent
     const adOff = () => { b.classList.remove('ad'); if (ENT.adMute) { ENT.yt.unMute(); ENT.adMute = false; } };
     if (st === -1 && ran && ytLast.t >= 0) { ytLast = { t, at: now }; adOn(); return; }
@@ -8135,7 +8136,7 @@ function entTick() {   // once a second while Entertainment is open: the other o
   if (ENT.lead && entTogether()) { const now = Date.now(); if (now - (ENT.beatAt || 0) > 4000) { ENT.beatAt = now; entResync(); } }   // the one who acted last keeps both in step
 }
 addEventListener('resize', () => requestAnimationFrame(entFit));
-new ResizeObserver(() => requestAnimationFrame(entFit)).observe($('dock'));   // Xed 2 Dec (49): dragging the chat divider moves the bottom of TikTok, Reels and Shorts with it (the chat covered them)
+new ResizeObserver(() => entFit()).observe($('dock'));   // Xed 2 Dec (49): dragging the chat divider moves the bottom of TikTok, Reels and Shorts with it (the chat covered them)
 setInterval(() => { entTick(); shareTake(); fsAskTick(); }, 1000);
 async function dataCheck() {   // Xed 2 Dec: each own server may move 1 TB a month; from 70% his phone says so, once a day per server
   if (!isRemote || !online) return; const day = new Date().toDateString();
@@ -10374,6 +10375,7 @@ async function findVideo(page) {
   try {
     const u = new URL(page);
     if (homeNet(u.hostname)) return null;
+    if (socOk(page)) { const v = await entInfo(page).catch(() => null); if (v && v.src && !v.hls) return { url: v.src, title: v.title || v.author || '' }; }   // Xed 3 Dec (52): Snapchat, X, Facebook... in Watch: our own servers carry the video (the old finder knew none of them)
     u.hash = ''; u.username = ''; u.password = '';
     for (const f of FINDERS) {
       const r = await fetch(`${f}/?u=${encodeURIComponent(u.href)}`, { signal: AbortSignal.timeout(12000) }).catch(() => null);
@@ -10397,6 +10399,7 @@ function readLink(text) {   // [how it plays, what to load], worked out here, or
   if (h === 'pornhub.com' && (c = hit(/^(\w+)$/, q('viewkey')))) return ['frame', `https://www.pornhub.com/embed/${c}`];
   if (/\.(mp4|m4v|mov|webm)$/i.test(P) && !homeNet(u.hostname)) return ['file', u.href];
   if (/\.m3u8$/i.test(P) && !homeNet(u.hostname)) return ['stream', u.href];
+  if (P === '/s/f' && SOC.includes(u.origin)) return ['file', u.href];   // a video our own servers carry
   return null;
 }
 function linkEntry(link, from) {
@@ -10770,7 +10773,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261203-034309';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261203-041912';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -13936,7 +13939,7 @@ function chatSpring(from, to, v, paint, done) {   // critically damped (a slight
   const band = (x, k = 120) => x * k * .55 / (k + .55 * x);   // past the top it still moves, slower and slower
   const st = document.body.style, cl = document.body.classList;
   const stick = () => { if (pin && pin.isConnected) pin.scrollTop = pin.scrollHeight; };
-  const setSmall = h => { cl.add('chatSized'); cl.remove('peekFit', 'peekNone', 'peekSlim', 'peekTight'); st.setProperty('--chatH', Math.max(0, h) + 'px'); stick(); };   // Xed 30 Nov: a chat squeezed for a game on a short phone (iPhone) grows with the finger too   // one value: the real chat and the office chat follow it alike
+  const setSmall = h => { ENT.sizeAt = Date.now(); cl.add('chatSized'); cl.remove('peekFit', 'peekNone', 'peekSlim', 'peekTight'); st.setProperty('--chatH', Math.max(0, h) + 'px'); stick(); };   // Xed 30 Nov: a chat squeezed for a game on a short phone (iPhone) grows with the finger too   // one value: the real chat and the office chat follow it alike
   const cur = () => hiding ? $('fake').querySelector('.dock') : $('dock');
   const topLim = () => Math.max($('topbar').getBoundingClientRect().bottom + 8, panel === 'ent' && entKind !== 'yt' && !ENT.full && !$('entFeed').hidden ? $('entFeed').getBoundingClientRect().top + 266 : 0);   // Xed 2 Dec (49): over TikTok, Reels and Shorts the chat stops where the video would get too small
   const roomOf = dock => { const m = dock.querySelector('.msgs'); return Math.max(0, m.getBoundingClientRect().height + dock.getBoundingClientRect().top - topLim()); };   // up to just under the top bar (not the tabs: its black edge hid the handle), so it can always be pulled down again (Xed 27 Nov)
@@ -13969,8 +13972,9 @@ function chatSpring(from, to, v, paint, done) {   // critically damped (a slight
       }
       try { d.el.setPointerCapture(ev.pointerId); } catch {}
     }
-    const h = d.h0 - (ev.clientY - d.y0);
-    d.h = Math.max(0, h > d.max ? d.max + band(h - d.max) : h);
+    const h = d.h0 - (ev.clientY - d.y0), feed = panel === 'ent' && entKind !== 'yt' && !ENT.full;
+    if (feed) d.max = roomOf(cur());   // Xed 3 Dec (52): over TikTok, Reels and Shorts the chat stops dead at the video's edge (it stretched over it)
+    d.h = Math.max(0, h > d.max ? (feed ? d.max : d.max + band(h - d.max)) : h);
     const now = performance.now(); d.hist.push([now, d.h]); while (d.hist.length > 2 && now - d.hist[0][0] > 100) d.hist.shift();
     if (!raf) raf = requestAnimationFrame(paint);   // one paint per screen frame
   });
