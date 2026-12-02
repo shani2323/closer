@@ -577,7 +577,8 @@
   @keyframes erRub { 0%, 8% { left: calc(100% - 25px); transform: translateY(-1px) rotate(0deg); opacity: 1; } 20% { transform: translateY(1px) rotate(-12deg); } 33% { transform: translateY(-1px) rotate(4deg); } 46% { transform: translateY(1px) rotate(-12deg); } 58% { transform: translateY(-1px) rotate(4deg); } 70% { left: 7px; transform: none; opacity: 1; } 75%, 84% { left: 7px; opacity: 0; } 85% { left: calc(100% - 25px); opacity: 0; } 96%, 100% { left: calc(100% - 25px); opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { .tp.del .ink, .tp.del .rub { animation: none; } .tp.del .rub { left: calc(100% - 25px); } }
   .hideBtn { display: grid; place-items: center; width: 34px; min-width: 34px; height: 34px; min-height: 34px; padding: 0; border-radius: 50%; color: var(--label); } .hideBtn svg { width: 18px; height: 18px; } .hideBtn:active { transform: scale(.92); transition: transform 100ms ease-out; }
-  .fake { position: fixed; inset: 0; z-index: 60; overflow: hidden; padding: max(12px, env(safe-area-inset-top)) 16px 0; animation: fkIn 180ms ease-out;   /* Xed 14 Nov: the same look as the real app */
+  .fake { position: fixed; inset: 0; z-index: 60; overflow: hidden; padding: 12px 16px 0;   /* Xed 2 Dec (47): the copied top bar already keeps clear of the camera; this counted it twice */
+  animation: fkIn 180ms ease-out;   /* Xed 14 Nov: the same look as the real app */
     background: #020407; }   /* Xed 28 Nov: no wallpaper; the edges of the screen glow instead (below) */
   .fake.mini .dock::before { background: rgba(10, 14, 20, .84); -webkit-mask-image: none; mask-image: none; border-radius: 18px 18px 0 0; box-shadow: 0 -0.5px 0 rgba(255, 255, 255, .10); }   /* the small office chat: one solid glass sheet, no see-through gap above the name (Xed 28 Nov) */
   .fake:not(.mini) .dock::before { background: transparent; }   /* Xed 28 Nov: the big office chat: plain, the glow shows through */
@@ -915,7 +916,7 @@
   .onceBtn.on { border-style: solid; border-color: var(--act); background: var(--act); }
   #imOnceTxt { flex: 1; font-size: 15px; }
   #imGo { width: 52px; height: 52px; }
-  body.hiding #toast.fkOk { z-index: 61; }   /* Xed 26 Nov: an office-worded note shows over the office chat */
+  body.hiding #toast.fkOk { z-index: 61; pointer-events: none; }   /* Xed 2 Dec (47): a touch goes through it (the call notice sat over the photo that ends the call) */   /* Xed 26 Nov: an office-worded note shows over the office chat */
   body.hiding #theirDot { display: none !important; }
   body.hiding #stop, .fake .stop { display: none !important; }
   body.hiding #meBtn, .fake .me { display: none !important; }   /* review 28 Nov: no settings from the office chat (a new passcode could be set there without the old one) */   /* Xed 28 Nov: no red Stop in the office chat (it gives it away) */
@@ -1703,6 +1704,7 @@
   .cbI.end svg { width: 20px; height: 20px; }
   body.callMini { padding-top: calc(max(6px, env(safe-area-inset-top)) + 66px); }
   body.callMini .topbar { top: calc(max(6px, env(safe-area-inset-top)) + 54px); padding-top: 6px; }
+  body.callMini .fake .topbar { top: 0; padding-top: max(6px, env(safe-area-inset-top)); }   /* Xed 2 Dec (47): the office screen covers the call bar, so its top bar stays at the top (it left a big empty band) */
   body.callMini .toast { top: calc(max(6px, env(safe-area-inset-top)) + 144px); }   /* Xed 1 Dec: with the call banner a notice sat on the section row */
   .callPocket { position: fixed; top: calc(max(6px, env(safe-area-inset-top)) + 62px); left: 12px; right: 12px; z-index: 56; display: flex; align-items: center; gap: 8px; max-width: 456px; margin: 0 auto; padding: 8px 8px 8px 14px; border-radius: 20px;
     background: rgba(44, 44, 46, .86); -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); box-shadow: 0 12px 32px rgba(0, 0, 0, .5); animation: cbIn .42s cubic-bezier(.32, .72, 0, 1) both; }
@@ -7684,7 +7686,8 @@ function fsAskTick() {   // once a second: at the start (and after coming back, 
   a.style.top = 'calc(env(safe-area-inset-top) + 72px)'; document.body.appendChild(a); ENT.askT = setTimeout(entAskShut, 8000);
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden && fsIn() && appFsMine) fsAgain = true; });
-for (const t of ['click', 'touchend']) document.addEventListener(t, () => { if (store.get('fsWant', false) && !fsIn() && fsCan() && !document.hidden) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => { appFsMine = true; appFsPaint(); }).catch(() => {}); }, true);   // Xed 2 Dec (46): once chosen, full screen comes back by itself at the first touch (a phone allows it only on a touch)
+let fsBack = true; document.addEventListener('visibilitychange', () => { if (!document.hidden) fsBack = true; });   // Xed 2 Dec (47): once per opening of the app, not at every touch
+document.addEventListener('click', () => { if (!fsBack) return; fsBack = false; if (store.get('fsWant', false) && !fsIn() && fsCan()) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => { appFsMine = true; appFsPaint(); }).catch(() => {}); }, true);   // Xed 2 Dec (46): once chosen, full screen comes back by itself at the first tap (a phone allows it only on a tap)
 document.addEventListener('fullscreenchange', () => { appFsPaint();   // Xed 2 Dec (36): a phone resizes the page in steps as its bars come and go: every part measures itself again once it settles
   for (const t of [120, 400, 900]) setTimeout(() => { if (t === 900 && !typingBox()) fullH = innerHeight; dispatchEvent(new Event('resize')); }, t); });   // Android only, and only in full screen; on iPhone the phone is turned by hand
 async function entFullOn() {   // Xed 2 Dec: no chat, nothing but the video, every pixel used
@@ -7954,11 +7957,12 @@ function entFeedStop() {
   const rub = (x, h) => x * h * .55 / (h + .55 * Math.abs(x));
   function spring(f, to, v) {
     cancelAnimationFrame(anim); let x = f.scrollTop, last = performance.now(); const k = 700, c = 2 * Math.sqrt(k); window.feedBusy = true;   // Xed 2 Dec (46): stiffer, a harder lock (about 0.24 s, still no wobble)
-    const step = now => { const dt = Math.min(.034, (now - last) / 1000); last = now; v += (-k * (x - to) - c * v) * dt; x += v * dt;
+    const aim = typeof to === 'function' ? to : () => to;   // Xed 2 Dec (47): the place is read again every frame: the screen resizing half-way sent it back to the old video
+    const step = now => { const dt = Math.min(.034, (now - last) / 1000); last = now; to = aim(); v += (-k * (x - to) - c * v) * dt; x += v * dt;
       if (Math.abs(x - to) < .5 && Math.abs(v) < 30) { f.scrollTop = to; anim = 0; window.feedBusy = false; return; } f.scrollTop = x; anim = requestAnimationFrame(step); };
     anim = requestAnimationFrame(step);
   }
-  window.feedGo = (f, i, v = 0) => { const s = f && f.querySelectorAll('.slide')[i]; if (!s) return; spring(f, s.offsetTop, v); if (f.id === 'entFeed' && panel === 'ent') slideOn(i); };
+  window.feedGo = (f, i, v = 0) => { const s = f && f.querySelectorAll('.slide')[i]; if (!s) return; spring(f, () => s.offsetTop, v); if (f.id === 'entFeed' && panel === 'ent') slideOn(i); };
   document.addEventListener('pointerdown', e => { const f = e.target.closest && e.target.closest('#entFeed'); if (!f || !e.isPrimary || e.target.closest('.side, button, a, input')) return;
     cancelAnimationFrame(anim); anim = 0; f.style.transition = ''; f.style.transform = '';
     d = { f, id: e.pointerId, y: e.clientY, x: e.clientX, top: f.scrollTop, base: Math.round(f.scrollTop / H(f)), on: false, pts: [[e.clientY, e.timeStamp]] }; }, { passive: true, capture: true });
@@ -10744,7 +10748,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261202-204639';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261202-212829';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -11862,6 +11866,7 @@ function callElse(id) {   // audit 1 Dec: answered or declined on her other phon
 function callHidEnd(id) { const h = callHid.get(id); if (!h) return; clearTimeout(h.t); callHid.delete(id); callRec({ id, at: h.at, dir: 'in' }, 'miss', 0); }   // audit 1 Dec: a call that rang under the office chat shows as missed in the real chat
 function callIncoming(id) {
   if (call || callDone.has(id) || callAway.has(id)) return;   // audit 1 Dec: answered or declined on her other phone
+  if (hiding && !callHid.has(id)) { notify(`${ROLE_IC} ${ROLE} is calling you`, 5000, true); if (navigator.vibrate) navigator.vibrate([200, 100, 200]); }   // Xed 2 Dec (47): in office mode a call gives the small notice, nothing else
   if (hiding) { const h = callHid.get(id) || { at: Date.now() }; clearTimeout(h.t); h.t = setTimeout(() => callHidEnd(id), CALL_IDLE_MS); callHid.set(id, h); return; }   // the fake office chat is showing: no sign of a call (audit 1 Dec: kept as missed for the real chat)
   if (callHid.has(id)) { clearTimeout(callHid.get(id).t); callHid.delete(id); }   // audit 1 Dec: back in the real app while it still rings: it rings here now
   if (rpt) { rpt = null; clearTimeout(rptT); }   // the other one calls in the middle of repeat calls: that call is the answer
@@ -13599,7 +13604,9 @@ const fkHold = el => { let t = 0, x = 0, y = 0; const stop = () => clearTimeout(
   el.addEventListener('pointermove', ev => { if (Math.hypot(ev.clientX - x, ev.clientY - y) > 10) stop(); });
   for (const e of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(e, stop); };
 const fkCallHold = el => { if (!el) return; let t = 0, x = 0, y = 0; const stop = () => clearTimeout(t);   // Xed 2 Dec (46): hold the colleague's photo 0.6 s: a hidden call to the real person
-  el.addEventListener('pointerdown', ev => { stop(); x = ev.clientX; y = ev.clientY; t = setTimeout(() => { if (!hiding || fkDuress() || call) return; tap(); if (navigator.vibrate) navigator.vibrate(12); callStart(0, true); notify('Sent ✓', 1800); }, 600); });
+  el.addEventListener('pointerdown', ev => { stop(); x = ev.clientX; y = ev.clientY; t = setTimeout(async () => { if (!hiding || fkDuress()) return; tap(); if (navigator.vibrate) navigator.vibrate(12);
+    if (call) { if (call.quiet || call.dir === 'out') { callStop('end'); notify('✓ Call ended', 2500, true); } return; }   // Xed 2 Dec (47): hold again: the call ends
+    await callStart(0, true); if (call && call.quiet) { call.hidMute = true; callMuteSet(true); notify('📞 Calling… (mic off)', 3500, true); } }, 600); });   // Xed 2 Dec (47): microphone off; the notice shows in office mode
   el.addEventListener('pointermove', ev => { if (Math.hypot(ev.clientX - x, ev.clientY - y) > 10) stop(); });
   for (const e of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(e, stop); el.addEventListener('contextmenu', ev => ev.preventDefault()); };
 const fkDbl = (el, fn) => { let at = 0; el.addEventListener('pointerdown', ev => { if (ev.timeStamp - at < 350) { at = 0; fn(); } else at = ev.timeStamp; }); };
