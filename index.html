@@ -463,6 +463,10 @@
   .nmChip { flex: none; height: 18px; padding: 0 7px; border-radius: 9px; background: rgba(255, 255, 255, .1); font-size: 11px; font-weight: 600; line-height: 18px; color: var(--label); white-space: nowrap; }
   .nmChip.lead { background: linear-gradient(135deg, rgba(255, 214, 10, .35), rgba(255, 159, 10, .3)); color: #ffe27a; box-shadow: 0 0 10px rgba(255, 214, 10, .25); }
   .nmChip { max-width: 140px; overflow: hidden; transition: max-width .5s cubic-bezier(.2, .8, .2, 1), opacity .4s, padding .5s; } .nmChip.nmAway { max-width: 0; padding: 0; opacity: 0; }
+  .nmChip.hpeek { height: 34px; margin: -8px 0; padding: 0 2px; max-width: 130px; display: inline-flex; gap: 3px; align-items: flex-start; background: none; overflow: visible; }
+  .nmChip .hb { position: relative; width: 36px; height: 34px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 7px; box-sizing: border-box; background: no-repeat center top / 36px 33px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath fill='%23ff375f' d='M12 21.5S1 14.8 1 7.3C1 3.7 3.7 1 7 1c2.2 0 3.9 1.2 5 3 1.1-1.8 2.8-3 5-3 3.3 0 6 2.7 6 6.3 0 7.5-11 14.2-11 14.2z'/%3E%3C/svg%3E"); }
+  .nmChip .hb.me { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath fill='%23ff6fae' d='M12 21.5S1 14.8 1 7.3C1 3.7 3.7 1 7 1c2.2 0 3.9 1.2 5 3 1.1-1.8 2.8-3 5-3 3.3 0 6 2.7 6 6.3 0 7.5-11 14.2-11 14.2z'/%3E%3C/svg%3E"); }
+  .nmChip .hb i { display: block; font-style: normal; font-size: 11px; font-weight: 800; line-height: 12px; color: #fff; letter-spacing: -.02em; } .nmChip .hb small { display: block; margin: 1px 0 0; font-size: 7px; font-weight: 700; line-height: 8px; color: rgba(255, 255, 255, .92); max-width: 24px; overflow: hidden; white-space: nowrap; text-overflow: clip; }
   .nmChip[hidden], body.hiding .nmChip, body.kbSlim .nmChip { display: none; } .nmChip.nmPop { animation: rbIn .5s cubic-bezier(.2, .9, .3, 1.3); }
   .rbI.rbHot .gring { animation: hotPulse 1.6s ease-in-out infinite; } @keyframes hotPulse { 50% { transform: scale(1.12); filter: drop-shadow(0 0 6px rgba(255, 69, 58, .8)); } }
   .stLove { margin: 12px 0; padding: 14px; border-radius: 20px; background: radial-gradient(120% 100% at 100% 0%, rgba(255, 45, 146, .35), transparent 60%), radial-gradient(100% 100% at 0% 100%, rgba(255, 214, 10, .16), transparent 60%), var(--fill); }
@@ -1125,7 +1129,7 @@
   .entSync i { width: 7px; height: 7px; border-radius: 50%; background: #30d158; box-shadow: 0 0 6px #30d158; }
   .entSync [data-m=alone] i, .entSync button[data-m=together][aria-pressed=false] i { display: none; }
   .entSync.away span { color: rgba(255, 255, 255, .88); } .entSync.away i { background: rgba(255, 255, 255, .45); box-shadow: none; }
-  .entChat { margin-left: auto; width: 34px; height: 34px; border: 0; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgba(28, 28, 30, .55); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
+  .entLink { order: 9; margin-left: 8px !important; } .entChat { margin-left: auto; width: 34px; height: 34px; border: 0; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgba(28, 28, 30, .55); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
   body.entNoChat #dock { display: none !important; }
   /* YouTube: the player on top, search, quick filters, a list */
   #ytBox { position: relative; aspect-ratio: 16 / 9; margin: 0 -12px 12px; background: #000; }
@@ -5854,7 +5858,8 @@ function nameChipPeek() {   // Xed 1 Dec (8): long press on the name: the other 
   const c = $('nmChip'); if (!c || hiding) return; clearTimeout(nameChip.t);
   const off = () => { c.classList.remove('hpeek', 'nmPop'); c.classList.add('nmAway'); c.dataset.k = ''; };
   if (c.classList.contains('hpeek')) { off(); return; }
-  c.hidden = false; c.textContent = `💗 ${coins().them.toLocaleString('en-US')}`; c.setAttribute('aria-label', `${who()} has ${coins().them} hearts`);
+  const n = coins(), k = v => v < 1000 ? String(v) : v < 9950 ? (v / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : Math.round(v / 1000) + 'k';   // Xed 2 Dec (40): both balances, one in each heart
+  c.hidden = false; c.innerHTML = `<span class="hb me"><i>${k(n.me)}</i><small>You</small></span><span class="hb"><i>${k(n.them)}</i><small>${esc(String(who()).slice(0, 6))}</small></span>`; c.setAttribute('aria-label', `You have ${n.me} hearts, ${who()} has ${n.them}`);
   c.classList.add('hpeek'); c.classList.remove('nmAway', 'nmPop'); void c.offsetWidth; c.classList.add('nmPop'); if (navigator.vibrate) navigator.vibrate(15);
   nameChip.t = setTimeout(off, 6000);
 }
@@ -7581,7 +7586,6 @@ function segGo(k) {
 // opens, plays, pauses or moves to, the other phone follows. Alone, or the other one away: each watches on their own.
 const SOC = ['https://13.215.146.59:8443', 'https://3.11.52.88:8443'];
 const YTS = 'https://loveline-yt.shani2323.workers.dev';
-const TTS = 'https://loveline-tt.shani2323.workers.dev';   // Xed 2 Dec (38): TikTok's own Explore mix, answered from the city nearest this phone
 const SOC_HOST = /(^|\.)(tiktok\.com|instagram\.com|snapchat\.com|x\.com|twitter\.com|facebook\.com|fb\.watch|drive\.google\.com|dropbox\.com)$/;
 const ytIdOf = u => { try { const x = new URL(u), h = x.hostname.replace(/^(www|m|music)\./, '');
   if (h === 'youtu.be') return x.pathname.slice(1, 12); if (h !== 'youtube.com' && h !== 'youtube-nocookie.com') return null;
@@ -7591,8 +7595,19 @@ const isVidLink = u => !!ytIdOf(u) || socOk(u);
 const ENT = { mode: 'together', lead: false, touchAt: 0, userOpen: false, feed: { shorts: [], reels: [], tiktok: [] }, idx: { shorts: 0, reels: 0, tiktok: 0 }, info: new Map(), yt: null, ytId: '', ytQ: '', fyt: null, beat: null,
   liked: new Set(store.get('entLiked', [])), hist: store.get('ytHist', []), saved: store.get('ytSaved', []), creators: store.get('ttCreators', isRemote ? ['mrbeast', 'zachking', 'charlidamelio', 'brentrivera', 'khaby.lame'] : ['jannatmirza', 'zaidalit', 'alishbaanjum']), cre: -1, igMix: true, ig: store.get('igCreators', isRemote ? ['mrbeast', 'zachking', 'khaby00'] : ['zaidaliofficial', 'bhuvan.bam22', 'jannatmirza']), igc: -2, feedErr: '', topic: 0, noChat: false };
 // Xed 2 Dec (36): her side is Pakistan and India, his side USA, UK and Europe
-const SHORT_TOPICS = isRemote ? [['Funny', 'funny usa'], ['Viral', 'viral uk usa'], ['Songs', 'trending songs usa uk'], ['Love', 'romantic couple'], ['Cooking', 'cooking recipe']]
-  : [['Funny', 'pakistani funny'], ['Indian', 'indian funny'], ['Songs', 'pakistani indian song status'], ['Love', 'romantic couple urdu hindi'], ['Cooking', 'pakistani cooking recipe']];
+// Xed 2 Dec (40): mostly Pakistani, Indian and brown, some of the world. Her side: girls, fun memes, trending. His side: fun memes, funny, trending.
+const SHORT_TOPICS = isRemote ? [['Memes', 'desi memes funny'], ['Funny', 'pakistani indian funny'], ['Trending', 'trending india pakistan'], ['Brown', 'brown memes comedy'], ['Bold', 'desi hot dance'], ['World', 'funny memes viral']]
+  : [['Girls', 'pakistani girls trending'], ['Memes', 'pakistani memes funny'], ['Trending', 'trending pakistan india'], ['Style', 'desi fashion makeup'], ['Bold', 'desi bold dance'], ['World', 'girls funny memes viral']];
+const REEL_TOPICS = isRemote ? ['desi reels funny', 'instagram reels memes india pakistan', 'brown reels comedy', 'desi hot reels', 'viral reels funny']
+  : ['instagram reels pakistani girls', 'desi reels trending', 'pakistani reels funny', 'indian instagram reels viral', 'desi girls reels memes'];
+const TT_DESI = isRemote ? ['pakistanimemes', 'brownmemes', 'desi.vines', 'desimemesofficial', 'zaidalit', 'rajabbutt94', 'irfanjunejo', 'shahzaibkhanzada', 'aimankhanofficial', 'kanwal.aftab']
+  : ['aimankhanofficial', 'sistrology', 'iqrakanwal', 'zainabchottani', 'kanwal.aftab', 'sabeenafarooq', 'jannatmirza', 'alishbaanjum', 'pakistanimemes', 'desi.vines', 'desimemesofficial', 'zaidalit', 'rajabbutt94'];   // checked 2 Dec: these answer
+async function ytShortsFind(qs, f, by) {   // YouTube Shorts for some searches, mixed, none already in the list or refused before
+  const j = (await Promise.all(qs.map(q => fetch(YTS + '/yt/shorts?q=' + encodeURIComponent(q)).then(r => r.json()).catch(() => [])))).flat();
+  const have = new Set(f.map(x => x.y)); let n = 0;
+  for (const x of shuffle(j)) if (x && x.id && !have.has(x.id) && !ytBad.has(x.id)) { have.add(x.id); f.push(by ? { y: x.id, thumb: x.thumb, by } : { y: x.id, thumb: x.thumb }); n++; }
+  return n;
+}
 const YT_CHIPS = isRemote ? [['Shows', 'tv series full episode 2026 usa uk'], ['Trending', 'trending usa uk europe'], ['Songs', 'new songs 2026 usa uk'], ['Saved', ''], ['History', '']]
   : [['Dramas', 'ARY HUM Geo drama full episode latest'], ['Trending', 'trending pakistan india'], ['Songs', 'new pakistani indian songs 2026'], ['Saved', ''], ['History', '']];
 const entLinks = () => store.get('entLinks', []);
@@ -7620,6 +7635,7 @@ function entOv() {   // Together | Alone and the chat button, over the video; th
   const on = partnerLive(), tog = ENT.mode === 'together';
   return `<div class="entSync${on ? '' : ' away'}">${on ? `<button type="button" data-m="together" aria-pressed="${tog}"><i></i>Together</button><button type="button" data-m="alone" aria-pressed="${!tog}">Alone</button>` : `<span><i></i>Alone · ${esc(who())} is away</span>`}</div>` +
     (ENT.full ? `<i class="brk"></i><div class="entKinds">${ENT_K.map(k => `<button type="button" data-k="${k}" aria-label="${SEG_E.find(x => x[0] === k)[1]}" aria-pressed="${k === entKind}">${SEG_IC[k]}</button>`).join('')}</div>` : '') +
+    (entKind === 'yt' ? `<button type="button" class="entChat entLink" aria-label="Share the link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="m8.2 10.8 7.6-4.1M8.2 13.2l7.6 4.1"/></svg></button>` : '') +
     `<button type="button" class="entChat" aria-label="${ENT.full ? 'Leave full screen and show the chat' : ENT.noChat ? 'Show the chat' : 'Hide the chat'}" aria-pressed="${!ENT.noChat}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5c4.7 0 8 3 8 6.6s-3.3 6.6-8 6.6c-.9 0-1.8-.1-2.6-.4L5 19l1-3.3C4.7 14.5 4 12.9 4 11.1 4 7.5 7.3 4.5 12 4.5z"/>${ENT.noChat ? '<path d="M4 4l16 16"/>' : ''}</svg></button>`;
 }
 let entOvSig = '';
@@ -7787,21 +7803,19 @@ async function feedLoad(k, more) {   // fill a feed: Shorts by topic, TikTok by 
   const f = ENT.feed[k];
   try {
     if (k === 'shorts') { const qs = shuffle(SHORT_TOPICS).slice(0, more ? 1 : 2).map(t => t[1] + (more ? ' ' + ['new', 'best', 'viral', 'today', 'trending'][f.length / 25 % 5 | 0] : ''));   // the topics mixed at random
-      const j = (await Promise.all(qs.map(q => fetch(YTS + '/yt/shorts?q=' + encodeURIComponent(q)).then(r => r.json()).catch(() => [])))).flat(); if (!j.length && !f.length) throw new Error('nothing came');
-      const have = new Set(f.map(x => x.y)); for (const x of shuffle(j)) if (x && x.id && !have.has(x.id) && !ytBad.has(x.id)) { have.add(x.id); f.push({ y: x.id, thumb: x.thumb }); } }
+      if (!(await ytShortsFind(qs, f)) && !f.length) throw new Error('nothing came'); }
     else if (k === 'tiktok') {   // Xed 2 Dec (36): "For you" mixes every creator at random, like TikTok; a name shows only that one
-      let got = [];
-      if (ENT.cre < 0) try { const j = await (await fetch(TTS + '/tt/feed', { cache: 'no-store' })).json(); got = (j.items || []).filter(x => socOk(x.u)); } catch {}   // the real mix: thousands of creators
-      const pick = ENT.cre >= 0 ? [ENT.creators[ENT.cre % ENT.creators.length]] : got.length ? [] : mixNext('tt', ENT.creators, more ? 1 : 2);   // the chosen creators only if TikTok's mix did not answer
-      got = got.concat((await Promise.all(pick.map(c => socGet('/s/feed?c=' + encodeURIComponent(c)).then(({ j }) => j.map(x => ({ u: x.u, thumb: x.thumb, cap: x.title, by: '@' + c }))).catch(() => [])))).flat()).map(x => ({ u: x.u, thumb: x.thumb, cap: x.cap || x.title, by: x.by }));
+      // Xed 2 Dec (40): mostly Pakistani and Indian creators (2 at random each time), and a third from TikTok's worldwide English mix (London server, no Arabic)
+      const pick = ENT.cre >= 0 ? [ENT.creators[ENT.cre % ENT.creators.length]] : mixNext('tt', TT_DESI, 3);
+      const [desi, world] = await Promise.all([Promise.all(pick.map(c => socGet('/s/feed?c=' + encodeURIComponent(c)).then(({ j }) => shuffle(j).slice(0, ENT.cre >= 0 ? 99 : 7).map(x => ({ u: x.u, thumb: x.thumb, cap: x.title, by: '@' + c }))).catch(() => []))).then(a => a.flat()),   // at most 7 each, so no one creator fills the list
+        ENT.cre >= 0 ? [] : fetch(SOC[1] + '/s/explore', { cache: 'no-store' }).then(r => r.json()).then(j => (Array.isArray(j) ? j : []).filter(x => socOk(x.u)).map(x => ({ u: x.u, thumb: x.thumb, cap: x.title, by: x.by }))).catch(() => [])]);
+      let got = shuffle(desi).concat(shuffle(world).slice(0, Math.max(4, Math.ceil(desi.length / 2))));
       if (!got.length && !f.length) throw new Error('nothing came');
       const have = new Set(f.map(x => x.u)); for (const x of ENT.cre >= 0 ? got : shuffle(got)) if (!have.has(x.u)) { have.add(x.u); f.push(x); } }
     else if (ENT.igc !== -1) {   // For you: creators mixed at random; a name: only that one
-      const pick = ENT.igc >= 0 ? [ENT.ig[ENT.igc % ENT.ig.length]] : mixNext('ig', ENT.ig, more ? 1 : 2); let why = '';
-      const got = (await Promise.all(pick.map(c => socGet('/s/feed?ig=' + encodeURIComponent(c)).then(({ j }) => j.map(x => ({ u: x.u, thumb: x.thumb, cap: x.title, by: '@' + c }))).catch(e => { why = String(e.message || e); return []; })))).flat();
       const have = new Set(f.map(x => x.u)); if (!more) for (const x of entLinks()) if (!have.has(x.u)) { have.add(x.u); f.push({ u: x.u, by: x.from === 'me' ? 'You' : who(), at: x.at }); }
-      if (!got.length && !f.length) throw new Error(why || 'nothing came');
-      for (const x of ENT.igc >= 0 ? got : shuffle(got)) if (!have.has(x.u)) { have.add(x.u); f.push(x); } }
+      const qs = shuffle(REEL_TOPICS).slice(0, more ? 1 : 2).map(q => q + (more ? ' ' + ['new', 'best', 'viral', 'today', 'trending'][f.length / 25 % 5 | 0] : ''));   // Xed 2 Dec (40): reels found by search, played in our player
+      if (!(await ytShortsFind(qs, f, 'Reels')) && !f.length) throw new Error('nothing came'); }
     else { const have = new Set(f.map(x => x.u)); for (const x of entLinks()) if (!have.has(x.u)) f.push({ u: x.u, by: x.from === 'me' ? 'You' : who(), at: x.at }); }
   } catch (e) { if (!f.length) { ENT.feedErr = /login/.test(String(e.message || e)) ? 'login' : 'net'; } }
 }
@@ -7817,7 +7831,7 @@ function feedPaint() {
     box.innerHTML = `<div class="entBad">${e === 'login' ? 'Reels from creators are not switched on yet<small>Shared reels still play: send one in chat, or share it from Instagram to 1+1=1.</small>' : e ? 'Couldn’t load videos<small>Check the internet.</small><button type="button" data-a="retry">Try again</button>' : k === 'reels' ? 'No shared reels yet<small>Send one in chat, or share it from Instagram to 1+1=1.</small>' : 'Nothing here yet'}</div>`; return; }
   box.innerHTML = f.map((x, i) => `<div class="slide" data-i="${i}">${x.thumb ? `<img class="poster" src="${esc(x.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}<div class="vbox"></div><div class="tapz"></div>
     <div class="side"><button type="button" data-a="like" aria-pressed="${ENT.liked.has(slideKey(x))}">${SEG_S('<path d="M12 20s-7-4.3-8.9-8.6C1.7 8.3 3.7 4.75 7.1 4.75c1.95 0 3.25 1 4.9 2.95 1.65-1.95 2.95-2.95 4.9-2.95 3.4 0 5.4 3.55 4 6.65C19 15.7 12 20 12 20z"/>')}<span>Like</span></button><button type="button" data-a="send">${SEG_S('<path d="M20.25 3.75 10.5 13.5"/><path d="M20.25 3.75 14 20.25l-3.5-6.75-6.75-3.5z"/>')}<span>Send</span></button><button type="button" data-a="save">${SEG_S('<path d="M12 3.75v11.5M7 10.5l5 5 5-5M4.75 19.25h14.5"/>')}<span>Save</span></button><button type="button" data-a="share">${SEG_S('<path d="M8.6 10.7l6.8-3.9M8.6 13.3l6.8 3.9"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="5.5" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/>')}<span>Share</span></button></div>
-    <div class="cap"><b>${esc(x.by || (x.y ? 'YouTube Shorts' : ''))}</b><span>${esc((x.cap || '').slice(0, 110))}</span></div></div>`).join('') ;
+    <div class="cap"><b>${esc(x.by || (x.y ? (entKind === 'reels' ? 'Reels' : 'YouTube Shorts') : ''))}</b><span>${esc((x.cap || '').slice(0, 110))}</span></div></div>`).join('') ;
   if (!ENT.io) ENT.io = new IntersectionObserver(es => { if (window.feedBusy) return; for (const e of es) if (e.isIntersecting && e.intersectionRatio > .6) slideOn(+e.target.dataset.i); }, { root: box, threshold: [.6] });
   ENT.io.disconnect(); box.querySelectorAll('.slide').forEach(s => ENT.io.observe(s));
   entFit(); const i = Math.min(ENT.idx[k], f.length - 1); box.scrollTop = box.children[i].offsetTop; ENT.cur = -1; slideOn(i);
@@ -7882,7 +7896,7 @@ function feedPaintRange(into, a, b) {   // same slide drawing as feedPaint, for 
   const save = ENT.feed[entKind], part = save.slice(a, b); const wrap = document.createElement('div');
   wrap.innerHTML = part.map((x, j) => `<div class="slide" data-i="${a + j}">${x.thumb ? `<img class="poster" src="${esc(x.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}<div class="vbox"></div><div class="tapz"></div>
     <div class="side"><button type="button" data-a="like" aria-pressed="${ENT.liked.has(slideKey(x))}">${SEG_S('<path d="M12 20s-7-4.3-8.9-8.6C1.7 8.3 3.7 4.75 7.1 4.75c1.95 0 3.25 1 4.9 2.95 1.65-1.95 2.95-2.95 4.9-2.95 3.4 0 5.4 3.55 4 6.65C19 15.7 12 20 12 20z"/>')}<span>Like</span></button><button type="button" data-a="send">${SEG_S('<path d="M20.25 3.75 10.5 13.5"/><path d="M20.25 3.75 14 20.25l-3.5-6.75-6.75-3.5z"/>')}<span>Send</span></button><button type="button" data-a="save">${SEG_S('<path d="M12 3.75v11.5M7 10.5l5 5 5-5M4.75 19.25h14.5"/>')}<span>Save</span></button><button type="button" data-a="share">${SEG_S('<path d="M8.6 10.7l6.8-3.9M8.6 13.3l6.8 3.9"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="5.5" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/>')}<span>Share</span></button></div>
-    <div class="cap"><b>${esc(x.by || (x.y ? 'YouTube Shorts' : ''))}</b><span>${esc((x.cap || '').slice(0, 110))}</span></div></div>`).join('');
+    <div class="cap"><b>${esc(x.by || (x.y ? (entKind === 'reels' ? 'Reels' : 'YouTube Shorts') : ''))}</b><span>${esc((x.cap || '').slice(0, 110))}</span></div></div>`).join('');
   [...wrap.children].forEach(c => into.appendChild(c));
 }
 function entFeedStop() {
@@ -7987,15 +8001,10 @@ async function entSave(it) {
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 8000); notify('Saved to the phone (Downloads).'); }
   catch { notify('Could not save this one. Try again.'); }
 }
-async function entShare(it) {
-  const link = it.u || `https://youtube.com/shorts/${it.y}`, t0 = Date.now();
-  const go = async f => { try { if (f && navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f] });
-      else if (navigator.share) await navigator.share({ url: link }); else { await navigator.clipboard.writeText(link); notify('Link copied.'); } }
-    catch (e) { if (!e || e.name !== 'AbortError') notify('Could not share this one.'); } };
-  let f = null; if (it.u) { notify('Getting the video…', 20000); try { f = await entFile(it); } catch {} $('toast').classList.add('hide'); }
-  if (Date.now() - t0 < 4000) return go(f);
-  entAskShut(); const a = document.createElement('div'); a.className = 'entAsk fsAsk'; a.innerHTML = '<span>Video ready</span><button type="button" data-f="x">Share</button>';   // the phone shares only right after a tap
-  a.style.top = 'calc(env(safe-area-inset-top) + 72px)'; a.querySelector('button').onclick = ev => { ev.stopPropagation(); entAskShut(); go(f); }; document.body.appendChild(a); ENT.askT = setTimeout(entAskShut, 10000);
+async function entShare(it) {   // Xed 2 Dec (40): Share sends the video's public link; Save keeps the video itself
+  const link = typeof it === 'string' ? it : it.u || `https://youtube.com/shorts/${it.y}`;
+  try { if (navigator.share) await navigator.share({ url: link }); else { await navigator.clipboard.writeText(link); notify('Link copied.'); } }
+  catch (e) { if (!e || e.name !== 'AbortError') notify('Could not share this one.'); }
 }
 const okToLeaveQuiet = () => panel !== 'watch' || !wstate.playing;
 function entPlayLink(u, from) {   // a video link tapped in chat: YouTube links in the YouTube part, others at the top of Reels
@@ -8021,6 +8030,7 @@ document.addEventListener('click', e => {
   }
   entWake();
   const md = t.closest('.entSync [data-m]'); if (md) { tap(); ENT.mode = md.dataset.m; entOvPaint(true); if (ENT.mode === 'together') entResync(); return; }
+  if (t.closest('.entLink')) { tap(); if (ENT.ytId) entShare('https://youtu.be/' + ENT.ytId); else notify('Pick a video first.'); return; }
   if (t.closest('.entChat')) { tap(); entAskShut();
     if (ENT.full) { ENT.wantChat = true; entFullOff(); return; }
     ENT.noChat = !ENT.noChat; document.body.classList.toggle('entNoChat', ENT.noChat); entOvPaint(true); requestAnimationFrame(entFit);
@@ -10708,7 +10718,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261202-113720';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261202-122758';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
