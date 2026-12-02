@@ -7583,9 +7583,12 @@ const ytIdOf = u => { try { const x = new URL(u), h = x.hostname.replace(/^(www|
 const socOk = u => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) && SOC_HOST.test(x.hostname); } catch { return false; } };
 const isVidLink = u => !!ytIdOf(u) || socOk(u);
 const ENT = { mode: 'together', lead: false, touchAt: 0, userOpen: false, feed: { shorts: [], reels: [], tiktok: [] }, idx: { shorts: 0, reels: 0, tiktok: 0 }, info: new Map(), yt: null, ytId: '', ytQ: '', fyt: null, beat: null,
-  liked: new Set(store.get('entLiked', [])), hist: store.get('ytHist', []), saved: store.get('ytSaved', []), creators: store.get('ttCreators', ['khaby.lame', 'zachking', 'bayashi.tiktok']), cre: 0, ig: store.get('igCreators', ['khaby00', 'zachking', 'willsmith']), igc: 0, igMore: 0, feedErr: '', topic: 0, noChat: false };
-const SHORT_TOPICS = [['Funny', 'funny'], ['Pakistani', 'pakistani funny'], ['Songs', 'song status'], ['Love', 'romantic couple'], ['Cooking', 'cooking recipe']];
-const YT_CHIPS = [['Dramas', 'ARY HUM Geo drama full episode latest'], ['Trending', 'trending pakistan'], ['Songs', 'new pakistani songs 2026'], ['Saved', ''], ['History', '']];
+  liked: new Set(store.get('entLiked', [])), hist: store.get('ytHist', []), saved: store.get('ytSaved', []), creators: store.get('ttCreators', isRemote ? ['mrbeast', 'zachking', 'charlidamelio', 'brentrivera', 'khaby.lame'] : ['jannatmirza', 'zaidalit', 'alishbaanjum']), cre: 0, ig: store.get('igCreators', isRemote ? ['mrbeast', 'zachking', 'khaby00'] : ['zaidaliofficial', 'bhuvan.bam22', 'jannatmirza']), igc: 0, igMore: 0, feedErr: '', topic: 0, noChat: false };
+// Xed 2 Dec (36): her side is Pakistan and India, his side USA, UK and Europe
+const SHORT_TOPICS = isRemote ? [['Funny', 'funny usa'], ['Viral', 'viral uk usa'], ['Songs', 'trending songs usa uk'], ['Love', 'romantic couple'], ['Cooking', 'cooking recipe']]
+  : [['Funny', 'pakistani funny'], ['Indian', 'indian funny'], ['Songs', 'pakistani indian song status'], ['Love', 'romantic couple urdu hindi'], ['Cooking', 'pakistani cooking recipe']];
+const YT_CHIPS = isRemote ? [['Shows', 'tv series full episode 2026 usa uk'], ['Trending', 'trending usa uk europe'], ['Songs', 'new songs 2026 usa uk'], ['Saved', ''], ['History', '']]
+  : [['Dramas', 'ARY HUM Geo drama full episode latest'], ['Trending', 'trending pakistan india'], ['Songs', 'new pakistani indian songs 2026'], ['Saved', ''], ['History', '']];
 const entLinks = () => store.get('entLinks', []);
 function entAddLink(u, from) {   // video links from chat (both ways) and from the paste bar become the Reels list, newest first
   if (!socOk(u)) return; const l = entLinks().filter(x => x.u !== u); l.unshift({ u, from, at: Date.now() }); store.set('entLinks', l.slice(0, 200));
@@ -7626,8 +7629,9 @@ function entShow() {
   document.body.classList.toggle('entNoChat', ENT.noChat);
   if (entKind === 'yt') { entFeedStop(); ytShow(); } else { ytPause(); feedShow(); }
   entOrient(); entOvPaint(true); requestAnimationFrame(entFit);
+  if (fsIn() && !ENT.full && !ENT.wantChat) entFullOn();   // Xed 2 Dec (36): the app already full screen: the video alone, no button needed
 }
-function entLeave() { if (ENT.full) entFullOff(); ytPause(); entFeedStop(); document.body.classList.remove('entNoChat'); }
+function entLeave() { ENT.wantChat = false; if (ENT.full) entFullOff(); ytPause(); entFeedStop(); document.body.classList.remove('entNoChat'); }
 function entOrient() { const o = screen.orientation; if (ENT.full && o && o.lock) o.lock(entKind === 'yt' ? 'landscape' : 'portrait').catch(() => {}); }
 // Xed 2 Dec (35): the whole app in full screen: asked at every start, or two taps on the name; a small way out in the corner; once on, nothing asks again
 let appFsMine = false, fsAsked = false, fsAgain = false;
@@ -7635,7 +7639,7 @@ const fsIn = () => !!document.fullscreenElement, fsCan = () => !!document.docume
 async function appFsOn() {
   if (!fsCan()) { notify('This phone does not let a web app go full screen. Added to the home screen, it already has the most room.', 6000); return; }
   try { if (!fsIn()) await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); appFsMine = true; } catch {}
-  appFsPaint();
+  appFsPaint(); if (panel === 'ent' && fsIn() && !ENT.full) { ENT.wantChat = false; entFullOn(); }
 }
 function appFsOff() { appFsMine = false; ENT.fsOn = false; if (ENT.full) entFullOff(); if (fsIn()) document.exitFullscreen().catch(() => {}); appFsPaint(); }
 function appFsPaint() { const on = fsIn(); document.body.classList.toggle('appFs', on); $('fsExit').hidden = !on; if (on && !ENT.full) try { screen.orientation.lock('portrait').catch(() => {}); } catch {} }
@@ -7699,7 +7703,7 @@ function entFit() {   // the feed fills the screen from under the row down to th
 let ytSearchT = 0;
 async function ytShow() {
   if (!$('ytChips').childElementCount) $('ytChips').innerHTML = YT_CHIPS.map(([t], i) => `<button type="button" data-c="${i}">${t}</button>`).join('');
-  if (!$('ytList').childElementCount) ytChip(0);
+  if (!$('ytList').childElementCount) ytChip(isRemote ? 1 : 0);   // her side opens on Dramas, his on Trending
   if (ENT.ytId && ENT.yt) $('ytBox').hidden = false;
   else if (ENT.full && ENT.rows && ENT.rows[0]) ytPlay(ENT.rows[0].id);
 }
@@ -7747,9 +7751,11 @@ setInterval(() => {   // an advert: YouTube says "not started" while a clock run
   const b = $('ytBox'); if (!b || b.hidden || !ENT.yt || !ENT.yt.getPlayerState) return;
   try { const st = ENT.yt.getPlayerState(), t = ENT.yt.getCurrentTime(), now = Date.now();
     const ran = Math.abs(t - ytLast.t) > .2;
-    if (st === -1 && ran && ytLast.t >= 0) { ytLast = { t, at: now }; b.classList.add('ad'); return; }
-    if (st !== 1 || ran) { ytLast = { t, at: now }; if (st === 1 || st === 2) b.classList.remove('ad'); return; }
-    if (now - ytLast.at > 1500) b.classList.add('ad'); } catch {}
+    const adOn = () => { b.classList.add('ad'); if (!ENT.adMute && !ENT.yt.isMuted()) { ENT.yt.mute(); ENT.adMute = true; } };   // Xed 2 Dec (36): adverts play silent
+    const adOff = () => { b.classList.remove('ad'); if (ENT.adMute) { ENT.yt.unMute(); ENT.adMute = false; } };
+    if (st === -1 && ran && ytLast.t >= 0) { ytLast = { t, at: now }; adOn(); return; }
+    if (st !== 1 || ran) { ytLast = { t, at: now }; if (st === 1 || st === 2) adOff(); return; }
+    if (now - ytLast.at > 1500) adOn(); } catch {}
 }, 500);
 
 // -- Shorts, Reels, TikTok: one full-height swipe feed; at most 3 videos are ever loaded, the rest wait as pictures --
@@ -7976,7 +7982,7 @@ document.addEventListener('click', e => {
   entWake();
   const md = t.closest('.entSync [data-m]'); if (md) { tap(); ENT.mode = md.dataset.m; entOvPaint(true); if (ENT.mode === 'together') entResync(); return; }
   if (t.closest('.entChat')) { tap(); entAskShut();
-    if (ENT.full) { entFullOff(); return; }
+    if (ENT.full) { ENT.wantChat = true; entFullOff(); return; }
     ENT.noChat = !ENT.noChat; document.body.classList.toggle('entNoChat', ENT.noChat); entOvPaint(true); requestAnimationFrame(entFit);
     if (ENT.noChat) { if (fsIn()) entFullOn(); else entAskFull(document.querySelector(entKind === 'yt' ? '#ytBox .entChat' : '.feedBox .entChat') || t.closest('.entChat')); }
     return; }
@@ -10662,7 +10668,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261202-073934';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261202-080157';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
