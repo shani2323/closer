@@ -1123,8 +1123,8 @@
   #entPanel .entNote { margin: 18px 4px; color: rgba(235, 235, 245, .55); font: 500 14px/1.45 system-ui, sans-serif; text-align: center; }
   .entOv { position: absolute; z-index: 4; top: 10px; left: 12px; right: 12px; display: flex; align-items: center; gap: 8px; pointer-events: none; transition: opacity .35s; }
   .entOv > * { pointer-events: auto; }
-  #entPanel.calm:not(.paused) .entOv { opacity: 0; }
-  #entPanel.calm:not(.paused) .entOv > * { pointer-events: none; }
+  .entOv > * { transition: opacity .35s; }
+  #entPanel.calm:not(.paused) .entOv > :not(.entChat) { opacity: 0; pointer-events: none; }   /* Xed 3 Dec (51): the chat button always stays */
   .entSync { display: flex; padding: 2px; border-radius: 10px; background: rgba(28, 28, 30, .55); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
   .entSync button, .entSync span { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border: 0; border-radius: 8px; background: none; color: rgba(235, 235, 245, .65); font: 600 12.5px system-ui, sans-serif; }
   .entSync button[aria-pressed=true] { background: rgba(255, 255, 255, .2); color: #fff; }
@@ -1136,7 +1136,7 @@
   /* YouTube: the player on top, search, quick filters, a list */
   #ytBox { position: relative; aspect-ratio: 16 / 9; margin: 0 -12px 12px; background: #000; }
   #ytBox iframe, #ytSpot { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-  #ytBox .entOv { top: auto; bottom: 46px; }
+  #ytBox .entOv { top: auto; bottom: 46px; } #ytBox.ad .entOv { top: 10px; bottom: auto; }   /* Xed 3 Dec (51): off YouTube's own buttons */
   /* Xed 2 Dec (34): full screen. Videos cover the whole screen (edges trimmed, no black bars); YouTube turns sideways */
   .ytTap, .ytBar { display: none; }
   /* Xed 2 Dec (35): YouTube bare: its title bar and buttons sit in a strip above and below the picture that we cut off; our own tap, bar and pause cover */
@@ -1234,7 +1234,7 @@
   .entPaste button { flex: none; height: 40px; padding: 0 14px; border: 0; border-radius: 11px; background: #fff; color: #000; font: 600 14px system-ui, sans-serif; }
   #entFeed { position: relative; height: 70vh; overflow-y: hidden; touch-action: none; overscroll-behavior: contain; will-change: scroll-position; scrollbar-width: none; background: #000; -webkit-overflow-scrolling: touch; }
   #entFeed::-webkit-scrollbar { display: none; }
-  #entFeed .slide { position: relative; height: 100%; overflow: hidden; contain: strict; background: #000; }
+  #entFeed .slide { position: relative; height: 100%; overflow: hidden; contain: strict; container-type: size; background: #000; }
   #entFeed .poster, #entFeed .vbox, #entFeed .vbox video, #entFeed .vbox iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: contain; }
   #entFeed .poster { object-fit: cover; filter: blur(0); transition: opacity .25s; z-index: 1; }   /* above the player until it plays: YouTube's own loading look never shows */
   #entFeed .slide.on .poster { opacity: 0; pointer-events: none; }
@@ -1248,6 +1248,8 @@
   #entFeed .side { position: absolute; z-index: 3; right: 10px; bottom: 76px; display: flex; flex-direction: column; gap: 16px; }
   #entFeed .side button { display: flex; flex-direction: column; align-items: center; gap: 4px; border: 0; background: none; color: #fff; font: 600 11px system-ui, sans-serif; }
   #entFeed .side svg { width: 46px; height: 46px; padding: 11px; box-sizing: border-box; border-radius: 50%; background: rgba(28, 28, 30, .45); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+  #entFeed .side { bottom: clamp(40px, 17cqh, 76px); gap: clamp(4px, 3.6cqh, 16px); } #entFeed .side svg { width: clamp(30px, min(10.4cqh, 12cqw), 46px); height: clamp(30px, min(10.4cqh, 12cqw), 46px); padding: clamp(6px, 2.5cqh, 11px); }   /* Xed 3 Dec (51): a short player (chat pulled up) gets smaller buttons, never cut off */
+  @container (max-height: 430px) { #entFeed .side button span { display: none; } }
   #entFeed .side [data-a=like][aria-pressed=true] svg { color: #ff375f; } #entFeed .side [data-a=like][aria-pressed=true] path { fill: #ff375f; }
   #entFeed .cap { position: absolute; z-index: 3; left: 14px; right: 76px; bottom: 22px; color: #fff; font: 500 14px/1.35 system-ui, sans-serif; text-shadow: 0 1px 3px rgba(0, 0, 0, .6); pointer-events: none; }
   #entFeed .cap b { display: block; font: 700 15px system-ui, sans-serif; margin-bottom: 3px; }
@@ -7778,7 +7780,7 @@ function ytChip(i) {
 }
 async function ytPlay(id, at = 0, playing = true, fromPartner = false) {
   if (!/^[\w-]{11}$/.test(id)) return;
-  ENT.ytId = id; const row = (ENT.rows || []).find(v => v.id === id) || ENT.hist.find(v => v.id === id) || { id, title: '', author: '' };
+  ENT.ytId = id; ENT.ytAt = Date.now(); const row = (ENT.rows || []).find(v => v.id === id) || ENT.hist.find(v => v.id === id) || { id, title: '', author: '' };
   ENT.hist = [row, ...ENT.hist.filter(v => v.id !== id)].slice(0, 40); store.set('ytHist', ENT.hist);
   $('ytBox').hidden = false; $('ytBox').classList.remove('ad'); ytLook(-1); entWake();
   if (!ENT.full && panel === 'ent' && ENT.fullBack) { ENT.fullBack = false; ENT.wantChat = false; entFullOn(); }   // chosen in full screen: straight to the video alone
@@ -7804,6 +7806,7 @@ setInterval(() => {   // an advert: YouTube says "not started" while a clock run
     const adOn = () => { b.classList.add('ad'); if (!ENT.adMute && !ENT.yt.isMuted()) { ENT.yt.mute(); ENT.adMute = true; } };   // Xed 2 Dec (36): adverts play silent
     const adOff = () => { b.classList.remove('ad'); if (ENT.adMute) { ENT.yt.unMute(); ENT.adMute = false; } };
     if (st === -1 && ran && ytLast.t >= 0) { ytLast = { t, at: now }; adOn(); return; }
+    if ((st === -1 || st === 5) && t < .5 && now - (ENT.ytAt || now) > 7000) { b.classList.add('ad'); ytLast = { t, at: now }; return; }   // Xed 3 Dec (51): never started (YouTube's own 'sign in' screen): its whole picture shows, ours steps aside
     if (st !== 1 || ran) { ytLast = { t, at: now }; if (st === 1 || st === 2) adOff(); return; }
     if (now - ytLast.at > 1500) adOn(); } catch {}
 }, 500);
@@ -10767,7 +10770,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261203-022518';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261203-034309';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
