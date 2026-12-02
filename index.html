@@ -7670,7 +7670,7 @@ function entOrient() { const o = screen.orientation; if (ENT.full && o && o.lock
 let appFsMine = false, fsAsked = false, fsAgain = false;
 // Xed 2 Dec (37): the installed app opens edge-to-edge by itself (manifest), so Chrome's full-screen notice never shows; the switch, question and exit corner are only for a plain browser tab
 const EDGE = window.__edge ?? (matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true);
-const fsIn = () => EDGE || !!document.fullscreenElement, fsCan = () => !EDGE && !!document.documentElement.requestFullscreen;
+const fsIn = () => EDGE || !!document.fullscreenElement, fsCan = () => false;   // Xed 2 Dec (48): no full screen in Chrome at all (its 'to exit full screen' bar cannot be removed); the home-screen app is full screen by itself
 async function appFsOn() {
   if (!fsCan()) { notify('This phone does not let a web app go full screen. Added to the home screen, it already has the most room.', 6000); return; }
   try { if (!fsIn()) await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); appFsMine = true; store.set('fsWant', true); } catch {}
@@ -7693,7 +7693,7 @@ document.addEventListener('fullscreenchange', () => { appFsPaint();   // Xed 2 D
 async function entFullOn() {   // Xed 2 Dec: no chat, nothing but the video, every pixel used
   entAskShut(); ENT.full = true; ENT.noChat = true; document.body.classList.add('entFull', 'entNoChat');
   const el = document.documentElement;
-  try { if (el.requestFullscreen && !fsIn()) { await el.requestFullscreen({ navigationUI: 'hide' }); ENT.fsOn = true; } } catch {}   // already full (the whole app): nothing to ask for
+  try { if (fsCan() && el.requestFullscreen && !fsIn()) { await el.requestFullscreen({ navigationUI: 'hide' }); ENT.fsOn = true; } } catch {}   // already full (the whole app): nothing to ask for
   entOrient(); entOvPaint(true); entWake(); requestAnimationFrame(entFit);
 }
 function entFullOff(keepFs) {
@@ -8060,7 +8060,7 @@ document.addEventListener('click', e => {
   if (t.closest('.entChat')) { tap(); entAskShut();
     if (ENT.full) { ENT.wantChat = true; entFullOff(); return; }
     ENT.noChat = !ENT.noChat; document.body.classList.toggle('entNoChat', ENT.noChat); entOvPaint(true); requestAnimationFrame(entFit);
-    if (ENT.noChat) { if (fsIn()) entFullOn(); else entAskFull(document.querySelector(entKind === 'yt' ? '#ytBox .entChat' : '.feedBox .entChat') || t.closest('.entChat')); }
+    if (ENT.noChat) { if (fsIn()) entFullOn(); else if (fsCan()) entAskFull(document.querySelector(entKind === 'yt' ? '#ytBox .entChat' : '.feedBox .entChat') || t.closest('.entChat')); }
     return; }
   const kd = t.closest('.entKinds [data-k]'); if (kd) { segGo(kd.dataset.k); return; }
   const yc = t.closest('#ytBox [data-y]'); if (yc) { tap(); try { const p = ENT.yt, y = yc.dataset.y;
@@ -10748,7 +10748,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261202-212829';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261202-213958';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -12022,7 +12022,7 @@ function callNote(on) {   // a notice in the phone's pull-down while the call is
 function callPocket() {   // Xed 26 Nov: no proximity sensor on a website, so the screen goes full and behind the passcode: a cheek or pocket presses nothing
   const c = call; if (!c || !window.lockPocket) return;
   c.askPocket = false;
-  try { const el = document.documentElement; if (el.requestFullscreen && !fsIn()) { callFsMine = true; el.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); } } catch {}
+  try { const el = document.documentElement; if (fsCan() && el.requestFullscreen && !fsIn()) { callFsMine = true; el.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); } } catch {}
   callMini = true; callShow();
   if (window.lockPocket()) { callPocketOn = true; logLink('call: pocket lock on', 'call', {}); }
 }
@@ -13787,7 +13787,7 @@ const fkThisOpen = () => { try { return sessionStorage.getItem('closer:fkOpen') 
 const fkDuress = on => { try { if (on === undefined) return sessionStorage.getItem('closer:fkDuress') === '1'; on ? sessionStorage.setItem('closer:fkDuress', '1') : sessionStorage.removeItem('closer:fkDuress'); } catch { return false; } };
 function fkGo(p) { if (fkDuress()) return; p = p === 'games' ? lastGame() : p === 'watch' ? entLastPart() : p; openPanel(p);   // Xed 2 Dec (46): the office copy of the tabs passed 'games', which is no section, so Games did nothing
   if (chatIsOpen()) closeChat(); hideSet(true, true); }   // review 26 Nov: opened with the fake passcode, the tabs lead nowhere real   // a section from the office chat: its small chat stays the office chat
-fkDbl($('topbar').querySelector('h1'), () => { if (hiding) fkBuzz($('topbar').querySelector('h1')); else if ($('lock').hidden) { if (EDGE) { $('hideBtn').onclick(); return; } const h = $('topbar').querySelector('h1'), go = () => fsIn() ? appFsOff() : appFsOn(); h.addEventListener('click', go, { once: true }); setTimeout(() => h.removeEventListener('click', go), 800); } }); fkHold($('topbar').querySelector('h1'));   // Xed 2 Dec (37): the installed app is always full screen, so two taps open the office chat again; in a plain browser tab they switch full screen   // Xed 27 Nov: in the real app, two taps on the name: the office chat   // Xed 26 Nov: in disguise, a double tap on the app's name sends Thinking of you   // every name and picture on screen follows: the colleague while hidden, the real one after
+fkDbl($('topbar').querySelector('h1'), () => { if (hiding) fkBuzz($('topbar').querySelector('h1')); else if ($('lock').hidden) { if (EDGE || !fsCan()) { $('hideBtn').onclick(); return; } const h = $('topbar').querySelector('h1'), go = () => fsIn() ? appFsOff() : appFsOn(); h.addEventListener('click', go, { once: true }); setTimeout(() => h.removeEventListener('click', go), 800); } }); fkHold($('topbar').querySelector('h1'));   // Xed 2 Dec (37): the installed app is always full screen, so two taps open the office chat again; in a plain browser tab they switch full screen   // Xed 27 Nov: in the real app, two taps on the name: the office chat   // Xed 26 Nov: in disguise, a double tap on the app's name sends Thinking of you   // every name and picture on screen follows: the colleague while hidden, the real one after
 let hideAskAt = 0;
 $('hideBtn').onclick = () => {   // Xed 26 Nov: in Watch or a game, that screen stays and only the chat goes into disguise
   tap();
