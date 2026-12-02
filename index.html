@@ -7,6 +7,7 @@
 <title>1+1=1</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="1+1=1">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1141,7 +1142,7 @@
   #ytBox .ytPause { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; background: #000 center / cover no-repeat; pointer-events: none; }
   #ytBox .ytPause[hidden] { display: none; }
   #ytBox .ytPause i { width: 64px; height: 64px; border-radius: 50%; background: rgba(28, 28, 30, .55) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M8 5.5v13l10.5-6.5z'/%3E%3C/svg%3E") center / 30px no-repeat; -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
-  #ytBox::before, #entFeed .slide.cur:not(.on) .vbox::before, .entLoad::before { content: ''; position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .22); border-top-color: #fff; animation: entSpin .8s linear 25, entFadeIn .3s .35s both; }   /* stops by itself after 20 s: nothing on screen turns forever */
+  #ytBox::before, #entFeed .slide.cur:not(.on):not(.bad) .tapz::before, .entLoad::before { content: ''; position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .22); border-top-color: #fff; animation: entSpin .8s linear 25, entFadeIn .3s .35s both; }   /* stops by itself after 20 s: nothing on screen turns forever */
   #entFeed .slide.bad .vbox::before { display: none; }
   @keyframes entSpin { to { transform: rotate(360deg); } }
   @keyframes entFadeIn { from { opacity: 0; } }
@@ -1157,7 +1158,9 @@
   .fsExit[hidden] { display: none; }
   .fsExit svg { width: 16px; height: 16px; display: block; }
   body.entFull .fsExit { transition: opacity .35s; } body.entFull:has(#entPanel.calm:not(.paused)) .fsExit { opacity: 0; }
-  .fsAsk { left: 50% !important; right: auto !important; transform: translateX(-50%); white-space: nowrap; }
+  .fsAsk { left: 50% !important; right: auto !important; top: auto !important; bottom: calc(var(--dock, 90px) + 14px); transform: translateX(-50%); white-space: nowrap; animation: fsAskIn .45s cubic-bezier(.2, .9, .3, 1); }
+  @keyframes fsAskIn { from { opacity: 0; transform: translate(-50%, 16px) scale(.96); filter: blur(6px); } }
+  body.appFs .topbar { padding-top: max(24px, env(safe-area-inset-top)); }   /* full screen: the status bar is gone, so the name keeps clear of the camera */
   .entAsk [data-fs="1"], .entAsk [data-f="x"] { background: #fff; color: #000; } .entAsk [data-fs="0"] { width: 34px; padding: 0; background: rgba(118, 118, 128, .28); color: #fff; }
   body.appFs.entFull #entFeed .cap { bottom: calc(env(safe-area-inset-bottom) + 40px); }   /* the exit corner sits below the caption */
   body.entFull { overflow: hidden; }
@@ -1173,7 +1176,8 @@
   body.entFull #entFeed .vbox { container-type: size; }
   body.entFull #entFeed .vbox video, body.entFull #entFeed .poster { object-fit: cover; }
   body.entFull #entFeed .vbox video.wide { object-fit: contain; }
-  body.entFull #entFeed .vbox iframe { inset: auto; left: 50%; top: 50%; transform: translate(-50%, -50%); width: max(100cqw, 100cqh * 9 / 16); height: max(100cqh, 100cqw * 16 / 9); }
+  body.entFull #entFeed .vbox iframe { inset: auto; left: 50%; top: 50%; transform: translate(-50%, -50%); width: max(100cqw, 100cqh * 9 / 16); height: calc(max(100cqh, 100cqw * 16 / 9) + 120px); }
+  #entFeed .vbox iframe { top: -60px; height: calc(100% + 120px); }   /* a Short's title strip and buttons sit outside the picture */
   body.entFull .feedBox > .entOv { top: calc(env(safe-area-inset-top) + 10px); }
   body.entFull #entFeed .cap { bottom: calc(env(safe-area-inset-bottom) + 22px); } body.entFull #entFeed .side { bottom: calc(env(safe-area-inset-bottom) + 76px); }
   .entOv { flex-wrap: wrap; row-gap: 8px; } .entOv .brk { flex-basis: 100%; height: 0; order: 2; } .entKinds { order: 3; margin: 0 auto; }
@@ -1211,12 +1215,13 @@
   .entWho .add i { background: rgba(118, 118, 128, .24); box-shadow: none; font-weight: 400; }
   .entPaste { display: flex; gap: 8px; margin: 0 0 10px; } .entPaste input { flex: 1; min-width: 0; height: 40px; padding: 0 12px; border: 0; border-radius: 11px; background: rgba(118, 118, 128, .24); color: #fff; font: 500 15px system-ui, sans-serif; outline: none; }
   .entPaste button { flex: none; height: 40px; padding: 0 14px; border: 0; border-radius: 11px; background: #fff; color: #000; font: 600 14px system-ui, sans-serif; }
-  #entFeed { position: relative; height: 70vh; overflow-y: hidden; touch-action: none; overscroll-behavior: contain; scrollbar-width: none; background: #000; -webkit-overflow-scrolling: touch; }
+  #entFeed { position: relative; height: 70vh; overflow-y: hidden; touch-action: none; overscroll-behavior: contain; will-change: scroll-position; scrollbar-width: none; background: #000; -webkit-overflow-scrolling: touch; }
   #entFeed::-webkit-scrollbar { display: none; }
   #entFeed .slide { position: relative; height: 100%; overflow: hidden; contain: strict; background: #000; }
   #entFeed .poster, #entFeed .vbox, #entFeed .vbox video, #entFeed .vbox iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: contain; }
-  #entFeed .poster { object-fit: cover; filter: blur(0); transition: opacity .25s; }
-  #entFeed .slide.on .poster { opacity: 0; }
+  #entFeed .poster { object-fit: cover; filter: blur(0); transition: opacity .25s; z-index: 1; }   /* above the player until it plays: YouTube's own loading look never shows */
+  #entFeed .slide.on .poster { opacity: 0; pointer-events: none; }
+  #entFeed .slide:not(.on) .vbox { opacity: 0; } #entFeed .slide.bad .vbox { opacity: 1; }
   #entFeed .vbox video { background: transparent; }
   #entFeed .tapz { position: absolute; inset: 0; z-index: 2; touch-action: none; -webkit-tap-highlight-color: transparent; }
   #entFeed .slide::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(to bottom, rgba(0, 0, 0, .35), transparent 22%, transparent 66%, rgba(0, 0, 0, .7)); }
@@ -7583,7 +7588,7 @@ const ytIdOf = u => { try { const x = new URL(u), h = x.hostname.replace(/^(www|
 const socOk = u => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) && SOC_HOST.test(x.hostname); } catch { return false; } };
 const isVidLink = u => !!ytIdOf(u) || socOk(u);
 const ENT = { mode: 'together', lead: false, touchAt: 0, userOpen: false, feed: { shorts: [], reels: [], tiktok: [] }, idx: { shorts: 0, reels: 0, tiktok: 0 }, info: new Map(), yt: null, ytId: '', ytQ: '', fyt: null, beat: null,
-  liked: new Set(store.get('entLiked', [])), hist: store.get('ytHist', []), saved: store.get('ytSaved', []), creators: store.get('ttCreators', isRemote ? ['mrbeast', 'zachking', 'charlidamelio', 'brentrivera', 'khaby.lame'] : ['jannatmirza', 'zaidalit', 'alishbaanjum']), cre: 0, ig: store.get('igCreators', isRemote ? ['mrbeast', 'zachking', 'khaby00'] : ['zaidaliofficial', 'bhuvan.bam22', 'jannatmirza']), igc: 0, igMore: 0, feedErr: '', topic: 0, noChat: false };
+  liked: new Set(store.get('entLiked', [])), hist: store.get('ytHist', []), saved: store.get('ytSaved', []), creators: store.get('ttCreators', isRemote ? ['mrbeast', 'zachking', 'charlidamelio', 'brentrivera', 'khaby.lame'] : ['jannatmirza', 'zaidalit', 'alishbaanjum']), cre: -1, igMix: true, ig: store.get('igCreators', isRemote ? ['mrbeast', 'zachking', 'khaby00'] : ['zaidaliofficial', 'bhuvan.bam22', 'jannatmirza']), igc: -2, feedErr: '', topic: 0, noChat: false };
 // Xed 2 Dec (36): her side is Pakistan and India, his side USA, UK and Europe
 const SHORT_TOPICS = isRemote ? [['Funny', 'funny usa'], ['Viral', 'viral uk usa'], ['Songs', 'trending songs usa uk'], ['Love', 'romantic couple'], ['Cooking', 'cooking recipe']]
   : [['Funny', 'pakistani funny'], ['Indian', 'indian funny'], ['Songs', 'pakistani indian song status'], ['Love', 'romantic couple urdu hindi'], ['Cooking', 'pakistani cooking recipe']];
@@ -7629,40 +7634,45 @@ function entShow() {
   document.body.classList.toggle('entNoChat', ENT.noChat);
   if (entKind === 'yt') { entFeedStop(); ytShow(); } else { ytPause(); feedShow(); }
   entOrient(); entOvPaint(true); requestAnimationFrame(entFit);
-  if (fsIn() && !ENT.full && !ENT.wantChat) entFullOn();   // Xed 2 Dec (36): the app already full screen: the video alone, no button needed
+  if (ENT.full && entKind === 'yt' && !ENT.ytId) { ENT.fullBack = true; entFullOff(true); }   // Xed 2 Dec (36): YouTube never starts by itself: with nothing chosen, its list shows; the chosen video comes back full
+  else if (fsIn() && !ENT.full && !ENT.wantChat && (entKind !== 'yt' || ENT.ytId)) entFullOn();   // the app already full screen: the video alone, no button needed
 }
-function entLeave() { ENT.wantChat = false; if (ENT.full) entFullOff(); ytPause(); entFeedStop(); document.body.classList.remove('entNoChat'); }
+function entLeave() { ENT.wantChat = false; ENT.fullBack = false; if (ENT.full) entFullOff(); ytPause(); entFeedStop(); document.body.classList.remove('entNoChat'); }
 function entOrient() { const o = screen.orientation; if (ENT.full && o && o.lock) o.lock(entKind === 'yt' ? 'landscape' : 'portrait').catch(() => {}); }
 // Xed 2 Dec (35): the whole app in full screen: asked at every start, or two taps on the name; a small way out in the corner; once on, nothing asks again
 let appFsMine = false, fsAsked = false, fsAgain = false;
-const fsIn = () => !!document.fullscreenElement, fsCan = () => !!document.documentElement.requestFullscreen;
+// Xed 2 Dec (37): the installed app opens edge-to-edge by itself (manifest), so Chrome's full-screen notice never shows; the switch, question and exit corner are only for a plain browser tab
+const EDGE = window.__edge ?? (matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true);
+const fsIn = () => EDGE || !!document.fullscreenElement, fsCan = () => !EDGE && !!document.documentElement.requestFullscreen;
 async function appFsOn() {
   if (!fsCan()) { notify('This phone does not let a web app go full screen. Added to the home screen, it already has the most room.', 6000); return; }
   try { if (!fsIn()) await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); appFsMine = true; } catch {}
   appFsPaint(); if (panel === 'ent' && fsIn() && !ENT.full) { ENT.wantChat = false; entFullOn(); }
 }
 function appFsOff() { appFsMine = false; ENT.fsOn = false; if (ENT.full) entFullOff(); if (fsIn()) document.exitFullscreen().catch(() => {}); appFsPaint(); }
-function appFsPaint() { const on = fsIn(); document.body.classList.toggle('appFs', on); $('fsExit').hidden = !on; if (on && !ENT.full) try { screen.orientation.lock('portrait').catch(() => {}); } catch {} }
+function appFsPaint() { const on = fsIn(); document.body.classList.toggle('appFs', on); const x = $('fsExit'); if (x) x.hidden = EDGE || !on; if (on && !ENT.full) try { screen.orientation.lock('portrait').catch(() => {}); } catch {} }
+setTimeout(appFsPaint);   // once the page is all there
 function fsAskTick() {   // once a second: at the start (and after coming back, if it was on), the app offers full screen once it is open
-  if (fsAsked && !fsAgain || document.hidden || fsIn() || !fsCan() || !$('lock').hidden || !$('nameSheet').hidden || document.querySelector('.entAsk')) return;
+  if (EDGE || fsAsked && !fsAgain || document.hidden || fsIn() || !fsCan() || !$('lock').hidden || !$('nameSheet').hidden || document.querySelector('.entAsk')) return;
   fsAsked = true; fsAgain = false;
   const a = document.createElement('div'); a.className = 'entAsk fsAsk'; a.innerHTML = '<span>Full screen?</span><button type="button" data-fs="1">Full screen</button><button type="button" data-fs="0" aria-label="No">✕</button>';
   a.style.top = 'calc(env(safe-area-inset-top) + 72px)'; document.body.appendChild(a); ENT.askT = setTimeout(entAskShut, 8000);
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden && fsIn() && appFsMine) fsAgain = true; });
-document.addEventListener('fullscreenchange', appFsPaint);   // Android only, and only in full screen; on iPhone the phone is turned by hand
+document.addEventListener('fullscreenchange', () => { appFsPaint();   // Xed 2 Dec (36): a phone resizes the page in steps as its bars come and go: every part measures itself again once it settles
+  for (const t of [120, 400, 900]) setTimeout(() => { if (t === 900 && !typingBox()) fullH = innerHeight; dispatchEvent(new Event('resize')); }, t); });   // Android only, and only in full screen; on iPhone the phone is turned by hand
 async function entFullOn() {   // Xed 2 Dec: no chat, nothing but the video, every pixel used
   entAskShut(); ENT.full = true; ENT.noChat = true; document.body.classList.add('entFull', 'entNoChat');
   const el = document.documentElement;
-  try { if (el.requestFullscreen && !document.fullscreenElement) { await el.requestFullscreen({ navigationUI: 'hide' }); ENT.fsOn = true; } } catch {}   // already full (the whole app): nothing to ask for
-  if (entKind === 'yt' && !ENT.ytId && ENT.rows && ENT.rows[0]) ytPlay(ENT.rows[0].id);   // nothing playing yet: the first video of the list
+  try { if (el.requestFullscreen && !fsIn()) { await el.requestFullscreen({ navigationUI: 'hide' }); ENT.fsOn = true; } } catch {}   // already full (the whole app): nothing to ask for
   entOrient(); entOvPaint(true); entWake(); requestAnimationFrame(entFit);
 }
-function entFullOff() {
+function entFullOff(keepFs) {
   ENT.full = false; ENT.noChat = false; ENT.fsOn = false; document.body.classList.remove('entFull', 'entNoChat');
-  if (fsIn() && appFsMine) try { screen.orientation.lock('portrait').catch(() => {}); } catch {}   // the app stays full screen, upright
-  else { try { screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); } catch {} if (fsIn()) document.exitFullscreen().catch(() => {}); }
-  entOvPaint(true); requestAnimationFrame(entFit);
+  if (EDGE || fsIn() && appFsMine) try { screen.orientation.lock('portrait').catch(() => {}); } catch {}   // the app stays full screen, upright
+  else { try { screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); } catch {} if (fsIn() && !keepFs) document.exitFullscreen().catch(() => {}); }
+  if (keepFs && document.fullscreenElement) appFsMine = true;   // still full screen for the list: the corner way out shows
+  appFsPaint(); entOvPaint(true); requestAnimationFrame(entFit);
 }
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && ENT.full && (ENT.fsOn || appFsMine)) { appFsMine = false; entFullOff(); } });   // Back or a swipe left full screen
 function entAskShut() { document.querySelectorAll('.entAsk').forEach(x => x.remove()); clearTimeout(ENT.askT); }
@@ -7705,7 +7715,6 @@ async function ytShow() {
   if (!$('ytChips').childElementCount) $('ytChips').innerHTML = YT_CHIPS.map(([t], i) => `<button type="button" data-c="${i}">${t}</button>`).join('');
   if (!$('ytList').childElementCount) ytChip(isRemote ? 1 : 0);   // her side opens on Dramas, his on Trending
   if (ENT.ytId && ENT.yt) $('ytBox').hidden = false;
-  else if (ENT.full && ENT.rows && ENT.rows[0]) ytPlay(ENT.rows[0].id);
 }
 async function ytSearch(q, label) {
   const my = ++ytSearchT, list = $('ytList'); list.innerHTML = YT_SK;
@@ -7718,7 +7727,6 @@ const YT_SK = '<div class="ytRow sk"><div class="th"></div><div class="tx"><b></
 function ytRows(a) {
   $('ytList').innerHTML = a.map(v => `<div class="ytRow" data-id="${esc(v.id)}"><div class="th" style="background-image:url(https://i.ytimg.com/vi/${esc(v.id)}/mqdefault.jpg)">${v.length ? `<span>${esc(v.length)}</span>` : ''}</div><div class="tx"><b>${esc(v.title || '')}</b><small>${esc([v.author, v.ago].filter(Boolean).join(' · '))}</small></div><button type="button" class="sv" aria-label="Save" aria-pressed="${ENT.saved.some(x => x.id === v.id)}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6.5 3.75h11v16.5L12 16.5l-5.5 3.75z"/></svg></button></div>`).join('');
   ENT.rows = a;
-  if (ENT.full && entKind === 'yt' && !ENT.ytId && a[0] && panel === 'ent') ytPlay(a[0].id);   // full screen with nothing picked yet: the top video plays
 }
 function ytChip(i) {
   ENT.chip = i; $('ytChips').querySelectorAll('button').forEach((b, j) => b.setAttribute('aria-pressed', j === i));
@@ -7732,6 +7740,7 @@ async function ytPlay(id, at = 0, playing = true, fromPartner = false) {
   ENT.ytId = id; const row = (ENT.rows || []).find(v => v.id === id) || ENT.hist.find(v => v.id === id) || { id, title: '', author: '' };
   ENT.hist = [row, ...ENT.hist.filter(v => v.id !== id)].slice(0, 40); store.set('ytHist', ENT.hist);
   $('ytBox').hidden = false; $('ytBox').classList.remove('ad'); ytLook(-1); entWake();
+  if (!ENT.full && panel === 'ent' && (ENT.fullBack || fsIn() && !ENT.wantChat)) { ENT.fullBack = false; ENT.wantChat = false; entFullOn(); }   // chosen in full screen: straight to the video alone
   try { await loadYt(); } catch { notify('YouTube did not load. Check the internet and try again.'); return; }
   if (ENT.yt && ENT.yt.loadVideoById) { ENT.yt.loadVideoById({ videoId: id, startSeconds: at }); if (!playing) setTimeout(() => ENT.yt.pauseVideo && ENT.yt.pauseVideo(), 600); }
   else ENT.yt = new YT.Player('ytSpot', { videoId: id, playerVars: { playsinline: 1, controls: 0, rel: 0, fs: 0, disablekb: 1, iv_load_policy: 3, cc_load_policy: 0, modestbranding: 1, start: Math.floor(at), autoplay: 1, origin: location.origin }, events: {
@@ -7762,26 +7771,39 @@ setInterval(() => {   // an advert: YouTube says "not started" while a clock run
 function feedTop() {
   const t = $('entTop');
   if (entKind === 'shorts') t.innerHTML = `<div class="entChips">${SHORT_TOPICS.map(([n], i) => `<button type="button" data-t="${i}" aria-pressed="${i === ENT.topic}">${n}</button>`).join('')}</div>`;
-  else if (entKind === 'tiktok') t.innerHTML = `<div class="entWho">${ENT.creators.map((c, i) => `<button type="button" data-cr="${i}" aria-pressed="${i === ENT.cre}"><i>${esc(c.slice(0, 1).toUpperCase())}</i><span>${esc(c)}</span></button>`).join('')}<button type="button" data-cr="add" class="add"><i>+</i><span>Add</span></button></div>`;
-  else if (entKind === 'reels') t.innerHTML = `<div class="entWho"><button type="button" data-ig="-1" aria-pressed="${ENT.igc < 0}"><i>↗</i><span>Shared</span></button>${ENT.ig.map((c, i) => `<button type="button" data-ig="${i}" aria-pressed="${i === ENT.igc}"><i>${esc(c.slice(0, 1).toUpperCase())}</i><span>${esc(c)}</span></button>`).join('')}<button type="button" data-ig="add" class="add"><i>+</i><span>Add</span></button></div>`;
+  else if (entKind === 'tiktok') t.innerHTML = `<div class="entWho"><button type="button" data-cr="-1" aria-pressed="${ENT.cre < 0}"><i>✦</i><span>For you</span></button>${ENT.creators.map((c, i) => `<button type="button" data-cr="${i}" aria-pressed="${i === ENT.cre}"><i>${esc(c.slice(0, 1).toUpperCase())}</i><span>${esc(c)}</span></button>`).join('')}<button type="button" data-cr="add" class="add"><i>+</i><span>Add</span></button></div>`;
+  else if (entKind === 'reels') t.innerHTML = `<div class="entWho"><button type="button" data-ig="-2" aria-pressed="${ENT.igc === -2}"><i>✦</i><span>For you</span></button><button type="button" data-ig="-1" aria-pressed="${ENT.igc === -1}"><i>↗</i><span>Shared</span></button>${ENT.ig.map((c, i) => `<button type="button" data-ig="${i}" aria-pressed="${i === ENT.igc}"><i>${esc(c.slice(0, 1).toUpperCase())}</i><span>${esc(c)}</span></button>`).join('')}<button type="button" data-ig="add" class="add"><i>+</i><span>Add</span></button></div>`;
   else t.innerHTML = `<form class="entPaste"><input type="url" inputmode="url" placeholder="Paste a reel, TikTok, Snapchat or other video link" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit">Add</button></form>`;
+}
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const FEEDMIX = {};
+function mixNext(key, list, n) {   // the next creators of a shuffled round; a new round, newly shuffled, once all were used
+  const m = FEEDMIX[key] || (FEEDMIX[key] = { q: [] }), out = [];
+  while (out.length < n && list.length) { if (!m.q.length) m.q = shuffle(list); const c = m.q.shift(); if (!out.includes(c)) out.push(c); if (out.length >= list.length) break; }
+  return out;
 }
 async function feedLoad(k, more) {   // fill a feed: Shorts by topic, TikTok by creator, Reels from the links the two of you shared
   const f = ENT.feed[k];
   try {
     if (k === 'shorts') { const q = SHORT_TOPICS[ENT.topic][1] + (more ? ' ' + ['new', 'best', 'viral', 'today', 'trending'][f.length / 25 % 5 | 0] : ''), r = await fetch(YTS + '/yt/shorts?q=' + encodeURIComponent(q)), j = await r.json();
       const have = new Set(f.map(x => x.y)); for (const x of j) if (!have.has(x.id)) f.push({ y: x.id, thumb: x.thumb }); }
-    else if (k === 'tiktok') { const c = ENT.creators[ENT.cre % ENT.creators.length], { j } = await socGet('/s/feed?c=' + encodeURIComponent(c));
-      const have = new Set(f.map(x => x.u)); for (const x of j) if (!have.has(x.u)) f.push({ u: x.u, thumb: x.thumb, cap: x.title, by: '@' + c }); }
-    else if (ENT.igc >= 0) { const c = ENT.ig[(ENT.igc + (more ? ++ENT.igMore : (ENT.igMore = 0))) % ENT.ig.length], { j } = await socGet('/s/feed?ig=' + encodeURIComponent(c));   // more: the next creator's newest
-      const have = new Set(f.map(x => x.u)); for (const x of j) if (!have.has(x.u)) f.push({ u: x.u, thumb: x.thumb, cap: x.title, by: '@' + c }); }
+    else if (k === 'tiktok') {   // Xed 2 Dec (36): "For you" mixes every creator at random, like TikTok; a name shows only that one
+      const pick = ENT.cre >= 0 ? [ENT.creators[ENT.cre % ENT.creators.length]] : mixNext('tt', ENT.creators, more ? 1 : 2);
+      const got = (await Promise.all(pick.map(c => socGet('/s/feed?c=' + encodeURIComponent(c)).then(({ j }) => j.map(x => ({ u: x.u, thumb: x.thumb, cap: x.title, by: '@' + c }))).catch(() => [])))).flat();
+      if (!got.length && !f.length) throw new Error('nothing came');
+      const have = new Set(f.map(x => x.u)); for (const x of ENT.cre >= 0 ? got : shuffle(got)) if (!have.has(x.u)) { have.add(x.u); f.push(x); } }
+    else if (ENT.igc !== -1) {   // For you: creators mixed at random; a name: only that one
+      const pick = ENT.igc >= 0 ? [ENT.ig[ENT.igc % ENT.ig.length]] : mixNext('ig', ENT.ig, more ? 1 : 2); let why = '';
+      const got = (await Promise.all(pick.map(c => socGet('/s/feed?ig=' + encodeURIComponent(c)).then(({ j }) => j.map(x => ({ u: x.u, thumb: x.thumb, cap: x.title, by: '@' + c }))).catch(e => { why = String(e.message || e); return []; })))).flat();
+      if (!got.length && !f.length) throw new Error(why || 'nothing came');
+      const have = new Set(f.map(x => x.u)); for (const x of ENT.igc >= 0 ? got : shuffle(got)) if (!have.has(x.u)) { have.add(x.u); f.push(x); } }
     else { const have = new Set(f.map(x => x.u)); for (const x of entLinks()) if (!have.has(x.u)) f.push({ u: x.u, by: x.from === 'me' ? 'You' : who(), at: x.at }); }
   } catch (e) { if (!f.length) { ENT.feedErr = /login/.test(String(e.message || e)) ? 'login' : 'net'; } }
 }
 function feedShow() {
   entFeedStop(); const k = entKind; feedTop();
   const go = () => { if (entKind !== k || panel !== 'ent') return; feedPaint(); };
-  if (!ENT.feed[k].length || k === 'reels' && ENT.igc < 0) { $('entFeed').innerHTML = '<div class="entLoad"></div>'; feedLoad(k).then(go); } else go();
+  if (!ENT.feed[k].length || k === 'reels' && ENT.igc === -1) { $('entFeed').innerHTML = '<div class="entLoad"></div>'; feedLoad(k).then(go); } else go();
 }
 const slideKey = x => x.y ? 'y:' + x.y : 's:' + x.u;
 function feedPaint() {
@@ -7791,7 +7813,7 @@ function feedPaint() {
   box.innerHTML = f.map((x, i) => `<div class="slide" data-i="${i}">${x.thumb ? `<img class="poster" src="${esc(x.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}<div class="vbox"></div><div class="tapz"></div>
     <div class="side"><button type="button" data-a="like" aria-pressed="${ENT.liked.has(slideKey(x))}">${SEG_S('<path d="M12 20s-7-4.3-8.9-8.6C1.7 8.3 3.7 4.75 7.1 4.75c1.95 0 3.25 1 4.9 2.95 1.65-1.95 2.95-2.95 4.9-2.95 3.4 0 5.4 3.55 4 6.65C19 15.7 12 20 12 20z"/>')}<span>Like</span></button><button type="button" data-a="send">${SEG_S('<path d="M20.25 3.75 10.5 13.5"/><path d="M20.25 3.75 14 20.25l-3.5-6.75-6.75-3.5z"/>')}<span>Send</span></button><button type="button" data-a="save">${SEG_S('<path d="M12 3.75v11.5M7 10.5l5 5 5-5M4.75 19.25h14.5"/>')}<span>Save</span></button><button type="button" data-a="share">${SEG_S('<path d="M8.6 10.7l6.8-3.9M8.6 13.3l6.8 3.9"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="5.5" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/>')}<span>Share</span></button></div>
     <div class="cap"><b>${esc(x.by || (x.y ? 'YouTube Shorts' : ''))}</b><span>${esc((x.cap || '').slice(0, 110))}</span></div></div>`).join('') ;
-  if (!ENT.io) ENT.io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting && e.intersectionRatio > .6) slideOn(+e.target.dataset.i); }, { root: box, threshold: [.6] });
+  if (!ENT.io) ENT.io = new IntersectionObserver(es => { if (window.feedBusy) return; for (const e of es) if (e.isIntersecting && e.intersectionRatio > .6) slideOn(+e.target.dataset.i); }, { root: box, threshold: [.6] });
   ENT.io.disconnect(); box.querySelectorAll('.slide').forEach(s => ENT.io.observe(s));
   entFit(); const i = Math.min(ENT.idx[k], f.length - 1); box.scrollTop = box.children[i].offsetTop; ENT.cur = -1; slideOn(i);
 }
@@ -7824,8 +7846,8 @@ function shortPlay(i, at = 0, playing = true) {   // one YouTube player for the 
     const spot = document.createElement('div'); s.querySelector('.vbox').appendChild(spot);
     if (ENT.fyt) { try { ENT.fyt.destroy(); } catch {} ENT.fyt = null; }
     ENT.fyt = new YT.Player(spot, { videoId: x.y, playerVars: { playsinline: 1, controls: 0, rel: 0, loop: 1, playlist: x.y, start: Math.floor(at), autoplay: 1, origin: location.origin }, events: {
-      onReady: e => { s.classList.add('on'); if (!playing) e.target.pauseVideo(); },
-      onStateChange: e => { if (e.data === 0) e.target.playVideo(); },
+      onReady: e => { if (!playing) e.target.pauseVideo(); },
+      onStateChange: e => { if (e.data === 1) s.classList.add('on'); if (e.data === 0) e.target.playVideo(); },   // shown only once it really plays
     } });
     clearInterval(ENT.fytT); ENT.fytT = setInterval(() => { try { const p = ENT.fyt, d = p.getDuration(); if (d && !ENT.barDrag) document.querySelector('.feedBar i').style.width = (p.getCurrentTime() / d * 100) + '%'; } catch {} }, 250);
   }).catch(() => notify('YouTube did not load. Check the internet and try again.'));
@@ -7839,7 +7861,7 @@ function slideOn(i) {
   $('entFeed').querySelectorAll('.slide').forEach((s, j) => { if (j < i - 1 || j > i + 2) slideFree(j); });   // at most this one, the one before and the next two hold a video
   const bar = document.querySelector('.feedBar i'); if (bar) bar.style.width = '0';
   slideLoad(i); slidePlay(i); slideLoad(i + 1); slideLoad(i + 2);
-  if (i >= f.length - 4 && (k !== 'reels' || ENT.igc >= 0)) feedLoad(k, true).then(() => { if (entKind === k) feedMore(); });
+  if (i >= f.length - 4 && (k !== 'reels' || ENT.igc !== -1)) feedLoad(k, true).then(() => { if (entKind === k) feedMore(); });
   const mine = ENT.userOpen || Date.now() - ENT.touchAt < 2500; ENT.userOpen = false;   // only a real swipe or tap moves the other phone; catching up never echoes back
   if (mine && !ENT.inbound) entSync({ s: slideKey(f[i]), pos: 0, pl: 1, ...(f[i].u ? { u: f[i].u } : { y: f[i].y }) });
 }
@@ -7882,25 +7904,35 @@ function entFeedStop() {
     lastTap = now; tapT = setTimeout(toggle, 300); };
   document.addEventListener('pointerup', end, { passive: true }); document.addEventListener('pointercancel', end, { passive: true });
 })();
-(() => {   // Xed 2 Dec (35): one swipe = one video, locking into place like TikTok: the finger moves the list 1:1; let go, it springs on (or back) at the finger's speed
+(() => {   // Xed 2 Dec (35/36): one swipe = one video, locking into place like TikTok. The finger moves the list 1:1; on letting go the landing
+  // video is chosen from where the swipe is heading (Apple's momentum projection), starts playing at once, and the list springs there
+  // at the finger's own speed (critically damped, 0.3 s): no wobble, no half-way stops. At the first and last video it gives a little and comes back.
   let d = null, anim = 0, wheelAt = 0;
   const H = f => f.clientHeight || 1, n = f => f.querySelectorAll('.slide').length;
-  function spring(f, to, v) {   // critically damped: no wobble, starts as fast as the finger was moving
-    cancelAnimationFrame(anim); let x = f.scrollTop, last = performance.now(); const k = 260, c = 2 * Math.sqrt(k);
+  const proj = v => v / 1000 * .998 / (1 - .998);   // where a flick would coast to (Apple's normal scroll deceleration)
+  const rub = (x, h) => x * h * .55 / (h + .55 * Math.abs(x));
+  function spring(f, to, v) {
+    cancelAnimationFrame(anim); let x = f.scrollTop, last = performance.now(); const k = 440, c = 2 * Math.sqrt(k); window.feedBusy = true;
     const step = now => { const dt = Math.min(.034, (now - last) / 1000); last = now; v += (-k * (x - to) - c * v) * dt; x += v * dt;
-      if (Math.abs(x - to) < .6 && Math.abs(v) < 40) { f.scrollTop = to; anim = 0; return; } f.scrollTop = x; anim = requestAnimationFrame(step); };
+      if (Math.abs(x - to) < .5 && Math.abs(v) < 30) { f.scrollTop = to; anim = 0; window.feedBusy = false; return; } f.scrollTop = x; anim = requestAnimationFrame(step); };
     anim = requestAnimationFrame(step);
   }
-  window.feedGo = (f, i, v = 0) => { const s = f && f.querySelectorAll('.slide')[i]; if (s) spring(f, s.offsetTop, v); };
+  window.feedGo = (f, i, v = 0) => { const s = f && f.querySelectorAll('.slide')[i]; if (!s) return; spring(f, s.offsetTop, v); if (f.id === 'entFeed' && panel === 'ent') slideOn(i); };
   document.addEventListener('pointerdown', e => { const f = e.target.closest && e.target.closest('#entFeed'); if (!f || !e.isPrimary || e.target.closest('.side, button, a, input')) return;
-    cancelAnimationFrame(anim); anim = 0; d = { f, y: e.clientY, x: e.clientX, top: f.scrollTop, base: Math.round(f.scrollTop / H(f)), on: false, pts: [[e.clientY, e.timeStamp]] }; }, { passive: true, capture: true });
-  document.addEventListener('pointermove', e => { if (!d || !e.isPrimary) return; const dy = e.clientY - d.y;
-    if (!d.on) { if (Math.abs(dy) < 8 || Math.abs(dy) < Math.abs(e.clientX - d.x)) return; d.on = true; }
-    d.f.scrollTop = Math.max(0, Math.min(d.f.scrollHeight - H(d.f), d.top - dy)); d.pts.push([e.clientY, e.timeStamp]); if (d.pts.length > 5) d.pts.shift(); }, { passive: true, capture: true });
-  const up = e => { if (!d || !e.isPrimary) return; const x = d; d = null; if (!x.on) return;
-    const a = x.pts[0], b = x.pts[x.pts.length - 1], v = b[1] > a[1] ? (b[0] - a[0]) / (b[1] - a[1]) * 1000 : 0, dy = b[0] - x.y, h = H(x.f);
-    let i = x.base; if (dy < -h * .18 || v < -450) i++; else if (dy > h * .18 || v > 450) i--;
-    ENT.touchAt = Date.now(); feedGo(x.f, Math.max(0, Math.min(n(x.f) - 1, i)), -v); };
+    cancelAnimationFrame(anim); anim = 0; f.style.transition = ''; f.style.transform = '';
+    d = { f, id: e.pointerId, y: e.clientY, x: e.clientX, top: f.scrollTop, base: Math.round(f.scrollTop / H(f)), on: false, pts: [[e.clientY, e.timeStamp]] }; }, { passive: true, capture: true });
+  document.addEventListener('pointermove', e => { if (!d || e.pointerId !== d.id) return; const dy = e.clientY - d.y;
+    if (!d.on) { if (Math.abs(dy) < 6 || Math.abs(dy) < Math.abs(e.clientX - d.x)) return; d.on = true; window.feedBusy = true; try { d.f.setPointerCapture(d.id); } catch {} }
+    const max = d.f.scrollHeight - H(d.f), t = d.top - dy;
+    d.f.scrollTop = Math.max(0, Math.min(max, t)); d.f.style.transform = t < 0 ? `translateY(${rub(-t, H(d.f))}px)` : t > max ? `translateY(${-rub(t - max, H(d.f))}px)` : '';
+    d.pts.push([e.clientY, e.timeStamp]); if (d.pts.length > 6) d.pts.shift(); }, { passive: true, capture: true });
+  const up = e => { if (!d || e.pointerId !== d.id) return; const x = d; d = null; if (!x.on) return;
+    if (x.f.style.transform) { x.f.style.transition = 'transform .32s cubic-bezier(.2, .9, .3, 1)'; x.f.style.transform = ''; }
+    const p = x.pts.filter(q => x.pts[x.pts.length - 1][1] - q[1] < 100), a = p[0], b = p[p.length - 1], v = b[1] > a[1] ? (b[0] - a[0]) / (b[1] - a[1]) * 1000 : 0, h = H(x.f);
+    const land = x.f.scrollTop - proj(v), dy = b[0] - x.y;   // finger up = list down
+    let i = Math.round(land / h); if (i === x.base && Math.abs(dy) > h * .22) i += dy < 0 ? 1 : -1;
+    i = Math.max(x.base - 1, Math.min(x.base + 1, i)); i = Math.max(0, Math.min(n(x.f) - 1, i));
+    ENT.touchAt = Date.now(); feedGo(x.f, i, -v); };
   document.addEventListener('pointerup', up, true); document.addEventListener('pointercancel', up, true);
   document.addEventListener('wheel', e => { const f = e.target.closest && e.target.closest('#entFeed'); if (!f || !e.deltaY || Date.now() - wheelAt < 500) return; wheelAt = Date.now();
     feedGo(f, Math.max(0, Math.min(n(f) - 1, Math.round(f.scrollTop / H(f)) + Math.sign(e.deltaY)))); }, { passive: true });
@@ -7963,7 +7995,7 @@ function entPlayLink(u, from) {   // a video link tapped in chat: YouTube links 
   if (!okToLeave('ent')) return;
   if (y && !/\/shorts\//.test(u)) { entKind = 'yt'; store.set('entKind', 'yt'); if (panel !== 'ent') openPanel('ent'); else entShow(); setTimeout(() => ytPlay(y), 50); return; }
   const k = y ? 'shorts' : 'reels'; ENT.userOpen = true; entKind = k; store.set('entKind', k);
-  if (!y) { entAddLink(u, from || 'them'); if (ENT.igc >= 0) { ENT.igc = -1; ENT.feed.reels = []; } }
+  if (!y) { entAddLink(u, from || 'them'); if (ENT.igc !== -1) { ENT.igc = -1; ENT.feed.reels = []; } }
   const f = ENT.feed[k], it = y ? { y, thumb: `https://i.ytimg.com/vi/${y}/oardefault.jpg` } : { u, by: from === 'me' ? 'You' : who() };
   const at = f.findIndex(x => slideKey(x) === slideKey(it)); if (at >= 0) f.splice(at, 1); f.unshift(it); ENT.idx[k] = 0;
   if (panel !== 'ent') openPanel('ent'); else entShow();
@@ -7994,11 +8026,11 @@ document.addEventListener('click', e => {
   const row = t.closest('.ytRow'); if (row) { tap(); ytPlay(row.dataset.id); return; }
   const tp = t.closest('#entTop [data-t]'); if (tp) { tap(); ENT.topic = +tp.dataset.t; ENT.userOpen = true; ENT.feed.shorts = []; ENT.idx.shorts = 0; feedShow(); return; }
   const ig = t.closest('#entTop [data-ig]'); if (ig) { tap();
-    if (ig.dataset.ig === 'add') { const n = (prompt('Instagram name to follow (for example khaby00)') || '').trim().replace(/^@/, ''); if (!/^[\w.]{2,30}$/.test(n)) return; ENT.ig = [...ENT.ig.filter(c => c !== n), n].slice(-12); store.set('igCreators', ENT.ig); ENT.igc = ENT.ig.length - 1; }
+    if (ig.dataset.ig === 'add') { const n = (prompt('Instagram name to follow (for example khaby00)') || '').trim().replace(/^@/, ''); if (!/^[\w.]{2,30}$/.test(n)) return; ENT.ig = [...ENT.ig.filter(c => c !== n), n].slice(-12); store.set('igCreators', ENT.ig); FEEDMIX.ig = null; ENT.igc = ENT.ig.length - 1; }
     else ENT.igc = +ig.dataset.ig;
     ENT.userOpen = true; ENT.feed.reels = []; ENT.idx.reels = 0; feedShow(); return; }
   const cr = t.closest('#entTop [data-cr]'); if (cr) { tap();
-    if (cr.dataset.cr === 'add') { const n = (prompt('TikTok name to follow (for example khaby.lame)') || '').trim().replace(/^@/, ''); if (!/^[\w.]{2,30}$/.test(n)) return; ENT.creators = [...ENT.creators.filter(c => c !== n), n].slice(-12); store.set('ttCreators', ENT.creators); ENT.cre = ENT.creators.length - 1; }
+    if (cr.dataset.cr === 'add') { const n = (prompt('TikTok name to add to the mix (for example khaby.lame)') || '').trim().replace(/^@/, ''); if (!/^[\w.]{2,30}$/.test(n)) return; ENT.creators = [...ENT.creators.filter(c => c !== n), n].slice(-12); store.set('ttCreators', ENT.creators); FEEDMIX.tt = null; ENT.cre = ENT.creators.length - 1; }
     else ENT.cre = +cr.dataset.cr;
     ENT.userOpen = true; ENT.feed.tiktok = []; ENT.idx.tiktok = 0; feedShow(); return; }
   const ac = t.closest('#entFeed [data-a]'); if (ac) { const it = ENT.feed[entKind][+ac.closest('.slide').dataset.i]; if (!it) return;
@@ -10668,7 +10700,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261202-080157';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261202-111008';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -11939,7 +11971,7 @@ function callNote(on) {   // a notice in the phone's pull-down while the call is
 function callPocket() {   // Xed 26 Nov: no proximity sensor on a website, so the screen goes full and behind the passcode: a cheek or pocket presses nothing
   const c = call; if (!c || !window.lockPocket) return;
   c.askPocket = false;
-  try { const el = document.documentElement; if (el.requestFullscreen && !document.fullscreenElement) { callFsMine = true; el.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); } } catch {}
+  try { const el = document.documentElement; if (el.requestFullscreen && !fsIn()) { callFsMine = true; el.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); } } catch {}
   callMini = true; callShow();
   if (window.lockPocket()) { callPocketOn = true; logLink('call: pocket lock on', 'call', {}); }
 }
@@ -13694,7 +13726,7 @@ function fkNames() { document.body.classList.toggle('duress', hiding && fkDuress
 const fkThisOpen = () => { try { return sessionStorage.getItem('closer:fkOpen') === '1'; } catch { return false; } };
 const fkDuress = on => { try { if (on === undefined) return sessionStorage.getItem('closer:fkDuress') === '1'; on ? sessionStorage.setItem('closer:fkDuress', '1') : sessionStorage.removeItem('closer:fkDuress'); } catch { return false; } };
 function fkGo(p) { if (fkDuress()) return; openPanel(p); if (chatIsOpen()) closeChat(); hideSet(true, true); }   // review 26 Nov: opened with the fake passcode, the tabs lead nowhere real   // a section from the office chat: its small chat stays the office chat
-fkDbl($('topbar').querySelector('h1'), () => { if (hiding) fkBuzz($('topbar').querySelector('h1')); else if ($('lock').hidden) { const h = $('topbar').querySelector('h1'), go = () => fsIn() ? appFsOff() : appFsOn(); h.addEventListener('click', go, { once: true }); setTimeout(() => h.removeEventListener('click', go), 800); } });   // Xed 2 Dec (35): full screen now (a phone allows it only on the finger's lift, so on the click) fkHold($('topbar').querySelector('h1'));   // Xed 27 Nov: in the real app, two taps on the name: the office chat   // Xed 26 Nov: in disguise, a double tap on the app's name sends Thinking of you   // every name and picture on screen follows: the colleague while hidden, the real one after
+fkDbl($('topbar').querySelector('h1'), () => { if (hiding) fkBuzz($('topbar').querySelector('h1')); else if ($('lock').hidden) { if (EDGE) { $('hideBtn').onclick(); return; } const h = $('topbar').querySelector('h1'), go = () => fsIn() ? appFsOff() : appFsOn(); h.addEventListener('click', go, { once: true }); setTimeout(() => h.removeEventListener('click', go), 800); } }); fkHold($('topbar').querySelector('h1'));   // Xed 2 Dec (37): the installed app is always full screen, so two taps open the office chat again; in a plain browser tab they switch full screen   // Xed 27 Nov: in the real app, two taps on the name: the office chat   // Xed 26 Nov: in disguise, a double tap on the app's name sends Thinking of you   // every name and picture on screen follows: the colleague while hidden, the real one after
 let hideAskAt = 0;
 $('hideBtn').onclick = () => {   // Xed 26 Nov: in Watch or a game, that screen stays and only the chat goes into disguise
   tap();
