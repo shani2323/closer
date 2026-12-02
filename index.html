@@ -1132,13 +1132,41 @@
   #ytBox .entOv { top: auto; bottom: 46px; }
   /* Xed 2 Dec (34): full screen. Videos cover the whole screen (edges trimmed, no black bars); YouTube turns sideways */
   .ytTap, .ytBar { display: none; }
+  /* Xed 2 Dec (35): YouTube bare: its title bar and buttons sit in a strip above and below the picture that we cut off; our own tap, bar and pause cover */
+  #ytBox { overflow: hidden; }
+  #ytBox:not(.ad) iframe { top: -60px; height: calc(100% + 120px); }
+  #ytBox .ytTap { display: block; position: absolute; inset: 0; z-index: 2; -webkit-tap-highlight-color: transparent; }
+  #ytBox.ad .ytTap { inset: 0 0 38% 0; } #ytBox.ad .ytBar { display: none; }   /* an advert: YouTube's own Skip button sits low, so the lower part is left to it */
+  #ytBox .ytBar { display: block; position: absolute; left: 0; right: 0; bottom: 0; margin: 0; z-index: 3; }
+  #ytBox .ytPause { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; background: #000 center / cover no-repeat; pointer-events: none; }
+  #ytBox .ytPause[hidden] { display: none; }
+  #ytBox .ytPause i { width: 64px; height: 64px; border-radius: 50%; background: rgba(28, 28, 30, .55) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M8 5.5v13l10.5-6.5z'/%3E%3C/svg%3E") center / 30px no-repeat; -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+  #ytBox::before, #entFeed .slide.cur:not(.on) .vbox::before, .entLoad::before { content: ''; position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .22); border-top-color: #fff; animation: entSpin .8s linear 25, entFadeIn .3s .35s both; }   /* stops by itself after 20 s: nothing on screen turns forever */
+  #entFeed .slide.bad .vbox::before { display: none; }
+  @keyframes entSpin { to { transform: rotate(360deg); } }
+  @keyframes entFadeIn { from { opacity: 0; } }
+  .entLoad { position: absolute; inset: 0; background: linear-gradient(110deg, #0c0c0e 30%, #1c1c1f 50%, #0c0c0e 70%) 0 0 / 300% 100%; animation: entShim 1.4s linear 15; }
+  @keyframes entShim { to { background-position: -150% 0; } }
+  .ytRow.sk .th, .ytRow.sk b, .ytRow.sk small { background: linear-gradient(110deg, #1c1c1f 30%, #2c2c30 50%, #1c1c1f 70%) 0 0 / 300% 100%; animation: entShim 1.4s linear 15; border-radius: 8px; }
+  .ytRow.sk b { display: block; height: 14px; width: 90%; margin: 4px 0 8px; } .ytRow.sk small { display: block; height: 11px; width: 55%; }
+  .entBad { position: absolute; inset: 0; z-index: 3; display: grid; place-content: center; gap: 6px; text-align: center; color: rgba(235, 235, 245, .8); font: 600 15px system-ui, sans-serif; }
+  .entBad small { font-weight: 500; font-size: 13px; color: rgba(235, 235, 245, .5); }
+  .entBad button { margin: 8px auto 0; height: 36px; padding: 0 18px; border: 0; border-radius: 18px; background: #fff; color: #000; font: 600 14px system-ui, sans-serif; }
+  /* the whole app in full screen: one small way out in the corner */
+  .fsExit { position: fixed; z-index: 95; left: max(6px, env(safe-area-inset-left)); bottom: calc(env(safe-area-inset-bottom) + 4px); width: 28px; height: 28px; padding: 6px; border: 0; border-radius: 9px; background: rgba(28, 28, 30, .45); color: rgba(255, 255, 255, .75); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+  .fsExit[hidden] { display: none; }
+  .fsExit svg { width: 16px; height: 16px; display: block; }
+  body.entFull .fsExit { transition: opacity .35s; } body.entFull:has(#entPanel.calm:not(.paused)) .fsExit { opacity: 0; }
+  .fsAsk { left: 50% !important; right: auto !important; transform: translateX(-50%); white-space: nowrap; }
+  .entAsk [data-fs="1"], .entAsk [data-f="x"] { background: #fff; color: #000; } .entAsk [data-fs="0"] { width: 34px; padding: 0; background: rgba(118, 118, 128, .28); color: #fff; }
+  body.appFs.entFull #entFeed .cap { bottom: calc(env(safe-area-inset-bottom) + 40px); }   /* the exit corner sits below the caption */
   body.entFull { overflow: hidden; }
   body.entFull #entPanel { position: fixed; inset: 0; z-index: 70; margin: 0; padding: 0; background: #000; }
   body.entFull #entYt > :not(#ytBox), body.entFull #entTop { display: none !important; }
   body.entFull #ytBox { position: fixed; inset: 0; margin: 0; aspect-ratio: auto; z-index: 1; overflow: hidden; container-type: size; }
-  body.entFull #ytBox iframe { inset: auto; left: 50%; top: 50%; transform: translate(-50%, -50%); width: max(100cqw, 100cqh * 16 / 9); height: max(100cqh, 100cqw * 9 / 16); }
-  @media (orientation: portrait) { body.entFull #ytBox iframe { width: 100cqw; height: 100cqh; } }   /* a wide video held upright: filling it would cut off two thirds */
-  body.entFull .ytTap { display: block; position: absolute; inset: 0 0 38% 0; z-index: 2; -webkit-tap-highlight-color: transparent; }   /* the lower part stays YouTube's: its Skip ad button sits there */
+  body.entFull #ytBox iframe { inset: auto; left: 50%; top: 50%; transform: translate(-50%, -50%); width: max(100cqw, 100cqh * 16 / 9); height: calc(max(100cqh, 100cqw * 9 / 16) + 120px); }
+  @media (orientation: portrait) { body.entFull #ytBox iframe { width: 100cqw; height: calc(100cqh + 120px); } }
+  body.entFull #ytBox.ad iframe { height: max(100cqh, 100cqw * 9 / 16); }   /* a wide video held upright: filling it would cut off two thirds */
   body.entFull .ytBar { display: block; position: absolute; top: auto; bottom: env(safe-area-inset-bottom); margin: 0; }
   body.entFull #ytBox .entOv { top: calc(env(safe-area-inset-top) + 10px); bottom: auto; z-index: 4; }
   body.entFull #entFeedWrap { position: fixed; inset: 0; margin: 0; }
@@ -1183,14 +1211,14 @@
   .entWho .add i { background: rgba(118, 118, 128, .24); box-shadow: none; font-weight: 400; }
   .entPaste { display: flex; gap: 8px; margin: 0 0 10px; } .entPaste input { flex: 1; min-width: 0; height: 40px; padding: 0 12px; border: 0; border-radius: 11px; background: rgba(118, 118, 128, .24); color: #fff; font: 500 15px system-ui, sans-serif; outline: none; }
   .entPaste button { flex: none; height: 40px; padding: 0 14px; border: 0; border-radius: 11px; background: #fff; color: #000; font: 600 14px system-ui, sans-serif; }
-  #entFeed { position: relative; height: 70vh; overflow-y: scroll; scroll-snap-type: y mandatory; overscroll-behavior: contain; scrollbar-width: none; background: #000; -webkit-overflow-scrolling: touch; }
+  #entFeed { position: relative; height: 70vh; overflow-y: hidden; touch-action: none; overscroll-behavior: contain; scrollbar-width: none; background: #000; -webkit-overflow-scrolling: touch; }
   #entFeed::-webkit-scrollbar { display: none; }
-  #entFeed .slide { position: relative; height: 100%; overflow: hidden; scroll-snap-align: start; scroll-snap-stop: always; contain: strict; background: #000; }
+  #entFeed .slide { position: relative; height: 100%; overflow: hidden; contain: strict; background: #000; }
   #entFeed .poster, #entFeed .vbox, #entFeed .vbox video, #entFeed .vbox iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: contain; }
   #entFeed .poster { object-fit: cover; filter: blur(0); transition: opacity .25s; }
   #entFeed .slide.on .poster { opacity: 0; }
   #entFeed .vbox video { background: transparent; }
-  #entFeed .tapz { position: absolute; inset: 0; z-index: 2; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+  #entFeed .tapz { position: absolute; inset: 0; z-index: 2; touch-action: none; -webkit-tap-highlight-color: transparent; }
   #entFeed .slide::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(to bottom, rgba(0, 0, 0, .35), transparent 22%, transparent 66%, rgba(0, 0, 0, .7)); }
   #entFeed .side { position: absolute; z-index: 3; right: 10px; bottom: 76px; display: flex; flex-direction: column; gap: 16px; }
   #entFeed .side button { display: flex; flex-direction: column; align-items: center; gap: 4px; border: 0; background: none; color: #fff; font: 600 11px system-ui, sans-serif; }
@@ -2035,7 +2063,7 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
 
   <section id="entPanel" hidden>
     <div id="entYt" hidden>
-      <div id="ytBox" hidden><div id="ytSpot"></div><div class="ytTap"></div><div class="entBar ytBar"><i></i></div><div class="entOv"></div></div>
+      <div id="ytBox" hidden><div id="ytSpot"></div><div class="ytPause" hidden><i></i></div><div class="ytTap"></div><div class="entBar ytBar"><i></i></div><div class="entOv"></div></div>
       <form id="ytForm" class="entSrch" role="search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.25"/><path d="m19.75 19.75-3.9-3.9"/></svg><input id="ytQ" type="search" enterkeyhint="search" placeholder="Search YouTube or paste a link" autocomplete="off" aria-label="Search YouTube"></form>
       <div class="entChips" id="ytChips"></div>
       <div id="ytList"></div>
@@ -7555,7 +7583,7 @@ const ytIdOf = u => { try { const x = new URL(u), h = x.hostname.replace(/^(www|
 const socOk = u => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) && SOC_HOST.test(x.hostname); } catch { return false; } };
 const isVidLink = u => !!ytIdOf(u) || socOk(u);
 const ENT = { mode: 'together', lead: false, touchAt: 0, userOpen: false, feed: { shorts: [], reels: [], tiktok: [] }, idx: { shorts: 0, reels: 0, tiktok: 0 }, info: new Map(), yt: null, ytId: '', ytQ: '', fyt: null, beat: null,
-  liked: new Set(store.get('entLiked', [])), hist: store.get('ytHist', []), saved: store.get('ytSaved', []), creators: store.get('ttCreators', ['khaby.lame', 'zachking', 'bayashi.tiktok']), cre: 0, topic: 0, noChat: false };
+  liked: new Set(store.get('entLiked', [])), hist: store.get('ytHist', []), saved: store.get('ytSaved', []), creators: store.get('ttCreators', ['khaby.lame', 'zachking', 'bayashi.tiktok']), cre: 0, ig: store.get('igCreators', ['khaby00', 'zachking', 'willsmith']), igc: 0, igMore: 0, feedErr: '', topic: 0, noChat: false };
 const SHORT_TOPICS = [['Funny', 'funny'], ['Pakistani', 'pakistani funny'], ['Songs', 'song status'], ['Love', 'romantic couple'], ['Cooking', 'cooking recipe']];
 const YT_CHIPS = [['Dramas', 'ARY HUM Geo drama full episode latest'], ['Trending', 'trending pakistan'], ['Songs', 'new pakistani songs 2026'], ['Saved', ''], ['History', '']];
 const entLinks = () => store.get('entLinks', []);
@@ -7600,21 +7628,39 @@ function entShow() {
   entOrient(); entOvPaint(true); requestAnimationFrame(entFit);
 }
 function entLeave() { if (ENT.full) entFullOff(); ytPause(); entFeedStop(); document.body.classList.remove('entNoChat'); }
-function entOrient() { const o = screen.orientation; if (ENT.full && o && o.lock) o.lock(entKind === 'yt' ? 'landscape' : 'portrait').catch(() => {}); }   // Android only, and only in full screen; on iPhone the phone is turned by hand
+function entOrient() { const o = screen.orientation; if (ENT.full && o && o.lock) o.lock(entKind === 'yt' ? 'landscape' : 'portrait').catch(() => {}); }
+// Xed 2 Dec (35): the whole app in full screen: asked at every start, or two taps on the name; a small way out in the corner; once on, nothing asks again
+let appFsMine = false, fsAsked = false, fsAgain = false;
+const fsIn = () => !!document.fullscreenElement, fsCan = () => !!document.documentElement.requestFullscreen;
+async function appFsOn() {
+  if (!fsCan()) { notify('This phone does not let a web app go full screen. Added to the home screen, it already has the most room.', 6000); return; }
+  try { if (!fsIn()) await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); appFsMine = true; } catch {}
+  appFsPaint();
+}
+function appFsOff() { appFsMine = false; ENT.fsOn = false; if (ENT.full) entFullOff(); if (fsIn()) document.exitFullscreen().catch(() => {}); appFsPaint(); }
+function appFsPaint() { const on = fsIn(); document.body.classList.toggle('appFs', on); $('fsExit').hidden = !on; if (on && !ENT.full) try { screen.orientation.lock('portrait').catch(() => {}); } catch {} }
+function fsAskTick() {   // once a second: at the start (and after coming back, if it was on), the app offers full screen once it is open
+  if (fsAsked && !fsAgain || document.hidden || fsIn() || !fsCan() || !$('lock').hidden || !$('nameSheet').hidden || document.querySelector('.entAsk')) return;
+  fsAsked = true; fsAgain = false;
+  const a = document.createElement('div'); a.className = 'entAsk fsAsk'; a.innerHTML = '<span>Full screen?</span><button type="button" data-fs="1">Full screen</button><button type="button" data-fs="0" aria-label="No">✕</button>';
+  a.style.top = 'calc(env(safe-area-inset-top) + 72px)'; document.body.appendChild(a); ENT.askT = setTimeout(entAskShut, 8000);
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden && fsIn() && appFsMine) fsAgain = true; });
+document.addEventListener('fullscreenchange', appFsPaint);   // Android only, and only in full screen; on iPhone the phone is turned by hand
 async function entFullOn() {   // Xed 2 Dec: no chat, nothing but the video, every pixel used
   entAskShut(); ENT.full = true; ENT.noChat = true; document.body.classList.add('entFull', 'entNoChat');
   const el = document.documentElement;
-  try { if (el.requestFullscreen && !document.fullscreenElement) { await el.requestFullscreen({ navigationUI: 'hide' }); ENT.fsOn = true; } } catch {}
+  try { if (el.requestFullscreen && !document.fullscreenElement) { await el.requestFullscreen({ navigationUI: 'hide' }); ENT.fsOn = true; } } catch {}   // already full (the whole app): nothing to ask for
   if (entKind === 'yt' && !ENT.ytId && ENT.rows && ENT.rows[0]) ytPlay(ENT.rows[0].id);   // nothing playing yet: the first video of the list
   entOrient(); entOvPaint(true); entWake(); requestAnimationFrame(entFit);
 }
 function entFullOff() {
   ENT.full = false; ENT.noChat = false; ENT.fsOn = false; document.body.classList.remove('entFull', 'entNoChat');
-  try { screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); } catch {}
-  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  if (fsIn() && appFsMine) try { screen.orientation.lock('portrait').catch(() => {}); } catch {}   // the app stays full screen, upright
+  else { try { screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); } catch {} if (fsIn()) document.exitFullscreen().catch(() => {}); }
   entOvPaint(true); requestAnimationFrame(entFit);
 }
-document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && ENT.full && ENT.fsOn) entFullOff(); });   // Back or a swipe left full screen
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && ENT.full && (ENT.fsOn || appFsMine)) { appFsMine = false; entFullOff(); } });   // Back or a swipe left full screen
 function entAskShut() { document.querySelectorAll('.entAsk').forEach(x => x.remove()); clearTimeout(ENT.askT); }
 function entAskFull(btn) {   // Xed 2 Dec: hiding the chat asks each time: full screen, or only the chat away
   entAskShut(); const r = btn.getBoundingClientRect(), a = document.createElement('div');
@@ -7637,7 +7683,7 @@ function entSeek(r, done) {   // the bar dragged to r (0..1): the video jumps th
   const up = e => { const b = ENT.barDrag; if (!b) return; ENT.barDrag = null; b.classList.remove('drag'); if (e.type === 'pointerup') entSeek(at(b, e), true); };
   document.addEventListener('pointerup', up, true); document.addEventListener('pointercancel', up, true);
 })();
-setInterval(() => {   // the YouTube bar in full screen follows the video
+setInterval(() => {   // the YouTube bar follows the video
   if (panel !== 'ent' || entKind !== 'yt' || !ENT.yt || !ENT.yt.getDuration || ENT.barDrag) return;
   try { const d = ENT.yt.getDuration(), i = document.querySelector('#ytBox .ytBar i'); if (d && i) i.style.width = (ENT.yt.getCurrentTime() / d * 100) + '%'; } catch {}
 }, 250);
@@ -7658,12 +7704,13 @@ async function ytShow() {
   else if (ENT.full && ENT.rows && ENT.rows[0]) ytPlay(ENT.rows[0].id);
 }
 async function ytSearch(q, label) {
-  const my = ++ytSearchT, list = $('ytList'); list.innerHTML = '<p class="entNote">Looking…</p>';
+  const my = ++ytSearchT, list = $('ytList'); list.innerHTML = YT_SK;
   try { const r = await fetch(YTS + '/yt/search?q=' + encodeURIComponent(q)), j = await r.json(); if (my !== ytSearchT) return;
     if (!Array.isArray(j) || !j.length) { list.innerHTML = `<p class="entNote">Nothing found for “${esc(q)}”.</p>`; return; }
     ytRows(j);
   } catch { if (my === ytSearchT) list.innerHTML = '<p class="entNote">YouTube search did not answer. Try again in a moment.</p>'; }
 }
+const YT_SK = '<div class="ytRow sk"><div class="th"></div><div class="tx"><b></b><small></small></div></div>'.repeat(6);
 function ytRows(a) {
   $('ytList').innerHTML = a.map(v => `<div class="ytRow" data-id="${esc(v.id)}"><div class="th" style="background-image:url(https://i.ytimg.com/vi/${esc(v.id)}/mqdefault.jpg)">${v.length ? `<span>${esc(v.length)}</span>` : ''}</div><div class="tx"><b>${esc(v.title || '')}</b><small>${esc([v.author, v.ago].filter(Boolean).join(' · '))}</small></div><button type="button" class="sv" aria-label="Save" aria-pressed="${ENT.saved.some(x => x.id === v.id)}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6.5 3.75h11v16.5L12 16.5l-5.5 3.75z"/></svg></button></div>`).join('');
   ENT.rows = a;
@@ -7680,23 +7727,37 @@ async function ytPlay(id, at = 0, playing = true, fromPartner = false) {
   if (!/^[\w-]{11}$/.test(id)) return;
   ENT.ytId = id; const row = (ENT.rows || []).find(v => v.id === id) || ENT.hist.find(v => v.id === id) || { id, title: '', author: '' };
   ENT.hist = [row, ...ENT.hist.filter(v => v.id !== id)].slice(0, 40); store.set('ytHist', ENT.hist);
-  $('ytBox').hidden = false; entWake();
+  $('ytBox').hidden = false; $('ytBox').classList.remove('ad'); ytLook(-1); entWake();
   try { await loadYt(); } catch { notify('YouTube did not load. Check the internet and try again.'); return; }
   if (ENT.yt && ENT.yt.loadVideoById) { ENT.yt.loadVideoById({ videoId: id, startSeconds: at }); if (!playing) setTimeout(() => ENT.yt.pauseVideo && ENT.yt.pauseVideo(), 600); }
-  else ENT.yt = new YT.Player('ytSpot', { videoId: id, playerVars: { playsinline: 1, rel: 0, start: Math.floor(at), autoplay: 1, origin: location.origin }, events: {
+  else ENT.yt = new YT.Player('ytSpot', { videoId: id, playerVars: { playsinline: 1, controls: 0, rel: 0, fs: 0, disablekb: 1, iv_load_policy: 3, cc_load_policy: 0, modestbranding: 1, start: Math.floor(at), autoplay: 1, origin: location.origin }, events: {
     onReady: e => { if (!playing) e.target.pauseVideo(); },
-    onStateChange: e => { if (ENT.quiet) return; if (e.data === 1) entSync({ y: ENT.ytId, pos: ENT.yt.getCurrentTime(), pl: 1 }); if (e.data === 2) entSync({ y: ENT.ytId, pos: ENT.yt.getCurrentTime(), pl: 0 }); },
+    onStateChange: e => { ytLook(e.data); if (ENT.quiet) return; if (e.data === 1) entSync({ y: ENT.ytId, pos: ENT.yt.getCurrentTime(), pl: 1 }); if (e.data === 2) entSync({ y: ENT.ytId, pos: ENT.yt.getCurrentTime(), pl: 0 }); },
   } });
   if (!fromPartner) entSync({ y: id, pos: at, pl: 1 });
   scrollTo({ top: 0, behavior: 'smooth' });
 }
 function ytPause() { try { ENT.yt && ENT.yt.pauseVideo && ENT.yt.pauseVideo(); } catch {} }
+function ytLook(st) {   // our own cover when paused or ended (YouTube's own shows other videos); 2 = paused, 0 = ended
+  const c = document.querySelector('#ytBox .ytPause'); if (!c) return;
+  c.hidden = !(st === 2 || st === 0); if (!c.hidden) c.style.backgroundImage = `url(https://i.ytimg.com/vi/${ENT.ytId}/hqdefault.jpg)`;
+}
+let ytLast = { t: -1, at: 0 };
+setInterval(() => {   // an advert: YouTube says "not started" while a clock runs (measured 2 Dec), or the clock stands still while "playing"; then YouTube's whole picture shows, so Skip can be pressed
+  const b = $('ytBox'); if (!b || b.hidden || !ENT.yt || !ENT.yt.getPlayerState) return;
+  try { const st = ENT.yt.getPlayerState(), t = ENT.yt.getCurrentTime(), now = Date.now();
+    const ran = Math.abs(t - ytLast.t) > .2;
+    if (st === -1 && ran && ytLast.t >= 0) { ytLast = { t, at: now }; b.classList.add('ad'); return; }
+    if (st !== 1 || ran) { ytLast = { t, at: now }; if (st === 1 || st === 2) b.classList.remove('ad'); return; }
+    if (now - ytLast.at > 1500) b.classList.add('ad'); } catch {}
+}, 500);
 
 // -- Shorts, Reels, TikTok: one full-height swipe feed; at most 3 videos are ever loaded, the rest wait as pictures --
 function feedTop() {
   const t = $('entTop');
   if (entKind === 'shorts') t.innerHTML = `<div class="entChips">${SHORT_TOPICS.map(([n], i) => `<button type="button" data-t="${i}" aria-pressed="${i === ENT.topic}">${n}</button>`).join('')}</div>`;
   else if (entKind === 'tiktok') t.innerHTML = `<div class="entWho">${ENT.creators.map((c, i) => `<button type="button" data-cr="${i}" aria-pressed="${i === ENT.cre}"><i>${esc(c.slice(0, 1).toUpperCase())}</i><span>${esc(c)}</span></button>`).join('')}<button type="button" data-cr="add" class="add"><i>+</i><span>Add</span></button></div>`;
+  else if (entKind === 'reels') t.innerHTML = `<div class="entWho"><button type="button" data-ig="-1" aria-pressed="${ENT.igc < 0}"><i>↗</i><span>Shared</span></button>${ENT.ig.map((c, i) => `<button type="button" data-ig="${i}" aria-pressed="${i === ENT.igc}"><i>${esc(c.slice(0, 1).toUpperCase())}</i><span>${esc(c)}</span></button>`).join('')}<button type="button" data-ig="add" class="add"><i>+</i><span>Add</span></button></div>`;
   else t.innerHTML = `<form class="entPaste"><input type="url" inputmode="url" placeholder="Paste a reel, TikTok, Snapchat or other video link" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit">Add</button></form>`;
 }
 async function feedLoad(k, more) {   // fill a feed: Shorts by topic, TikTok by creator, Reels from the links the two of you shared
@@ -7706,20 +7767,23 @@ async function feedLoad(k, more) {   // fill a feed: Shorts by topic, TikTok by 
       const have = new Set(f.map(x => x.y)); for (const x of j) if (!have.has(x.id)) f.push({ y: x.id, thumb: x.thumb }); }
     else if (k === 'tiktok') { const c = ENT.creators[ENT.cre % ENT.creators.length], { j } = await socGet('/s/feed?c=' + encodeURIComponent(c));
       const have = new Set(f.map(x => x.u)); for (const x of j) if (!have.has(x.u)) f.push({ u: x.u, thumb: x.thumb, cap: x.title, by: '@' + c }); }
+    else if (ENT.igc >= 0) { const c = ENT.ig[(ENT.igc + (more ? ++ENT.igMore : (ENT.igMore = 0))) % ENT.ig.length], { j } = await socGet('/s/feed?ig=' + encodeURIComponent(c));   // more: the next creator's newest
+      const have = new Set(f.map(x => x.u)); for (const x of j) if (!have.has(x.u)) f.push({ u: x.u, thumb: x.thumb, cap: x.title, by: '@' + c }); }
     else { const have = new Set(f.map(x => x.u)); for (const x of entLinks()) if (!have.has(x.u)) f.push({ u: x.u, by: x.from === 'me' ? 'You' : who(), at: x.at }); }
-  } catch (e) { if (!f.length) $('entFeed').innerHTML = `<p class="entNote">${k === 'reels' ? '' : 'Could not load right now: ' + esc(String(e.message || e).slice(0, 80))}</p>`; }
+  } catch (e) { if (!f.length) { ENT.feedErr = /login/.test(String(e.message || e)) ? 'login' : 'net'; } }
 }
 function feedShow() {
   entFeedStop(); const k = entKind; feedTop();
   const go = () => { if (entKind !== k || panel !== 'ent') return; feedPaint(); };
-  if (!ENT.feed[k].length || k === 'reels') { $('entFeed').innerHTML = '<p class="entNote">Loading…</p>'; feedLoad(k).then(go); } else go();
+  if (!ENT.feed[k].length || k === 'reels' && ENT.igc < 0) { $('entFeed').innerHTML = '<div class="entLoad"></div>'; feedLoad(k).then(go); } else go();
 }
 const slideKey = x => x.y ? 'y:' + x.y : 's:' + x.u;
 function feedPaint() {
   const k = entKind, f = ENT.feed[k], box = $('entFeed');
-  if (!f.length) { box.innerHTML = `<p class="entNote">${k === 'reels' ? 'Videos you two send in chat (Instagram, TikTok, Snapchat, X, Facebook) collect here. Paste one above to start.' : 'Nothing here yet.'}</p>`; return; }
+  if (!f.length) { const e = ENT.feedErr; ENT.feedErr = '';
+    box.innerHTML = `<div class="entBad">${e === 'login' ? 'Reels from creators are not switched on yet<small>Shared reels still play: send one in chat, or share it from Instagram to 1+1=1.</small>' : e ? 'Couldn’t load videos<small>Check the internet.</small><button type="button" data-a="retry">Try again</button>' : k === 'reels' ? 'No shared reels yet<small>Send one in chat, or share it from Instagram to 1+1=1.</small>' : 'Nothing here yet'}</div>`; return; }
   box.innerHTML = f.map((x, i) => `<div class="slide" data-i="${i}">${x.thumb ? `<img class="poster" src="${esc(x.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}<div class="vbox"></div><div class="tapz"></div>
-    <div class="side"><button type="button" data-a="like" aria-pressed="${ENT.liked.has(slideKey(x))}">${SEG_S('<path d="M12 20s-7-4.3-8.9-8.6C1.7 8.3 3.7 4.75 7.1 4.75c1.95 0 3.25 1 4.9 2.95 1.65-1.95 2.95-2.95 4.9-2.95 3.4 0 5.4 3.55 4 6.65C19 15.7 12 20 12 20z"/>')}<span>Like</span></button><button type="button" data-a="send">${SEG_S('<path d="M20.25 3.75 10.5 13.5"/><path d="M20.25 3.75 14 20.25l-3.5-6.75-6.75-3.5z"/>')}<span>Send</span></button></div>
+    <div class="side"><button type="button" data-a="like" aria-pressed="${ENT.liked.has(slideKey(x))}">${SEG_S('<path d="M12 20s-7-4.3-8.9-8.6C1.7 8.3 3.7 4.75 7.1 4.75c1.95 0 3.25 1 4.9 2.95 1.65-1.95 2.95-2.95 4.9-2.95 3.4 0 5.4 3.55 4 6.65C19 15.7 12 20 12 20z"/>')}<span>Like</span></button><button type="button" data-a="send">${SEG_S('<path d="M20.25 3.75 10.5 13.5"/><path d="M20.25 3.75 14 20.25l-3.5-6.75-6.75-3.5z"/>')}<span>Send</span></button><button type="button" data-a="save">${SEG_S('<path d="M12 3.75v11.5M7 10.5l5 5 5-5M4.75 19.25h14.5"/>')}<span>Save</span></button><button type="button" data-a="share">${SEG_S('<path d="M8.6 10.7l6.8-3.9M8.6 13.3l6.8 3.9"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="5.5" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/>')}<span>Share</span></button></div>
     <div class="cap"><b>${esc(x.by || (x.y ? 'YouTube Shorts' : ''))}</b><span>${esc((x.cap || '').slice(0, 110))}</span></div></div>`).join('') ;
   if (!ENT.io) ENT.io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting && e.intersectionRatio > .6) slideOn(+e.target.dataset.i); }, { root: box, threshold: [.6] });
   ENT.io.disconnect(); box.querySelectorAll('.slide').forEach(s => ENT.io.observe(s));
@@ -7738,7 +7802,8 @@ async function slideLoad(i) {   // put the real video into one slide (YouTube Sh
     el.addEventListener('loadedmetadata', () => el.classList.toggle('wide', el.videoWidth > el.videoHeight * 0.8));
     el.addEventListener('timeupdate', () => { if (i === ENT.cur && el.duration && !ENT.barDrag) document.querySelector('.feedBar i').style.width = (el.currentTime / el.duration * 100) + '%'; });
     if (i === ENT.cur) slidePlay(i);
-  } catch (e) { s.dataset.ld = ''; s.querySelector('.vbox').innerHTML = `<p class="entNote">This one did not open (${esc(String(e.message || e).slice(0, 60))}). Swipe on.</p>`; }
+  } catch (e) { s.dataset.ld = ''; s.classList.add('bad'); s.querySelector('.vbox').innerHTML = '<div class="entBad">Couldn’t play this one<small>Swipe for the next</small></div>';
+    if (i === ENT.cur) setTimeout(() => { if (ENT.cur === i && Date.now() - ENT.touchAt > 2000) feedGo($('entFeed'), i + 1); }, 2200); }   // like the real apps: a broken one moves on by itself
 }
 function slideFree(i) { const s = $('entFeed').children[i]; if (!s || !s.dataset.ld) return; const v = s.querySelector('video'); if (v) { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); } s.dataset.ld = ''; s.classList.remove('on'); }
 function slidePlay(i) {
@@ -7762,12 +7827,13 @@ function shortPlay(i, at = 0, playing = true) {   // one YouTube player for the 
 function slideOn(i) {
   const k = entKind, f = ENT.feed[k]; if (i === ENT.cur || !f[i]) return;
   const was = ENT.cur; ENT.cur = i; ENT.idx[k] = i; entWake();
-  const ov = $('entFeed').children[was]; if (ov) { const v = ov.querySelector('video'); if (v) v.pause(); ov.classList.remove('on'); }
+  const ov = $('entFeed').children[was]; if (ov) { const v = ov.querySelector('video'); if (v) v.pause(); ov.classList.remove('on', 'cur'); }
+  const nv = $('entFeed').children[i]; if (nv) nv.classList.add('cur');   // only the video on screen shows a loading circle
   if (ENT.fyt) { try { ENT.fyt.destroy(); } catch {} ENT.fyt = null; clearInterval(ENT.fytT); }
   $('entFeed').querySelectorAll('.slide').forEach((s, j) => { if (j < i - 1 || j > i + 2) slideFree(j); });   // at most this one, the one before and the next two hold a video
   const bar = document.querySelector('.feedBar i'); if (bar) bar.style.width = '0';
   slideLoad(i); slidePlay(i); slideLoad(i + 1); slideLoad(i + 2);
-  if (i >= f.length - 4 && k !== 'reels') feedLoad(k, true).then(() => { if (entKind === k) feedMore(); });
+  if (i >= f.length - 4 && (k !== 'reels' || ENT.igc >= 0)) feedLoad(k, true).then(() => { if (entKind === k) feedMore(); });
   const mine = ENT.userOpen || Date.now() - ENT.touchAt < 2500; ENT.userOpen = false;   // only a real swipe or tap moves the other phone; catching up never echoes back
   if (mine && !ENT.inbound) entSync({ s: slideKey(f[i]), pos: 0, pl: 1, ...(f[i].u ? { u: f[i].u } : { y: f[i].y }) });
 }
@@ -7779,7 +7845,7 @@ function feedMore() {   // new videos arrived at the end: add their slides witho
 function feedPaintRange(into, a, b) {   // same slide drawing as feedPaint, for slides a..b-1
   const save = ENT.feed[entKind], part = save.slice(a, b); const wrap = document.createElement('div');
   wrap.innerHTML = part.map((x, j) => `<div class="slide" data-i="${a + j}">${x.thumb ? `<img class="poster" src="${esc(x.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}<div class="vbox"></div><div class="tapz"></div>
-    <div class="side"><button type="button" data-a="like" aria-pressed="${ENT.liked.has(slideKey(x))}">${SEG_S('<path d="M12 20s-7-4.3-8.9-8.6C1.7 8.3 3.7 4.75 7.1 4.75c1.95 0 3.25 1 4.9 2.95 1.65-1.95 2.95-2.95 4.9-2.95 3.4 0 5.4 3.55 4 6.65C19 15.7 12 20 12 20z"/>')}<span>Like</span></button><button type="button" data-a="send">${SEG_S('<path d="M20.25 3.75 10.5 13.5"/><path d="M20.25 3.75 14 20.25l-3.5-6.75-6.75-3.5z"/>')}<span>Send</span></button></div>
+    <div class="side"><button type="button" data-a="like" aria-pressed="${ENT.liked.has(slideKey(x))}">${SEG_S('<path d="M12 20s-7-4.3-8.9-8.6C1.7 8.3 3.7 4.75 7.1 4.75c1.95 0 3.25 1 4.9 2.95 1.65-1.95 2.95-2.95 4.9-2.95 3.4 0 5.4 3.55 4 6.65C19 15.7 12 20 12 20z"/>')}<span>Like</span></button><button type="button" data-a="send">${SEG_S('<path d="M20.25 3.75 10.5 13.5"/><path d="M20.25 3.75 14 20.25l-3.5-6.75-6.75-3.5z"/>')}<span>Send</span></button><button type="button" data-a="save">${SEG_S('<path d="M12 3.75v11.5M7 10.5l5 5 5-5M4.75 19.25h14.5"/>')}<span>Save</span></button><button type="button" data-a="share">${SEG_S('<path d="M8.6 10.7l6.8-3.9M8.6 13.3l6.8 3.9"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="5.5" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/>')}<span>Share</span></button></div>
     <div class="cap"><b>${esc(x.by || (x.y ? 'YouTube Shorts' : ''))}</b><span>${esc((x.cap || '').slice(0, 110))}</span></div></div>`).join('');
   [...wrap.children].forEach(c => into.appendChild(c));
 }
@@ -7810,6 +7876,31 @@ function entFeedStop() {
     lastTap = now; tapT = setTimeout(toggle, 300); };
   document.addEventListener('pointerup', end, { passive: true }); document.addEventListener('pointercancel', end, { passive: true });
 })();
+(() => {   // Xed 2 Dec (35): one swipe = one video, locking into place like TikTok: the finger moves the list 1:1; let go, it springs on (or back) at the finger's speed
+  let d = null, anim = 0, wheelAt = 0;
+  const H = f => f.clientHeight || 1, n = f => f.querySelectorAll('.slide').length;
+  function spring(f, to, v) {   // critically damped: no wobble, starts as fast as the finger was moving
+    cancelAnimationFrame(anim); let x = f.scrollTop, last = performance.now(); const k = 260, c = 2 * Math.sqrt(k);
+    const step = now => { const dt = Math.min(.034, (now - last) / 1000); last = now; v += (-k * (x - to) - c * v) * dt; x += v * dt;
+      if (Math.abs(x - to) < .6 && Math.abs(v) < 40) { f.scrollTop = to; anim = 0; return; } f.scrollTop = x; anim = requestAnimationFrame(step); };
+    anim = requestAnimationFrame(step);
+  }
+  window.feedGo = (f, i, v = 0) => { const s = f && f.querySelectorAll('.slide')[i]; if (s) spring(f, s.offsetTop, v); };
+  document.addEventListener('pointerdown', e => { const f = e.target.closest && e.target.closest('#entFeed'); if (!f || !e.isPrimary || e.target.closest('.side, button, a, input')) return;
+    cancelAnimationFrame(anim); anim = 0; d = { f, y: e.clientY, x: e.clientX, top: f.scrollTop, base: Math.round(f.scrollTop / H(f)), on: false, pts: [[e.clientY, e.timeStamp]] }; }, { passive: true, capture: true });
+  document.addEventListener('pointermove', e => { if (!d || !e.isPrimary) return; const dy = e.clientY - d.y;
+    if (!d.on) { if (Math.abs(dy) < 8 || Math.abs(dy) < Math.abs(e.clientX - d.x)) return; d.on = true; }
+    d.f.scrollTop = Math.max(0, Math.min(d.f.scrollHeight - H(d.f), d.top - dy)); d.pts.push([e.clientY, e.timeStamp]); if (d.pts.length > 5) d.pts.shift(); }, { passive: true, capture: true });
+  const up = e => { if (!d || !e.isPrimary) return; const x = d; d = null; if (!x.on) return;
+    const a = x.pts[0], b = x.pts[x.pts.length - 1], v = b[1] > a[1] ? (b[0] - a[0]) / (b[1] - a[1]) * 1000 : 0, dy = b[0] - x.y, h = H(x.f);
+    let i = x.base; if (dy < -h * .18 || v < -450) i++; else if (dy > h * .18 || v > 450) i--;
+    ENT.touchAt = Date.now(); feedGo(x.f, Math.max(0, Math.min(n(x.f) - 1, i)), -v); };
+  document.addEventListener('pointerup', up, true); document.addEventListener('pointercancel', up, true);
+  document.addEventListener('wheel', e => { const f = e.target.closest && e.target.closest('#entFeed'); if (!f || !e.deltaY || Date.now() - wheelAt < 500) return; wheelAt = Date.now();
+    feedGo(f, Math.max(0, Math.min(n(f) - 1, Math.round(f.scrollTop / H(f)) + Math.sign(e.deltaY)))); }, { passive: true });
+  document.addEventListener('keydown', e => { if (panel !== 'ent' || entKind === 'yt' || !/^Arrow(Up|Down)$/.test(e.key) || e.target.closest('input, textarea')) return; const f = $('entFeed'); ENT.touchAt = Date.now();
+    feedGo(f, Math.max(0, Math.min(n(f) - 1, Math.round(f.scrollTop / H(f)) + (e.key === 'ArrowDown' ? 1 : -1)))); });
+})();
 ['pointerdown', 'wheel', 'touchstart', 'keydown'].forEach(t => document.addEventListener(t, e => { if (e.target.closest && e.target.closest('#entFeed')) ENT.touchAt = Date.now(); }, { passive: true, capture: true }));
 function entLike(on, x, y) {
   const it = ENT.feed[entKind][ENT.cur]; if (!it) return; const key = slideKey(it);
@@ -7832,8 +7923,33 @@ function gotEnt(m) {   // the other phone moved, played or paused while watching
   if (i < 0 && (m.u && socOk(m.u) || m.y && /^[\w-]{11}$/.test(m.y))) { i = ENT.cur >= 0 ? Math.min(ENT.cur + 1, f.length) : 0; f.splice(i, 0, m.u ? { u: m.u, by: who() } : { y: m.y, thumb: `https://i.ytimg.com/vi/${m.y}/oardefault.jpg` }); if (entKind === m.k && panel === 'ent') { ENT.idx[m.k] = i; ENT.inbound = true; feedPaint(); } }
   if (i < 0) return;
   const box = $('entFeed'), s = box.children[i]; if (!s) return;
-  ENT.inbound = true; if (ENT.cur !== i) box.scrollTo({ top: s.offsetTop, behavior: 'smooth' }); setTimeout(() => { ENT.inbound = false; }, 1500);
+  ENT.inbound = true; if (ENT.cur !== i) feedGo(box, i); setTimeout(() => { ENT.inbound = false; }, 1500);
   const v = s.querySelector('video'); if (v && typeof m.pos === 'number') { if (Math.abs(v.currentTime - m.pos) > 1.5) v.currentTime = m.pos; m.pl ? v.play().catch(() => {}) : v.pause(); }
+}
+const entFiles = new Map();
+async function entFile(it) {   // the video itself as a file, to keep or to send to WhatsApp and others (YouTube does not hand its videos out)
+  if (!it.u) return null; if (entFiles.has(it.u)) return entFiles.get(it.u);
+  const v = await entInfo(it.u); if (v.hls) return null;
+  const r = await fetch(v.src); if (!r.ok) throw new Error(r.status); const b = await r.blob();
+  const f = new File([b], (String(v.author || 'video') + ' ' + String(v.title || '').slice(0, 40)).replace(/[^\w-]+/g, '_').replace(/_+$/, '') + '.mp4', { type: 'video/mp4' });
+  entFiles.set(it.u, f); if (entFiles.size > 3) entFiles.delete(entFiles.keys().next().value); return f;
+}
+async function entSave(it) {
+  if (!it.u) { notify('YouTube does not let its videos be saved. Share sends the link instead.', 5000); return; }
+  notify('Saving…', 20000);
+  try { const f = await entFile(it); if (!f) throw 0; const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 8000); notify('Saved to the phone (Downloads).'); }
+  catch { notify('Could not save this one. Try again.'); }
+}
+async function entShare(it) {
+  const link = it.u || `https://youtube.com/shorts/${it.y}`, t0 = Date.now();
+  const go = async f => { try { if (f && navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f] });
+      else if (navigator.share) await navigator.share({ url: link }); else { await navigator.clipboard.writeText(link); notify('Link copied.'); } }
+    catch (e) { if (!e || e.name !== 'AbortError') notify('Could not share this one.'); } };
+  let f = null; if (it.u) { notify('Getting the video…', 20000); try { f = await entFile(it); } catch {} $('toast').classList.add('hide'); }
+  if (Date.now() - t0 < 4000) return go(f);
+  entAskShut(); const a = document.createElement('div'); a.className = 'entAsk fsAsk'; a.innerHTML = '<span>Video ready</span><button type="button" data-f="x">Share</button>';   // the phone shares only right after a tap
+  a.style.top = 'calc(env(safe-area-inset-top) + 72px)'; a.querySelector('button').onclick = ev => { ev.stopPropagation(); entAskShut(); go(f); }; document.body.appendChild(a); ENT.askT = setTimeout(entAskShut, 10000);
 }
 const okToLeaveQuiet = () => panel !== 'watch' || !wstate.playing;
 function entPlayLink(u, from) {   // a video link tapped in chat: YouTube links in the YouTube part, others at the top of Reels
@@ -7841,7 +7957,7 @@ function entPlayLink(u, from) {   // a video link tapped in chat: YouTube links 
   if (!okToLeave('ent')) return;
   if (y && !/\/shorts\//.test(u)) { entKind = 'yt'; store.set('entKind', 'yt'); if (panel !== 'ent') openPanel('ent'); else entShow(); setTimeout(() => ytPlay(y), 50); return; }
   const k = y ? 'shorts' : 'reels'; ENT.userOpen = true; entKind = k; store.set('entKind', k);
-  if (!y) entAddLink(u, from || 'them');
+  if (!y) { entAddLink(u, from || 'them'); if (ENT.igc >= 0) { ENT.igc = -1; ENT.feed.reels = []; } }
   const f = ENT.feed[k], it = y ? { y, thumb: `https://i.ytimg.com/vi/${y}/oardefault.jpg` } : { u, by: from === 'me' ? 'You' : who() };
   const at = f.findIndex(x => slideKey(x) === slideKey(it)); if (at >= 0) f.splice(at, 1); f.unshift(it); ENT.idx[k] = 0;
   if (panel !== 'ent') openPanel('ent'); else entShow();
@@ -7851,6 +7967,8 @@ document.addEventListener('click', e => {
   const t = e.target; if (!t.closest) return;
   const sg = t.closest('#subSeg [data-s]'); if (sg) { segGo(sg.dataset.s); return; }
   const fa = t.closest('.entAsk [data-f]'); if (fa) { tap(); if (fa.dataset.f === '1') entFullOn(); else entAskShut(); return; }
+  const fs = t.closest('.entAsk [data-fs]'); if (fs) { tap(); entAskShut(); if (fs.dataset.fs === '1') appFsOn(); return; }
+  if (t.closest('#fsExit')) { tap(); appFsOff(); return; }
   if (!t.closest('#entPanel')) {   // a video link in chat plays in our player
     const a = t.closest('#msgs a[href], .lp[href]'); if (a && isVidLink(a.href)) { e.preventDefault(); const mine = !!a.closest('.me, .mine, [data-me]'); entPlayLink(a.href, mine ? 'me' : 'them'); }
     return;
@@ -7860,7 +7978,7 @@ document.addEventListener('click', e => {
   if (t.closest('.entChat')) { tap(); entAskShut();
     if (ENT.full) { entFullOff(); return; }
     ENT.noChat = !ENT.noChat; document.body.classList.toggle('entNoChat', ENT.noChat); entOvPaint(true); requestAnimationFrame(entFit);
-    if (ENT.noChat) entAskFull(document.querySelector(entKind === 'yt' ? '#ytBox .entChat' : '.feedBox .entChat') || t.closest('.entChat'));
+    if (ENT.noChat) { if (fsIn()) entFullOn(); else entAskFull(document.querySelector(entKind === 'yt' ? '#ytBox .entChat' : '.feedBox .entChat') || t.closest('.entChat')); }
     return; }
   const kd = t.closest('.entKinds [data-k]'); if (kd) { segGo(kd.dataset.k); return; }
   if (t.closest('.ytTap')) { try { ENT.yt.getPlayerState() === 1 ? ENT.yt.pauseVideo() : ENT.yt.playVideo(); } catch {} return; }
@@ -7869,6 +7987,10 @@ document.addEventListener('click', e => {
     ENT.saved = on ? [v, ...ENT.saved].slice(0, 100) : ENT.saved.filter(x => x.id !== id); store.set('ytSaved', ENT.saved); sv.setAttribute('aria-pressed', on); return; }
   const row = t.closest('.ytRow'); if (row) { tap(); ytPlay(row.dataset.id); return; }
   const tp = t.closest('#entTop [data-t]'); if (tp) { tap(); ENT.topic = +tp.dataset.t; ENT.userOpen = true; ENT.feed.shorts = []; ENT.idx.shorts = 0; feedShow(); return; }
+  const ig = t.closest('#entTop [data-ig]'); if (ig) { tap();
+    if (ig.dataset.ig === 'add') { const n = (prompt('Instagram name to follow (for example khaby00)') || '').trim().replace(/^@/, ''); if (!/^[\w.]{2,30}$/.test(n)) return; ENT.ig = [...ENT.ig.filter(c => c !== n), n].slice(-12); store.set('igCreators', ENT.ig); ENT.igc = ENT.ig.length - 1; }
+    else ENT.igc = +ig.dataset.ig;
+    ENT.userOpen = true; ENT.feed.reels = []; ENT.idx.reels = 0; feedShow(); return; }
   const cr = t.closest('#entTop [data-cr]'); if (cr) { tap();
     if (cr.dataset.cr === 'add') { const n = (prompt('TikTok name to follow (for example khaby.lame)') || '').trim().replace(/^@/, ''); if (!/^[\w.]{2,30}$/.test(n)) return; ENT.creators = [...ENT.creators.filter(c => c !== n), n].slice(-12); store.set('ttCreators', ENT.creators); ENT.cre = ENT.creators.length - 1; }
     else ENT.cre = +cr.dataset.cr;
@@ -7876,7 +7998,10 @@ document.addEventListener('click', e => {
   const ac = t.closest('#entFeed [data-a]'); if (ac) { const it = ENT.feed[entKind][+ac.closest('.slide').dataset.i]; if (!it) return;
     if (ac.dataset.a === 'like') { ENT.cur = +ac.closest('.slide').dataset.i; entLike(ac.getAttribute('aria-pressed') !== 'true'); }
     if (ac.dataset.a === 'send') { sendChat(it.u || `https://youtube.com/shorts/${it.y}`); notify('Sent in chat.'); }
+    if (ac.dataset.a === 'save') { tap(); entSave(it); }
+    if (ac.dataset.a === 'share') { tap(); entShare(it); }
     return; }
+  if (t.closest('#entFeed [data-a=retry]')) { tap(); feedShow(); return; }
 });
 document.addEventListener('submit', e => {
   if (e.target.id === 'ytForm') { e.preventDefault(); const q = $('ytQ').value.trim(); if (!q) return; $('ytQ').blur(); const y = ytIdOf(q); if (y) { ytPlay(y); return; } ENT.chip = -1; $('ytChips').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', 'false')); ytSearch(q); return; }
@@ -7904,7 +8029,7 @@ function entTick() {   // once a second while Entertainment is open: the other o
   if (ENT.lead && entTogether()) { const now = Date.now(); if (now - (ENT.beatAt || 0) > 4000) { ENT.beatAt = now; entResync(); } }   // the one who acted last keeps both in step
 }
 addEventListener('resize', () => requestAnimationFrame(entFit));
-setInterval(() => { entTick(); shareTake(); }, 1000);
+setInterval(() => { entTick(); shareTake(); fsAskTick(); }, 1000);
 async function dataCheck() {   // Xed 2 Dec: each own server may move 1 TB a month; from 70% his phone says so, once a day per server
   if (!isRemote || !online) return; const day = new Date().toDateString();
   for (const [b, nm] of [[SOC[0], 'Singapore'], [SOC[1], 'London']]) {
@@ -10537,7 +10662,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261202-063305';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261202-073934';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -11808,11 +11933,12 @@ function callNote(on) {   // a notice in the phone's pull-down while the call is
 function callPocket() {   // Xed 26 Nov: no proximity sensor on a website, so the screen goes full and behind the passcode: a cheek or pocket presses nothing
   const c = call; if (!c || !window.lockPocket) return;
   c.askPocket = false;
-  try { const el = document.documentElement; if (el.requestFullscreen && !document.fullscreenElement) el.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); } catch {}
+  try { const el = document.documentElement; if (el.requestFullscreen && !document.fullscreenElement) { callFsMine = true; el.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); } } catch {}
   callMini = true; callShow();
   if (window.lockPocket()) { callPocketOn = true; logLink('call: pocket lock on', 'call', {}); }
 }
-function callPocketOff() { if (!callPocketOn) return; callPocketOn = false; try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch {} if (call) { callMini = true; callShow(); } }
+let callFsMine = false;
+function callPocketOff() { if (!callPocketOn) return; callPocketOn = false; try { if (document.fullscreenElement && callFsMine) document.exitFullscreen().catch(() => {}); } catch {} callFsMine = false; if (call) { callMini = true; callShow(); } }
 addEventListener('lockopen', callPocketOff); addEventListener('lockfake', callPocketOff);
 addEventListener('lockfake', () => { if (!isRemote) herStops++; stopAll('Everything stopped'); if (call) callStop(call.dir === 'in' && call.st === 'ring' ? 'no' : 'end'); });   // review 28 Nov: the fake passcode stops every toy at once (Stop is not on that screen) (audit 1 Dec: counted like her Stop, so his held finger and moves already on the way stay dead)
 function callRec(c, r, s) {   // every call goes into the chat on this phone: who called, how it ended, how long
@@ -13562,7 +13688,7 @@ function fkNames() { document.body.classList.toggle('duress', hiding && fkDuress
 const fkThisOpen = () => { try { return sessionStorage.getItem('closer:fkOpen') === '1'; } catch { return false; } };
 const fkDuress = on => { try { if (on === undefined) return sessionStorage.getItem('closer:fkDuress') === '1'; on ? sessionStorage.setItem('closer:fkDuress', '1') : sessionStorage.removeItem('closer:fkDuress'); } catch { return false; } };
 function fkGo(p) { if (fkDuress()) return; openPanel(p); if (chatIsOpen()) closeChat(); hideSet(true, true); }   // review 26 Nov: opened with the fake passcode, the tabs lead nowhere real   // a section from the office chat: its small chat stays the office chat
-fkDbl($('topbar').querySelector('h1'), () => { if (hiding) fkBuzz($('topbar').querySelector('h1')); else if ($('lock').hidden) $('hideBtn').onclick(); }); fkHold($('topbar').querySelector('h1'));   // Xed 27 Nov: in the real app, two taps on the name: the office chat   // Xed 26 Nov: in disguise, a double tap on the app's name sends Thinking of you   // every name and picture on screen follows: the colleague while hidden, the real one after
+fkDbl($('topbar').querySelector('h1'), () => { if (hiding) fkBuzz($('topbar').querySelector('h1')); else if ($('lock').hidden) { const h = $('topbar').querySelector('h1'), go = () => fsIn() ? appFsOff() : appFsOn(); h.addEventListener('click', go, { once: true }); setTimeout(() => h.removeEventListener('click', go), 800); } });   // Xed 2 Dec (35): full screen now (a phone allows it only on the finger's lift, so on the click) fkHold($('topbar').querySelector('h1'));   // Xed 27 Nov: in the real app, two taps on the name: the office chat   // Xed 26 Nov: in disguise, a double tap on the app's name sends Thinking of you   // every name and picture on screen follows: the colleague while hidden, the real one after
 let hideAskAt = 0;
 $('hideBtn').onclick = () => {   // Xed 26 Nov: in Watch or a game, that screen stays and only the chat goes into disguise
   tap();
@@ -14052,5 +14178,6 @@ holdToOpen($('stop'), () => Object.keys(KINDS).filter(k => state[k].connected).l
   openMsgMenu(b, [...Object.keys(KINDS).filter(k => state[k].connected).map(k => [`Stop ${names[k]}`, () => stopKind(k)]), ['Stop both', () => { if (!isRemote) herStops++; stopAll(isRemote ? 'You stopped everything' : 'Everything stopped'); }]]);
 });
 </script>
+<button type="button" id="fsExit" class="fsExit" aria-label="Leave full screen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3.75V9H3.75M15 3.75V9h5.25M9 20.25V15H3.75M15 20.25V15h5.25"/></svg></button>
 </body>
 </html>
