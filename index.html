@@ -1145,6 +1145,15 @@
   #ytBox .ytBar { display: block; position: absolute; left: 0; right: 0; bottom: 0; margin: 0; z-index: 3; }
   #ytBox .ytPause { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; background: #000 center / cover no-repeat; pointer-events: none; }
   #ytBox .ytPause[hidden] { display: none; }
+  /* Xed 2 Dec (42): our own YouTube buttons: back 10 s, play / pause, forward 10 s, and the time; they fade with the rest while the video plays */
+  #ytBox .ytCtl { position: absolute; left: 50%; top: 50%; z-index: 4; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 26px; transition: opacity .35s; }
+  #ytBox .ytCtl button { width: 52px; height: 52px; border: 0; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgba(28, 28, 30, .5); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); -webkit-tap-highlight-color: transparent; }
+  #ytBox .ytCtl button:active { transform: scale(.92); } #ytBox .ytCtl .ytPP { width: 62px; height: 62px; }
+  #ytBox .ytCtl .ytPP i { width: 26px; height: 26px; background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Crect x='6' y='5' width='4' height='14' rx='1'/%3E%3Crect x='14' y='5' width='4' height='14' rx='1'/%3E%3C/svg%3E"); }
+  #ytBox .ytCtl[data-pl="0"] .ytPP i { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M8 5.5v13l10.5-6.5z'/%3E%3C/svg%3E"); margin-left: 3px; }
+  #ytBox .ytTime { position: absolute; left: 50%; bottom: calc(100% + 12px); transform: translateX(-50%); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .7); white-space: nowrap; }
+  #entPanel.calm:not(.paused) #ytBox .ytCtl, #ytBox.ad .ytCtl { opacity: 0; pointer-events: none; } #ytBox .ytCtl[data-pl="0"] { opacity: 1 !important; pointer-events: auto !important; }
+  #ytBox:has(.ytCtl[data-pl="0"]) .ytPause i { display: none; }
   #ytBox .ytPause i { width: 64px; height: 64px; border-radius: 50%; background: rgba(28, 28, 30, .55) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M8 5.5v13l10.5-6.5z'/%3E%3C/svg%3E") center / 30px no-repeat; -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
   #ytBox::before, #entFeed .slide.cur:not(.on):not(.bad) .tapz::before, .entLoad::before { content: ''; position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .22); border-top-color: #fff; animation: entSpin .8s linear 25, entFadeIn .3s .35s both; }   /* stops by itself after 20 s: nothing on screen turns forever */
   #entFeed .slide.bad .vbox::before { display: none; }
@@ -2072,7 +2081,7 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
 
   <section id="entPanel" hidden>
     <div id="entYt" hidden>
-      <div id="ytBox" hidden><div id="ytSpot"></div><div class="ytPause" hidden><i></i></div><div class="ytTap"></div><div class="entBar ytBar"><i></i></div><div class="entOv"></div></div>
+      <div id="ytBox" hidden><div id="ytSpot"></div><div class="ytPause" hidden><i></i></div><div class="ytTap"></div><div class="ytCtl"><button type="button" data-y="-10" aria-label="Back 10 seconds"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/><text x="12" y="15.2" font-size="7" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">10</text></svg></button><button type="button" data-y="p" class="ytPP" aria-label="Play or pause"><i></i></button><button type="button" data-y="10" aria-label="Forward 10 seconds"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4.5h-4.5"/><text x="12" y="15.2" font-size="7" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">10</text></svg></button><span class="ytTime"></span></div><div class="entBar ytBar"><i></i></div><div class="entOv"></div></div>
       <form id="ytForm" class="entSrch" role="search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.25"/><path d="m19.75 19.75-3.9-3.9"/></svg><input id="ytQ" type="search" enterkeyhint="search" placeholder="Search YouTube or paste a link" autocomplete="off" aria-label="Search YouTube"></form>
       <div class="entChips" id="ytChips"></div>
       <div id="ytList"></div>
@@ -7598,8 +7607,11 @@ const ENT = { mode: 'together', lead: false, touchAt: 0, userOpen: false, feed: 
 // Xed 2 Dec (40): mostly Pakistani, Indian and brown, some of the world. Her side: girls, fun memes, trending. His side: fun memes, funny, trending.
 const SHORT_TOPICS = isRemote ? [['Memes', 'desi memes funny'], ['Funny', 'pakistani indian funny'], ['Trending', 'trending india pakistan'], ['Brown', 'brown memes comedy'], ['Bold', 'desi hot dance'], ['World', 'funny memes viral']]
   : [['Girls', 'pakistani girls trending'], ['Memes', 'pakistani memes funny'], ['Trending', 'trending pakistan india'], ['Style', 'desi fashion makeup'], ['Bold', 'desi bold dance'], ['World', 'girls funny memes viral']];
-const TT_DESI = isRemote ? ['pakistanimemes', 'brownmemes', 'desi.vines', 'desimemesofficial', 'zaidalit', 'rajabbutt94', 'irfanjunejo', 'shahzaibkhanzada', 'aimankhanofficial', 'kanwal.aftab']
-  : ['aimankhanofficial', 'sistrology', 'iqrakanwal', 'zainabchottani', 'kanwal.aftab', 'sabeenafarooq', 'jannatmirza', 'alishbaanjum', 'pakistanimemes', 'desi.vines', 'desimemesofficial', 'zaidalit', 'rajabbutt94'];   // checked 2 Dec: these answer
+// Xed 2 Dec (42): Pakistan's most-followed TikTok creators (HypeAuditor's Pakistan list, 2 Dec) and desi meme pages; every name checked to answer on 2 Dec
+const TT_MEMES = ['pakistanimemes', 'brownmemes', 'desi.vines', 'desimemesofficial', 'zaidalit', 'rajabbutt94', 'irfanjunejo', 'shahzaibkhanzada'];
+const TT_GIRLS = ['jannatmirza', 'aimankhanofficial', 'sistrology', 'iqrakanwal', 'zainabchottani', 'kanwal.aftab', 'sabeenafarooq', 'alishbaanjum', 'maimoonashah_', 'minahilmalik727', 'minahilsattire', 'nimramehra1', 'rabeecak', 'rubiali110', 'sameerabutt.001', 'romaisa.khan._', 'theraheenbasharat', 'wardakhan.official5', 'ridaqueen9283', 'officialbatool', 'gulpanra888'];
+const TT_GUYS = ['ahmii_mughal2', 'ali_khan110', 'asadsanaullah', 'bilalbutt524', 'bilalmarth07', 'fawad.khann11', 'toxic_boy333', 'zahid_sami', 'shayankhan4840', 'mr.fandi', 'sohailgujjar994', 'malikabubaker', 'king_khilji', 'yaseenmalak7', 'syed_ali_asghar', 'stone_xd1', 'umarmehsud786', 'shahabbaluch0'];
+const TT_DESI = isRemote ? TT_MEMES.concat(TT_GUYS, TT_GIRLS) : TT_GIRLS.concat(TT_MEMES, TT_GIRLS.slice(0, 8));   // her side: girls first and twice as likely; his: everyone
 async function ytShortsFind(qs, f, by) {   // YouTube Shorts for some searches, mixed, none already in the list or refused before
   const j = (await Promise.all(qs.map(q => fetch(YTS + '/yt/shorts?q=' + encodeURIComponent(q)).then(r => r.json()).catch(() => [])))).flat();
   const have = new Set(f.map(x => x.y)); let n = 0;
@@ -7614,9 +7626,9 @@ function entAddLink(u, from) {   // video links from chat (both ways) and from t
 }
 function entScanText(text, from) { for (const m of String(text || '').matchAll(/https?:\/\/[^\s<>"']+/g)) entAddLink(m[0].replace(/[).,!?]+$/, ''), from); }
 const entTogether = () => ENT.mode === 'together' && partnerLive();
-async function socGet(path) {   // Singapore first, then London; each found video stays on the server that found it
+async function socGet(path, from = 0) {   // Singapore first, then London (or London first: from 1, to share the work); each found video stays on the server that found it
   let last = new Error('no server answered');
-  for (const b of SOC) { try { const r = await fetch(b + path, { cache: 'no-store' }); const j = await r.json(); if (r.ok) return { j, b }; last = new Error(j.error || r.status); if (r.status < 500) break; } catch (e) { last = e; } }
+  for (const b of from ? SOC.slice(from).concat(SOC.slice(0, from)) : SOC) { try { const r = await fetch(b + path, { cache: 'no-store' }); const j = await r.json(); if (r.ok) return { j, b }; last = new Error(j.error || r.status); if (r.status < 500) break; } catch (e) { last = e; } }
   throw last;
 }
 async function entInfo(u) {   // the real video behind a link, asked once and kept for 30 minutes
@@ -7712,8 +7724,14 @@ function entSeek(r, done) {   // the bar dragged to r (0..1): the video jumps th
   const up = e => { const b = ENT.barDrag; if (!b) return; ENT.barDrag = null; b.classList.remove('drag'); if (e.type === 'pointerup') entSeek(at(b, e), true); };
   document.addEventListener('pointerup', up, true); document.addEventListener('pointercancel', up, true);
 })();
+const ytClock = v => { v = Math.max(0, Math.floor(v || 0)); const h = v / 3600 | 0, m = v % 3600 / 60 | 0, sec = String(v % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${sec}` : `${m}:${sec}`; };
+function ytCtlPaint() {   // the play / pause look and the time on our YouTube buttons
+  const c = document.querySelector('#ytBox .ytCtl'); if (!c || !ENT.yt || !ENT.yt.getPlayerState) return;
+  try { const st = ENT.yt.getPlayerState(), pl = st === 1 || st === 3 ? '1' : '0'; if (c.dataset.pl !== pl) c.dataset.pl = pl;
+    const tx = `${ytClock(ENT.yt.getCurrentTime())} / ${ytClock(ENT.yt.getDuration())}`, el = c.querySelector('.ytTime'); if (el.textContent !== tx) el.textContent = tx; } catch {}
+}
 setInterval(() => {   // the YouTube bar follows the video
-  if (panel !== 'ent' || entKind !== 'yt' || !ENT.yt || !ENT.yt.getDuration || ENT.barDrag) return;
+  if (panel !== 'ent' || entKind !== 'yt' || !ENT.yt || !ENT.yt.getDuration) return; ytCtlPaint(); if (ENT.barDrag) return;
   try { const d = ENT.yt.getDuration(), i = document.querySelector('#ytBox .ytBar i'); if (d && i) i.style.width = (ENT.yt.getCurrentTime() / d * 100) + '%'; } catch {}
 }, 250);
 function entFit() {   // the feed fills the screen from under the row down to the chat strip (or the bottom when the chat is hidden)
@@ -7728,10 +7746,11 @@ function entFit() {   // the feed fills the screen from under the row down to th
 let ytSearchT = 0;
 async function ytShow() {
   if (!$('ytChips').childElementCount) $('ytChips').innerHTML = YT_CHIPS.map(([t], i) => `<button type="button" data-c="${i}">${t}</button>`).join('');
-  if (!$('ytList').childElementCount) ytChip(isRemote ? 1 : 0);   // her side opens on Dramas, his on Trending
+  if (!$('ytList').childElementCount || !isRemote && !ENT.ytId && ENT.chip !== 0 && Date.now() - (ENT.pickAt || 0) > 600000) ytChip(isRemote ? 1 : 0);   // her side opens on Dramas (and goes back to them when nothing plays), his on Trending
   if (ENT.ytId && ENT.yt) $('ytBox').hidden = false;
 }
 async function ytSearch(q, label) {
+  ENT.pickAt = Date.now();
   const my = ++ytSearchT, list = $('ytList'); list.innerHTML = YT_SK;
   try { const r = await fetch(YTS + '/yt/search?q=' + encodeURIComponent(q)), j = await r.json(); if (my !== ytSearchT) return;
     if (!Array.isArray(j) || !j.length) { list.innerHTML = `<p class="entNote">Nothing found for “${esc(q)}”.</p>`; return; }
@@ -7744,7 +7763,7 @@ function ytRows(a) {
   ENT.rows = a;
 }
 function ytChip(i) {
-  ENT.chip = i; $('ytChips').querySelectorAll('button').forEach((b, j) => b.setAttribute('aria-pressed', j === i));
+  ENT.chip = i; ENT.pickAt = Date.now(); $('ytChips').querySelectorAll('button').forEach((b, j) => b.setAttribute('aria-pressed', j === i));
   const [t, q] = YT_CHIPS[i];
   if (t === 'Saved') return ENT.saved.length ? ytRows(ENT.saved) : ($('ytList').innerHTML = '<p class="entNote">Tap the bookmark on a video to keep it here.</p>');
   if (t === 'History') return ENT.hist.length ? ytRows(ENT.hist) : ($('ytList').innerHTML = '<p class="entNote">Videos you play show up here.</p>');
@@ -7803,11 +7822,11 @@ async function feedLoad(k, more) {   // fill a feed: Shorts by topic, TikTok by 
     if (k === 'shorts') { const qs = shuffle(SHORT_TOPICS).slice(0, more ? 1 : 2).map(t => t[1] + (more ? ' ' + ['new', 'best', 'viral', 'today', 'trending'][f.length / 25 % 5 | 0] : ''));   // the topics mixed at random
       if (!(await ytShortsFind(qs, f)) && !f.length) throw new Error('nothing came'); }
     else if (k === 'tiktok') {   // Xed 2 Dec (36): "For you" mixes every creator at random, like TikTok; a name shows only that one
-      // Xed 2 Dec (41): as random as TikTok: mostly its funny and trending lists (40-odd creators a load, London server, no Arabic), with 4 Pakistani/Indian creators sprinkled in, 2 videos each
-      const pick = ENT.cre >= 0 ? [ENT.creators[ENT.cre % ENT.creators.length]] : mixNext('tt', TT_DESI, 4);
-      const [desi, world] = await Promise.all([Promise.all(pick.map(c => socGet('/s/feed?c=' + encodeURIComponent(c)).then(({ j }) => shuffle(j).slice(0, ENT.cre >= 0 ? 99 : 2).map(x => ({ u: x.u, thumb: x.thumb, cap: x.title, by: '@' + c }))).catch(() => []))).then(a => a.flat()),   // at most 7 each, so no one creator fills the list
+      // Xed 2 Dec (42): mostly Pakistan's top creators (6 at random a load, 3 videos each) and the rest TikTok's worldwide funny and trending lists (London server, no Arabic)
+      const pick = ENT.cre >= 0 ? [ENT.creators[ENT.cre % ENT.creators.length]] : [...new Set(mixNext('tt', TT_DESI, 6))];
+      const [desi, world] = await Promise.all([Promise.all(pick.map((c, n) => socGet('/s/feed?c=' + encodeURIComponent(c), n % 2).then(({ j }) => shuffle(j).slice(0, ENT.cre >= 0 ? 99 : 3).map(x => ({ u: x.u, thumb: x.thumb, cap: x.title, by: '@' + c }))).catch(() => []))).then(a => a.flat()),   // at most 7 each, so no one creator fills the list
         ENT.cre >= 0 ? [] : fetch(SOC[1] + '/s/explore', { cache: 'no-store' }).then(r => r.json()).then(j => (Array.isArray(j) ? j : []).filter(x => socOk(x.u)).map(x => ({ u: x.u, thumb: x.thumb, cap: x.title, by: x.by }))).catch(() => [])]);
-      let got = shuffle(desi.concat(world));
+      let got = shuffle(desi.concat(shuffle(world).slice(0, Math.ceil(desi.length * .7) || 20)));   // about 6 in 10 Pakistani
       if (!got.length && !f.length) throw new Error('nothing came');
       const have = new Set(f.map(x => x.u)); for (const x of ENT.cre >= 0 ? got : shuffle(got)) if (!have.has(x.u)) { have.add(x.u); f.push(x); } }
     else if (ENT.igc !== -1) {   // For you: creators mixed at random; a name: only that one
@@ -8037,6 +8056,10 @@ document.addEventListener('click', e => {
     if (ENT.noChat) { if (fsIn()) entFullOn(); else entAskFull(document.querySelector(entKind === 'yt' ? '#ytBox .entChat' : '.feedBox .entChat') || t.closest('.entChat')); }
     return; }
   const kd = t.closest('.entKinds [data-k]'); if (kd) { segGo(kd.dataset.k); return; }
+  const yc = t.closest('#ytBox [data-y]'); if (yc) { tap(); try { const p = ENT.yt, y = yc.dataset.y;
+      if (y === 'p') p.getPlayerState() === 1 ? p.pauseVideo() : p.playVideo();
+      else { const d = p.getDuration() || 0, to = Math.max(0, Math.min(d ? d - 1 : 1e9, p.getCurrentTime() + +y)); p.seekTo(to, true); entSync({ y: ENT.ytId, pos: to, pl: p.getPlayerState() === 1 ? 1 : 0 }); }
+      ytCtlPaint(); } catch {} return; }
   if (t.closest('.ytTap')) { try { ENT.yt.getPlayerState() === 1 ? ENT.yt.pauseVideo() : ENT.yt.playVideo(); } catch {} return; }
   const ch = t.closest('#ytChips [data-c]'); if (ch) { tap(); ytChip(+ch.dataset.c); return; }
   const sv = t.closest('.ytRow .sv'); if (sv) { tap(); const id = sv.closest('.ytRow').dataset.id, v = (ENT.rows || []).find(x => x.id === id); const on = !ENT.saved.some(x => x.id === id);
@@ -10718,7 +10741,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261202-124355';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261202-130231';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
