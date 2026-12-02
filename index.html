@@ -7581,6 +7581,7 @@ function segGo(k) {
 // opens, plays, pauses or moves to, the other phone follows. Alone, or the other one away: each watches on their own.
 const SOC = ['https://13.215.146.59:8443', 'https://3.11.52.88:8443'];
 const YTS = 'https://loveline-yt.shani2323.workers.dev';
+const TTS = 'https://loveline-tt.shani2323.workers.dev';   // Xed 2 Dec (38): TikTok's own Explore mix, answered from the city nearest this phone
 const SOC_HOST = /(^|\.)(tiktok\.com|instagram\.com|snapchat\.com|x\.com|twitter\.com|facebook\.com|fb\.watch|drive\.google\.com|dropbox\.com)$/;
 const ytIdOf = u => { try { const x = new URL(u), h = x.hostname.replace(/^(www|m|music)\./, '');
   if (h === 'youtu.be') return x.pathname.slice(1, 12); if (h !== 'youtube.com' && h !== 'youtube-nocookie.com') return null;
@@ -7788,8 +7789,10 @@ async function feedLoad(k, more) {   // fill a feed: Shorts by topic, TikTok by 
     if (k === 'shorts') { const q = SHORT_TOPICS[ENT.topic][1] + (more ? ' ' + ['new', 'best', 'viral', 'today', 'trending'][f.length / 25 % 5 | 0] : ''), r = await fetch(YTS + '/yt/shorts?q=' + encodeURIComponent(q)), j = await r.json();
       const have = new Set(f.map(x => x.y)); for (const x of j) if (!have.has(x.id)) f.push({ y: x.id, thumb: x.thumb }); }
     else if (k === 'tiktok') {   // Xed 2 Dec (36): "For you" mixes every creator at random, like TikTok; a name shows only that one
-      const pick = ENT.cre >= 0 ? [ENT.creators[ENT.cre % ENT.creators.length]] : mixNext('tt', ENT.creators, more ? 1 : 2);
-      const got = (await Promise.all(pick.map(c => socGet('/s/feed?c=' + encodeURIComponent(c)).then(({ j }) => j.map(x => ({ u: x.u, thumb: x.thumb, cap: x.title, by: '@' + c }))).catch(() => [])))).flat();
+      let got = [];
+      if (ENT.cre < 0) try { const j = await (await fetch(TTS + '/tt/feed', { cache: 'no-store' })).json(); got = (j.items || []).filter(x => socOk(x.u)); } catch {}   // the real mix: thousands of creators
+      const pick = ENT.cre >= 0 ? [ENT.creators[ENT.cre % ENT.creators.length]] : got.length ? [] : mixNext('tt', ENT.creators, more ? 1 : 2);   // the chosen creators only if TikTok's mix did not answer
+      got = got.concat((await Promise.all(pick.map(c => socGet('/s/feed?c=' + encodeURIComponent(c)).then(({ j }) => j.map(x => ({ u: x.u, thumb: x.thumb, cap: x.title, by: '@' + c }))).catch(() => [])))).flat()).map(x => ({ u: x.u, thumb: x.thumb, cap: x.cap || x.title, by: x.by }));
       if (!got.length && !f.length) throw new Error('nothing came');
       const have = new Set(f.map(x => x.u)); for (const x of ENT.cre >= 0 ? got : shuffle(got)) if (!have.has(x.u)) { have.add(x.u); f.push(x); } }
     else if (ENT.igc !== -1) {   // For you: creators mixed at random; a name: only that one
@@ -10700,7 +10703,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261202-111008';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261202-112923';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
