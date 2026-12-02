@@ -54,6 +54,7 @@
   body.peekTight :is(#towerPanel, #ludoPanel, #gamePanel) > .panelHead { position: absolute; top: 8px; right: 10px; margin: 0; }
   body.peekTight :is(#towerPanel, #ludoPanel, #gamePanel) > .panelHead b { display: none; }
   body.peekTight :is(#towerPanel, #ludoPanel, #gamePanel) > .turn { min-height: 32px; display: flex; align-items: center; padding-right: 64px; }
+  body.peekTight :is(#turnText, #ludoTurn, #towerTurn) { max-width: calc(100% - 76px); }   /* Xed 2 Dec: the toy row now steps aside first in games, so this is more common: the turn text stops before Done */
   body.peekTight #towerCanvas { height: clamp(190px, calc(100dvh - 430px), 520px); }
   body.peekTight #ludoPanel { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; } body.peekTight #ludoPanel > :not(.panelHead) { grid-column: 1 / -1; min-width: 0; }   /* audit 1 Dec: on a short phone Ludo's New game sat under the chat strip: it moves to the end of the phrase row and the board gets a little smaller */
   body.peekTight #ludoPanel > .lphr { grid-column: 1; } body.peekTight #ludoPanel > #ludoNew { grid-column: 2; margin: 8px 0 0 6px; height: 34px; } body.peekTight #ludoBoard { width: calc(100% - 24px); margin: 2px auto 6px; }
@@ -1097,6 +1098,121 @@
   .tabs button { flex: 1 1 auto; min-width: 0; height: 34px; padding: 0 clamp(2px, 1vw, 7px); white-space: nowrap; border: 0; border-radius: 8px; background: none; font-size: clamp(10.5px, 3.2vw, 13px); font-weight: 500; letter-spacing: -.02em; }   /* every section fits one row on any phone width */
   @media (max-width: 340px) { .tabs .tdl { display: none; } }
   .tabs button[aria-selected=true] { background: #636366; font-weight: 600; box-shadow: 0 3px 8px rgba(0, 0, 0, .25); }
+  .phRow { display: flex; align-items: center; gap: 12px; padding: 12px 2px; border-bottom: .5px solid rgba(235, 235, 245, .14); }
+  .phRow span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; } .phRow small { color: rgba(235, 235, 245, .55); font-size: 13px; }
+  .phRow button { flex: none; height: 34px; padding: 0 14px; border: 0; border-radius: 10px; background: rgba(255, 69, 58, .16); color: #ff6961; font: 600 14px system-ui, sans-serif; }
+  /* Xed 2 Dec (26): one Games tab and one Entertainment tab; the slim row under them (Apple-style: equal parts, one line style, a sliding thumb) */
+  .tabs [data-p=draw], .tabs [data-p=game], .tabs [data-p=tower], .tabs [data-p=ludo] { display: none !important; }
+  .seg { position: relative; display: grid; margin: 6px 0 10px; padding: 2px; border-radius: 13px; background: rgba(118, 118, 128, .22); }
+  .seg .thumb { position: absolute; top: 2px; bottom: 2px; border-radius: 11px; background: #636366; box-shadow: 0 3px 8px rgba(0, 0, 0, .28), inset 0 0 0 .5px rgba(255, 255, 255, .06); transition: left .34s cubic-bezier(.3, .7, .2, 1); }
+  .seg button { position: relative; z-index: 1; height: 48px; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 0; background: none; padding: 0; color: rgba(235, 235, 245, .6); font: 600 11px/1 system-ui, sans-serif; letter-spacing: .01em; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+  .seg button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .seg button[aria-selected=true] { color: #fff; }
+  .seg button:active svg { transform: scale(.9); } .seg svg { transition: transform .12s; }
+  .seg button + button::before { content: ''; position: absolute; left: 0; top: 14px; bottom: 14px; width: .5px; background: rgba(235, 235, 245, .18); }
+  .seg button[aria-selected=true]::before, .seg button[aria-selected=true] + button::before { opacity: 0; }
+  body.alone #subSeg { display: none !important; }   /* with no partner yet the tabs are hidden too; in disguise the row stays, without Truth/Dare */
+  #entPanel { position: relative; }
+  #entPanel .entNote { margin: 18px 4px; color: rgba(235, 235, 245, .55); font: 500 14px/1.45 system-ui, sans-serif; text-align: center; }
+  .entOv { position: absolute; z-index: 4; top: 10px; left: 12px; right: 12px; display: flex; align-items: center; gap: 8px; pointer-events: none; transition: opacity .35s; }
+  .entOv > * { pointer-events: auto; }
+  #entPanel.calm:not(.paused) .entOv { opacity: 0; }
+  #entPanel.calm:not(.paused) .entOv > * { pointer-events: none; }
+  .entSync { display: flex; padding: 2px; border-radius: 10px; background: rgba(28, 28, 30, .55); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
+  .entSync button, .entSync span { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border: 0; border-radius: 8px; background: none; color: rgba(235, 235, 245, .65); font: 600 12.5px system-ui, sans-serif; }
+  .entSync button[aria-pressed=true] { background: rgba(255, 255, 255, .2); color: #fff; }
+  .entSync i { width: 7px; height: 7px; border-radius: 50%; background: #30d158; box-shadow: 0 0 6px #30d158; }
+  .entSync [data-m=alone] i, .entSync button[data-m=together][aria-pressed=false] i { display: none; }
+  .entSync.away span { color: rgba(255, 255, 255, .88); } .entSync.away i { background: rgba(255, 255, 255, .45); box-shadow: none; }
+  .entChat { margin-left: auto; width: 34px; height: 34px; border: 0; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgba(28, 28, 30, .55); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
+  body.entNoChat #dock { display: none !important; }
+  /* YouTube: the player on top, search, quick filters, a list */
+  #ytBox { position: relative; aspect-ratio: 16 / 9; margin: 0 -12px 12px; background: #000; }
+  #ytBox iframe, #ytSpot { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  #ytBox .entOv { top: auto; bottom: 46px; }
+  /* Xed 2 Dec (34): full screen. Videos cover the whole screen (edges trimmed, no black bars); YouTube turns sideways */
+  .ytTap, .ytBar { display: none; }
+  body.entFull { overflow: hidden; }
+  body.entFull #entPanel { position: fixed; inset: 0; z-index: 70; margin: 0; padding: 0; background: #000; }
+  body.entFull #entYt > :not(#ytBox), body.entFull #entTop { display: none !important; }
+  body.entFull #ytBox { position: fixed; inset: 0; margin: 0; aspect-ratio: auto; z-index: 1; overflow: hidden; container-type: size; }
+  body.entFull #ytBox iframe { inset: auto; left: 50%; top: 50%; transform: translate(-50%, -50%); width: max(100cqw, 100cqh * 16 / 9); height: max(100cqh, 100cqw * 9 / 16); }
+  @media (orientation: portrait) { body.entFull #ytBox iframe { width: 100cqw; height: 100cqh; } }   /* a wide video held upright: filling it would cut off two thirds */
+  body.entFull .ytTap { display: block; position: absolute; inset: 0 0 38% 0; z-index: 2; -webkit-tap-highlight-color: transparent; }   /* the lower part stays YouTube's: its Skip ad button sits there */
+  body.entFull .ytBar { display: block; position: absolute; top: auto; bottom: env(safe-area-inset-bottom); margin: 0; }
+  body.entFull #ytBox .entOv { top: calc(env(safe-area-inset-top) + 10px); bottom: auto; z-index: 4; }
+  body.entFull #entFeedWrap { position: fixed; inset: 0; margin: 0; }
+  body.entFull #entFeed .vbox { container-type: size; }
+  body.entFull #entFeed .vbox video, body.entFull #entFeed .poster { object-fit: cover; }
+  body.entFull #entFeed .vbox video.wide { object-fit: contain; }
+  body.entFull #entFeed .vbox iframe { inset: auto; left: 50%; top: 50%; transform: translate(-50%, -50%); width: max(100cqw, 100cqh * 9 / 16); height: max(100cqh, 100cqw * 16 / 9); }
+  body.entFull .feedBox > .entOv { top: calc(env(safe-area-inset-top) + 10px); }
+  body.entFull #entFeed .cap { bottom: calc(env(safe-area-inset-bottom) + 22px); } body.entFull #entFeed .side { bottom: calc(env(safe-area-inset-bottom) + 76px); }
+  .entOv { flex-wrap: wrap; row-gap: 8px; } .entOv .brk { flex-basis: 100%; height: 0; order: 2; } .entKinds { order: 3; margin: 0 auto; }
+  @media (orientation: landscape) { .entOv .brk { display: none; } .entKinds { order: 0; margin: 0 0 0 4px; } }
+  .entKinds { display: flex; padding: 2px; border-radius: 10px; background: rgba(28, 28, 30, .55); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
+  .entKinds button { width: 44px; height: 30px; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: rgba(235, 235, 245, .65); }
+  .entKinds button[aria-pressed=true] { background: rgba(255, 255, 255, .2); color: #fff; }
+  .entKinds svg { width: 19px; height: 19px; }
+  #entPanel .entBar { pointer-events: auto; touch-action: none; } .entBar::before { content: ''; position: absolute; left: 0; right: 0; top: -16px; bottom: -4px; }
+  .entBar.drag { height: 6px; } .entBar.drag i { transition: none; }
+  .entAsk { position: fixed; z-index: 90; display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 16px; border-radius: 16px; background: rgba(28, 28, 30, .82); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); color: #fff; font: 600 14px system-ui, sans-serif; box-shadow: 0 10px 30px rgba(0, 0, 0, .45); transform-origin: top right; animation: entAsk .22s cubic-bezier(.2, .9, .3, 1); }
+  .entAsk button { height: 34px; padding: 0 12px; border: 0; border-radius: 10px; font: 600 14px system-ui, sans-serif; white-space: nowrap; }
+  .entAsk [data-f="1"] { background: #fff; color: #000; } .entAsk [data-f="0"] { background: rgba(118, 118, 128, .28); color: #fff; }
+  @keyframes entAsk { from { opacity: 0; transform: scale(.92); } }
+  .entSrch { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; margin: 0 0 10px; border-radius: 11px; background: rgba(118, 118, 128, .24); color: rgba(235, 235, 245, .6); }
+  .entSrch input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; color: #fff; font: 500 16px system-ui, sans-serif; outline: none; }
+  .entChips { display: flex; gap: 6px; margin: 0 0 12px; overflow-x: auto; scrollbar-width: none; } .entChips::-webkit-scrollbar { display: none; }
+  .entChips button { flex: none; padding: 7px 12px; border: 0; border-radius: 9px; background: rgba(118, 118, 128, .18); color: rgba(235, 235, 245, .75); font: 600 13px system-ui, sans-serif; }
+  .entChips button[aria-pressed=true] { background: #fff; color: #000; }
+  .ytRow { display: flex; gap: 11px; align-items: flex-start; padding: 0 0 12px; cursor: pointer; }
+  .ytRow .th { position: relative; flex: none; width: 150px; aspect-ratio: 16 / 9; border-radius: 10px; background: #1c1c1e center / cover no-repeat; }
+  .ytRow .th span { position: absolute; right: 5px; bottom: 5px; padding: 2px 5px; border-radius: 5px; background: rgba(0, 0, 0, .78); color: #fff; font: 600 11px system-ui, sans-serif; }
+  .ytRow .tx { flex: 1; min-width: 0; } .ytRow b { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; color: #fff; font: 600 14px/1.3 system-ui, sans-serif; }
+  .ytRow small { display: block; margin-top: 4px; color: rgba(235, 235, 245, .5); font: 500 12px system-ui, sans-serif; }
+  .ytRow .sv { flex: none; width: 34px; height: 34px; border: 0; border-radius: 50%; display: grid; place-items: center; background: rgba(118, 118, 128, .2); color: rgba(235, 235, 245, .7); }
+  .ytRow .sv[aria-pressed=true] { color: #fff; } .ytRow .sv[aria-pressed=true] path { fill: currentColor; }
+  /* Shorts, Reels, TikTok: one video per screen, snapping like TikTok (one flick = one video, never two) */
+  #entFeedWrap { position: relative; margin: 0 -12px; }
+  #entTop { padding: 0 12px; }
+  .entWho { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 10px; } .entWho::-webkit-scrollbar { display: none; }
+  .entWho button { flex: none; display: flex; flex-direction: column; align-items: center; gap: 5px; border: 0; background: none; color: rgba(235, 235, 245, .7); font: 500 11px system-ui, sans-serif; max-width: 66px; }
+  .entWho button span { max-width: 66px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .entWho i { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; font: 700 19px system-ui, sans-serif; font-style: normal; color: #fff; background: linear-gradient(140deg, #3a3a3c, #1c1c1e); box-shadow: 0 0 0 2px #000, 0 0 0 3.5px rgba(255, 255, 255, .22); }
+  .entWho button[aria-pressed=true] i { box-shadow: 0 0 0 2px #000, 0 0 0 3.5px #fff; } .entWho button[aria-pressed=true] { color: #fff; }
+  .entWho .add i { background: rgba(118, 118, 128, .24); box-shadow: none; font-weight: 400; }
+  .entPaste { display: flex; gap: 8px; margin: 0 0 10px; } .entPaste input { flex: 1; min-width: 0; height: 40px; padding: 0 12px; border: 0; border-radius: 11px; background: rgba(118, 118, 128, .24); color: #fff; font: 500 15px system-ui, sans-serif; outline: none; }
+  .entPaste button { flex: none; height: 40px; padding: 0 14px; border: 0; border-radius: 11px; background: #fff; color: #000; font: 600 14px system-ui, sans-serif; }
+  #entFeed { position: relative; height: 70vh; overflow-y: scroll; scroll-snap-type: y mandatory; overscroll-behavior: contain; scrollbar-width: none; background: #000; -webkit-overflow-scrolling: touch; }
+  #entFeed::-webkit-scrollbar { display: none; }
+  #entFeed .slide { position: relative; height: 100%; overflow: hidden; scroll-snap-align: start; scroll-snap-stop: always; contain: strict; background: #000; }
+  #entFeed .poster, #entFeed .vbox, #entFeed .vbox video, #entFeed .vbox iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: contain; }
+  #entFeed .poster { object-fit: cover; filter: blur(0); transition: opacity .25s; }
+  #entFeed .slide.on .poster { opacity: 0; }
+  #entFeed .vbox video { background: transparent; }
+  #entFeed .tapz { position: absolute; inset: 0; z-index: 2; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+  #entFeed .slide::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(to bottom, rgba(0, 0, 0, .35), transparent 22%, transparent 66%, rgba(0, 0, 0, .7)); }
+  #entFeed .side { position: absolute; z-index: 3; right: 10px; bottom: 76px; display: flex; flex-direction: column; gap: 16px; }
+  #entFeed .side button { display: flex; flex-direction: column; align-items: center; gap: 4px; border: 0; background: none; color: #fff; font: 600 11px system-ui, sans-serif; }
+  #entFeed .side svg { width: 46px; height: 46px; padding: 11px; box-sizing: border-box; border-radius: 50%; background: rgba(28, 28, 30, .45); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+  #entFeed .side [data-a=like][aria-pressed=true] svg { color: #ff375f; } #entFeed .side [data-a=like][aria-pressed=true] path { fill: #ff375f; }
+  #entFeed .cap { position: absolute; z-index: 3; left: 14px; right: 76px; bottom: 22px; color: #fff; font: 500 14px/1.35 system-ui, sans-serif; text-shadow: 0 1px 3px rgba(0, 0, 0, .6); pointer-events: none; }
+  #entFeed .cap b { display: block; font: 700 15px system-ui, sans-serif; margin-bottom: 3px; }
+  #entFeed .entNote { position: absolute; inset: 40% 20px auto; z-index: 3; }
+  .entBar { position: sticky; z-index: 5; bottom: 0; left: 0; right: 0; height: 3px; margin-top: -3px; background: rgba(255, 255, 255, .22); pointer-events: none; }
+  .entBar i { display: block; width: 0; height: 100%; background: #fff; transition: width .25s linear; }
+  .feedBox { position: relative; }
+  .entBar.feedBar { position: absolute; bottom: 0; margin: 0; } body.entFull .entBar.feedBar { bottom: env(safe-area-inset-bottom); }   /* outside the scrolling list, so a finger on it moves the video, not the list */
+  #entPanel.x2::after { content: '2× speed'; position: fixed; z-index: 30; left: 50%; top: 30%; transform: translateX(-50%); padding: 7px 14px; border-radius: 12px; background: rgba(28, 28, 30, .65); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); color: #fff; font: 700 13px system-ui, sans-serif; pointer-events: none; }
+  .entHeart { position: fixed; z-index: 40; width: 110px; height: 110px; margin: -55px 0 0 -55px; color: #ff375f; pointer-events: none; animation: entHeart .9s cubic-bezier(.2, .9, .3, 1.2) forwards; }
+  .entHeart svg { width: 100%; height: 100%; } .entHeart path { fill: #ff375f; }
+  @keyframes entHeart { 0% { transform: scale(.3) rotate(-12deg); opacity: 0; } 18% { transform: scale(1.1) rotate(-8deg); opacity: 1; } 70% { transform: scale(1) rotate(-8deg) translateY(-14px); opacity: 1; } 100% { transform: scale(.9) rotate(-8deg) translateY(-60px); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .seg .thumb { transition: none; } .entHeart { animation-duration: .4s; } }
+  /* Watch: a tall video gets a tall player */
+  #player.tall .screen { aspect-ratio: 9 / 16; max-height: 68vh; margin: 0 auto; }
+  /* a video link in chat shows a play mark on its preview */
+  .lp.vidlp { position: relative; } .lp.vidlp img + b::before { content: ''; }
+  .lp.vidlp .lpPlay { position: absolute; left: 50%; top: 30%; width: 46px; height: 46px; margin: -23px; border-radius: 50%; display: grid; place-items: center; background: rgba(28, 28, 30, .55); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
   body.panel .egg { display: grid; grid-template-columns: 44px 1fr; column-gap: 10px; align-items: center; text-align: left; padding: 8px 12px 8px 8px; border-radius: 16px; }
   body.panel .orb { grid-row: 1 / 4; width: 44px; height: 44px; margin: 0; }
   body.panel .orb .face { font-size: 26px; }
@@ -1818,7 +1934,8 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
       <button class="me glass" id="meBtn" aria-label="Change your name">You</button>
     </div>
   </header>
-  <nav class="tabs" id="tabs" role="tablist"><button role="tab" data-p="chat" aria-selected="false">Chat</button><button role="tab" data-p="us" class="usTab" aria-label="Us: stats and shop">Us</button><button role="tab" data-p="play" aria-selected="true">Play</button><button role="tab" data-p="draw">Draw</button><button role="tab" data-p="game" aria-label="Truth or Dare">T/D</button><button role="tab" data-p="tower">Tower</button><button role="tab" data-p="ludo">Ludo</button><button role="tab" data-p="watch">Watch</button></nav></div>
+  <nav class="tabs" id="tabs" role="tablist"><button role="tab" data-p="chat" aria-selected="false">Chat</button><button role="tab" data-p="us" class="usTab" aria-label="Us: stats and shop">Us</button><button role="tab" data-p="play" aria-selected="true">Play</button><button role="tab" data-p="draw">Draw</button><button role="tab" data-p="game" aria-label="Truth or Dare">T/D</button><button role="tab" data-p="tower">Tower</button><button role="tab" data-p="ludo">Ludo</button><button role="tab" data-p="games" aria-selected="false">Games</button><button role="tab" data-p="watch">Entertainment</button></nav></div>
+  <div class="seg" id="subSeg" role="tablist" hidden></div>
   <ul class="status" id="status" aria-label="Who and what is connected"></ul>
   <section class="hero glass" id="hero" hidden>
     <div class="heroFaces" aria-hidden="true"><span id="heroF1"></span><span id="heroF2"></span></div>
@@ -1916,6 +2033,15 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
     <p class="vempty" id="vidEmpty">No videos yet. Add one and it is saved on both phones.</p>
   </section>
 
+  <section id="entPanel" hidden>
+    <div id="entYt" hidden>
+      <div id="ytBox" hidden><div id="ytSpot"></div><div class="ytTap"></div><div class="entBar ytBar"><i></i></div><div class="entOv"></div></div>
+      <form id="ytForm" class="entSrch" role="search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.25"/><path d="m19.75 19.75-3.9-3.9"/></svg><input id="ytQ" type="search" enterkeyhint="search" placeholder="Search YouTube or paste a link" autocomplete="off" aria-label="Search YouTube"></form>
+      <div class="entChips" id="ytChips"></div>
+      <div id="ytList"></div>
+    </div>
+    <div id="entFeedWrap" hidden><div id="entTop"></div><div class="feedBox"><div id="entFeed"></div><div class="entBar feedBar"><i></i></div><div class="entOv"></div></div></div>
+  </section>
   <button class="mix glass" id="mixBtn" aria-pressed="false"><span>🔀</span> Threesome mix<small>Leo and Max together, building up</small></button>
   <section class="touchCard glass" id="touchSheet" hidden>
     <div class="touchHead"><div class="tchips" id="touchWho"></div><button class="done" id="touchDone">Done</button></div>
@@ -1949,6 +2075,7 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
     <button class="row" id="copyLink">Copy your partner's link</button>
     <button class="row switchSide" hidden>Switch this phone to his side</button>
     <button class="row findPartner">Find my partner's phone</button>
+    <button class="row phonesBtn" hidden>Partner's phones</button>
     <button class="row danger forgetPartner" hidden>Forget partner's phone</button>
     <button class="row copyReport">Copy connection report</button>
   </section>
@@ -1958,6 +2085,7 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
     <p class="note" id="remoteText"></p>
     <button class="row switchSide" hidden>Switch this phone to her side</button>
     <button class="row findPartner">Find my partner's phone</button>
+    <button class="row phonesBtn" hidden>Partner's phones</button>
     <button class="row danger forgetPartner" hidden>Forget partner's phone</button>
     <button class="row copyReport">Copy connection report</button>
   </section>
@@ -2086,6 +2214,15 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
     <button class="primary danger" id="delYes">Delete for both</button>
     <button type="button" class="ghost danger" id="delMe">Delete for me</button>
     <button type="button" class="ghost" id="delNo">Cancel</button>
+  </form>
+</div>
+<div class="sheet" id="phonesSheet" hidden>
+  <form id="phonesForm" class="glass">
+    <div class="grabber"></div>
+    <h2 id="phonesTitle">Phones</h2>
+    <p id="phonesText"></p>
+    <div id="phonesList"></div>
+    <button type="button" class="ghost" id="phonesNo">Done</button>
   </form>
 </div>
 <div class="sheet" id="forgetSheet" hidden>
@@ -2268,6 +2405,8 @@ function logEv(e, d) { evSeq++; evLog.push({ n: evSeq, t: Date.now(), s: SESS, e
 function logLink(t, e, d) { linkLog.push(new Date().toISOString().slice(5, 19).replace('T', ' ') + ' ' + t); if (linkLog.length > 300) linkLog.shift(); store.set('linkLog', linkLog); logEv(e || 'note', e ? d : { x: t }); }   // t: the sentence for the copy-report; e + d: the same thing as data
 const linkReport = () => [`Loveline report, ${navigator.userAgent}`, ...linkLog].join('\n');
 
+// Xed 2 Dec: a link shared to Loveline from another app (Android share menu) is kept a moment and opened once the app is unlocked
+try { const q = new URLSearchParams(location.search), sh = [q.get('url'), q.get('text'), q.get('title')].filter(Boolean).join(' '); if (sh) { sessionStorage.setItem('loveShare', JSON.stringify({ t: sh.slice(0, 600), at: Date.now() })); history.replaceState(null, '', location.pathname + location.hash); } } catch {}
 // ---- room
 const lastSide = store.get('role') || (store.get('hostRoom') ? 'host' : store.get('lastRemote') ? 'remote' : null);
 const roomOf = link => new URLSearchParams(String(link || '').split('#')[1]).get('r');
@@ -2739,6 +2878,7 @@ function render() {
   tpHead();
 
   for (const b of document.querySelectorAll('.forgetPartner')) b.hidden = !(isRemote ? hostPair : pair);
+  for (const b of document.querySelectorAll('.phonesBtn')) { const t = `${who()}'s phones`; b.hidden = !ppAdd([]).length; if (b.textContent !== t) b.textContent = t; }
   if (isRemote) {
     const [t, p] = clockOff ? ['The two phone clocks disagree', `They are ${Math.abs(clockOff)} minutes apart. Turn on automatic date and time on both phones.`]
       : blocked === 'code' ? ['Passcode does not match', `This phone's passcode is not the same as ${who()}'s. Tap your name, then Change passcode, and use the one you both use.`]
@@ -2815,6 +2955,31 @@ async function ppOthers() {   // the other person's phones other than the one pa
   const cur = isRemote ? hostPair : pair, out = [];
   for (const p of ppAdd(cur ? [cur] : [])) if (!cur || p.id !== cur.id) { const k = await ppKeyOf(p); if (k) out.push({ id: p.id, key: k }); }
   return out;
+}
+// Xed 2 Dec: a phone the other person never had needs their yes, even with the right passcode. A lost phone can be removed in
+// "Partner's phones": it is never let in again, not with the passcode either.
+const GONE_K = () => 'gonePhones:' + room, phoneGone = id => store.get(GONE_K(), []).includes(id);
+const ppKnown = m => ppAdd([]).some(x => x.id === m.from && sameKey(x.pub, m.pub));
+async function askNewPhone(mm) {   // the passcode was right: now the person on this phone says yes or no
+  if (phoneGone(mm.from) || (asking && asking.from === mm.from && !$('askSheet').hidden)) return;
+  asking = mm; lobbyMode = null; logLink('a new phone knew the passcode: asking'); tap();
+  $('askSheetTitle').textContent = `${who()}'s new phone?`;
+  $('askText').textContent = `A new phone knows your passcode and wants to connect as ${who()}'s phone. Allow it only if ${who()} really got a new phone or cleared the browser. Refuse keeps it out.`;
+  $('askYes').textContent = 'Allow'; $('askNo').textContent = 'Refuse'; $('askSheet').hidden = false;
+}
+function phonesPaint() {
+  const cur = isRemote ? hostPair : pair, list = ppAdd(cur ? [cur] : []);
+  $('phonesTitle').textContent = `${who()}'s phones`;
+  $('phonesText').textContent = `These can connect to this phone. Lost one? Remove it: it can never connect again, not even with your passcode. A new phone of ${who()}'s always needs your yes.`;
+  $('phonesList').innerHTML = list.length ? list.map((p, i) => `<div class="phRow"><span><b>Phone ${i + 1}</b><small>${cur && cur.id === p.id ? 'Connected to this phone' : 'Known, not connected now'}</small></span><button type="button" class="phRm" data-id="${esc(p.id)}">Remove</button></div>`).join('') : '<p class="note">No phone yet.</p>';
+}
+function phoneRemove(id) {
+  store.set(GONE_K(), [...new Set([...store.get(GONE_K(), []), id])].slice(-20)); refused.add(id);
+  store.set(PP_K(), store.get(PP_K(), []).filter(x => x.id !== id));
+  if (!isRemote) store.set('hisPhones:' + room, store.get('hisPhones:' + room, []).filter(x => x.id !== id));
+  const cur = isRemote ? hostPair : pair;
+  if (cur && cur.id === id) { if (isRemote) { hostPair = null; store.set('hostPair:' + room, null); } else { pair = null; store.set('pair:' + room, null); } pairKey = null; }
+  logLink('a lost phone was removed'); notify(`Removed. That phone can never connect to this one again.`, 6000); phonesPaint(); render();
 }
 async function seal(obj, key) {
   const iv = rand(12);
@@ -3477,23 +3642,46 @@ const reOut = r => r && { id: r.id, x: r.x, w: r.w };   // sent as the sender se
 // why and the words stay in the box (the bad word selected) so it can be changed and sent. Spellings are caught: kuttiii, k.u.t.t.i,
 // b*nchod, kut1, haraami, k u t t i... In the office chat the notice uses office words.
 const GATE_COLD = 10, GATE_BAD = 2, GATE_TU = 5;   // Xed 1 Dec (8): bad words 2 a day (was 3); tu / tera / tum... 5 a day   // Xed 1 Dec (7): cold 10 a day (was 5)
-const coldHmm = t => /(?:^|[^a-z])h+m{2,}(?![a-z])/i.test(t);   // hmm, hmmm, hhmmmm (a plain "hm" is not cold)
-const coldOnly = t => /^(sahi|sahe|sai|thek|thik|thk|tek|tik)( (hai|hay|hy|he|h|ha|ae|e))?$/.test(t.toLowerCase().replace(/[^a-z\s]/g, ' ').replace(/(.)\1+/g, '$1').replace(/\s+/g, ' ').trim());
+// Xed 1 Dec (26): the word rules, harder to get round. Each word is cleaned first: look-alike letters (Cyrillic, fancy fonts, accents),
+// numbers and signs used as letters (k1tti, b@nchod), signs and hidden marks put inside (k#u/t.t-i), letters said twice (kuttiiii).
+// Then a word is bad if it is a bad word, or becomes one by taking away 1-2 stray keys at its start or end (kutag, bhenchodg, xkutti),
+// one stray key inside (kutxti), or two letters typed the wrong way round (ktuti, bhnechod). Normal words that would look the same are kept safe.
+const coldSquash = t => String(t || '').normalize('NFKD').replace(/\p{M}/gu, '').replace(/([hmn])[\s.\-_*~,'`|]+(?=[hmn])/gi, '$1');   // h m m, h.m.m
+const coldHmm = t => /(?:^|[^a-z])(?:h+m{2,}|h+m+n+|m+h+m+|h+m+p+h+)[a-z]{0,2}(?![a-z])/i.test(coldSquash(t));   // hmm, hmmm, hmmmd, hmn, mhm (a plain "hm" is not cold)
+const coldOnly = t => { const s = coldSquash(t).toLowerCase().replace(/[^a-z\s]/g, ' ').replace(/(.)\1+/g, '$1').replace(/\s+/g, ' ').trim();
+  return s !== 'sahib' && /^(sahi|sahe|sai|thek|thik|thk|tek|tik|thek)[a-z]?( (hai|hay|hy|he|h|ha|ae|e)[a-z]?)?$/.test(s); };
 const isCold = t => !!t && (coldHmm(t) || coldOnly(t));
-const BAD_LEET = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', '@': 'a', $: 's', '!': 'i' };
-const BAD_RE = [/^kut(i|a|e|y|ay|ey|ai|ei|iya|ia|ya|io|on|ion|ian|eya|ty)s?$/, /^b+h?[aeiu]?h?[aeiu]?n+c+h?o?d+[iua]?$/, /^b+h?[aeiu]?h?[aeiu]?n+c+ho$/, /^ma+(n|d[ae]?r)?c+h?o+d+$/, /^la+n+[ae]?t+(i|y|e|ia|iya|ya|ion|on|an|in)?$/, /^lu+n+d?$/,
-  /^gh+a?t([ie]+y?|y)a$/, /^h[ae]?ra?m(i|y|e|zad[aie]|zaday|khor)$/, /^gand[iuy]$/, /^(bsdk|bkl|mkc)$/];
-const BAD_UR = ['کتی', 'کتا', 'کتے', 'کتیا', 'بہنچود', 'بھنچود', 'لعنتی', 'گھٹیا', 'ماںچود', 'مادرچود', 'حرامی', 'حرامزادہ', 'گندی'];
-const badNorm = w => w.toLowerCase().replace(/[0-9@$!]/g, c => BAD_LEET[c] || c).replace(/[.*_\-]/g, '').replace(/(.)\1+/g, '$1');
+const BAD_LEET = { 0: 'o', 1: 'i', 2: 'z', 3: 'e', 4: 'a', 5: 's', 6: 'g', 7: 't', 8: 'b', 9: 'g', '@': 'a', $: 's', '!': 'i', '|': 'l', '€': 'e', '£': 'l', '¡': 'i' };
+const BAD_LOOK = { 'а': 'a', 'е': 'e', 'о': 'o', 'р': 'p', 'с': 'c', 'у': 'y', 'х': 'x', 'і': 'i', 'ј': 'j', 'к': 'k', 'т': 't', 'н': 'h', 'м': 'm', 'в': 'b', 'ԁ': 'd', 'ɡ': 'g', 'α': 'a', 'ο': 'o', 'ι': 'i', 'κ': 'k', 'τ': 't', 'υ': 'u', 'ν': 'v', 'β': 'b', 'ρ': 'p', 'η': 'n', 'ı': 'i', 'и': 'i', 'л': 'l', 'д': 'd', 'б': 'b', 'п': 'n' };
+const BAD_RE = [/^kut(i|a|e|y|ay|ey|ai|ei|iya|ia|ya|io|on|ion|ian|eya|ty)s?$/, /^b+h?[aeiu]?h?[aeiu]?n+c+h?o?d+[iua]?$/, /^b+h?[aeiu]?h?[aeiu]?n+c+ho$/, /^ma+(n|d[ae]?r)?c+h?o+d+$/, /^la+n+at+(i|y|e|ia|iya|ya|ion|on|an|in)?$/, /^la+nt(i|y|ia|iya|ya|ion)$/, /^lu+n+d?$/,
+  /^gh+a?t([ie]+y?|y)a$/, /^h[ae]?ra+m(i|y|zad[aie]|zaday|khor)$/, /^gand[iuy]$/, /^(bsdk|bkl|mkc|tmkc|bhnc|bc|mc)$/,
+  /^ch[ou]+t(iya|iye|ia|ya|ye|iyap[ae]|iap[ae])$/, /^bh?o+sd(i|a|e|ike|ika|iwal[ae]|ik[ae]?)$/, /^ra+nd(i|e|ie|iya|wa)$/, /^kanj(a|e)?r(i|y|ia|iya)?$/, /^(lau+da|law+d[ae]|lav+d[ae]|lo+du|lo+da)$/, /^cho+du$/,
+  /^(bitch|bitches|bastard|ashole|motherfucker|mofo)$/];   // Xed 1 Dec (26): chutiya, bhosdi, randi, kanjar, lauda/lodu, chodu, bc/mc and a few English ones added
+const BAD_UR = ['کتی', 'کتا', 'کتے', 'کتیا', 'بہنچود', 'بھنچود', 'لعنتی', 'گھٹیا', 'ماںچود', 'مادرچود', 'حرامی', 'حرامزادہ', 'گندی', 'چوتیا', 'بھوسڑی', 'رنڈی', 'کنجر'];
+const BAD_SAFE = new Set(['lunch', 'lunches', 'lunchbox', 'lungi', 'lunar', 'lunatic', 'gandum', 'lantern', 'lanterns', 'kutub', 'qutub', 'kutab', 'mcq', 'bcz', 'abc', 'bca', 'mca', 'mba', 'bcs', 'bco', 'mcd', 'bcoz', 'chutney', 'chutni', 'randomly', 'random', 'kandi', 'candy', 'gandhi', 'chuti', 'chutiyan', 'chutian', 'chutiyon', 'lodge', 'loder', 'khanjar', 'claude', 'branded', 'grande', 'grandee', 'bosed', 'brande', 'rander', 'random', 'randomly']);
+const BAD_TOK = /[\p{L}\p{N}\p{M}@$*!._\-#/\\|,+~^'"`€£¡​-‍⁠﻿]+/gu;
+const badNorm = w => [...w.normalize('NFKD').replace(/[\p{M}​-‍⁠﻿]/gu, '').toLowerCase()].map(c => BAD_LOOK[c] || BAD_LEET[c] || c).join('').replace(/[^a-z؀-ۿ]/g, '').replace(/(.)\1+/g, '$1');
+const badHit = n => n.length >= 2 && BAD_RE.some(r => r.test(n));
+function badFuzzy(n, inside = true) {   // the word itself, or with a stray key or two taken away, or two letters put back the right way round
+  if (badHit(n)) return true; if (n.length < 4 || BAD_SAFE.has(n)) return false;
+  const v = new Set(), c = x => x.replace(/(.)\1+/g, '$1');
+  for (const k of [1, 2]) if (n.length - k >= 4) { v.add(c(n.slice(0, -k))); v.add(c(n.slice(k))); }   // what is left must be 4+ letters: short ones (lun, bkl) count only as written
+  if (inside && n.length >= 5) for (let i = 1; i < n.length; i++) { if (n.length >= 6 && i < n.length - 1) v.add(c(n.slice(0, i) + n.slice(i + 1))); v.add(c(n.slice(0, i - 1) + n[i] + n[i - 1] + n.slice(i + 1))); }   // a stray key inside (words of 6+); two letters swapped (5+)
+  for (const x of v) if (x.length >= 4 && !BAD_SAFE.has(x) && badHit(x) && !/^(bc|mc)$/.test(x)) return true;   // two-letter short forms only when written as such
+  return false;
+}
 function badWord(text) {   // the first bad word in a message and where it is, or null
   const t = String(text || ''); let m;
-  const re = /[\p{L}\p{N}@$*!._\-]+/gu; while ((m = re.exec(t))) { const n = badNorm(m[0]); if (n.length >= 3 && BAD_RE.some(r => r.test(n))) return { at: m.index, w: m[0] }; }
-  const toks = [...t.matchAll(/[\p{L}\p{N}@$*!._\-]+/gu)];   // two words written apart: bhen chod, madar chod, haram zada
+  const re = new RegExp(BAD_TOK.source, 'gu'); while ((m = re.exec(t))) { const w = m[0], l = [w, ...(/[0-9]/.test(w) ? [...'aeiou'].map(x => w.replace(/[0-9]/g, x)) : [])];   // a number in place of a vowel: k1tti
+    if (l.some(x => { const n = badNorm(x); return n.length >= 2 && !BAD_SAFE.has(n) && badFuzzy(n); })) return { at: m.index, w }; }
+  const toks = [...t.matchAll(new RegExp(BAD_TOK.source, 'gu'))];   // two words written apart: bhen chod, madar chod, haram zada, ku tti
   for (let i = 0; i + 1 < toks.length; i++) { if (toks[i + 2] && /^(ke|k|kr|kar|ker|do|diya|dia|dena|deta|di|gaya|gayi|gya|gyi|aao|ao|aa)$/i.test(toks[i + 2][0])) continue;   // 'ma chod ke aao' = leave mom and come
-    const n = badNorm(toks[i][0] + toks[i + 1][0]); if (BAD_RE.some(r => r.test(n))) return { at: toks[i].index, w: t.slice(toks[i].index, toks[i + 1].index + toks[i + 1][0].length) }; }
+    const a = badNorm(toks[i][0]), b = badNorm(toks[i + 1][0]); if (!a || !b || a.length + b.length < 4) continue; const n = (a + b).replace(/(.)\1+/g, '$1');
+    if (badHit(n) || (n.length >= 6 && badFuzzy(n, false))) return { at: toks[i].index, w: t.slice(toks[i].index, toks[i + 1].index + toks[i + 1][0].length) }; }
   const kb = /(?<!\p{L})k+u+t+[a-z]*\s+(ka|ki|ke|kay|kay|ky)\s+b+a+c+h+[a-z]*/iu.exec(t); if (kb) return { at: kb.index, w: kb[0] };   // Xed 1 Dec (7): kutte ka bacha, kuttay ki bachi
-  const ur = t.replace(/\s+/g, ''); for (const w of BAD_UR) if (ur.includes(w)) return { at: Math.max(0, t.indexOf(w[0])), w };   // written in Urdu letters
-  const sp = /(?<!\p{L})(?:\p{L}\s+){2,}\p{L}(?!\p{L})/gu; while ((m = sp.exec(t))) { const n = badNorm(m[0].replace(/\s+/g, '')); if (BAD_RE.some(r => r.test(n))) return { at: m.index, w: m[0] }; }   // spaced out: k u t t i
+  const ur = t.replace(/[\s​-‍⁠﻿ً-ٰٟ]+/g, ''); for (const w of BAD_UR) if (ur.includes(w)) return { at: Math.max(0, t.indexOf(w[0])), w };   // written in Urdu letters (also with marks or hidden spaces)
+  const sp = /(?<![\p{L}\p{N}])(?:[\p{L}\p{N}@$!]{1,2}[^\p{L}\p{N}@$!\n]{1,3}){2,}[\p{L}\p{N}@$!]{1,3}(?![\p{L}\p{N}])/gu;   // spaced or broken up: k u t t i, ku-t t i, b h e n c h o d
+  while ((m = sp.exec(t))) { const n = badNorm(m[0].replace(/[^\p{L}\p{N}@$!]/gu, '')); if (n.length >= 4 && badFuzzy(n, false)) return { at: m.index, w: m[0] }; }
   return null;
 }
 const RUDE_RE = /^(tu|tm|tum|tuj|tujh|tujhe|tujhy|tujhay|tujhai|tujko|tujhko|tumhe|tumhen|tumhain|tumhay|tmhe|tmhen|tmhy|tumko|tmko|tera|teri|tere|tery|terey|tumhara|tumhari|tumhare|tumhary|tmhara|tmhari|tmhare|tmhary|tumara|tumari|tumare)$/;
@@ -3544,6 +3732,7 @@ function recentPaint() {
 function sendChat(text) {
   text = text.trim().slice(0, MSG_LEN);   // audit 1 Dec: was 500
   if (!text) return;
+  entScanText(text, 'me');
   tap(); emoLearnFrom(text); recentUse(text);
   const c = { id: b64url(rand(8)), who: 'me', text, at: Date.now(), st: 0, re: reOut(replyTo) };   // st: 0 waiting, 1 sent, 2 delivered, 3 seen
   if (!c.re) delete c.re;
@@ -3560,6 +3749,7 @@ function cleanRe(r) {
 const okAt = t => { t = +t; return Number.isFinite(t) && t > Date.UTC(2020, 0, 1) && t < Date.now() + 864e5 ? t : Date.now(); };   // review 29 Nov: a time far away would break the chat
 function gotChat(m) {
   if (typeof m.text !== 'string' || typeof m.id !== 'string' || !/^[\w-]{1,24}$/.test(m.id)) return;
+  entScanText(m.text, 'them');
   if (cleared.has(m.id)) { send({ t: 'ack', id: m.id }); return; }   // cleared: just stop the resending
   typingUntil = 0; if (+m.at > typingEndTs) typingEndTs = +m.at;   // review 28 Nov: a slower relay's typing copy sent before this message does not bring "typing…" back
   logEv('msg_in', { id: m.id, lagMs: Number.isFinite(m.at) ? Date.now() - m.at : null, dup: chat.some(c => c.id === m.id) || cleared.has(m.id) });
@@ -5551,7 +5741,8 @@ function usTop() {   // Xed 30 Nov: Us opens under the section tabs like any sec
   else if (!on && panel === 'chat' && !chatTab) openPanel('chat', true, true);   // back to Chat: the conversation opens again
   if (on !== usWas) { usWas = on; if (on) scrollTo({ top: 0 }); chatSizeApply(); fitDock(); }   // Us keeps its own height of the small chat, like each section; it opens at the top like every section
   usFit();
-  tb.querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', on ? b.dataset.p === 'us' : b.dataset.p === panel));
+  tb.querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', on ? b.dataset.p === 'us' : tabOn(b, panel)));
+  segPaint();
 }
 let usWas = false;
 function usFit() {   // Us sits between the line of who is connected and the small chat, whatever size the chat is now
@@ -6330,7 +6521,7 @@ function gotLp(m) {
   if (!lp || !c || c.vn || c.im || c.gif || !linksIn(c.text).includes(lp.u)) return;   // only for a link that is really in that message
   c.lp = lp; keepMsg(c); keepShow = true; renderChat();
 }
-const lpHtml = c => !c.lp || !c.lp.t ? '' : `<a class="lp" href="${esc(c.lp.u)}" target="_blank" rel="noopener noreferrer">${c.lp.th ? `<img src="${c.lp.th}" alt="">` : ''}<b>${esc(c.lp.t)}</b>${c.lp.d ? `<span>${esc(c.lp.d)}</span>` : ''}<small>${esc(c.lp.s)}</small></a>`;
+const lpHtml = c => !c.lp || !c.lp.t ? '' : `<a class="lp${isVidLink(c.lp.u) ? ' vidlp' : ''}" href="${esc(c.lp.u)}" target="_blank" rel="noopener noreferrer">${c.lp.th ? `<img src="${c.lp.th}" alt="">` : ''}${isVidLink(c.lp.u) && c.lp.th ? '<span class="lpPlay"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="#fff"/></svg></span>' : ''}<b>${esc(c.lp.t)}</b>${c.lp.d ? `<span>${esc(c.lp.d)}</span>` : ''}<small>${esc(c.lp.s)}</small></a>`;
 let seenWas;   // the message their photo sat on at the last drawing: it pops in only when it moves
 function renderChat() {
   const time = pkTime;   // 10:15 PM, never 22:15 (Xed 12 Nov)
@@ -7038,7 +7229,7 @@ function peekFit() {   statusMore();   // Xed 29 Nov: in a game the chat strip n
     if (o > 0) {
       const h = ms.offsetHeight - o, v = h < 44 ? 0 : h;   // too little room for one whole message: none
       b.classList.add('peekFit'); b.style.setProperty('--peekMax', v + 'px');
-      if (!v) { b.classList.add('peekNone'); if (over() > 0) b.classList.add('peekSlim'); if (over() > 0) b.classList.add('peekTight'); }   // Xed 29 Nov: still short of room: the toy row at the top steps aside for the game (the strip still shows who is online)
+      if (!v) { b.classList.add('peekNone'); if (over() > 0) b.classList.add('peekTight'); if (over() > 0) b.classList.add('peekSlim'); }   // Xed 2 Dec: the toy row steps aside first, so the message box stays in games under the new Games row   // Xed 29 Nov: still short of room: the toy row at the top steps aside for the game (the strip still shows who is online)
     }
   }
   if (ms) { void ms.offsetHeight; ms.style.transition = ''; }
@@ -7306,15 +7497,434 @@ const inPlay = () => playP === panel && playN >= 2;
 let panelV = 0, gameV = 0, libSentAt = 0;
 const myTie = Math.random();   // two changes in the same moment still have one winner
 const nextV = v => Math.max(Date.now(), Math.floor(v) + 1) + myTie;
-function gotPanel(m) { if (!(m.v > panelV)) return; panelV = m.v; keep('panelV', panelV); openPanel(m.p, true); if (hiding && !fkDuress()) fkFollow(); }
+// Xed 2 Dec (26): Draw, Truth or Dare, Tower and Ludo live under one Games tab; Watch became Entertainment with YouTube, Shorts, Reels and
+// TikTok beside it. A slim row under the tabs switches between them (same size buttons, one line style, a grey thumb that slides).
+const GAME_P = ['draw', 'game', 'tower', 'ludo'];
+const SEG_S = p => `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const SEG_IC = {
+  draw: SEG_S('<path d="M4.25 19.75l1-4.25L16 4.75a2.1 2.1 0 0 1 3 3L8.5 18.75z"/><path d="M14 6.75l3.25 3.25"/>'),
+  game: SEG_S('<path d="M12 3.75c4.7 0 8.25 3.05 8.25 6.9s-3.55 6.9-8.25 6.9c-.95 0-1.85-.12-2.7-.36L4.75 19.5l1.1-3.6C4.5 14.7 3.75 12.75 3.75 10.65 3.75 6.8 7.3 3.75 12 3.75z"/><path d="M10.2 8.9a1.85 1.85 0 1 1 2.6 1.7c-.5.22-.8.62-.8 1.12v.3"/><circle cx="12" cy="14.1" r=".55" fill="currentColor" stroke="none"/>'),
+  tower: SEG_S('<rect x="7.75" y="3.25" width="8.5" height="5" rx="1.25"/><rect x="5.25" y="9.5" width="13.5" height="5" rx="1.25"/><rect x="2.75" y="15.75" width="18.5" height="5" rx="1.25"/>'),
+  ludo: SEG_S('<rect x="3.75" y="3.75" width="16.5" height="16.5" rx="4.25"/><circle cx="8.6" cy="8.6" r="1.15" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.15" fill="currentColor" stroke="none"/><circle cx="15.4" cy="15.4" r="1.15" fill="currentColor" stroke="none"/>'),
+  watch: SEG_S('<rect x="2.75" y="6.25" width="18.5" height="13" rx="3.5"/><path d="M8.5 2.75 12 6.25l3.5-3.5"/><path d="M12 16.4s-3-1.8-3-3.75c0-1 .75-1.75 1.65-1.75.6 0 1.05.3 1.35.75.3-.45.75-.75 1.35-.75.9 0 1.65.75 1.65 1.75 0 1.95-3 3.75-3 3.75z" fill="currentColor" stroke-width="1.1"/>'),
+  yt: SEG_S('<rect x="2.75" y="5.75" width="18.5" height="12.5" rx="3.75"/><path d="M10.25 9.4v5.2l4.4-2.6z" fill="currentColor" stroke-width="1.2"/>'),
+  shorts: SEG_S('<rect x="4.75" y="5.75" width="10.5" height="15.5" rx="2.75"/><path d="M8.75 5.75V5.5a2.75 2.75 0 0 1 2.75-2.75h5a2.75 2.75 0 0 1 2.75 2.75v10a2.75 2.75 0 0 1-2.75 2.75h-1.25"/><path d="M8.4 11.2v4.6l3.8-2.3z" fill="currentColor" stroke-width="1.2"/>'),
+  reels: SEG_S('<rect x="3.25" y="3.25" width="17.5" height="17.5" rx="4.5"/><path d="M3.25 8.25h17.5M8.5 3.25l2.6 5M14.3 3.25l2.6 5"/><path d="M10.4 11.6v5l4.2-2.5z" fill="currentColor" stroke-width="1.2"/>'),
+  tiktok: SEG_S('<path d="M13.25 3.25v11.5a3.75 3.75 0 1 1-3.75-3.75"/><path d="M13.25 3.25c.55 2.45 2.45 4.1 5 4.3"/>'),
+};
+const SEG_G = [['draw', 'Draw'], ['game', 'Truth/Dare'], ['tower', 'Tower'], ['ludo', 'Ludo']];
+const SEG_E = [['watch', 'Watch'], ['yt', 'YouTube'], ['shorts', 'Shorts'], ['reels', 'Reels'], ['tiktok', 'TikTok']];
+const ENT_K = ['yt', 'shorts', 'reels', 'tiktok'];
+let entKind = ENT_K.includes(store.get('entKind', 'yt')) ? store.get('entKind', 'yt') : 'yt', wLabel = 'Watch';
+const lastGame = () => { const g = store.get('lastGame', 'draw'); return GAME_P.includes(g) && !(hiding && g === 'game') ? g : 'draw'; };   // in disguise Truth or Dare never opens
+const entLastPart = () => store.get('entPart', 'watch') === 'ent' ? 'ent' : 'watch';
+const tabOn = (b, p) => b.dataset.p === p || (b.dataset.p === 'games' && GAME_P.includes(p)) || (b.dataset.p === 'watch' && p === 'ent');
+function segPaint() {
+  const s = $('subSeg'); if (!s) return;
+  const g = GAME_P.includes(panel), e = panel === 'watch' || panel === 'ent', on = $('statSheet').hidden && (g || e);
+  if (s.hidden === on) s.hidden = !on;
+  if (!on) return;
+  const items = (g ? SEG_G : SEG_E).filter(([k]) => !(hiding && k === 'game')), cur = g ? panel : panel === 'watch' ? 'watch' : entKind;
+  const set = items.map(x => x[0]).join();
+  if (s.dataset.set !== set) { s.dataset.set = set; s.style.gridTemplateColumns = `repeat(${items.length},1fr)`;
+    s.innerHTML = '<span class="thumb"></span>' + items.map(([k, t]) => `<button type="button" data-s="${k}">${SEG_IC[k]}<span>${t}</span></button>`).join(''); }
+  const i = Math.max(0, items.findIndex(x => x[0] === cur)), n = items.length, th = s.firstChild;
+  th.style.left = `calc(2px + (100% - 4px) * ${i} / ${n})`; th.style.width = `calc((100% - 4px) / ${n})`;
+  s.querySelectorAll('button').forEach(b => { const on2 = b.dataset.s === cur; if ((b.getAttribute('aria-selected') === 'true') !== on2) b.setAttribute('aria-selected', on2); });
+  const wl = s.querySelector('[data-s=watch] span'); if (wl && wl.textContent !== wLabel) wl.textContent = wLabel;   // a video still arriving shows how far it got
+}
+function segGo(k) {
+  if (GAME_P.includes(k)) { if (k !== panel && okToLeave(k)) { tap(); openPanel(k); } return; }
+  if (k === 'watch') { if (panel !== 'watch') { tap(); openPanel('watch'); } return; }
+  if (!okToLeave('ent')) return;
+  tap(); ENT.userOpen = true; const was = entKind; entKind = k; store.set('entKind', k);
+  if (panel !== 'ent') openPanel('ent'); else if (was !== k) entShow();
+  segPaint();
+}
+
+// ---- Entertainment: YouTube, Shorts, Reels, TikTok in our own screens ----
+// YouTube and Shorts play in YouTube's own player (carrying them failed, 2 Dec: YouTube's bot check); Reels and TikTok come through
+// Xed's own servers (/s/ helper), which hand back the plain video. Together: when both are here and Together is chosen, what one
+// opens, plays, pauses or moves to, the other phone follows. Alone, or the other one away: each watches on their own.
+const SOC = ['https://13.215.146.59:8443', 'https://3.11.52.88:8443'];
+const YTS = 'https://loveline-yt.shani2323.workers.dev';
+const SOC_HOST = /(^|\.)(tiktok\.com|instagram\.com|snapchat\.com|x\.com|twitter\.com|facebook\.com|fb\.watch|drive\.google\.com|dropbox\.com)$/;
+const ytIdOf = u => { try { const x = new URL(u), h = x.hostname.replace(/^(www|m|music)\./, '');
+  if (h === 'youtu.be') return x.pathname.slice(1, 12); if (h !== 'youtube.com' && h !== 'youtube-nocookie.com') return null;
+  const m = x.pathname.match(/^\/(?:shorts|embed|live|v)\/([\w-]{11})/); return m ? m[1] : (x.searchParams.get('v') || '').slice(0, 11) || null; } catch { return null; } };
+const socOk = u => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) && SOC_HOST.test(x.hostname); } catch { return false; } };
+const isVidLink = u => !!ytIdOf(u) || socOk(u);
+const ENT = { mode: 'together', lead: false, touchAt: 0, userOpen: false, feed: { shorts: [], reels: [], tiktok: [] }, idx: { shorts: 0, reels: 0, tiktok: 0 }, info: new Map(), yt: null, ytId: '', ytQ: '', fyt: null, beat: null,
+  liked: new Set(store.get('entLiked', [])), hist: store.get('ytHist', []), saved: store.get('ytSaved', []), creators: store.get('ttCreators', ['khaby.lame', 'zachking', 'bayashi.tiktok']), cre: 0, topic: 0, noChat: false };
+const SHORT_TOPICS = [['Funny', 'funny'], ['Pakistani', 'pakistani funny'], ['Songs', 'song status'], ['Love', 'romantic couple'], ['Cooking', 'cooking recipe']];
+const YT_CHIPS = [['Dramas', 'ARY HUM Geo drama full episode latest'], ['Trending', 'trending pakistan'], ['Songs', 'new pakistani songs 2026'], ['Saved', ''], ['History', '']];
+const entLinks = () => store.get('entLinks', []);
+function entAddLink(u, from) {   // video links from chat (both ways) and from the paste bar become the Reels list, newest first
+  if (!socOk(u)) return; const l = entLinks().filter(x => x.u !== u); l.unshift({ u, from, at: Date.now() }); store.set('entLinks', l.slice(0, 200));
+}
+function entScanText(text, from) { for (const m of String(text || '').matchAll(/https?:\/\/[^\s<>"']+/g)) entAddLink(m[0].replace(/[).,!?]+$/, ''), from); }
+const entTogether = () => ENT.mode === 'together' && partnerLive();
+async function socGet(path) {   // Singapore first, then London; each found video stays on the server that found it
+  let last = new Error('no server answered');
+  for (const b of SOC) { try { const r = await fetch(b + path, { cache: 'no-store' }); const j = await r.json(); if (r.ok) return { j, b }; last = new Error(j.error || r.status); if (r.status < 500) break; } catch (e) { last = e; } }
+  throw last;
+}
+async function entInfo(u) {   // the real video behind a link, asked once and kept for 30 minutes
+  const c = ENT.info.get(u); if (c && Date.now() - c.at < 1800000) return c.p;
+  const p = socGet('/s/info?u=' + encodeURIComponent(u)).then(({ j, b }) => ({ ...j, src: j.hls ? j.src : b + j.src }));
+  ENT.info.set(u, { p, at: Date.now() }); p.catch(() => ENT.info.delete(u)); return p;
+}
+function entSync(extra) {   // tell the other phone what is on and where, only when watching together
+  if (panel === 'ent') ENT.actAt = Date.now();   // acted here: when the other one comes back, this phone brings them along
+  if (!entTogether() || panel !== 'ent') return;
+  ENT.lead = true; send({ t: 'ent', k: entKind, ...extra, at: Date.now() });
+}
+function entOv() {   // Together | Alone and the chat button, over the video; they fade while it plays and come back on a touch
+  const on = partnerLive(), tog = ENT.mode === 'together';
+  return `<div class="entSync${on ? '' : ' away'}">${on ? `<button type="button" data-m="together" aria-pressed="${tog}"><i></i>Together</button><button type="button" data-m="alone" aria-pressed="${!tog}">Alone</button>` : `<span><i></i>Alone · ${esc(who())} is away</span>`}</div>` +
+    (ENT.full ? `<i class="brk"></i><div class="entKinds">${ENT_K.map(k => `<button type="button" data-k="${k}" aria-label="${SEG_E.find(x => x[0] === k)[1]}" aria-pressed="${k === entKind}">${SEG_IC[k]}</button>`).join('')}</div>` : '') +
+    `<button type="button" class="entChat" aria-label="${ENT.full ? 'Leave full screen and show the chat' : ENT.noChat ? 'Show the chat' : 'Hide the chat'}" aria-pressed="${!ENT.noChat}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5c4.7 0 8 3 8 6.6s-3.3 6.6-8 6.6c-.9 0-1.8-.1-2.6-.4L5 19l1-3.3C4.7 14.5 4 12.9 4 11.1 4 7.5 7.3 4.5 12 4.5z"/>${ENT.noChat ? '<path d="M4 4l16 16"/>' : ''}</svg></button>`;
+}
+let entOvSig = '';
+function entOvPaint(force) {
+  const sig = [partnerLive(), ENT.mode, ENT.noChat, who(), ENT.full, entKind].join(); if (!force && sig === entOvSig) return; entOvSig = sig;
+  document.querySelectorAll('#entPanel .entOv').forEach(o => { o.innerHTML = entOv(); });
+}
+function entWake() { const p = $('entPanel'); p.classList.remove('calm'); clearTimeout(ENT.calmT); ENT.calmT = setTimeout(() => p.classList.add('calm'), 3500); }
+function entShow() {
+  if (panel !== 'ent') return;
+  segPaint(); entWake();
+  $('entYt').hidden = entKind !== 'yt'; $('entFeedWrap').hidden = entKind === 'yt';
+  document.body.classList.toggle('entNoChat', ENT.noChat);
+  if (entKind === 'yt') { entFeedStop(); ytShow(); } else { ytPause(); feedShow(); }
+  entOrient(); entOvPaint(true); requestAnimationFrame(entFit);
+}
+function entLeave() { if (ENT.full) entFullOff(); ytPause(); entFeedStop(); document.body.classList.remove('entNoChat'); }
+function entOrient() { const o = screen.orientation; if (ENT.full && o && o.lock) o.lock(entKind === 'yt' ? 'landscape' : 'portrait').catch(() => {}); }   // Android only, and only in full screen; on iPhone the phone is turned by hand
+async function entFullOn() {   // Xed 2 Dec: no chat, nothing but the video, every pixel used
+  entAskShut(); ENT.full = true; ENT.noChat = true; document.body.classList.add('entFull', 'entNoChat');
+  const el = document.documentElement;
+  try { if (el.requestFullscreen && !document.fullscreenElement) { await el.requestFullscreen({ navigationUI: 'hide' }); ENT.fsOn = true; } } catch {}
+  if (entKind === 'yt' && !ENT.ytId && ENT.rows && ENT.rows[0]) ytPlay(ENT.rows[0].id);   // nothing playing yet: the first video of the list
+  entOrient(); entOvPaint(true); entWake(); requestAnimationFrame(entFit);
+}
+function entFullOff() {
+  ENT.full = false; ENT.noChat = false; ENT.fsOn = false; document.body.classList.remove('entFull', 'entNoChat');
+  try { screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); } catch {}
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  entOvPaint(true); requestAnimationFrame(entFit);
+}
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && ENT.full && ENT.fsOn) entFullOff(); });   // Back or a swipe left full screen
+function entAskShut() { document.querySelectorAll('.entAsk').forEach(x => x.remove()); clearTimeout(ENT.askT); }
+function entAskFull(btn) {   // Xed 2 Dec: hiding the chat asks each time: full screen, or only the chat away
+  entAskShut(); const r = btn.getBoundingClientRect(), a = document.createElement('div');
+  a.className = 'entAsk'; a.innerHTML = '<span>Full screen?</span><button type="button" data-f="1">Full screen</button><button type="button" data-f="0">Just hide chat</button>';
+  a.style.top = Math.round(r.bottom + 8) + 'px'; a.style.right = Math.max(8, Math.round(innerWidth - r.right)) + 'px';
+  document.body.appendChild(a); ENT.askT = setTimeout(entAskShut, 7000);
+}
+function entSeek(r, done) {   // the bar dragged to r (0..1): the video jumps there, and the other phone too when together
+  r = Math.min(1, Math.max(0, r));
+  if (entKind === 'yt') { try { const p = ENT.yt, d = p.getDuration(); if (d) { p.seekTo(d * r, true); if (done) entSync({ y: ENT.ytId, pos: d * r, pl: p.getPlayerState() === 1 ? 1 : 0 }); } } catch {} return; }
+  const v = slideVid(ENT.cur); let pos = 0;
+  if (v && v.duration) { v.currentTime = pos = v.duration * r; } else try { const d = ENT.fyt.getDuration(); if (d) ENT.fyt.seekTo(pos = d * r, true); } catch {}
+  const it = ENT.feed[entKind][ENT.cur]; if (done && it) entSync({ s: slideKey(it), pos, pl: 1, ...(it.u ? { u: it.u } : { y: it.y }) });
+}
+(() => {   // drag the thin bar at the bottom to move through the video
+  const at = (b, e) => { const r = b.getBoundingClientRect(); return (e.clientX - r.left) / r.width; };
+  document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('#entPanel .entBar'); if (!b) return;
+    ENT.barDrag = b; b.classList.add('drag'); entWake(); try { b.setPointerCapture(e.pointerId); } catch {} b.firstChild.style.width = Math.min(100, Math.max(0, at(b, e) * 100)) + '%'; }, true);
+  document.addEventListener('pointermove', e => { const b = ENT.barDrag; if (b) b.firstChild.style.width = Math.min(100, Math.max(0, at(b, e) * 100)) + '%'; }, true);
+  const up = e => { const b = ENT.barDrag; if (!b) return; ENT.barDrag = null; b.classList.remove('drag'); if (e.type === 'pointerup') entSeek(at(b, e), true); };
+  document.addEventListener('pointerup', up, true); document.addEventListener('pointercancel', up, true);
+})();
+setInterval(() => {   // the YouTube bar in full screen follows the video
+  if (panel !== 'ent' || entKind !== 'yt' || !ENT.yt || !ENT.yt.getDuration || ENT.barDrag) return;
+  try { const d = ENT.yt.getDuration(), i = document.querySelector('#ytBox .ytBar i'); if (d && i) i.style.width = (ENT.yt.getCurrentTime() / d * 100) + '%'; } catch {}
+}, 250);
+function entFit() {   // the feed fills the screen from under the row down to the chat strip (or the bottom when the chat is hidden)
+  if (panel !== 'ent' || entKind === 'yt') return;
+  if (ENT.full) { const f = $('entFeed'), h = Math.round(window.visualViewport ? visualViewport.height : innerHeight); if (f.style.height !== h + 'px') { f.style.height = h + 'px'; const s2 = f.children[ENT.idx[entKind]]; if (s2) f.scrollTop = s2.offsetTop; } return; }
+  const f = $('entFeed'), top = f.getBoundingClientRect().top, dk = $('dock'), v = window.visualViewport, low = v ? v.offsetTop + v.height : innerHeight;
+  const bottom = ENT.noChat || getComputedStyle(dk).display === 'none' ? low : Math.min(low, dk.getBoundingClientRect().top);
+  const h = Math.max(260, Math.round(bottom - top - 6)); if (f.style.height !== h + 'px') { f.style.height = h + 'px'; const s = f.children[ENT.idx[entKind]]; if (s) f.scrollTop = s.offsetTop; }
+}
+
+// -- YouTube: search, Dramas / Trending / Songs / Saved / History, one player on top --
+let ytSearchT = 0;
+async function ytShow() {
+  if (!$('ytChips').childElementCount) $('ytChips').innerHTML = YT_CHIPS.map(([t], i) => `<button type="button" data-c="${i}">${t}</button>`).join('');
+  if (!$('ytList').childElementCount) ytChip(0);
+  if (ENT.ytId && ENT.yt) $('ytBox').hidden = false;
+  else if (ENT.full && ENT.rows && ENT.rows[0]) ytPlay(ENT.rows[0].id);
+}
+async function ytSearch(q, label) {
+  const my = ++ytSearchT, list = $('ytList'); list.innerHTML = '<p class="entNote">Looking…</p>';
+  try { const r = await fetch(YTS + '/yt/search?q=' + encodeURIComponent(q)), j = await r.json(); if (my !== ytSearchT) return;
+    if (!Array.isArray(j) || !j.length) { list.innerHTML = `<p class="entNote">Nothing found for “${esc(q)}”.</p>`; return; }
+    ytRows(j);
+  } catch { if (my === ytSearchT) list.innerHTML = '<p class="entNote">YouTube search did not answer. Try again in a moment.</p>'; }
+}
+function ytRows(a) {
+  $('ytList').innerHTML = a.map(v => `<div class="ytRow" data-id="${esc(v.id)}"><div class="th" style="background-image:url(https://i.ytimg.com/vi/${esc(v.id)}/mqdefault.jpg)">${v.length ? `<span>${esc(v.length)}</span>` : ''}</div><div class="tx"><b>${esc(v.title || '')}</b><small>${esc([v.author, v.ago].filter(Boolean).join(' · '))}</small></div><button type="button" class="sv" aria-label="Save" aria-pressed="${ENT.saved.some(x => x.id === v.id)}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6.5 3.75h11v16.5L12 16.5l-5.5 3.75z"/></svg></button></div>`).join('');
+  ENT.rows = a;
+  if (ENT.full && entKind === 'yt' && !ENT.ytId && a[0] && panel === 'ent') ytPlay(a[0].id);   // full screen with nothing picked yet: the top video plays
+}
+function ytChip(i) {
+  ENT.chip = i; $('ytChips').querySelectorAll('button').forEach((b, j) => b.setAttribute('aria-pressed', j === i));
+  const [t, q] = YT_CHIPS[i];
+  if (t === 'Saved') return ENT.saved.length ? ytRows(ENT.saved) : ($('ytList').innerHTML = '<p class="entNote">Tap the bookmark on a video to keep it here.</p>');
+  if (t === 'History') return ENT.hist.length ? ytRows(ENT.hist) : ($('ytList').innerHTML = '<p class="entNote">Videos you play show up here.</p>');
+  ytSearch(q);
+}
+async function ytPlay(id, at = 0, playing = true, fromPartner = false) {
+  if (!/^[\w-]{11}$/.test(id)) return;
+  ENT.ytId = id; const row = (ENT.rows || []).find(v => v.id === id) || ENT.hist.find(v => v.id === id) || { id, title: '', author: '' };
+  ENT.hist = [row, ...ENT.hist.filter(v => v.id !== id)].slice(0, 40); store.set('ytHist', ENT.hist);
+  $('ytBox').hidden = false; entWake();
+  try { await loadYt(); } catch { notify('YouTube did not load. Check the internet and try again.'); return; }
+  if (ENT.yt && ENT.yt.loadVideoById) { ENT.yt.loadVideoById({ videoId: id, startSeconds: at }); if (!playing) setTimeout(() => ENT.yt.pauseVideo && ENT.yt.pauseVideo(), 600); }
+  else ENT.yt = new YT.Player('ytSpot', { videoId: id, playerVars: { playsinline: 1, rel: 0, start: Math.floor(at), autoplay: 1, origin: location.origin }, events: {
+    onReady: e => { if (!playing) e.target.pauseVideo(); },
+    onStateChange: e => { if (ENT.quiet) return; if (e.data === 1) entSync({ y: ENT.ytId, pos: ENT.yt.getCurrentTime(), pl: 1 }); if (e.data === 2) entSync({ y: ENT.ytId, pos: ENT.yt.getCurrentTime(), pl: 0 }); },
+  } });
+  if (!fromPartner) entSync({ y: id, pos: at, pl: 1 });
+  scrollTo({ top: 0, behavior: 'smooth' });
+}
+function ytPause() { try { ENT.yt && ENT.yt.pauseVideo && ENT.yt.pauseVideo(); } catch {} }
+
+// -- Shorts, Reels, TikTok: one full-height swipe feed; at most 3 videos are ever loaded, the rest wait as pictures --
+function feedTop() {
+  const t = $('entTop');
+  if (entKind === 'shorts') t.innerHTML = `<div class="entChips">${SHORT_TOPICS.map(([n], i) => `<button type="button" data-t="${i}" aria-pressed="${i === ENT.topic}">${n}</button>`).join('')}</div>`;
+  else if (entKind === 'tiktok') t.innerHTML = `<div class="entWho">${ENT.creators.map((c, i) => `<button type="button" data-cr="${i}" aria-pressed="${i === ENT.cre}"><i>${esc(c.slice(0, 1).toUpperCase())}</i><span>${esc(c)}</span></button>`).join('')}<button type="button" data-cr="add" class="add"><i>+</i><span>Add</span></button></div>`;
+  else t.innerHTML = `<form class="entPaste"><input type="url" inputmode="url" placeholder="Paste a reel, TikTok, Snapchat or other video link" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit">Add</button></form>`;
+}
+async function feedLoad(k, more) {   // fill a feed: Shorts by topic, TikTok by creator, Reels from the links the two of you shared
+  const f = ENT.feed[k];
+  try {
+    if (k === 'shorts') { const q = SHORT_TOPICS[ENT.topic][1] + (more ? ' ' + ['new', 'best', 'viral', 'today', 'trending'][f.length / 25 % 5 | 0] : ''), r = await fetch(YTS + '/yt/shorts?q=' + encodeURIComponent(q)), j = await r.json();
+      const have = new Set(f.map(x => x.y)); for (const x of j) if (!have.has(x.id)) f.push({ y: x.id, thumb: x.thumb }); }
+    else if (k === 'tiktok') { const c = ENT.creators[ENT.cre % ENT.creators.length], { j } = await socGet('/s/feed?c=' + encodeURIComponent(c));
+      const have = new Set(f.map(x => x.u)); for (const x of j) if (!have.has(x.u)) f.push({ u: x.u, thumb: x.thumb, cap: x.title, by: '@' + c }); }
+    else { const have = new Set(f.map(x => x.u)); for (const x of entLinks()) if (!have.has(x.u)) f.push({ u: x.u, by: x.from === 'me' ? 'You' : who(), at: x.at }); }
+  } catch (e) { if (!f.length) $('entFeed').innerHTML = `<p class="entNote">${k === 'reels' ? '' : 'Could not load right now: ' + esc(String(e.message || e).slice(0, 80))}</p>`; }
+}
+function feedShow() {
+  entFeedStop(); const k = entKind; feedTop();
+  const go = () => { if (entKind !== k || panel !== 'ent') return; feedPaint(); };
+  if (!ENT.feed[k].length || k === 'reels') { $('entFeed').innerHTML = '<p class="entNote">Loading…</p>'; feedLoad(k).then(go); } else go();
+}
+const slideKey = x => x.y ? 'y:' + x.y : 's:' + x.u;
+function feedPaint() {
+  const k = entKind, f = ENT.feed[k], box = $('entFeed');
+  if (!f.length) { box.innerHTML = `<p class="entNote">${k === 'reels' ? 'Videos you two send in chat (Instagram, TikTok, Snapchat, X, Facebook) collect here. Paste one above to start.' : 'Nothing here yet.'}</p>`; return; }
+  box.innerHTML = f.map((x, i) => `<div class="slide" data-i="${i}">${x.thumb ? `<img class="poster" src="${esc(x.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}<div class="vbox"></div><div class="tapz"></div>
+    <div class="side"><button type="button" data-a="like" aria-pressed="${ENT.liked.has(slideKey(x))}">${SEG_S('<path d="M12 20s-7-4.3-8.9-8.6C1.7 8.3 3.7 4.75 7.1 4.75c1.95 0 3.25 1 4.9 2.95 1.65-1.95 2.95-2.95 4.9-2.95 3.4 0 5.4 3.55 4 6.65C19 15.7 12 20 12 20z"/>')}<span>Like</span></button><button type="button" data-a="send">${SEG_S('<path d="M20.25 3.75 10.5 13.5"/><path d="M20.25 3.75 14 20.25l-3.5-6.75-6.75-3.5z"/>')}<span>Send</span></button></div>
+    <div class="cap"><b>${esc(x.by || (x.y ? 'YouTube Shorts' : ''))}</b><span>${esc((x.cap || '').slice(0, 110))}</span></div></div>`).join('') ;
+  if (!ENT.io) ENT.io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting && e.intersectionRatio > .6) slideOn(+e.target.dataset.i); }, { root: box, threshold: [.6] });
+  ENT.io.disconnect(); box.querySelectorAll('.slide').forEach(s => ENT.io.observe(s));
+  entFit(); const i = Math.min(ENT.idx[k], f.length - 1); box.scrollTop = box.children[i].offsetTop; ENT.cur = -1; slideOn(i);
+}
+function slideVid(i) { const s = $('entFeed').children[i]; return s && s.querySelector('video'); }
+async function slideLoad(i) {   // put the real video into one slide (YouTube Shorts: a picture until it is the one on screen)
+  const k = entKind, x = ENT.feed[k][i], s = $('entFeed').children[i]; if (!x || !s || s.dataset.ld) return;
+  if (x.y) return;
+  s.dataset.ld = '1';
+  try { const v = await entInfo(x.u); if (entKind !== k || !s.isConnected || !s.dataset.ld) return;
+    if (!x.cap && v.title) { x.cap = v.title; const c = s.querySelector('.cap span'); if (c) c.textContent = v.title.slice(0, 110); }
+    if (!x.thumb && v.thumb) { const im = document.createElement('img'); im.className = 'poster'; im.src = v.thumb; im.referrerPolicy = 'no-referrer'; s.prepend(im); }
+    const el = document.createElement('video'); el.playsInline = true; el.loop = true; el.preload = 'auto'; el.src = v.src; s.querySelector('.vbox').appendChild(el);
+    el.addEventListener('playing', () => s.classList.add('on'));
+    el.addEventListener('loadedmetadata', () => el.classList.toggle('wide', el.videoWidth > el.videoHeight * 0.8));
+    el.addEventListener('timeupdate', () => { if (i === ENT.cur && el.duration && !ENT.barDrag) document.querySelector('.feedBar i').style.width = (el.currentTime / el.duration * 100) + '%'; });
+    if (i === ENT.cur) slidePlay(i);
+  } catch (e) { s.dataset.ld = ''; s.querySelector('.vbox').innerHTML = `<p class="entNote">This one did not open (${esc(String(e.message || e).slice(0, 60))}). Swipe on.</p>`; }
+}
+function slideFree(i) { const s = $('entFeed').children[i]; if (!s || !s.dataset.ld) return; const v = s.querySelector('video'); if (v) { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); } s.dataset.ld = ''; s.classList.remove('on'); }
+function slidePlay(i) {
+  const x = ENT.feed[entKind][i]; if (!x) return;
+  if (x.y) return shortPlay(i);
+  const v = slideVid(i); if (!v) return; v.muted = false; v.playbackRate = 1; v.play().catch(() => { v.muted = true; v.play().catch(() => {}); notify('Tap the video for sound.'); });
+}
+function shortPlay(i, at = 0, playing = true) {   // one YouTube player for the Short on screen; it moves into whichever slide is showing
+  const s = $('entFeed').children[i], x = ENT.feed[entKind][i]; if (!s || !x) return;
+  loadYt().then(() => {
+    if (ENT.cur !== i || !s.isConnected) return;
+    const spot = document.createElement('div'); s.querySelector('.vbox').appendChild(spot);
+    if (ENT.fyt) { try { ENT.fyt.destroy(); } catch {} ENT.fyt = null; }
+    ENT.fyt = new YT.Player(spot, { videoId: x.y, playerVars: { playsinline: 1, controls: 0, rel: 0, loop: 1, playlist: x.y, start: Math.floor(at), autoplay: 1, origin: location.origin }, events: {
+      onReady: e => { s.classList.add('on'); if (!playing) e.target.pauseVideo(); },
+      onStateChange: e => { if (e.data === 0) e.target.playVideo(); },
+    } });
+    clearInterval(ENT.fytT); ENT.fytT = setInterval(() => { try { const p = ENT.fyt, d = p.getDuration(); if (d && !ENT.barDrag) document.querySelector('.feedBar i').style.width = (p.getCurrentTime() / d * 100) + '%'; } catch {} }, 250);
+  }).catch(() => notify('YouTube did not load. Check the internet and try again.'));
+}
+function slideOn(i) {
+  const k = entKind, f = ENT.feed[k]; if (i === ENT.cur || !f[i]) return;
+  const was = ENT.cur; ENT.cur = i; ENT.idx[k] = i; entWake();
+  const ov = $('entFeed').children[was]; if (ov) { const v = ov.querySelector('video'); if (v) v.pause(); ov.classList.remove('on'); }
+  if (ENT.fyt) { try { ENT.fyt.destroy(); } catch {} ENT.fyt = null; clearInterval(ENT.fytT); }
+  $('entFeed').querySelectorAll('.slide').forEach((s, j) => { if (j < i - 1 || j > i + 2) slideFree(j); });   // at most this one, the one before and the next two hold a video
+  const bar = document.querySelector('.feedBar i'); if (bar) bar.style.width = '0';
+  slideLoad(i); slidePlay(i); slideLoad(i + 1); slideLoad(i + 2);
+  if (i >= f.length - 4 && k !== 'reels') feedLoad(k, true).then(() => { if (entKind === k) feedMore(); });
+  const mine = ENT.userOpen || Date.now() - ENT.touchAt < 2500; ENT.userOpen = false;   // only a real swipe or tap moves the other phone; catching up never echoes back
+  if (mine && !ENT.inbound) entSync({ s: slideKey(f[i]), pos: 0, pl: 1, ...(f[i].u ? { u: f[i].u } : { y: f[i].y }) });
+}
+function feedMore() {   // new videos arrived at the end: add their slides without touching the ones on screen
+  const box = $('entFeed'), f = ENT.feed[entKind], have = box.querySelectorAll('.slide').length; if (have >= f.length) return;
+  const tmp = document.createElement('div'), bar = box.querySelector('.entBar');
+  const keepCur = ENT.cur; feedPaintRange(tmp, have, f.length); [...tmp.children].forEach(c => { box.insertBefore(c, bar); ENT.io.observe(c); }); ENT.cur = keepCur;
+}
+function feedPaintRange(into, a, b) {   // same slide drawing as feedPaint, for slides a..b-1
+  const save = ENT.feed[entKind], part = save.slice(a, b); const wrap = document.createElement('div');
+  wrap.innerHTML = part.map((x, j) => `<div class="slide" data-i="${a + j}">${x.thumb ? `<img class="poster" src="${esc(x.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}<div class="vbox"></div><div class="tapz"></div>
+    <div class="side"><button type="button" data-a="like" aria-pressed="${ENT.liked.has(slideKey(x))}">${SEG_S('<path d="M12 20s-7-4.3-8.9-8.6C1.7 8.3 3.7 4.75 7.1 4.75c1.95 0 3.25 1 4.9 2.95 1.65-1.95 2.95-2.95 4.9-2.95 3.4 0 5.4 3.55 4 6.65C19 15.7 12 20 12 20z"/>')}<span>Like</span></button><button type="button" data-a="send">${SEG_S('<path d="M20.25 3.75 10.5 13.5"/><path d="M20.25 3.75 14 20.25l-3.5-6.75-6.75-3.5z"/>')}<span>Send</span></button></div>
+    <div class="cap"><b>${esc(x.by || (x.y ? 'YouTube Shorts' : ''))}</b><span>${esc((x.cap || '').slice(0, 110))}</span></div></div>`).join('');
+  [...wrap.children].forEach(c => into.appendChild(c));
+}
+function entFeedStop() {
+  const box = $('entFeed'); if (!box) return;
+  box.querySelectorAll('video').forEach(v => v.pause());
+  if (ENT.fyt) { try { ENT.fyt.destroy(); } catch {} ENT.fyt = null; clearInterval(ENT.fytT); }
+  ENT.cur = -1;
+}
+// touches on a video: tap = pause / play, hold = 2x while held, double tap = like with a heart where the finger is
+(() => {
+  let holdT = 0, held = false, lastTap = 0, tapT = 0, sx = 0, sy = 0, moved = false;
+  const rate = r => { const v = slideVid(ENT.cur); if (v) v.playbackRate = r; try { ENT.fyt && ENT.fyt.setPlaybackRate(r); } catch {} };
+  const playing = () => { const v = slideVid(ENT.cur); if (v) return !v.paused; try { return ENT.fyt && ENT.fyt.getPlayerState() === 1; } catch { return false; } };
+  const toggle = () => { const v = slideVid(ENT.cur), on = playing();
+    if (v) { if (on) v.pause(); else v.play().catch(() => {}); if (v.muted && !on) v.muted = false; } else try { on ? ENT.fyt.pauseVideo() : ENT.fyt.playVideo(); } catch {}
+    entSync({ s: slideKey(ENT.feed[entKind][ENT.cur] || {}), pos: v ? v.currentTime : 0, pl: on ? 0 : 1 });
+    const p = $('entPanel'); p.classList.toggle('paused', on); entWake(); };
+  document.addEventListener('pointerdown', e => { const z = e.target.closest && e.target.closest('#entFeed .tapz'); if (!z) return;
+    sx = e.clientX; sy = e.clientY; moved = false; held = false; clearTimeout(holdT);
+    holdT = setTimeout(() => { if (moved) return; held = true; rate(2); $('entPanel').classList.add('x2'); }, 320); }, { passive: true });
+  document.addEventListener('pointermove', e => { if (!holdT || moved) return; if (Math.abs(e.clientX - sx) > 10 || Math.abs(e.clientY - sy) > 10) { moved = true; clearTimeout(holdT); } }, { passive: true });
+  const end = e => { const z = e.target.closest && e.target.closest('#entFeed .tapz'); clearTimeout(holdT); holdT = 0;
+    if (held) { held = false; rate(1); $('entPanel').classList.remove('x2'); return; }
+    if (!z || moved || e.type === 'pointercancel') return;
+    const now = Date.now();
+    if (now - lastTap < 300) { clearTimeout(tapT); lastTap = 0; entLike(true, e.clientX, e.clientY); return; }
+    lastTap = now; tapT = setTimeout(toggle, 300); };
+  document.addEventListener('pointerup', end, { passive: true }); document.addEventListener('pointercancel', end, { passive: true });
+})();
+['pointerdown', 'wheel', 'touchstart', 'keydown'].forEach(t => document.addEventListener(t, e => { if (e.target.closest && e.target.closest('#entFeed')) ENT.touchAt = Date.now(); }, { passive: true, capture: true }));
+function entLike(on, x, y) {
+  const it = ENT.feed[entKind][ENT.cur]; if (!it) return; const key = slideKey(it);
+  if (on) ENT.liked.add(key); else ENT.liked.delete(key); store.set('entLiked', [...ENT.liked].slice(-500));
+  const b = $('entFeed').children[ENT.cur].querySelector('[data-a=like]'); if (b) b.setAttribute('aria-pressed', on);
+  if (on && x != null) { tap(); const h = document.createElement('div'); h.className = 'entHeart'; h.style.left = x + 'px'; h.style.top = y + 'px'; h.innerHTML = SEG_S('<path d="M12 20s-7-4.3-8.9-8.6C1.7 8.3 3.7 4.75 7.1 4.75c1.95 0 3.25 1 4.9 2.95 1.65-1.95 2.95-2.95 4.9-2.95 3.4 0 5.4 3.55 4 6.65C19 15.7 12 20 12 20z"/>'); document.body.appendChild(h); setTimeout(() => h.remove(), 900); }
+}
+function gotEnt(m) {   // the other phone moved, played or paused while watching together
+  if (ENT.mode !== 'together' || typeof m.k !== 'string' || !ENT_K.includes(m.k)) return;
+  ENT.lead = false; ENT.userOpen = false; ENT.heardAt = Date.now();
+  if (panel !== 'ent' || entKind !== m.k) { if (!okToLeaveQuiet()) return; entKind = m.k; store.set('entKind', m.k); if (panel !== 'ent') openPanel('ent', true, true); else entShow(); }
+  if (m.k === 'yt' && typeof m.y === 'string') {
+    if (m.y !== ENT.ytId) { ENT.quiet = true; ytPlay(m.y, +m.pos || 0, !!m.pl, true); setTimeout(() => { ENT.quiet = false; }, 1500); return; }
+    try { ENT.quiet = true; const p = ENT.yt, late = (Date.now() - (+m.at || Date.now())) / 1000, want = (+m.pos || 0) + (m.pl ? late : 0);
+      if (Math.abs(p.getCurrentTime() - want) > 1.5) p.seekTo(want, true); m.pl ? p.playVideo() : p.pauseVideo(); } catch {}
+    setTimeout(() => { ENT.quiet = false; }, 800); return;
+  }
+  const f = ENT.feed[m.k], key = typeof m.s === 'string' ? m.s : '';
+  let i = f.findIndex(x => slideKey(x) === key);
+  if (i < 0 && (m.u && socOk(m.u) || m.y && /^[\w-]{11}$/.test(m.y))) { i = ENT.cur >= 0 ? Math.min(ENT.cur + 1, f.length) : 0; f.splice(i, 0, m.u ? { u: m.u, by: who() } : { y: m.y, thumb: `https://i.ytimg.com/vi/${m.y}/oardefault.jpg` }); if (entKind === m.k && panel === 'ent') { ENT.idx[m.k] = i; ENT.inbound = true; feedPaint(); } }
+  if (i < 0) return;
+  const box = $('entFeed'), s = box.children[i]; if (!s) return;
+  ENT.inbound = true; if (ENT.cur !== i) box.scrollTo({ top: s.offsetTop, behavior: 'smooth' }); setTimeout(() => { ENT.inbound = false; }, 1500);
+  const v = s.querySelector('video'); if (v && typeof m.pos === 'number') { if (Math.abs(v.currentTime - m.pos) > 1.5) v.currentTime = m.pos; m.pl ? v.play().catch(() => {}) : v.pause(); }
+}
+const okToLeaveQuiet = () => panel !== 'watch' || !wstate.playing;
+function entPlayLink(u, from) {   // a video link tapped in chat: YouTube links in the YouTube part, others at the top of Reels
+  const y = ytIdOf(u);
+  if (!okToLeave('ent')) return;
+  if (y && !/\/shorts\//.test(u)) { entKind = 'yt'; store.set('entKind', 'yt'); if (panel !== 'ent') openPanel('ent'); else entShow(); setTimeout(() => ytPlay(y), 50); return; }
+  const k = y ? 'shorts' : 'reels'; ENT.userOpen = true; entKind = k; store.set('entKind', k);
+  if (!y) entAddLink(u, from || 'them');
+  const f = ENT.feed[k], it = y ? { y, thumb: `https://i.ytimg.com/vi/${y}/oardefault.jpg` } : { u, by: from === 'me' ? 'You' : who() };
+  const at = f.findIndex(x => slideKey(x) === slideKey(it)); if (at >= 0) f.splice(at, 1); f.unshift(it); ENT.idx[k] = 0;
+  if (panel !== 'ent') openPanel('ent'); else entShow();
+}
+// buttons and forms in the Entertainment screens
+document.addEventListener('click', e => {
+  const t = e.target; if (!t.closest) return;
+  const sg = t.closest('#subSeg [data-s]'); if (sg) { segGo(sg.dataset.s); return; }
+  const fa = t.closest('.entAsk [data-f]'); if (fa) { tap(); if (fa.dataset.f === '1') entFullOn(); else entAskShut(); return; }
+  if (!t.closest('#entPanel')) {   // a video link in chat plays in our player
+    const a = t.closest('#msgs a[href], .lp[href]'); if (a && isVidLink(a.href)) { e.preventDefault(); const mine = !!a.closest('.me, .mine, [data-me]'); entPlayLink(a.href, mine ? 'me' : 'them'); }
+    return;
+  }
+  entWake();
+  const md = t.closest('.entSync [data-m]'); if (md) { tap(); ENT.mode = md.dataset.m; entOvPaint(true); if (ENT.mode === 'together') entResync(); return; }
+  if (t.closest('.entChat')) { tap(); entAskShut();
+    if (ENT.full) { entFullOff(); return; }
+    ENT.noChat = !ENT.noChat; document.body.classList.toggle('entNoChat', ENT.noChat); entOvPaint(true); requestAnimationFrame(entFit);
+    if (ENT.noChat) entAskFull(document.querySelector(entKind === 'yt' ? '#ytBox .entChat' : '.feedBox .entChat') || t.closest('.entChat'));
+    return; }
+  const kd = t.closest('.entKinds [data-k]'); if (kd) { segGo(kd.dataset.k); return; }
+  if (t.closest('.ytTap')) { try { ENT.yt.getPlayerState() === 1 ? ENT.yt.pauseVideo() : ENT.yt.playVideo(); } catch {} return; }
+  const ch = t.closest('#ytChips [data-c]'); if (ch) { tap(); ytChip(+ch.dataset.c); return; }
+  const sv = t.closest('.ytRow .sv'); if (sv) { tap(); const id = sv.closest('.ytRow').dataset.id, v = (ENT.rows || []).find(x => x.id === id); const on = !ENT.saved.some(x => x.id === id);
+    ENT.saved = on ? [v, ...ENT.saved].slice(0, 100) : ENT.saved.filter(x => x.id !== id); store.set('ytSaved', ENT.saved); sv.setAttribute('aria-pressed', on); return; }
+  const row = t.closest('.ytRow'); if (row) { tap(); ytPlay(row.dataset.id); return; }
+  const tp = t.closest('#entTop [data-t]'); if (tp) { tap(); ENT.topic = +tp.dataset.t; ENT.userOpen = true; ENT.feed.shorts = []; ENT.idx.shorts = 0; feedShow(); return; }
+  const cr = t.closest('#entTop [data-cr]'); if (cr) { tap();
+    if (cr.dataset.cr === 'add') { const n = (prompt('TikTok name to follow (for example khaby.lame)') || '').trim().replace(/^@/, ''); if (!/^[\w.]{2,30}$/.test(n)) return; ENT.creators = [...ENT.creators.filter(c => c !== n), n].slice(-12); store.set('ttCreators', ENT.creators); ENT.cre = ENT.creators.length - 1; }
+    else ENT.cre = +cr.dataset.cr;
+    ENT.userOpen = true; ENT.feed.tiktok = []; ENT.idx.tiktok = 0; feedShow(); return; }
+  const ac = t.closest('#entFeed [data-a]'); if (ac) { const it = ENT.feed[entKind][+ac.closest('.slide').dataset.i]; if (!it) return;
+    if (ac.dataset.a === 'like') { ENT.cur = +ac.closest('.slide').dataset.i; entLike(ac.getAttribute('aria-pressed') !== 'true'); }
+    if (ac.dataset.a === 'send') { sendChat(it.u || `https://youtube.com/shorts/${it.y}`); notify('Sent in chat.'); }
+    return; }
+});
+document.addEventListener('submit', e => {
+  if (e.target.id === 'ytForm') { e.preventDefault(); const q = $('ytQ').value.trim(); if (!q) return; $('ytQ').blur(); const y = ytIdOf(q); if (y) { ytPlay(y); return; } ENT.chip = -1; $('ytChips').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', 'false')); ytSearch(q); return; }
+  if (e.target.closest && e.target.closest('.entPaste')) { e.preventDefault(); const i = e.target.querySelector('input'), u = i.value.trim(); i.value = ''; i.blur();
+    if (ytIdOf(u)) { entPlayLink(u, 'me'); return; } if (!socOk(u)) { notify('That link is not from TikTok, Instagram, Snapchat, X, Facebook, Drive or Dropbox.'); return; } entPlayLink(u, 'me'); }
+});
+function shareTake() {   // once a second: a shared link waiting, and the app open and unlocked
+  if (!$('lock').hidden || !$('nameSheet').hidden) return;
+  let sh = null; try { sh = JSON.parse(sessionStorage.getItem('loveShare') || 'null'); } catch {}
+  if (!sh) return; sessionStorage.removeItem('loveShare'); if (!(Date.now() - (+sh.at || 0) < 600000)) return;
+  const u = (String(sh.t).match(/https?:\/\/[^\s<>"']+/) || [''])[0].replace(/[).,!?]+$/, '');
+  if (!u || !isVidLink(u)) { notify('Only video links open here: TikTok, Instagram, YouTube, Snapchat, X, Facebook, Drive or Dropbox.', 7000); return; }
+  entPlayLink(u, 'me');
+}
+function entResync() { const it = ENT.feed[entKind] && ENT.feed[entKind][ENT.cur];   // back to Together: say where this phone is, so the other one can join
+  if (entKind === 'yt' && ENT.ytId && ENT.yt && ENT.yt.getCurrentTime) entSync({ y: ENT.ytId, pos: ENT.yt.getCurrentTime(), pl: ENT.yt.getPlayerState() === 1 ? 1 : 0 });
+  else if (it) { const v = slideVid(ENT.cur); entSync({ s: slideKey(it), pos: v ? v.currentTime : 0, pl: v && !v.paused ? 1 : 0, ...(it.u ? { u: it.u } : { y: it.y }) }); } }
+let entWasOnline = false;
+function entTick() {   // once a second while Entertainment is open: the other one left (Alone) or came back (Together again, by itself)
+  if (panel !== 'ent') return;
+  const on = partnerLive();
+  if (on !== entWasOnline) { entWasOnline = on; entOvPaint(true);
+    if (!on && ENT.mode === 'together') notify(`${who()} left · you are watching alone. Together starts again when ${who()} comes back.`, 5000);
+    if (on && ENT.mode === 'together' && (ENT.lead || (ENT.actAt || 0) > (ENT.heardAt || 0))) entResync(); }
+  if (ENT.lead && entTogether()) { const now = Date.now(); if (now - (ENT.beatAt || 0) > 4000) { ENT.beatAt = now; entResync(); } }   // the one who acted last keeps both in step
+}
+addEventListener('resize', () => requestAnimationFrame(entFit));
+setInterval(() => { entTick(); shareTake(); }, 1000);
+async function dataCheck() {   // Xed 2 Dec: each own server may move 1 TB a month; from 70% his phone says so, once a day per server
+  if (!isRemote || !online) return; const day = new Date().toDateString();
+  for (const [b, nm] of [[SOC[0], 'Singapore'], [SOC[1], 'London']]) {
+    try { const j = await (await fetch(b + '/s/usage', { cache: 'no-store' })).json();
+      if (j.pct >= 70 && store.get('dataWarn:' + nm) !== day) { store.set('dataWarn:' + nm, day); notify(`The ${nm} video server has used ${Math.floor(j.pct)}% of its 1 TB for this month. Near 100% its videos may stop until the 1st.`, 12000); }
+    } catch {}
+  }
+}
+setTimeout(dataCheck, 20000); setInterval(dataCheck, 6 * 3600000);   // Watching together: the other one left or came back; a link shared from another app
+function gotPanel(m) { if (!(m.v > panelV)) return; panelV = m.v; keep('panelV', panelV); if (panel === 'ent' && ENT.mode !== 'together') return; openPanel(m.p, true); if (hiding && !fkDuress()) fkFollow(); }   // watching alone: the other phone's moves leave this one where it is
 function fkFollow() {   // Xed 26 Nov: the other phone moved section: in disguise this one moves too (a section with the small office chat, Chat the big one); Play and Truth or Dare wait behind the big office chat
   if (['play', 'game'].includes(panel)) { if (fkMini) hideSet(true); }
   else if (panel !== 'chat' && !fkMini) hideSet(true, true);
 }
 function openPanel(p, fromPartner, quiet) {
-  if (!['chat', 'play', 'draw', 'game', 'tower', 'watch', 'ludo'].includes(p)) return;
+  if (!['chat', 'play', 'draw', 'game', 'tower', 'watch', 'ludo', 'ent'].includes(p)) return;
   const changed = p !== panel, was = panel;
   if (panel === 'watch' && p !== 'watch') leaveWatch();
+  if (panel === 'ent' && p !== 'ent') entLeave();
+  if (GAME_P.includes(p)) store.set('lastGame', p); if (p === 'watch' || p === 'ent') store.set('entPart', p);
   if (p !== panel && !$('touchSheet').hidden) closeTouch();
   panel = p; keep('panel', p);
   const wasChat = chatTab; chatTab = p === 'chat' && $('statSheet').hidden;
@@ -7323,24 +7933,26 @@ function openPanel(p, fromPartner, quiet) {
   if (changed) scrollTo({ top: 0 });   // a section always opens at its top, never half hidden under the title bar
   document.body.classList.toggle('panel', p !== 'play');
   document.body.classList.toggle('watching', p === 'watch');
-  $('drawPanel').hidden = p !== 'draw'; $('gamePanel').hidden = p !== 'game'; $('towerPanel').hidden = p !== 'tower'; $('watchPanel').hidden = p !== 'watch'; $('ludoPanel').hidden = p !== 'ludo';
-  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', $('statSheet').hidden ? b.dataset.p === p : b.dataset.p === 'us'));
+  $('drawPanel').hidden = p !== 'draw'; $('gamePanel').hidden = p !== 'game'; $('towerPanel').hidden = p !== 'tower'; $('watchPanel').hidden = p !== 'watch'; $('ludoPanel').hidden = p !== 'ludo'; $('entPanel').hidden = p !== 'ent'; document.body.classList.toggle('entOn', p === 'ent');
+  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', $('statSheet').hidden ? tabOn(b, p) : b.dataset.p === 'us'));
+  segPaint();
   if (p === 'draw') sizeBoard();
   if (p === 'tower') towerOpen();
   if (p === 'ludo') ludoOpen();
   if (p === 'watch') { renderVids(); renderPlayer(); }
+  if (p === 'ent') setTimeout(entShow, 0);
   renderGame();
   if (hiding && fkMini && changed && ['play', 'game'].includes(p)) hideSet(true);   // review 28 Nov: a game moving itself to Truth or Dare (Tower lost, Ludo won) with the small office chat on: the big office chat covers it
   if (chatTab) { openChat(); scrollTo({ top: 0 }); chatTabRoom(); requestAnimationFrame(chatTabRoom); $('msgs').scrollTop = $('msgs').scrollHeight; }   // the conversation fills everything under the title
   chatSizeApply();   // Xed 27 Nov: the chat height dragged to in this section
-  if (!fromPartner) { if (!ghostAt) { panelV = nextV(panelV); keep('panelV', panelV); send({ t: 'panel', p, v: panelV }); } }   // ghost mode: his sections never move her phone
+  if (!fromPartner) { if (!ghostAt && !(p === 'ent' && ENT.mode !== 'together')) { panelV = nextV(panelV); keep('panelV', panelV); send({ t: 'panel', p, v: panelV }); } }   // ghost mode: his sections never move her phone
   else if (changed && !quiet) {   // a game left for Chat or Play: "left"; a game opened: "opened"; Chat <-> Play: nothing to say
     const game = x => x !== 'chat' && x !== 'play';
     if (game(p)) { tap(); notify(`${who()} opened ${PANELS[p]}.`); }
     else if (game(was)) { tap(); notify(`${who()} left ${PANELS[was]}.${was === 'watch' ? ' The video paused.' : ''}`); }
   }
 }
-const PANELS = { __proto__: null, chat: 'Chat', play: 'Play', draw: 'Draw', game: 'Truth or Dare', tower: 'Tower', watch: 'Watch', ludo: 'Ludo' };
+const PANELS = { __proto__: null, chat: 'Chat', play: 'Play', draw: 'Draw', game: 'Truth or Dare', tower: 'Tower', watch: 'Watch', ludo: 'Ludo', ent: 'Entertainment' };
 const okToLeave = p => panel !== 'watch' || p === 'watch' || !wstate.playing || confirm('Leave Watch? The video pauses on both phones.');
 var chatTab = false;   // the Chat section is open
 function setChatTab() { openPanel('chat'); }
@@ -7355,7 +7967,7 @@ let ctrQ = 0; const chatTabRoomSoon = () => { if (!ctrQ) ctrQ = requestAnimation
 addEventListener('resize', chatTabRoomSoon);
 addEventListener('scroll', () => { if (scrollX) scrollTo(0, scrollY); }, { passive: true });   // Xed 27 Nov: never sideways
 new MutationObserver(ms => { if (ms.some(m => (m.oldValue === null) !== !m.target.hasAttribute('hidden'))) chatTabRoomSoon(); }).observe(document.querySelector('main'), { subtree: true, attributes: true, attributeFilter: ['hidden'], attributeOldValue: true });   // only a real change: the regular refresh sets the same value again and again   // a card above the chat came or went
-document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { if (b.dataset.p === 'us') { if ($('statSheet').hidden) { tap(); openStats(); } return; } if (!okToLeave(b.dataset.p)) return; tap(); closeStats(); openPanel(b.dataset.p); });   // Us opens stats and the shop under the tabs; another tab leaves it for that section
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { if (b.dataset.p === 'us') { if ($('statSheet').hidden) { tap(); openStats(); } return; } const to = b.dataset.p === 'games' ? lastGame() : b.dataset.p === 'watch' ? entLastPart() : b.dataset.p; if (!okToLeave(to)) return; tap(); closeStats(); openPanel(to); });   // Us opens stats and the shop under the tabs; another tab leaves it for that section
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => { if (okToLeave('chat')) openPanel('chat'); });   // Done goes home: the chat
 
 // ---- drawing: both draw and erase on the same board at once; points are 0..1 so any screen size matches
@@ -9402,6 +10014,7 @@ renderGame();
 const PIECE = 1 << 20, BIG = 300 * PIECE, PART = 1 << 19, AT_ONCE = 10, START_BY_ITSELF = 5 * PIECE;
 const partsIn = v => Math.ceil(v.size / PART);
 const realVid = $('vid'), vidMap = {}, recv = {};
+realVid.addEventListener('loadedmetadata', () => $('player').classList.toggle('tall', realVid.videoHeight > realVid.videoWidth * 1.1));   // Xed 1 Dec: a tall video (TikTok, Snapchat) gets a tall player
 let vid = realVid;   // swapped for a YouTube stand-in while a YouTube link plays
 const gone = new Set(store.get('vidGone:' + room, []));   // deleted videos are remembered so they never come back
 const validId = id => typeof id === 'string' && /^[A-Za-z0-9_-]{12}$/.test(id);
@@ -9924,7 +10537,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261201-233109';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261202-042923';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -10298,8 +10911,8 @@ $('vidSound').onclick = () => {   // muted until this phone says the headphones 
 };
 steady(() => {   // once a second: keep the library in step, fetch missing videos, keep the players together
   if (parked) return;
-  const far = Object.values(vidMap).map(v => vidState(v)[1]).filter(x => x !== null), watchLabel = far.length && fcOpen() ? `Watch ${Math.floor(Math.min(...far) * 100)}%` : 'Watch', watchTab = document.querySelector('#tabs [data-p=watch]');
-  if (watchTab.textContent !== watchLabel) watchTab.textContent = watchLabel;
+  const far = Object.values(vidMap).map(v => vidState(v)[1]).filter(x => x !== null), watchLabel = far.length && fcOpen() ? `Watch ${Math.floor(Math.min(...far) * 100)}%` : 'Watch';
+  if (wLabel !== watchLabel) { wLabel = watchLabel; segPaint(); }   // Xed 2 Dec: the tab says Entertainment; the progress shows on the Watch part of the row
   if (pairKey && partnerOnline() && Date.now() - libAt > 15000) sendLib();
   askNext();
   keepTogether();
@@ -10365,7 +10978,7 @@ function newHost(m) {   // her page has a key this phone has not seen: only he c
   const quiet = !asking; asking = m;
   wait(quiet ? 4000 : 0).then(() => {   // her usual page normally answers first: then there is nothing to ask
     if (asking !== m || (partnerOnline() && !(eggCount(m) > eggsOn()) && !herMoved(m))) { if (asking === m) asking = null; return; }
-    if (lockOn()) { asking = null; askProof(m, takeHost); return; }   // a passcode decides, no tap
+    if (lockOn()) { asking = null; askProof(m, ppKnown(m) ? takeHost : askNewPhone); return; }   // Xed 2 Dec: a page of hers seen before: the passcode decides; a new phone also needs his yes
     logLink('a new page of hers asked to connect'); tap();
     $('askSheetTitle').textContent = 'Connect to this page?';
     $('askText').textContent = `${typeof m.name === 'string' && m.name ? m.name.slice(0, 24) : 'Someone with your link'} opened Loveline on a new phone or tab${eggCount(m) ? ` and has ${label('vib')} and ${label('suc')} there` : ''}. Connect only if this is really your partner.`;
@@ -10382,6 +10995,8 @@ async function fromHost(m, viaLink) {
     if (m.t === 'busy' && m.why === 'code' && m.from === askedBy && !hostPair) { refusedV = myV(); if (window.lockRefused) window.lockRefused(); }
     if (m.t === 'busy' && !partnerOnline() && !(blocked === 'code' && !m.why && myV() === refusedV)) { blocked = m.why === 'code' || m.why === 'tries' ? m.why : m.no ? 'no' : 'ask'; render(); }   // a refused passcode stays shown until it is changed
     if (m.t === 'welcome' && typeof m.from === 'string') {
+      if (phoneGone(m.from)) return;   // Xed 2 Dec: removed as lost
+      if (!hostPair && ppAdd([]).length && !ppKnown(m)) { newHost(m); return; }   // her connected phone was removed: a new one still needs his yes
       if (hostPair && !sameKey(hostPair.pub, m.pub)) { if (!partnerOnline() || eggCount(m) > eggsOn() || herMoved(m)) newHost(m); return; }
       await takeHost(m);
     }
@@ -10442,6 +11057,7 @@ function common(m) {   // messages both phones handle the same way
   if (m.t === 'vpart') gotVpart(m);
   if (m.t === 'listening') partnerListening = !!m.on;
   if (m.t === 'panel') gotPanel(m);
+  if (m.t === 'ent') gotEnt(m);
   if (m.t === 'facts') gotFacts(m);
   if (m.t === 'chatids') gotChatIds(m);
   if (m.t === 'chathist') gotChatHist(m);
@@ -10637,7 +11253,8 @@ addEventListener('lockv', () => {
 function newPhone(m) {   // the link is right but the phone is new (other phone, private tab, wiped browser): only she can say yes
   if (refused.has(m.from)) { send({ t: 'busy', to: m.from, no: true }, true); return; }
   send({ t: 'busy', to: m.from }, true);
-  if (lockOn()) { askProof(m, letIn); return; }   // a passcode decides, no tap
+  if (asking && asking.from === m.from) return;   // already asked
+  if (lockOn()) { askProof(m, askNewPhone); return; }   // Xed 2 Dec: the passcode is checked first, then she says yes   // a passcode decides, no tap
   if (!asking) { logLink('a new phone asked to connect'); tap(); }
   asking = m;
   $('askText').textContent = `${typeof m.name === 'string' && m.name ? m.name.slice(0, 24) : 'Someone with your link'} is trying to hold your remote from a new phone or a private tab. It will replace the phone paired now.`;
@@ -10649,8 +11266,9 @@ async function fromRemote(m, viaLink) {
     if (m.t === 'proof') { if (m.to === me) await gotProof(m); return; }
     if (m.t === 'proved') { if (m.to === me) await gotProved(m); return; }
     if (m.t === 'busy') { if (m.to === me && m.why === 'code' && m.from === askedBy && pair && pair.id === m.from) { refusedV = myV(); if (window.lockRefused) window.lockRefused(); } return; }   // only the calculator shows
+    if (phoneGone(m.from)) { send({ t: 'busy', to: m.from, no: true }, true); return; }   // Xed 2 Dec: removed as lost
     const known = !refused.has(m.from) && store.get('hisPhones:' + room, []).some(x => x.id === m.from && sameKey(x.pub, m.pub));   // one of his phones paired here before: it takes over with no check (18 Nov: he has two)
-    if (pair && !(pair.id === m.from && sameKey(pair.pub, m.pub)) && !known) newPhone(m);
+    if ((pair || store.get('hisPhones:' + room, []).length) && !(pair && pair.id === m.from && sameKey(pair.pub, m.pub)) && !known) newPhone(m);   // Xed 2 Dec: also after the paired phone was removed
     else await letIn(m);
     return;
   }
@@ -12390,6 +13008,10 @@ $('askForm').onsubmit = ev => { ev.preventDefault(); $('askSheet').hidden = true
 $('askNo').onclick = () => { $('askSheet').hidden = true; $('askYes').textContent = 'Allow'; $('askNo').textContent = 'Refuse'; if (lobbyMode) return lobbyCancel(); if (asking) { refused.add(asking.from); if (!isRemote) send({ t: 'busy', to: asking.from, no: true }, true); logLink('a new phone or page was refused'); } asking = null; };
 for (const b of document.querySelectorAll('.findPartner')) b.onclick = lobbyFind;
 for (const b of document.querySelectorAll('.forgetPartner')) b.onclick = forgetAsk;
+for (const b of document.querySelectorAll('.phonesBtn')) b.onclick = () => { tap(); phonesPaint(); $('phonesSheet').hidden = false; };
+$('phonesNo').onclick = () => { tap(); $('phonesSheet').hidden = true; };
+$('phonesForm').onsubmit = ev => ev.preventDefault();
+$('phonesList').onclick = ev => { const b = ev.target.closest && ev.target.closest('.phRm'); if (!b) return; tap(); if (confirm(`Remove this phone of ${who()}'s? It can never connect to this phone again, not even with your passcode.`)) phoneRemove(b.dataset.id); };
 $('forgetNo').onclick = () => { $('forgetSheet').hidden = true; };
 $('forgetSheet').onclick = ev => { if (ev.target === $('forgetSheet')) $('forgetSheet').hidden = true; };
 $('forgetForm').onsubmit = ev => { ev.preventDefault(); $('forgetSheet').hidden = true; forgetPartner(); };
