@@ -1135,7 +1135,7 @@
   .entOv { position: absolute; z-index: 4; top: 10px; left: 12px; right: 12px; display: flex; align-items: center; gap: 8px; pointer-events: none; transition: opacity .35s; }
   .entOv > * { pointer-events: auto; }
   .entOv > * { transition: opacity .35s; }
-  #entPanel.calm:not(.paused) .entOv > :not(.entChat):not(.entKinds) { opacity: 0; pointer-events: none; }   /* Xed 3 Dec (51): the chat button always stays; (55): and the bar that switches YouTube / Shorts / Reels / TikTok over a video alone */
+  #entPanel.calm:not(.paused) .entOv > :not(.entChat):not(.entSecs):not(.entKinds) { opacity: 0; pointer-events: none; }   /* Xed 3 Dec (51): the chat button always stays; (55): and the bar that switches YouTube / Shorts / Reels / TikTok over a video alone */
   .entShh { display: none; position: absolute; z-index: 4; left: 50%; top: 58px; transform: translateX(-50%); align-items: center; gap: 7px; height: 32px; padding: 0 13px 0 11px; border-radius: 999px; color: #fff; font: 600 13px system-ui, sans-serif; letter-spacing: .01em; white-space: nowrap; background: rgba(28, 28, 30, .6); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); pointer-events: none; }   /* Xed 3 Dec (58): on the video, not a notice over the sections; the tap goes through to the video */
   #entPanel.shh .entShh { display: flex; } body.entFull .entShh { top: calc(env(safe-area-inset-top) + 122px); }
   @media (prefers-reduced-transparency: reduce) { .entShh { background: #1c1c1e; -webkit-backdrop-filter: none; backdrop-filter: none; } }
@@ -1152,13 +1152,23 @@
      (YouTube too): who is online shows as one small glass chip on the video. The row of sections stays where it is and works as before, as a
      glass bar floating on the top of the video (6 px in from its edges, corners concentric); left alone for 3.5 s it turns clearer, a touch brings it back. */
   body.entOn #status { display: none; }
-  body.entOn.entOver:not(.entFull) #subSeg { z-index: 5; margin: 6px -6px -58px; background: rgba(24, 24, 26, .5); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); box-shadow: inset 0 .5px 0 rgba(255, 255, 255, .2), 0 8px 24px rgba(0, 0, 0, .28); transition: background-color .4s ease-out, opacity .4s ease-out, box-shadow .4s ease-out; }
-  body.entOn.entOver:not(.entFull):has(#entPanel.calm:not(.paused)) #subSeg { background: rgba(24, 24, 26, .16); opacity: .8; box-shadow: none; }
+  body.entOn.entOver:not(.entFull) #subSeg { z-index: 5; margin: 6px -6px -58px; background: rgba(24, 24, 26, .3); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); box-shadow: inset 0 .5px 0 rgba(255, 255, 255, .2), 0 8px 24px rgba(0, 0, 0, .2); transition: background-color .4s ease-out, opacity .4s ease-out, box-shadow .4s ease-out, transform .32s cubic-bezier(.2, .8, .2, 1); }
+  body.entOn.entOver:not(.entFull):has(#entPanel.calm:not(.paused)) #subSeg { background: rgba(24, 24, 26, .07); opacity: .72; box-shadow: none; }
   body.entOn.entOver:not(.entFull) #entFeed { border-radius: 19px 19px 0 0; }
   body.entOn.entOver:not(.entFull) .feedBox > .entOv { top: 68px; left: 14px; right: 22px; }   /* in line with what is under it: the switch starts where the caption starts, the chat button sits on the centre line of Like / Send / Save / Share */
   body.entOn.entOver:not(.entFull) .entShh { top: 112px; }
+  /* Xed 3 Dec (62): a swipe up to the next video puts the row of sections away, so the whole video shows; a small round button with this
+     section's icon, beside the chat button, brings it back. The row itself is clearer than before (.3, left alone .07). */
+  body.entOn.entOver.entBarOff:not(.entFull) #subSeg { opacity: 0 !important; transform: translateY(-10px) scale(.97); pointer-events: none; visibility: hidden; transition: opacity .22s ease-out, transform .22s ease-out, visibility 0s .22s; }
+  body.entOn.entOver:not(.entFull) .feedBox > .entOv { flex-wrap: nowrap; transition: opacity .35s, transform .32s cubic-bezier(.2, .8, .2, 1); }   /* one line always: a long name shortens with dots, the buttons never drop to a second line */
+  body.entOn.entOver.entBarOff:not(.entFull) .feedBox > .entOv { transform: translateY(-58px); }
+  body.entOn.entOver:not(.entFull) .feedBox > .entOv > :not(.entSeen) { flex: none; }
+  body.entOn.entOver.entBarOff:not(.entFull) .entShh { top: 54px; }
+  .entSecs { margin-left: auto; width: 34px; height: 34px; border: 0; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgba(28, 28, 30, .55); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
+  .entSecs svg { width: 18px; height: 18px; } .entSecs:active { transform: scale(.94); } .entSecs + .entChat { margin-left: 0; }
+  @media (prefers-reduced-motion: reduce) { body.entOn.entOver:not(.entFull) #subSeg, body.entOn.entOver:not(.entFull) .feedBox > .entOv { transition: opacity .2s; } body.entOn.entOver.entBarOff:not(.entFull) #subSeg { transform: none; } }
   .entSeen { display: flex; align-items: center; gap: 6px; flex: 0 1 auto; min-width: 0; height: 32px; padding: 0 11px; border-radius: 10px; color: rgba(255, 255, 255, .88); font: 600 12px system-ui, sans-serif; white-space: nowrap; background: rgba(28, 28, 30, .4); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
-  .entSeen b { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: inherit; } .entSeen i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, .42); }
+  .entSeen b { display: flex; min-width: 0; overflow: hidden; white-space: pre; font-weight: inherit; } .entSeen b > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; } .entSeen b > :last-child { flex: none; }   /* (62) a long name shortens with dots; 'online' / 'seen' always shows whole */ .entSeen i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, .42); }
   .entSeen.on i { background: #30d158; box-shadow: 0 0 6px #30d158; }
   @media (prefers-reduced-transparency: reduce) { body.entOn.entOver:not(.entFull) #subSeg { background: rgba(24, 24, 26, .94) !important; opacity: 1 !important; -webkit-backdrop-filter: none; backdrop-filter: none; } .entSeen { background: rgba(28, 28, 30, .92); -webkit-backdrop-filter: none; backdrop-filter: none; } }
   /* YouTube: the player on top, search, quick filters, a list */
@@ -1281,7 +1291,7 @@
   #entFeed .slide::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(to bottom, rgba(0, 0, 0, .35), transparent 22%, transparent 66%, rgba(0, 0, 0, .7)); }
   #entFeed .side { position: absolute; z-index: 3; right: 10px; bottom: 76px; display: flex; flex-direction: column; gap: 16px; }
   #entFeed .side button { display: flex; flex-direction: column; align-items: center; gap: 4px; border: 0; background: none; color: #fff; font: 600 11px system-ui, sans-serif; }
-  #entFeed .side svg { width: 46px; height: 46px; padding: 11px; box-sizing: border-box; border-radius: 50%; background: rgba(28, 28, 30, .45); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+  #entFeed .side svg { width: 46px; height: 46px; padding: 11px; box-sizing: border-box; border-radius: 50%; background: rgba(28, 28, 30, .5); }   /* Xed 3 Dec (62): no blur behind these: four blurred circles on every video cost frames while it moves (measured) */
   /* Xed 3 Dec (61): the top 108 px of the video now hold the section bar and the row under it, so on a short video (small phone, chat open,
      office mode) Like / Send / Save / Share ran up into the chat button. Their words go sooner (under 500 px), and under 350 px they sit two by
      two in the corner. Sized by the video itself, not by the phone. */
@@ -7754,21 +7764,23 @@ function entSync(extra) {   // tell the other phone what is on and where, only w
 function entOv() {   // Together | Alone and the chat button, over the video; they fade while it plays and come back on a touch
   const on = partnerLive(), tog = ENT.mode === 'together';
   const sOn = partnerShown(), sAt = seenShown(), sm = sAt ? Math.floor((Date.now() - sAt) / 60000) : -1;   // (61) the same 'online / seen' the name chips showed (ghost mode respected), short
-  const seen = `<span class="entSeen${sOn ? ' on' : ''}"><i></i><b>${esc(who())} · ${sOn ? 'online' : sm < 0 ? 'away' : sm < 1 ? 'just now' : sm < 60 ? sm + ' min ago' : sm < 1440 ? Math.floor(sm / 60) + ' h ago' : Math.floor(sm / 1440) + ' d ago'}</b></span>`;
+  const seen = `<span class="entSeen${sOn ? ' on' : ''}"><i></i><b><span>${esc(who())}</span><span> · ${sOn ? 'online' : sm < 0 ? 'away' : sm < 1 ? 'just now' : sm < 60 ? sm + ' min ago' : sm < 1440 ? Math.floor(sm / 60) + ' h ago' : Math.floor(sm / 1440) + ' d ago'}</span></b></span>`;
   if (on) ENT.awayAt = 0; else if (!ENT.awayAt) ENT.awayAt = Date.now();   // Xed 3 Dec (55): 'is away' shows for 4.5 s when the other one leaves or this section opens, then stays out of the way
   const told = !on && Date.now() - ENT.awayAt >= 4500;
   if (!on && !told) { clearTimeout(ENT.awayT); ENT.awayT = setTimeout(() => document.querySelectorAll('#entPanel .entSync.away').forEach(x => x.classList.add('told')), 4500 - (Date.now() - ENT.awayAt)); }
   const sync = `<div class="entSync${on ? '' : ' away' + (told ? ' told' : '')}">${on ? `<button type="button" data-m="together" aria-pressed="${tog}"><i></i>Together</button><button type="button" data-m="alone" aria-pressed="${!tog}">Alone</button>` : `<span><i></i>Alone · ${esc(who())} is away</span>`}</div>`;
   const link = entKind === 'yt' ? `<button type="button" class="entChat entLink" aria-label="Share the link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="m8.2 10.8 7.6-4.1M8.2 13.2l7.6 4.1"/></svg></button>` : '';
   const chat = `<button type="button" class="entChat" aria-label="${ENT.full ? 'Leave full screen and show the chat' : ENT.noChat ? 'Show the chat' : 'Hide the chat'}" aria-pressed="${!ENT.noChat}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ENT.full ? '<path d="M9.5 4.5v5h-5M14.5 4.5v5h5M9.5 19.5v-5h-5M14.5 19.5v-5h5"/>' : `<path d="M12 4.5c4.7 0 8 3 8 6.6s-3.3 6.6-8 6.6c-.9 0-1.8-.1-2.6-.4L5 19l1-3.3C4.7 14.5 4 12.9 4 11.1 4 7.5 7.3 4.5 12 4.5z"/>${ENT.noChat ? '<path d="M4 4l16 16"/>' : ''}`}</svg></button>`;
-  if (!ENT.full) return (on ? sync : '') + seen + link + chat;   // away: the chip says so, in place of the 'is away' line
+  const bar = ENT.barOff && entKind !== 'yt' ? `<button type="button" class="entSecs" aria-label="Show the sections">${SEG_IC[entKind]}</button>` : '';   // (62) the row of sections is away: this brings it back
+  if (!ENT.full) return (on ? sync : '') + seen + bar + link + chat;   // away: the chip says so, in place of the 'is away' line
   return `<div class="entKinds">${ENT_K.map(k => `<button type="button" data-k="${k}" aria-label="${SEG_E.find(x => x[0] === k)[1]}" aria-pressed="${k === entKind}">${SEG_IC[k]}</button>`).join('')}<i class="sep"></i>${link}${chat}</div><i class="brk"></i>${sync}`;
 }
 let entOvSig = '';
 function entOvPaint(force) {
-  const sig = [partnerLive(), ENT.mode, ENT.noChat, who(), ENT.full, entKind, partnerShown(), partnerShown() ? 0 : Math.floor(Date.now() / 60000)].join(); if (!force && sig === entOvSig) return; entOvSig = sig;
+  const sig = [partnerLive(), ENT.mode, ENT.noChat, who(), ENT.full, entKind, !!ENT.barOff, partnerShown(), partnerShown() ? 0 : Math.floor(Date.now() / 60000)].join(); if (!force && sig === entOvSig) return; entOvSig = sig;
   document.querySelectorAll('#entPanel .entOv').forEach(o => { o.innerHTML = entOv(); });
 }
+function barSet(off) { ENT.barOff = off; document.body.classList.toggle('entBarOff', off); entOvPaint(true); }   // Xed 3 Dec (62): the row of sections away / back
 function entWake() { const p = $('entPanel'); p.classList.remove('calm'); clearTimeout(ENT.calmT); ENT.calmT = setTimeout(() => p.classList.add('calm'), 3500); }
 // Xed 3 Dec (57): the servers play YouTube and Reels with their own saved logins. Once a day, on his phone only and never in office mode,
 // the app asks both servers how those logins are: he is told three weeks before one ends, or when a site starts asking for a login again.
@@ -7783,7 +7795,7 @@ async function loginWatch() {
 function entShow() {
   if (panel !== 'ent') return;
   loginWatch(); entReady();
-  segPaint(); entWake();
+  segPaint(); entWake(); ENT.barOff = false; document.body.classList.remove('entBarOff');   // (62) a section just opened: its row shows
   $('entYt').hidden = entKind !== 'yt'; $('entFeedWrap').hidden = entKind === 'yt';
   document.body.classList.toggle('entNoChat', ENT.noChat); document.body.classList.toggle('entOver', entKind !== 'yt');   // (61) over a feed the row of sections floats on the video
   if (entKind === 'yt') { entFeedStop(); ytShow(); } else { ytPause(); feedShow(); }
@@ -8133,6 +8145,7 @@ function shortSrv(i, x, s) {   // Xed 3 Dec (53): this Short through our own ser
 function slideOn(i) {
   const k = entKind, f = ENT.feed[k]; if (i === ENT.cur || !f[i]) return;
   const was = ENT.cur; ENT.cur = i; ENT.idx[k] = i; entWake();
+  if (was >= 0 && i > was && !ENT.barOff && !ENT.full) barSet(true);   // (62) swiped up to the next video
   const ov = $('entFeed').children[was];
   if (ov && f[was] && f[was].u && ov.classList.contains('on') && !entSeen.has(f[was].u)) { entSeen.add(f[was].u); store.set('entSeen', [...entSeen].slice(-300)); }   // (60) it played: next time it comes last
   if (ov) { const v = ov.querySelector('video'); if (v) v.pause(); ov.classList.remove('on', 'cur'); }
@@ -8316,6 +8329,7 @@ document.addEventListener('click', e => {
   entWake();
   const md = t.closest('.entSync [data-m]'); if (md) { tap(); ENT.mode = md.dataset.m; entOvPaint(true); if (ENT.mode === 'together') entResync(); return; }
   if (t.closest('.entLink')) { tap(); if (ENT.ytId) entShare('https://youtu.be/' + ENT.ytId); else notify('Pick a video first.'); return; }
+  if (t.closest('.entSecs')) { tap(); barSet(false); return; }
   if (t.closest('.entChat')) { tap(); entAskShut();
     if (ENT.full) { ENT.wantChat = true; entFullOff(); return; }
     ENT.noChat = !ENT.noChat; document.body.classList.toggle('entNoChat', ENT.noChat); entOvPaint(true); requestAnimationFrame(entFit);
@@ -11011,7 +11025,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261203-142916';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261203-154036';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
