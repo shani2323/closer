@@ -1124,7 +1124,8 @@
   .entOv { position: absolute; z-index: 4; top: 10px; left: 12px; right: 12px; display: flex; align-items: center; gap: 8px; pointer-events: none; transition: opacity .35s; }
   .entOv > * { pointer-events: auto; }
   .entOv > * { transition: opacity .35s; }
-  #entPanel.calm:not(.paused) .entOv > :not(.entChat) { opacity: 0; pointer-events: none; }   /* Xed 3 Dec (51): the chat button always stays */
+  #entPanel.calm:not(.paused) .entOv > :not(.entChat):not(.entKinds) { opacity: 0; pointer-events: none; }   /* Xed 3 Dec (51): the chat button always stays; (55): and the bar that switches YouTube / Shorts / Reels / TikTok over a video alone */
+  #entPanel .entOv > .entSync.told { opacity: 0; pointer-events: none; }   /* Xed 3 Dec (55): 'Alone, ... is away' is said once, for a few seconds, not over every video */
   .entSync { display: flex; padding: 2px; border-radius: 10px; background: rgba(28, 28, 30, .55); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
   .entSync button, .entSync span { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border: 0; border-radius: 8px; background: none; color: rgba(235, 235, 245, .65); font: 600 12.5px system-ui, sans-serif; }
   .entSync button[aria-pressed=true] { background: rgba(255, 255, 255, .2); color: #fff; }
@@ -1198,12 +1199,16 @@
   #entFeed .vbox iframe { top: -60px; height: calc(100% + 120px); }   /* a Short's title strip and buttons sit outside the picture */
   body.entFull .feedBox > .entOv { top: calc(env(safe-area-inset-top) + 10px); }
   body.entFull #entFeed .cap { bottom: calc(env(safe-area-inset-bottom) + 22px); } body.entFull #entFeed .side { bottom: calc(env(safe-area-inset-bottom) + 76px); }
-  .entOv { flex-wrap: wrap; row-gap: 8px; } .entOv .brk { flex-basis: 100%; height: 0; order: 2; } .entKinds { order: 3; margin: 0 auto; }
-  @media (orientation: landscape) { .entOv .brk { display: none; } .entKinds { order: 0; margin: 0 0 0 4px; } }
-  .entKinds { display: flex; padding: 2px; border-radius: 10px; background: rgba(28, 28, 30, .55); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
-  .entKinds button { width: 44px; height: 30px; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: rgba(235, 235, 245, .65); }
-  .entKinds button[aria-pressed=true] { background: rgba(255, 255, 255, .2); color: #fff; }
-  .entKinds svg { width: 19px; height: 19px; }
+  /* Xed 3 Dec (55): over a video alone, one centred capsule, always there: the four kinds, a hairline, the way out of full screen. Apple's look: a blurred material with a bright top edge, 44 px targets, the chosen one a lighter capsule, a press shrinks it at once */
+  .entOv { flex-wrap: wrap; row-gap: 10px; } .entOv .brk { flex-basis: 100%; height: 0; order: 1; } .entKinds { order: 0; margin: 0 auto; } body.entFull .entOv .entSync { order: 2; margin: 0 auto; }
+  .entKinds { display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 999px; background: rgba(30, 30, 32, .5); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); box-shadow: inset 0 .5px 0 rgba(255, 255, 255, .28), inset 0 0 0 .5px rgba(255, 255, 255, .08), 0 6px 20px rgba(0, 0, 0, .28); }
+  .entKinds button, .entKinds .entChat { width: 46px; height: 38px; margin: 0 !important; order: 0; display: grid; place-items: center; border: 0; border-radius: 999px; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; color: rgba(235, 235, 245, .72); transition: transform .1s ease-out, background-color .2s ease, color .2s ease; -webkit-tap-highlight-color: transparent; }
+  .entKinds button:active { transform: scale(.92); }
+  .entKinds button[data-k][aria-pressed=true] { background: rgba(255, 255, 255, .24); color: #fff; }
+  .entKinds .entChat { color: #fff; } .entKinds .sep { width: 1px; height: 20px; margin: 0 5px; background: rgba(255, 255, 255, .2); }
+  .entKinds svg { width: 21px; height: 21px; }
+  @media (prefers-reduced-transparency: reduce) { .entKinds { background: rgba(30, 30, 32, .94); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+  @media (prefers-reduced-motion: reduce) { .entKinds button:active { transform: none; } }
   #entPanel .entBar { pointer-events: auto; touch-action: none; } .entBar::before { content: ''; position: absolute; left: 0; right: 0; top: -16px; bottom: -4px; }
   .entBar.drag { height: 6px; } .entBar.drag i { transition: none; }
   .entAsk { position: fixed; z-index: 90; display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 16px; border-radius: 16px; background: rgba(28, 28, 30, .82); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); color: #fff; font: 600 14px system-ui, sans-serif; box-shadow: 0 10px 30px rgba(0, 0, 0, .45); transform-origin: top right; animation: entAsk .22s cubic-bezier(.2, .9, .3, 1); }
@@ -7641,9 +7646,24 @@ async function socGet(path, from = 0, ms = 12000) {   // Singapore first, then L
   throw last;
 }
 async function entInfo(u, from = 0) {   // the real video behind a link, asked once and kept for 30 minutes (from: which server first)
-  const c = ENT.info.get(u); if (c && Date.now() - c.at < 1800000) return c.p;
-  const p = socGet('/s/info?u=' + encodeURIComponent(u), from, ytIdOf(u) ? 40000 : 12000).then(({ j, b }) => ({ ...j, src: j.hls ? j.src : b + j.src }));
-  ENT.info.set(u, { p, at: Date.now() }); p.catch(() => ENT.info.delete(u)); return p;
+  const lo = !ytIdOf(u) && lowQ(), key = lo ? u + '|low' : u;   // Xed 3 Dec (54): a slow line or a weak phone asks for the lighter file
+  const c = ENT.info.get(key); if (c && Date.now() - c.at < 1800000) return c.p;
+  const p = socGet('/s/info?u=' + encodeURIComponent(u) + (lo ? '&q=low' : ''), from, ytIdOf(u) ? 40000 : 12000).then(({ j, b }) => ({ ...j, src: j.hls ? j.src : b + j.src, ...(j.hlsSrc ? { hlsSrc: b + j.hlsSrc } : {}) }));
+  ENT.info.set(key, { p, at: Date.now() }); p.catch(() => ENT.info.delete(key)); return p;
+}
+const lowQ = () => slowNet() || (navigator.deviceMemory > 0 && navigator.deviceMemory <= 2);
+async function vidAttach(el, v) {   // Xed 3 Dec (54): a YouTube stream steps 144p..1080p with the phone's screen and internet (the phone picks); anything else, the one file
+  if (el._hls) { try { el._hls.destroy(); } catch {} el._hls = null; }
+  if (!v.hlsSrc) { el.src = v.src; return; }
+  if (el.canPlayType('application/vnd.apple.mpegurl')) { el.src = v.hlsSrc; return; }   // iPhone (and Safari): the phone does it by itself
+  await loadHls().catch(() => {});
+  if (!window.Hls || !Hls.isSupported() || !el.isConnected) { el.src = v.src; return; }
+  const h = new Hls({ capLevelToPlayerSize: true, abrEwmaDefaultEstimate: slowNet() ? 3e5 : 1.5e6, maxBufferLength: 30, autoStartLoad: el.preload === 'auto' });
+  if (el.preload !== 'auto') el.addEventListener('play', () => h.startLoad(), { once: true });
+  let fixes = 0;
+  h.on(Hls.Events.ERROR, (_, d) => { if (!d.fatal) return; if (d.type === Hls.ErrorTypes.MEDIA_ERROR && fixes++ < 2) { h.recoverMediaError(); return; }
+    const at = el.currentTime || 0, go = !el.paused; try { h.destroy(); } catch {} el._hls = null; el.src = v.src; if (at) el.addEventListener('loadedmetadata', () => { el.currentTime = at; }, { once: true }); if (go) el.play().catch(() => {}); });   // the stream broke: the one file, from the same second
+  h.loadSource(v.hlsSrc); h.attachMedia(el); el._hls = h;
 }
 function entSync(extra) {   // tell the other phone what is on and where, only when watching together
   if (panel === 'ent') ENT.actAt = Date.now();   // acted here: when the other one comes back, this phone brings them along
@@ -7652,10 +7672,14 @@ function entSync(extra) {   // tell the other phone what is on and where, only w
 }
 function entOv() {   // Together | Alone and the chat button, over the video; they fade while it plays and come back on a touch
   const on = partnerLive(), tog = ENT.mode === 'together';
-  return `<div class="entSync${on ? '' : ' away'}">${on ? `<button type="button" data-m="together" aria-pressed="${tog}"><i></i>Together</button><button type="button" data-m="alone" aria-pressed="${!tog}">Alone</button>` : `<span><i></i>Alone · ${esc(who())} is away</span>`}</div>` +
-    (ENT.full ? `<i class="brk"></i><div class="entKinds">${ENT_K.map(k => `<button type="button" data-k="${k}" aria-label="${SEG_E.find(x => x[0] === k)[1]}" aria-pressed="${k === entKind}">${SEG_IC[k]}</button>`).join('')}</div>` : '') +
-    (entKind === 'yt' ? `<button type="button" class="entChat entLink" aria-label="Share the link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="m8.2 10.8 7.6-4.1M8.2 13.2l7.6 4.1"/></svg></button>` : '') +
-    `<button type="button" class="entChat" aria-label="${ENT.full ? 'Leave full screen and show the chat' : ENT.noChat ? 'Show the chat' : 'Hide the chat'}" aria-pressed="${!ENT.noChat}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5c4.7 0 8 3 8 6.6s-3.3 6.6-8 6.6c-.9 0-1.8-.1-2.6-.4L5 19l1-3.3C4.7 14.5 4 12.9 4 11.1 4 7.5 7.3 4.5 12 4.5z"/>${ENT.noChat ? '<path d="M4 4l16 16"/>' : ''}</svg></button>`;
+  if (on) ENT.awayAt = 0; else if (!ENT.awayAt) ENT.awayAt = Date.now();   // Xed 3 Dec (55): 'is away' shows for 4.5 s when the other one leaves or this section opens, then stays out of the way
+  const told = !on && Date.now() - ENT.awayAt >= 4500;
+  if (!on && !told) { clearTimeout(ENT.awayT); ENT.awayT = setTimeout(() => document.querySelectorAll('#entPanel .entSync.away').forEach(x => x.classList.add('told')), 4500 - (Date.now() - ENT.awayAt)); }
+  const sync = `<div class="entSync${on ? '' : ' away' + (told ? ' told' : '')}">${on ? `<button type="button" data-m="together" aria-pressed="${tog}"><i></i>Together</button><button type="button" data-m="alone" aria-pressed="${!tog}">Alone</button>` : `<span><i></i>Alone · ${esc(who())} is away</span>`}</div>`;
+  const link = entKind === 'yt' ? `<button type="button" class="entChat entLink" aria-label="Share the link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="m8.2 10.8 7.6-4.1M8.2 13.2l7.6 4.1"/></svg></button>` : '';
+  const chat = `<button type="button" class="entChat" aria-label="${ENT.full ? 'Leave full screen and show the chat' : ENT.noChat ? 'Show the chat' : 'Hide the chat'}" aria-pressed="${!ENT.noChat}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ENT.full ? '<path d="M9.5 4.5v5h-5M14.5 4.5v5h5M9.5 19.5v-5h-5M14.5 19.5v-5h5"/>' : `<path d="M12 4.5c4.7 0 8 3 8 6.6s-3.3 6.6-8 6.6c-.9 0-1.8-.1-2.6-.4L5 19l1-3.3C4.7 14.5 4 12.9 4 11.1 4 7.5 7.3 4.5 12 4.5z"/>${ENT.noChat ? '<path d="M4 4l16 16"/>' : ''}`}</svg></button>`;
+  if (!ENT.full) return sync + link + chat;
+  return `<div class="entKinds">${ENT_K.map(k => `<button type="button" data-k="${k}" aria-label="${SEG_E.find(x => x[0] === k)[1]}" aria-pressed="${k === entKind}">${SEG_IC[k]}</button>`).join('')}<i class="sep"></i>${link}${chat}</div><i class="brk"></i>${sync}`;
 }
 let entOvSig = '';
 function entOvPaint(force) {
@@ -7672,7 +7696,7 @@ function entShow() {
   entOrient(); entOvPaint(true); requestAnimationFrame(entFit);
   if (ENT.full && entKind === 'yt' && !ENT.ytId) { ENT.fullBack = true; entFullOff(true); }   // Xed 2 Dec (36): YouTube never starts by itself: with nothing chosen, its list shows; the chosen video comes back full
 }
-function entLeave() { ENT.wantChat = false; ENT.fullBack = false; if (ENT.full) entFullOff(); ytPause(); entFeedStop(); document.body.classList.remove('entNoChat'); }
+function entLeave() { ENT.awayAt = 0; ENT.wantChat = false; ENT.fullBack = false; if (ENT.full) entFullOff(); ytPause(); entFeedStop(); document.body.classList.remove('entNoChat'); }
 function entOrient() { const o = screen.orientation; if (ENT.full && o && o.lock) o.lock(entKind === 'yt' ? 'landscape' : 'portrait').catch(() => {}); }
 // Xed 2 Dec (35): the whole app in full screen: asked at every start, or two taps on the name; a small way out in the corner; once on, nothing asks again
 let appFsMine = false, fsAsked = false, fsAgain = false;
@@ -7815,15 +7839,15 @@ function ytSrvPlayer() {
     playVideo: () => { v.muted = false; v.play().catch(() => { v.muted = true; v.play().catch(() => {}); notify('Tap the video for sound.'); }); },
     pauseVideo: () => v.pause(), mute: () => { v.muted = true; }, unMute: () => { v.muted = false; }, isMuted: () => v.muted, setPlaybackRate: r => { v.playbackRate = r; },
     loadVideoById: async ({ videoId, startSeconds = 0 }, playing = true) => {
-      id = videoId; again = false; went = false; v.pause(); v.removeAttribute('src'); pend = startSeconds || null; ytLook(-1);
-      try { const i = await entInfo(ytLink(videoId)); if (id !== videoId) return; v.src = i.src; if (playing) p.playVideo(); }
+      id = videoId; again = false; went = false; v.pause(); if (v._hls) { try { v._hls.destroy(); } catch {} v._hls = null; } v.removeAttribute('src'); pend = startSeconds || null; ytLook(-1);
+      try { const i = await entInfo(ytLink(videoId)); if (id !== videoId) return; await vidAttach(v, i); if (id !== videoId) return; if (playing) p.playVideo(); }
       catch { if (id === videoId) notify('This video did not come through. Try another one, or again in a minute.'); } },
   };
   v.addEventListener('playing', () => { went = true; });
   ['playing', 'pause', 'ended'].forEach(e => v.addEventListener(e, () => ytOnState(p.getPlayerState())));
   v.addEventListener('loadedmetadata', () => { if (pend != null) { v.currentTime = pend; pend = null; } });
   v.addEventListener('error', async () => { if (!id || again || !v.getAttribute('src')) return; again = true; const at = v.currentTime || 0, me = id;   // once more through the other server, from the same second
-    try { ENT.info.delete(ytLink(me)); const i = await entInfo(ytLink(me), 1); if (id !== me) return; pend = at; v.src = i.src; v.play().catch(() => {}); } catch {} });
+    try { ENT.info.delete(ytLink(me)); const i = await entInfo(ytLink(me), 1); if (id !== me) return; pend = at; await vidAttach(v, { src: i.src }); v.play().catch(() => {}); } catch {} });   // and as the one plain file, in case the stream was what broke
   return p;
 }
 function ytPause() { try { ENT.yt && ENT.yt.pauseVideo && ENT.yt.pauseVideo(); } catch {} }
@@ -7909,25 +7933,26 @@ async function slideLoad(i) {   // put the real video into one slide (YouTube Sh
   try { const v = await entInfo(slideU(x), x.y ? i % 2 : 0); if (entKind !== k || !s.isConnected || !s.dataset.ld) return;
     if (!x.cap && v.title) { x.cap = v.title; const c = s.querySelector('.cap span'); if (c) c.textContent = v.title.slice(0, 110); }
     if (!x.thumb && v.thumb) { const im = document.createElement('img'); im.className = 'poster'; im.src = v.thumb; im.referrerPolicy = 'no-referrer'; s.prepend(im); }
-    const el = document.createElement('video'); el.playsInline = true; el.loop = true; el.preload = i === ENT.cur || (i === ENT.cur + 1 && !slowNet()) ? 'auto' : 'metadata'; el.src = v.src; s.querySelector('.vbox').appendChild(el);   // Xed 2 Dec (49): on a slow line the next ones do not take the bandwidth from the one playing
+    const el = document.createElement('video'); el.playsInline = true; el.loop = true; el.preload = i === ENT.cur || (i === ENT.cur + 1 && !slowNet()) ? 'auto' : 'metadata'; s.querySelector('.vbox').appendChild(el); vidAttach(el, v);   // Xed 2 Dec (49): on a slow line the next ones do not take the bandwidth from the one playing
     slideMend(el, x, i);
-    el.addEventListener('playing', () => s.classList.add('on'));
+    el.addEventListener('playing', () => { s.classList.add('on'); ENT.badRun = 0; });
     el.addEventListener('loadedmetadata', () => el.classList.toggle('wide', el.videoWidth > el.videoHeight * 0.8));
     el.addEventListener('timeupdate', () => { if (i === ENT.cur && el.duration && !ENT.barDrag) document.querySelector('.feedBar i').style.width = (el.currentTime / el.duration * 100) + '%'; });
     if (i === ENT.cur) slidePlay(i);
-  } catch (e) { s.dataset.ld = ''; s.classList.add('bad'); s.querySelector('.vbox').innerHTML = '<div class="entBad">Couldn’t play this one<small>Swipe for the next</small></div>';
-    if (i === ENT.cur) setTimeout(() => { if (ENT.cur === i && Date.now() - ENT.touchAt > 2000) feedGo($('entFeed'), i + 1); }, 2200); }   // like the real apps: a broken one moves on by itself
+  } catch (e) { s.dataset.ld = ''; s.classList.add('bad'); const stuck = i === ENT.cur && (ENT.badRun = (ENT.badRun || 0) + 1) >= 3;   // Xed 3 Dec (54): three in a row: the site is blocking our servers; say so instead of skipping on and on
+    s.querySelector('.vbox').innerHTML = stuck ? `<div class="entBad">${x.y ? 'YouTube' : 'This site'} is blocking our servers right now<small>Try again in a while, or watch ${x.y ? 'Reels or TikTok' : 'another section'}</small></div>` : '<div class="entBad">Couldn’t play this one<small>Swipe for the next</small></div>';
+    if (i === ENT.cur && !stuck) setTimeout(() => { if (ENT.cur === i && Date.now() - ENT.touchAt > 2000) feedGo($('entFeed'), i + 1); }, 2200); }   // like the real apps: a broken one moves on by itself
 }
 const slowNet = () => { const c = navigator.connection; return !!c && (c.saveData || /2g|3g/.test(c.effectiveType || '') || (c.downlink > 0 && c.downlink < 1.5)); };
 function slideMend(el, x, i) {   // Xed 2 Dec (49): a video that fails or sits stuck for 10 s is fetched again through the other server, from the same second, once
   let t = 0, done = false;
   const again = async () => { if (done || !el.isConnected) return; done = true; const at = el.currentTime || 0;
-    try { ENT.info.delete(slideU(x)); const v = await entInfo(slideU(x), x.y ? 1 - i % 2 : 1); if (!el.isConnected) return; el.src = v.src; el.currentTime = at; if (ENT.cur === i) el.play().catch(() => {}); } catch {} };
+    try { ENT.info.delete(slideU(x)); const v = await entInfo(slideU(x), x.y ? 1 - i % 2 : 1); if (!el.isConnected) return; await vidAttach(el, { src: v.src }); el.currentTime = at; if (ENT.cur === i) el.play().catch(() => {}); } catch {} };
   el.addEventListener('error', again);
   el.addEventListener('waiting', () => { clearTimeout(t); const was = el.currentTime; t = setTimeout(() => { if (ENT.cur === i && !el.paused && el.currentTime === was) again(); }, 10000); });
   el.addEventListener('playing', () => clearTimeout(t));
 }
-function slideFree(i) { const s = $('entFeed').children[i]; if (!s || !s.dataset.ld) return; const v = s.querySelector('video'); if (v) { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); } s.dataset.ld = ''; s.classList.remove('on'); }
+function slideFree(i) { const s = $('entFeed').children[i]; if (!s || !s.dataset.ld) return; const v = s.querySelector('video'); if (v) { v.pause(); if (v._hls) { try { v._hls.destroy(); } catch {} v._hls = null; } v.removeAttribute('src'); v.load(); v.remove(); } s.dataset.ld = ''; s.classList.remove('on'); }
 function slidePlay(i) {
   const x = ENT.feed[entKind][i]; if (!x) return;
   if (x.y && !ytSrv() && !x.srv) return shortPlay(i);
@@ -10810,7 +10835,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261203-073856';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261203-090648';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
