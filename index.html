@@ -5502,6 +5502,36 @@ function moments() {
   out.sort((a, b) => a.pr - b.pr); momC = { at: now, n: chat.length, v: out }; return out;
 }
 function momentsHtml() { const m = moments(); return m.length ? `<div class="stMoments" data-t="Moments"><h3>✨ Moments</h3>${m.slice(0, 6).map(x => `<div class="moRow${x.hi ? ' mHi' : ''}"><span>${x.ic}</span><b>${esc(x.t)}</b></div>`).join('')}</div>` : ''; }
+function usFacts() {   // Xed 4 Dec (70): "our stats and facts on these stats": who said what more, your hours, your firsts, your games
+  const me = stats.p.me, th = stats.p.them, U = who(), f = n => Math.round(n).toLocaleString('en-US'), t = k => (me[k] || 0) + (th[k] || 0), out = [], add = (k, txt) => out.push({ key: 'us' + k, tile: '', txt });
+  const more = (k, verb) => { const a = me[k] || 0, b = th[k] || 0; if (a + b < 3 || a === b) return; add(k + 'w', a > b ? `${verb[0]} You ${verb[1]} more than ${U}` : `${verb[0]} ${U} ${verb[2]} more than you`); };
+  more('ily', ['❤️', 'say “I love you”', 'says “I love you”']); more('kiss', ['💋', 'send kisses', 'sends kisses']); more('hug', ['🤗', 'send hugs', 'sends hugs']);
+  more('miss', ['🥺', 'say “miss you”', 'says “miss you”']); more('gm', ['🌅', 'say good morning', 'says good morning']); more('gn', ['🌃', 'say good night', 'says good night']);
+  more('first', ['☀️', 'text first', 'texts first']); more('late', ['🦉', 'stay up late', 'stays up late']); more('heart', ['💗', 'send hearts', 'sends hearts']); more('vn', ['🎤', 'send voice notes', 'sends voice notes']);
+  if (t('n') >= 50) add('n', `💬 ${f(t('n'))} messages between you two`);
+  if (me.ily) add('mi', `❤️ You told ${U} “I love you” ${f(me.ily)}×`); if (th.ily) add('ti', `❤️ ${U} told you “I love you” ${f(th.ily)}×`);
+  if (me.kiss) add('mk', `💋 You sent ${U} ${f(me.kiss)} kisses`); if (th.kiss) add('tk', `💋 ${U} sent you ${f(th.kiss)} kisses`);
+  if (me.hug) add('mh', `🤗 You gave ${U} ${f(me.hug)} hugs`); if (th.hug) add('th', `🤗 ${U} gave you ${f(th.hug)} hugs`);
+  if (th.miss) add('tm', `🥺 ${U} missed you ${th.miss === 1 ? 'once' : f(th.miss) + ' times'}`); if (me.miss) add('mm', `🥺 You missed ${U} ${me.miss === 1 ? 'once' : f(me.miss) + ' times'}`);
+  if (t('love') >= 5) add('lv', `🥰 ${f(t('love'))} sweet words between you`);
+  if (t('heart') >= 5) add('hr', `💗 ${f(t('heart'))} hearts in your messages`);
+  if (t('hug') >= 5) add('hd', `🤗 ${stDur(t('hug') * 5000)} of hugs, at 5 s each`);
+  if (t('ily') >= 5) add('ir', `🌹 Each “I love you” a rose: ${f(t('ily'))} roses`);
+  if (t('w') >= 200) add('pg', `📖 Your chat = a ${f(Math.max(1, t('w') / 250))}-page love story`);
+  if (me.w && th.w) add('ww', `✍️ You wrote ${f(me.w)} words, ${U} ${f(th.w)}`);
+  if ((t('ha') || 0) >= 5) add('ha', `😂 ${f(t('ha'))} times you made each other laugh`);
+  if ((t('q') || 0) >= 10) add('qq', `❓ ${f(t('q'))} questions asked to each other`);
+  if (t('vn') >= 3) add('vn', `🎤 ${f(t('vn'))} voice notes to each other`);
+  if (t('im') >= 3) add('im', `📸 ${f(t('im'))} photos shared between you`);
+  if ((t('gif') || 0) >= 3) add('gf', `🎞️ ${f(t('gif'))} GIFs sent to each other`);
+  if (stAvg(th) > 0 && th.rc >= 5) add('ra', `⚡ ${U} answers you in ${stDur(stAvg(th))}`); if (stAvg(me) > 0 && me.rc >= 5) add('rm', `⚡ You answer ${U} in ${stDur(stAvg(me))}`);
+  { const h = stats.hours.indexOf(Math.max(...stats.hours)); if (stats.hours[h] >= 20) add('hh', `🕰️ Your hour together: ${h % 12 || 12} ${h < 12 ? 'AM' : 'PM'}`); }
+  { const top = o => (Object.entries(o.emo || {}).sort((a, b) => b[1] - a[1])[0] || [])[0]; const a = top(me), b = top(th); if (b) add('et', `${b} is ${U}’s favourite for you`); if (a) add('em', `${a} is your favourite for ${U}`); }
+  { const s = stStreaks(); if (s.best > 2) add('sb', `🔥 Longest streak: ${s.best} days in a row`); const span = stats.since ? Math.max(1, Math.round((Date.now() - stats.since) / 864e5) + 1) : 0; if (span > 6 && s.days) add('sp', `📅 You talked on ${Math.min(100, Math.round(s.days / span * 100))}% of days`); }
+  { const g = gameNow(); if (g) { const td = (g.tod.host || 0) + (g.tod.remote || 0), lw = (g.lw.host || 0) + (g.lw.remote || 0); if (td >= 3) add('td', `😈 ${f(td)} truths and dares done together`); if (lw >= 2) { const mine = g.lw[myRole] || 0, hers = lw - mine; add('lw', mine === hers ? `🎲 Ludo: ${mine} wins each` : `🎲 Ludo: you ${mine}, ${U} ${hers}`); } } }
+  { const cl = coupleLv(loveLed()); if (cl.xp) add('cl', `${cl.ic} You are ${cl.name} now`); if (cl.next) add('cx', `💞 ${f(cl.next - cl.xp)} hearts to ${cl.nextName}`); if (cl.xp >= 50) add('ce', `💞 ${f(cl.xp)} hearts earned together`); }
+  return out;
+}
 function seenFacts() {   // Xed 29 Nov: only romantic, useful, good-to-know facts; the goal nearest done and a special day come first
   stSync();
   const me = stats.p.me, th = stats.p.them, U = who(), s = stStreaks(), d = dayCounts(), out = [], near = [], add = (key, tile, txt) => out.push({ key, tile, txt }), now = Date.now(), L = loveLed(), fmt = n => n.toLocaleString('en-US');
@@ -5536,6 +5566,7 @@ function seenFacts() {   // Xed 29 Nov: only romantic, useful, good-to-know fact
   { const b = coins(L); if (b.me > 0) add('cr', 'Shop', `💗 Your ${fmt(b.me)} hearts = Rs ${fmt(b.me * HEART_RS)}`); }
   for (const m of moments()) (m.pr <= 2 ? near : out).push({ key: 'mo' + m.k, tile: 'Moments', txt: `${m.ic} ${m.t.charAt(0).toLowerCase() + m.t.slice(1)}` });
   const tz = tzThere(); if (tz) add('tz', 'Together', `🕰️ it is ${tz.replace(/^ · /, '').replace(/ there$/, '')} there`);
+  out.push(...usFacts());   // Xed 4 Dec (70): yours first in number: facts from your own numbers
   for (const x of [...funMine(), ...FUN_LIB.map(([k, tag, txt]) => ({ k, tag, txt }))]) out.push({ key: 'ff' + x.k, ff: x.k, txt: x.txt });   // Xed 1 Dec (17): every fact, all day, not 8 a day
   return [...near.map(x => ({ ...x, near: 1 })), ...out];   // Xed 1 Dec (14): a fixed order, the urgent ones first (no shuffling)
 }
@@ -5628,137 +5659,6 @@ const FUN_LIB = [
   ['s12', 'spicy', '💞 Loving makes couples feel bonded'],
   ['s13', 'spicy', '😊 Loving helps you sleep better'],
   ['s14', 'spicy', '🔥 Desire runs on dopamine'],
-  // Xed 3 Dec (66): 130 more, so the same facts no longer come round so soon
-  ["n1", "kiss", "📜 Kissing was written about 4,500 years ago"],
-  ["n2", "kiss", "🌍 Romantic kissing is in 46% of cultures"],
-  ["n3", "kiss", "🇫🇷 French got a word for French kiss in 2014"],
-  ["n4", "kiss", "🗿 Rodin’s The Kiss shows lovers from Dante"],
-  ["n5", "kiss", "🎨 Klimt’s The Kiss uses real gold leaf"],
-  ["n6", "kiss", "📸 The famous Times Square kiss photo: 1945"],
-  ["n7", "kiss", "🦋 A butterfly kiss is done with eyelashes"],
-  ["n8", "kiss", "👄 Lips look red because their skin is so thin"],
-  ["n9", "kiss", "👄 Lips have no sweat glands"],
-  ["n10", "kiss", "📖 Kiss comes from the Old English cyssan"],
-  ["n11", "kiss", "🏛️ Romans had 3 different words for kiss"],
-  ["n12", "kiss", "✉️ An X at the end of a note means a kiss"],
-  ["n13", "kiss", "🌿 Mistletoe kisses go back to 1700s England"],
-  ["n14", "kiss", "🍫 Hershey’s Kisses date back to 1907"],
-  ["n15", "kiss", "🧪 A kiss may help us judge a partner"],
-  ["n16", "kiss", "❄️ Inuit kunik: a sweet nose-and-cheek sniff kiss"],
-  ["n17", "kiss", "🐒 Chimps kiss and hug to make up after a fight"],
-  ["n18", "kiss", "💋 Many cultures greet with a kiss on the cheek"],
-  ["n19", "love", "🤗 More hugs, milder colds, one study found"],
-  ["n20", "love", "⏱️ An average hug lasts about 3 seconds"],
-  ["n21", "love", "🤗 Most people lead a hug with the right arm"],
-  ["n22", "love", "📅 National Hugging Day is 21 January"],
-  ["n23", "love", "✋ Touch is the first sense we develop"],
-  ["n24", "love", "✋ Skin has nerves made for gentle caresses"],
-  ["n25", "love", "🤝 Holding hands can sync your brainwaves"],
-  ["n26", "love", "✋ A touch on the arm can say love"],
-  ["n27", "love", "🇧🇷 Cafuné: running fingers through their hair"],
-  ["n28", "love", "😊 You can hear a smile on the phone"],
-  ["n29", "love", "👕 Their T-shirt’s scent can help you sleep better"],
-  ["n30", "love", "👕 Your partner’s scent can calm your stress"],
-  ["n31", "love", "🥱 Yawns spread most between loved ones"],
-  ["n32", "love", "😴 Sleeping together brings more dream sleep"],
-  ["n33", "love", "💌 Oldest valentine: 1415, Tower of London"],
-  ["n34", "love", "📜 Chaucer first tied Valentine’s Day to love"],
-  ["n35", "world", "📱 The first text ever said “Merry Christmas” (1992)"],
-  ["n36", "world", "😀 The first emoji set (1999) had 176 icons"],
-  ["n37", "world", "📞 First phone words: “Mr. Watson, come here”"],
-  ["n38", "world", "📞 Edison made “hello” the phone greeting"],
-  ["n39", "world", "📞 Bell wanted phones answered with “ahoy”"],
-  ["n40", "world", "🌊 Your video calls travel through undersea cables"],
-  ["n41", "world", "💡 Light can circle Earth 7.5 times a second"],
-  ["n42", "love", "👶 Babies know mum’s voice from the womb"],
-  ["n43", "love", "🐧 Penguins find their mate by voice in a crowd"],
-  ["n44", "love", "🧠 Some 20-year couples keep new-love brains"],
-  ["n45", "love", "🧪 New love lowers serotonin in the brain"],
-  ["n46", "love", "❓ 36 questions can make strangers feel close"],
-  ["n47", "love", "🎉 Cheering their good news grows love"],
-  ["n48", "love", "➕ Happy couples: 5 good moments per bad"],
-  ["n49", "love", "🔔 Answering little “bids” keeps couples together"],
-  ["n50", "love", "💬 Couples start talking alike over time"],
-  ["n51", "love", "👃 We may like scents of different genes"],
-  ["n52", "love", "😊 A real smile crinkles the eyes"],
-  ["n53", "love", "🔁 The more we see a face, the more we like it"],
-  ["n54", "love", "🪞 We like people who mirror us a little"],
-  ["n55", "love", "🎟️ Shared moments beat new things"],
-  ["n56", "love", "✍️ Writing about love helps couples last"],
-  ["n57", "love", "👫 Couples who are best friends are happier"],
-  ["n58", "love", "🙈 “Love is blind”: love dims the brain’s critic"],
-  ["n59", "love", "🐶 Dog and owner gazes raise oxytocin in both"],
-  ["n60", "love", "🎵 Music chills come from a dopamine rush"],
-  ["n61", "love", "😴 Good sleep means fewer couple arguments"],
-  ["n62", "love", "😴 Sleep turns today’s moments into memories"],
-  ["n63", "love", "🐦 Albatross couples stay together for decades"],
-  ["n64", "love", "💃 Albatross pairs invent their own dance"],
-  ["n65", "love", "🦅 Bald eagles lock talons and spin"],
-  ["n66", "love", "🐦 Bowerbirds build a stage to win a mate"],
-  ["n67", "love", "🐡 A pufferfish draws sand art to woo a mate"],
-  ["n68", "love", "🦩 Flamingos dance in groups to find love"],
-  ["n69", "love", "🦫 Beaver couples build their home together"],
-  ["n70", "love", "🐘 Elephants greet loved ones by twining trunks"],
-  ["n71", "love", "🐋 Humpback songs can last for hours"],
-  ["n72", "love", "🦗 Crickets sing love songs with their wings"],
-  ["n73", "love", "🐸 Frog choruses are mostly love calls"],
-  ["n74", "love", "✨ Fireflies flash codes to find their match"],
-  ["n75", "love", "🦚 Peacocks rattle their tails to impress"],
-  ["n76", "love", "🕺 Birds of paradise dance to win a partner"],
-  ["n77", "love", "🐒 Titi monkey couples twine their tails together"],
-  ["n78", "love", "🐦 Zebra finch couples stay together for life"],
-  ["n79", "love", "🐴 Seahorse dads carry the babies"],
-  ["n80", "love", "🐦 Hornbill dads feed mum through a slit"],
-  ["n81", "love", "🧽 Japan gives a shrimp-couple wedding gift"],
-  ["n82", "world", "🐬 Dolphins have name-like whistles"],
-  ["n83", "world", "🦦 Sea otters keep a favourite rock"],
-  ["n84", "world", "🐀 Rats giggle when they are tickled"],
-  ["n85", "world", "🐄 Cows are calmer with their best friend"],
-  ["n86", "world", "🦋 Butterflies taste with their feet"],
-  ["n87", "world", "🐨 Koalas sleep up to 20 hours a day"],
-  ["n88", "love", "💍 First known diamond engagement ring: 1477"],
-  ["n89", "love", "💍 Claddagh ring: friendship, love, loyalty"],
-  ["n90", "love", "🏛️ Ancient Greek had several words for love"],
-  ["n91", "love", "🌹 Victorians sent secret messages with flowers"],
-  ["n92", "love", "🔒 Paris took off 45 tonnes of love locks"],
-  ["n93", "love", "💌 Volunteers in Verona answer letters to Juliet"],
-  ["n94", "love", "🤟 This hand sign means “I love you” in ASL"],
-  ["n95", "love", "🍫 Cadbury made the first heart chocolate box"],
-  ["n96", "love", "🇯🇵 Koi no yokan: sensing you’ll fall in love"],
-  ["n97", "love", "🇵🇭 Kilig: the Filipino word for love butterflies"],
-  ["n98", "love", "🇫🇷 Retrouvailles: the joy of meeting again"],
-  ["n99", "love", "🇵🇹 Saudade: missing someone you love deeply"],
-  ["n100", "love", "🇩🇪 Sehnsucht: a deep longing for someone far"],
-  ["n101", "love", "❤️ In Urdu, ishq means deep, passionate love"],
-  ["n102", "love", "✨ Beshert: Yiddish for your destined one"],
-  ["n103", "love", "🧵 A red thread ties destined lovers"],
-  ["n104", "love", "🌉 Qixi: star lovers meet on a magpie bridge"],
-  ["n105", "love", "🎋 Tanabata: Japan’s star-lover day, 7 July"],
-  ["n106", "love", "⭐ The Qixi lovers are the stars Vega and Altair"],
-  ["n107", "love", "🏛️ Plato: lovers are two halves seeking each other"],
-  ["n108", "love", "📝 The word soulmate was first used in 1822"],
-  ["n109", "love", "🥄 Welsh lovers carved wooden love spoons"],
-  ["n110", "love", "📅 St Dwynwen’s Day: Welsh love day, 25 Jan"],
-  ["n111", "love", "📜 The oldest love poem is 4,000 years old"],
-  ["n112", "love", "📜 Love poems survive from ancient Egypt"],
-  ["n113", "love", "💍 Some couples stay married over 85 years"],
-  ["n114", "world", "✨ The atoms in you were made inside stars"],
-  ["n115", "world", "🌈 No two people see the exact same rainbow"],
-  ["n116", "world", "🌠 Most shooting stars are grains of dust"],
-  ["n117", "world", "🌌 Andromeda and our galaxy drift together"],
-  ["n118", "world", "⭐ Many stars live in pairs"],
-  ["n119", "world", "🪐 Pluto and Charon always face each other"],
-  ["n120", "world", "🌙 Moonlight reaches you in about 1.3 seconds"],
-  ["n121", "world", "🫀 Your heart pumps about 7,000 litres a day"],
-  ["n122", "world", "🌻 Young sunflowers follow the sun all day"],
-  ["n123", "world", "💭 Most dreams fade within minutes of waking"],
-  ["n124", "world", "👆 Fingertips can feel bumps just 13 nm high"],
-  ["n125", "world", "🧴 Skin is your body’s largest organ"],
-  ["n126", "world", "🐝 Honeybees dance to tell where flowers are"],
-  ["n127", "world", "🌳 The oldest known tree is over 4,800 years old"],
-  ["n128", "world", "🌍 Earth’s spin is slowly making days longer"],
-  ["n129", "world", "🐦 Arctic terns fly pole to pole every year"],
-  ["n130", "world", "🌕 Moon footprints can last millions of years"],
 ];
 function funMine() {   // yours: one-liners from your own time together
   const D = togetherSince(Date.now()).days + 1, f = n => Math.round(n).toLocaleString('en-US'), big = n => n >= 1e9 ? (n / 1e9).toFixed(1) + ' billion' : n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + ' million' : f(n), out = [], add = (k, txt) => out.push({ k, tag: 'us', txt });
@@ -11485,7 +11385,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261204-011558';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261204-012821';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
