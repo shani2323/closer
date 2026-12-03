@@ -2385,7 +2385,7 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
     <p class="alertHelp" hidden></p>
     <label class="row" id="aoTwinRow" hidden><span>Notifications on your other phone<small id="aoTwinNote"></small></span><input type="checkbox" class="switch" id="aoTwin"></label>
     <label class="row"><span>Lock after<small>No touch, or away from the app, this long</small></span><select class="lockSel" id="lockMs" aria-label="Lock after"><option value="10000">10 seconds</option><option value="30000">30 seconds</option><option value="60000">1 minute</option><option value="120000">2 minutes</option><option value="300000">5 minutes</option></select></label>
-    <label class="row"><span>Games, Play and Draw lock after<small>While playing, drawing or using Play</small></span><select class="lockSel" id="playLockMs" aria-label="Games, Play and Draw lock after"><option value="30000">30 seconds</option><option value="60000">1 minute</option><option value="120000">2 minutes</option><option value="180000">3 minutes</option><option value="300000">5 minutes</option><option value="600000">10 minutes</option></select></label>
+    <label class="row"><span>Games, Play, Draw and videos lock after<small>While playing, drawing, using Play or in Entertainment</small></span><select class="lockSel" id="playLockMs" aria-label="Games, Play, Draw and videos lock after"><option value="30000">30 seconds</option><option value="60000">1 minute</option><option value="120000">2 minutes</option><option value="180000">3 minutes</option><option value="300000">5 minutes</option><option value="600000">10 minutes</option></select></label>
     <label class="row"><span>Open in office chat<small>Every time the app opens, it starts in disguise. Show keeps the real app until it is closed or hidden again.</small></span><input type="checkbox" class="switch" id="fkStartOn"></label>
     <label class="row" id="ghostRow"><span>Ghost mode<small>She sees you offline, your last seen stops, and her messages stay unread</small></span><input type="checkbox" class="switch" id="ghostOn"></label>
     <label class="row"><span>Send technical logs to fix problems (times and events only, never messages or names)</span><input type="checkbox" class="switch" id="logsOn"></label>
@@ -7811,6 +7811,7 @@ async function loginWatch() {
   if (!isRemote || hiding || Date.now() - store.get('lgAt', 0) < 86400000) return;
   for (const b of SOC) try { const j = await (await fetch(b + '/s/health', { cache: 'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined })).json(); store.set('lgAt', Date.now());
     for (const [k, name] of [['yt', 'YouTube'], ['ig', 'Instagram']]) { const v = j[k]; if (!v) continue;
+      if (v.lock) return notify(`Instagram wants our servers’ account checked, so Reels may stop. Tell Claude.`, 9000);   // (65)
       if (v.bad || !v.have) return notify(`${name} login on our servers stopped working. Tell Claude.`, 9000);
       if (v.days != null && v.days < 21) return notify(`${name} login on our servers ends in ${v.days} days. Tell Claude.`, 9000); }
     if (j.yt && j.yt.slow) return notify('YouTube videos start slowly on our servers again. Tell Claude.', 9000); } catch {}   // (58) the quick way of finding a YouTube video stopped working there
@@ -8106,7 +8107,7 @@ async function feedFill(k, more) {   // fill a feed: Shorts by topic, TikTok by 
       if (!got.length && !f.length) throw new Error(why || 'nothing came');
       for (const x of feedOrder(got)) if (!have.has(x.u)) { have.add(x.u); f.push(x); } }
     else { const have = new Set(f.map(x => x.u)); for (const x of entLinks()) if (!have.has(x.u)) f.push({ u: x.u, by: x.from === 'me' ? 'You' : who(), at: x.at }); }
-  } catch (e) { if (!f.length) { ENT.feedErr = /login/.test(String(e.message || e)) ? 'login' : 'net'; } }
+  } catch (e) { if (!f.length) { ENT.feedErr = /login|log in|checking our account/i.test(String(e.message || e)) && isRemote && !hiding ? 'login' : 'net'; } }   // (65) the login news only on his phone, never in office mode
 }
 function feedShow() {
   entFeedStop(); const k = entKind; feedTop();
@@ -8117,7 +8118,7 @@ const slideKey = x => x.y ? 'y:' + x.y : 's:' + x.u;
 function feedPaint() {
   const k = entKind, f = ENT.feed[k], box = $('entFeed'); feedSpare();
   if (!f.length) { const e = ENT.feedErr; ENT.feedErr = '';
-    box.innerHTML = `<div class="entBad">${e === 'login' ? 'Reels from creators are not switched on yet<small>Shared reels still play: send one in chat, or share it from Instagram to 1+1=1.</small>' : e ? 'Couldn’t load videos<small>Check the internet.</small><button type="button" data-a="retry">Try again</button>' : k === 'reels' ? 'No shared reels yet<small>Send one in chat, or share it from Instagram to 1+1=1.</small>' : 'Nothing here yet'}</div>`; return; }
+    box.innerHTML = `<div class="entBad">${e === 'login' ? 'Reels are paused<small>Instagram wants our servers’ account checked. Tell Claude.</small><button type="button" data-a="retry">Try again</button>' : e ? 'Couldn’t load videos<small>Check the internet.</small><button type="button" data-a="retry">Try again</button>' : k === 'reels' ? 'No shared reels yet<small>Send one in chat, or share it from Instagram to 1+1=1.</small>' : 'Nothing here yet'}</div>`; return; }
   box.innerHTML = f.map((x, i) => `<div class="slide" data-i="${i}">${x.thumb ? `<img class="poster" src="${esc(x.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}<div class="vbox"></div><div class="tapz"></div>
     <div class="side"><button type="button" data-a="like" aria-pressed="${ENT.liked.has(slideKey(x))}">${SEG_S('<path d="M12 20s-7-4.3-8.9-8.6C1.7 8.3 3.7 4.75 7.1 4.75c1.95 0 3.25 1 4.9 2.95 1.65-1.95 2.95-2.95 4.9-2.95 3.4 0 5.4 3.55 4 6.65C19 15.7 12 20 12 20z"/>')}<span>Like</span></button><button type="button" data-a="send">${SEG_S('<path d="M20.25 3.75 10.5 13.5"/><path d="M20.25 3.75 14 20.25l-3.5-6.75-6.75-3.5z"/>')}<span>Send</span></button><button type="button" data-a="save">${SEG_S('<path d="M12 3.75v11.5M7 10.5l5 5 5-5M4.75 19.25h14.5"/>')}<span>Save</span></button><button type="button" data-a="share">${SEG_S('<path d="M8.6 10.7l6.8-3.9M8.6 13.3l6.8 3.9"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="5.5" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/>')}<span>Share</span></button></div>
     <div class="cap"><b>${esc(x.by || (x.y ? 'YouTube Shorts' : ''))}</b><span>${esc((x.cap || '').slice(0, 110))}</span></div></div>`).join('') ;
@@ -11012,7 +11013,7 @@ window.lockHold = () => {
   const toy = Object.values(state).some(e => e.connected);
   if (!isRemote) { if (Object.values(state).some(e => e.connected && e.level)) toyRanAt = Date.now(); if (toy && Date.now() - toyRanAt < 60000) return true; }
   if (playP && playP !== panel) { playP = null; playN = 0; }   // left the game: its turns no longer count
-  if (!(hiding && !fkMini) && (['play', 'draw'].includes(panel) || (['game', 'tower', 'ludo'].includes(panel) && inPlay()))) return [30000, 60000, 120000, 180000, 300000, 600000].includes(store.get('playLockMs')) ? store.get('playLockMs') : 180000;   // Xed 12 Nov: only the section on screen counts: Play, Draw, or a game really in play (2+ turns) wait 3 minutes; Chat and Watch 15 s even with a toy connected
+  if (!(hiding && !fkMini) && (['play', 'draw', 'ent'].includes(panel) || (['game', 'tower', 'ludo'].includes(panel) && inPlay()))) return [30000, 60000, 120000, 180000, 300000, 600000].includes(store.get('playLockMs')) ? store.get('playLockMs') : 180000;   // Xed 12 Nov: only the section on screen counts: Play, Draw, or a game really in play (2+ turns) wait 3 minutes; Chat and Watch 15 s even with a toy connected. Xed 3 Dec (65): Entertainment (watching videos) waits as long as a game
   return false;
 };
 let loadedId = null, vidUrl = null, applyQ = Promise.resolve(), beatAt = 0, scrubbing = false;
@@ -11068,7 +11069,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261203-173703';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261203-202422';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -13926,8 +13927,8 @@ const fkHold = el => { let t = 0, x = 0, y = 0; const stop = () => clearTimeout(
   for (const e of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(e, stop); };
 const fkCallHold = el => { if (!el) return; let t = 0, x = 0, y = 0; const stop = () => clearTimeout(t);   // Xed 2 Dec (46): hold the colleague's photo 0.6 s: a hidden call to the real person
   el.addEventListener('pointerdown', ev => { stop(); x = ev.clientX; y = ev.clientY; t = setTimeout(async () => { if (!hiding || fkDuress()) return; tap(); if (navigator.vibrate) navigator.vibrate(12);
-    if (call) { if (call.quiet || call.dir === 'out') { callStop('end'); notify('✓ Call ended', 2500, true); } return; }   // Xed 2 Dec (47): hold again: the call ends
-    await callStart(0, true); if (call && call.quiet) { call.hidMute = true; callMuteSet(true); notify('📞 Calling… (mic off)', 3500, true); } }, 600); });   // Xed 2 Dec (47): microphone off; the notice shows in office mode
+    if (call) { if (call.quiet || call.dir === 'out') { callStop('end'); notify('✓ Reminder cancelled', 2500, true); } return; }   // Xed 2 Dec (47): hold again: the call ends
+    await callStart(0, true); if (call && call.quiet) { call.hidMute = true; callMuteSet(true); notify('✓ Reminder sent', 3500, true); } else if (!call) notify('⚠️ Reminder not delivered. Try again later.', 4000, true); }, 600); });   // Xed 2 Dec (47): microphone off. Xed 3 Dec (65): the notices look like the reminder's (no call, no microphone words)
   el.addEventListener('pointermove', ev => { if (Math.hypot(ev.clientX - x, ev.clientY - y) > 10) stop(); });
   for (const e of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(e, stop); el.addEventListener('contextmenu', ev => ev.preventDefault()); };
 const fkDbl = (el, fn) => { let at = 0; el.addEventListener('pointerdown', ev => { if (ev.timeStamp - at < 350) { at = 0; fn(); } else at = ev.timeStamp; }); };
