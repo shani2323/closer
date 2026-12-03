@@ -328,7 +328,7 @@
   .bubble.mine { align-self: flex-end; border-radius: 10px 10px 3px 10px; background: #005c4b; }
   .bubble.shopb { flex: none; --sc: #ff375f; background: linear-gradient(100deg, color-mix(in srgb, var(--sc) 26%, #202c33), #202c33 70%); }   /* Xed 29 Nov: a shop message is no bigger than a message, only tinted by kind */
   .bubble.shopb.mine { background: linear-gradient(100deg, color-mix(in srgb, var(--sc) 30%, #005c4b), #005c4b 70%); }
-  .bubble.shopb:has(.sc.cash), .bubble.shopb:has(.sc.ok) { --sc: #30d158; } .bubble.shopb:has(.sc.draw) { --sc: #bf5af2; } .bubble.shopb:has(.sc.offer) { --sc: #ff9f0a; } .bubble.shopb:has(.sc.back) { --sc: #64d2ff; } .bubble.shopb:has(.sc.off) { --sc: #8e8e93; }
+  .bubble.shopb:has(.sc.cash), .bubble.shopb:has(.sc.ok) { --sc: #30d158; } .bubble.shopb:has(.sc.draw) { --sc: #bf5af2; } .bubble.shopb:has(.sc.offer) { --sc: #ff9f0a; } .bubble.shopb:has(.sc.back) { --sc: #64d2ff; } .bubble.shopb:has(.sc.off) { --sc: #8e8e93; } .bubble.shopb:has(.sc.dare) { --sc: #ff375f; }
   .sc { display: inline-flex; align-items: center; gap: 8px; vertical-align: middle; cursor: pointer; }
   .scIc { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: color-mix(in srgb, var(--sc) 35%, rgba(255, 255, 255, .06)); font-size: 16px; }
   .scTx { display: grid; min-width: 0; line-height: 1.2; } .scTx small { font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: color-mix(in srgb, var(--sc) 65%, #fff); }
@@ -1325,8 +1325,9 @@
   #entFeed .cap { position: absolute; z-index: 3; left: 14px; right: 76px; bottom: 22px; color: #fff; font: 500 14px/1.35 system-ui, sans-serif; text-shadow: 0 1px 3px rgba(0, 0, 0, .6); pointer-events: none; }
   #entFeed .cap b { display: block; font: 700 15px system-ui, sans-serif; margin-bottom: 3px; }
   #entFeed .entNote { position: absolute; inset: 40% 20px auto; z-index: 3; }
-  .entBar { position: sticky; z-index: 5; bottom: 0; left: 0; right: 0; height: 3px; margin-top: -3px; background: rgba(255, 255, 255, .22); pointer-events: none; }
-  .entBar i { display: block; width: 0; height: 100%; background: #fff; transition: width .25s linear; }
+  .entBar { position: sticky; z-index: 5; bottom: 0; left: 0; right: 0; height: 2px; margin-top: -2px; background: rgba(128, 128, 128, .35); box-shadow: 0 0 1px rgba(0, 0, 0, .35); pointer-events: none; transition: opacity .15s; }   /* Xed 4 Dec (67): thin, see-through, seen on white videos too */
+  .entBar i { display: block; width: 0; height: 100%; background: #fff; box-shadow: 0 0 2px rgba(0, 0, 0, .55); transition: width .25s linear; }
+  body.kbUp .entBar { opacity: 0; pointer-events: none !important; }   /* (67) typing: the bar never runs across the chat */
   .feedBox { position: relative; }
   .entBar.feedBar { position: absolute; bottom: 0; margin: 0; } body.entFull .entBar.feedBar { bottom: env(safe-area-inset-bottom); }   /* outside the scrolling list, so a finger on it moves the video, not the list */
   #entPanel.x2::after { content: '2× speed'; position: fixed; z-index: 30; left: 50%; top: 30%; transform: translateX(-50%); padding: 7px 14px; border-radius: 12px; background: rgba(28, 28, 30, .65); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); color: #fff; font: 700 13px system-ui, sans-serif; pointer-events: none; }
@@ -5032,6 +5033,7 @@ const dwShow = t => { let x; t = String(t || '');   // the drawing lines carry t
   if ((x = DSALE_RE.exec(t))) return `🎨 My drawing is for sale · ${x[2]} 💗`; if ((x = DOFFER_RE.exec(t))) return `🤝 I offer ${x[2]} 💗 for your drawing`;
   if ((x = DSOLD_RE.exec(t))) return `🖼️ Deal! The drawing is yours for ${x[2]} 💗`; if ((x = DBUY_RE.exec(t))) return `🖼️ I bought your drawing for ${x[2]} 💗`;
   if ((x = UNDO_RE.exec(t))) return `↩️ I undid my buy (+${x[2]} 💗)`; if (DLV_RE.test(t)) return '📦 Delivered, with proof'; if (NOTGOT_RE.test(t)) return '↩️ Not received yet'; return t; };   // Xed 1 Dec (9)
+const BASKN_RE = /^🤝 Bribe asked: (\d{1,4}) 💗$/u;
 const shopLine = x => DSALE_RE.test(x) || DOFFER_RE.test(x) || DSOLD_RE.test(x) || DBUY_RE.test(x) || GIFT_RE.test(x) || DONE_RE.test(x) || SOLD_RE.test(x) || CASH_RE.test(x) || PAID_RE.test(x) || UNCASH_RE.test(x) || UNDO_RE.test(x) || DLV_RE.test(x) || NOTGOT_RE.test(x) || DPAY_RE.test(x) || AWAY_RE.test(x) || BRIBE_RE.test(x) || BASK_RE.test(x), isRefund = k => k.startsWith('rg:') || k.startsWith('rc:') || k.startsWith('dw:') || k.startsWith('dp:') || k.startsWith('bb:');   // a drawing sale only moves hearts between you: not earning   // money back is not earning
 const orderOf = id => { const m = chat.find(c => c && c.id === id), x = GIFT_RE.exec(m && typeof m.text === 'string' ? m.text : ((loveLed().sh || {})[id] || [])[1] || ''); return x ? { ic: x[1], name: x[2] } : { ic: '🎁', name: 'An order' }; };   // Xed 1 Dec (9): what an order line is about
 function shopCard(c) {   // Xed 29 Nov: shop, drawing and cash-out messages are cards, not plain text (like Apple Cash in Messages)
@@ -5047,6 +5049,11 @@ function shopCard(c) {   // Xed 29 Nov: shop, drawing and cash-out messages are 
   else if ((x = UNDO_RE.exec(t))) { const r = orderOf(x[1]); o = { cl: 'back', kind: 'Buy undone', ic: r.ic, name: r.name, amt: '+' + h(x[2]), sub: me ? 'Hearts back' : '' }; }   // Xed 1 Dec (9)
   else if ((x = DLV_RE.exec(t))) { const r = orderOf(x[1]); o = { cl: 'ok', kind: 'Delivered', ic: r.ic, name: r.name, amt: '✓', sub: me ? 'Proof sent' : 'Proof in the shop' }; }
   else if ((x = NOTGOT_RE.exec(t))) { const r = orderOf(x[1]); o = { cl: 'off', kind: 'Not received', ic: r.ic, name: r.name, amt: '', sub: me ? 'Asked again' : 'Deliver it again' }; }
+  else if ((x = DPAY_RE.exec(t))) o = { cl: 'dare', kind: 'Dare paid off', ic: '💸', name: me ? 'Instead of my dare' : 'Instead of the dare', amt: h(x[1]), sub: me ? 'Sent' : 'To you' };   // Xed 4 Dec (67)
+  else if ((x = BRIBE_RE.exec(t))) o = { cl: 'dare', kind: 'Bribe paid', ic: '🤝', name: me ? 'To let my dare pass' : 'To let the dare pass', amt: h(x[1]), sub: me ? 'Sent' : 'To you' };
+  else if ((x = BASKN_RE.exec(t))) o = { cl: 'offer', kind: 'Bribe asked', ic: '🤝', name: me ? 'To let your dare pass' : 'To let my dare pass', amt: h(x[1]), sub: me ? 'Waiting' : 'Pay or refuse in Truth or Dare' };
+  else if (t === '🙅 Bribe refused') o = { cl: 'off', kind: 'Bribe refused', ic: '🙅', name: me ? 'I won’t pay' : 'Not paid', amt: '', sub: '' };
+  else if ((x = AWAY_RE.exec(t))) o = { cl: 'off', kind: `Away ${+x[1]} h`, ic: '💔', name: 'Hearts dropped', amt: '−' + h(x[2]), sub: '' };
   else if ((x = DSALE_RE.exec(t))) o = { cl: 'draw', kind: 'Drawing for sale', ic: '🎨', name: me ? 'My drawing' : 'A drawing for you', amt: h(x[2]), sub: me ? 'Waiting' : 'Tap to buy', tab: 'draw' };
   else if ((x = DOFFER_RE.exec(t))) o = { cl: 'offer', kind: 'Offer', ic: '🤝', name: me ? 'For your drawing' : 'For my drawing', amt: h(x[2]), sub: me ? 'Waiting' : 'Tap to answer', tab: 'draw' };
   else if ((x = DSOLD_RE.exec(t))) o = { cl: 'ok', kind: 'Drawing sold', ic: '🖼️', name: me ? 'Deal! It’s yours' : 'Deal! It’s mine', amt: h(x[2]), sub: '', tab: 'draw' };
@@ -11465,7 +11472,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261204-002737';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261204-004149';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
