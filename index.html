@@ -615,6 +615,16 @@
   .dock { bottom: var(--kbGap, 0px); }
   .fake { top: var(--vvTop, 0px); bottom: var(--kbGap, 0px); }
   .fake .dock { bottom: 0; }
+  /* Xed 3 Dec (59): the big office chat is laid out by the page itself: the list takes only the room between the header and the message box.
+     Before, its height was measured by code a moment after the keyboard moved; when that measurement came late or not at all, the list kept
+     its old tall size and ran up over the title and the tabs. Now it cannot be taller than its room, whatever the keyboard does. */
+  .fake:not(.mini) { display: flex; flex-direction: column; }
+  .fake:not(.mini) > .fkIn { flex: none; width: 100%; }
+  .fake:not(.mini) > .dock { position: relative; left: auto; right: auto; bottom: auto; flex: 1 1 0; min-height: 0; margin: -4px -16px 0; display: flex; flex-direction: column; }
+  .fake:not(.mini) > .dock > .dock-in { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; }
+  .fake:not(.mini) > .dock > .dock-in > * { flex: none; }
+  .fake:not(.mini) > .dock .msgs { flex: 1 1 0; min-height: 0 !important; height: auto !important; max-height: none !important; overflow-y: auto !important; transition: none; }
+  body.kbUp:not(.chatTab) #dock::before, body.kbUp .fake.mini .dock::before { background: #090b0f; -webkit-mask-image: none; mask-image: none; border-radius: 18px 18px 0 0; box-shadow: 0 -0.5px 0 rgba(255, 255, 255, .10); }   /* Xed 3 Dec (59): typing in the small chat (keyboard up): one solid sheet. It was see-through glass, and whatever lay behind (the video's words, the row of people) showed through the message box and the name */
   body.fkMini #dock { visibility: hidden; }
   /* the call on the passcode screen, dressed as a system update: hold Pause (mute) or Stop (end) for a moment; a brush of the cheek does nothing */
   .lockNote > .lnCall { gap: 10px; padding-right: 9px; }
@@ -1125,6 +1135,9 @@
   .entOv > * { pointer-events: auto; }
   .entOv > * { transition: opacity .35s; }
   #entPanel.calm:not(.paused) .entOv > :not(.entChat):not(.entKinds) { opacity: 0; pointer-events: none; }   /* Xed 3 Dec (51): the chat button always stays; (55): and the bar that switches YouTube / Shorts / Reels / TikTok over a video alone */
+  .entShh { display: none; position: absolute; z-index: 4; left: 50%; top: 58px; transform: translateX(-50%); align-items: center; gap: 7px; height: 32px; padding: 0 13px 0 11px; border-radius: 999px; color: #fff; font: 600 13px system-ui, sans-serif; letter-spacing: .01em; white-space: nowrap; background: rgba(28, 28, 30, .6); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); pointer-events: none; }   /* Xed 3 Dec (58): on the video, not a notice over the sections; the tap goes through to the video */
+  #entPanel.shh .entShh { display: flex; } body.entFull .entShh { top: calc(env(safe-area-inset-top) + 122px); }
+  @media (prefers-reduced-transparency: reduce) { .entShh { background: #1c1c1e; -webkit-backdrop-filter: none; backdrop-filter: none; } }
   #entPanel .entOv > .entSync.told { opacity: 0; pointer-events: none; }   /* Xed 3 Dec (55): 'Alone, ... is away' is said once, for a few seconds, not over every video */
   .entSync { display: flex; padding: 2px; border-radius: 10px; background: rgba(28, 28, 30, .55); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
   .entSync button, .entSync span { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border: 0; border-radius: 8px; background: none; color: rgba(235, 235, 245, .65); font: 600 12.5px system-ui, sans-serif; }
@@ -2104,7 +2117,7 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
       <div class="entChips" id="ytChips"></div>
       <div id="ytList"></div>
     </div>
-    <div id="entFeedWrap" hidden><div id="entTop"></div><div class="feedBox"><div id="entFeed"></div><div class="entBar feedBar"><i></i></div><div class="entOv"></div></div></div>
+    <div id="entFeedWrap" hidden><div id="entTop"></div><div class="feedBox"><div id="entFeed"></div><div class="entBar feedBar"><i></i></div><div class="entOv"></div><div class="entShh"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/></svg>Tap for sound</div></div></div>
   </section>
   <button class="mix glass" id="mixBtn" aria-pressed="false"><span>🔀</span> Threesome mix<small>Leo and Max together, building up</small></button>
   <section class="touchCard glass" id="touchSheet" hidden>
@@ -2981,6 +2994,7 @@ let mineQuiet = false;   // Xed 30 Nov: a move copied from this person's other p
   t.addEventListener('pointerup', up); t.addEventListener('pointercancel', up);
 }
 function toastSpot() {   // audit 1 Dec: in Chat a notice sits just under the header row (name, Call, Repeat call, Search), never on top of those buttons
+  if (panel === 'ent' && !hiding) { const e = (entKind === 'yt' ? $('entYt') : $('entFeedWrap')).getBoundingClientRect(); $('toast').style.top = Math.round(Math.max(0, e.top) + 58) + 'px'; return; }   // Xed 3 Dec (58): in Entertainment a notice sits over the video, not on the row of sections (it covered and squeezed that row)
   const ct = chatTab && !hiding && !document.body.classList.contains('watching') && $('dock').querySelector('.chatTop'), r = ct && ct.getBoundingClientRect();
   $('toast').style.top = r && r.bottom > 0 && r.bottom < innerHeight / 2 ? Math.round(r.bottom + 6) + 'px' : '';
 }
@@ -7639,18 +7653,51 @@ function entAddLink(u, from) {   // video links from chat (both ways) and from t
 }
 function entScanText(text, from) { for (const m of String(text || '').matchAll(/https?:\/\/[^\s<>"']+/g)) entAddLink(m[0].replace(/[).,!?]+$/, ''), from); }
 const entTogether = () => ENT.mode === 'together' && partnerLive();
-async function socGet(path, from = 0, ms = 12000) {   // Singapore first, then London (or London first: from 1, to share the work); each found video stays on the server that found it
+// Xed 3 Dec (58): each phone uses whichever of the two servers is nearer to it (his: London, hers: Singapore). Before, every phone asked Singapore
+// first, so his videos went half way round the world and back. Measured on an open line (the second ask), again every 10 minutes.
+let socBest = store.get('socBest', 0) ? 1 : 0, socRaceAt = 0;
+async function socRace() {
+  if (Date.now() - socRaceAt < 600000) return; socRaceAt = Date.now();
+  const ping = b => fetch(b + '/s/ready?w=-', { cache: 'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(6000) : undefined }).then(r => { if (!r.ok) throw 0; return r.text(); });
+  const ms = await Promise.all(SOC.map(async b => { try { await ping(b); const t = performance.now(); await ping(b); return performance.now() - t; } catch { return 1e9; } }));
+  const i = ms[1] < ms[0] ? 1 : 0; if (ms[i] < 1e9 && i !== socBest) { socBest = i; store.set('socBest', i); }
+}
+setTimeout(socRace, 2500);
+const socSide = isRemote ? 'h' : 's';
+function ytWarm(ids, keep) {   // the servers get these YouTube videos ready ahead (keep: stay ready for this side's Shorts until a phone takes them)
+  ids = ids.filter(Boolean).slice(0, 12); if (ids.length) fetch(SOC[socBest] + '/s/warm?ids=' + ids.join(',') + (keep ? '&keep=' + socSide : ''), { cache: 'no-store' }).catch(() => {});
+}
+async function socGet(path, from = 0, ms = 12000) {   // the nearer server first, then the other (from 1: the other first); each found video stays on the server that found it
   let last = new Error('no server answered');
-  for (const b of from ? SOC.slice(from).concat(SOC.slice(0, from)) : SOC) { try { const r = await fetch(b + path, { cache: 'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(ms) : undefined });   // Xed 2 Dec (49): a slow server never holds a video up: the other one is asked
+  for (const b of from ? [SOC[1 - socBest], SOC[socBest]] : [SOC[socBest], SOC[1 - socBest]]) { try { const r = await fetch(b + path, { cache: 'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(ms) : undefined });   // Xed 2 Dec (49): a slow server never holds a video up: the other one is asked
       const j = await r.json(); if (r.ok) return { j, b }; last = new Error(j.error || r.status); if (r.status < 500) break; } catch (e) { last = e; } }
   throw last;
 }
 async function entInfo(u, from = 0) {   // the real video behind a link, asked once and kept for 30 minutes (from: which server first)
   const lo = !ytIdOf(u) && lowQ(), key = lo ? u + '|low' : u;   // Xed 3 Dec (54): a slow line or a weak phone asks for the lighter file
   const c = ENT.info.get(key); if (c && Date.now() - c.at < 1800000) return c.p;
-  const p = socGet('/s/info?u=' + encodeURIComponent(u) + (lo ? '&q=low' : ''), from, ytIdOf(u) ? 40000 : 12000).then(({ j, b }) => ({ ...j, src: j.hls ? j.src : b + j.src, ...(j.hlsSrc ? { hlsSrc: b + j.hlsSrc } : {}) }));
+  const p = socGet('/s/info?u=' + encodeURIComponent(u) + (lo ? '&q=low' : ''), from, ytIdOf(u) ? 40000 : 12000).then(({ j, b }) => ({ ...j, src: j.hls ? j.src : b + j.src, ...(j.hlsSrc ? { hlsSrc: b + j.hlsSrc + (lowQ() ? '&lo=1' : '') } : {}) }));   // (58) a stream starts at about 360p and steps up; on a slow line or a weak phone, from the lightest
   ENT.info.set(key, { p, at: Date.now() }); p.catch(() => ENT.info.delete(key)); return p;
 }
+// Xed 3 Dec (58): an iPhone lets a video start WITH SOUND only if that very video element was once woken by a real tap. Every new video was a
+// new element, so each one came silent with 'Tap the video for sound'. Now a few elements are kept and used again and again, and any tap in the
+// app wakes the ones not yet woken: after the first tap, every next video starts with sound by itself.
+const VPOOL = [];
+function vidTake() { const v = VPOOL.pop() || document.createElement('video'); v._ac = new AbortController(); v.playsInline = true; v.loop = true; v.muted = false; v._shh = v._prime = false; v.playbackRate = 1; v.className = ''; return v; }
+function vidGive(v) { try { v._ac && v._ac.abort(); } catch {} v.pause(); if (v._hls) { try { v._hls.destroy(); } catch {} v._hls = null; } v.removeAttribute('src'); try { v.load(); } catch {} v.remove(); v._shh = v._prime = false; if (VPOOL.length < 6) VPOOL.push(v); }
+function shhPaint() { const v = panel === 'ent' && entKind !== 'yt' && slideVid(ENT.cur); $('entPanel').classList.toggle('shh', !!(v && v._shh)); }
+function vidWake() {   // any real tap
+  const cur = panel === 'ent' && entKind !== 'yt' ? slideVid(ENT.cur) : null;
+  if (cur && cur._shh) { cur._shh = false; cur.muted = false; cur._ok = true; ENT.shhAt = Date.now(); shhPaint(); }   // the one playing silent because the phone refused its sound: sound on
+  if (!onIphone()) return;
+  const used = document.querySelectorAll('#entFeed video');
+  while (VPOOL.length < 4 && VPOOL.length + used.length < 6) VPOOL.push(document.createElement('video'));
+  const nudge = v => { v._ok = true; try { const p = v.play(); if (p) p.catch(() => {}); v.pause(); } catch {} };
+  for (const v of VPOOL) if (!v._ok) { v.playsInline = true; v.muted = true; try { v.load(); } catch {} nudge(v); }
+  used.forEach(v => { if (!v._ok && v.paused) nudge(v); });
+}
+document.addEventListener('click', vidWake, true);
+document.addEventListener('load', e => { const im = e.target; if (im && im.classList && im.classList.contains('poster') && im.naturalWidth && im.naturalWidth <= 120 && /\/oardefault\./.test(im.src)) im.src = im.src.replace(/\/oardefault\..*$/, '/hqdefault.jpg'); }, true);   // (58) a Short with no tall cover showed YouTube's grey 'no picture': its normal cover instead
 const lowQ = () => slowNet() || (navigator.deviceMemory > 0 && navigator.deviceMemory <= 2);
 async function vidAttach(el, v) {   // Xed 3 Dec (54): a YouTube stream steps 144p..1080p with the phone's screen and internet (the phone picks); anything else, the one file
   if (el._hls) { try { el._hls.destroy(); } catch {} el._hls = null; }
@@ -7659,7 +7706,7 @@ async function vidAttach(el, v) {   // Xed 3 Dec (54): a YouTube stream steps 14
   await loadHls().catch(() => {});
   if (!window.Hls || !Hls.isSupported() || !el.isConnected) { el.src = v.src; return; }
   const h = new Hls({ capLevelToPlayerSize: true, abrEwmaDefaultEstimate: slowNet() ? 3e5 : 1.5e6, maxBufferLength: 30, autoStartLoad: el.preload === 'auto' });
-  if (el.preload !== 'auto') el.addEventListener('play', () => h.startLoad(), { once: true });
+  if (el.preload !== 'auto') el.addEventListener('play', () => h.startLoad(), { once: true, signal: el._ac ? el._ac.signal : undefined });
   let fixes = 0;
   h.on(Hls.Events.ERROR, (_, d) => { if (!d.fatal) return; if (d.type === Hls.ErrorTypes.MEDIA_ERROR && fixes++ < 2) { h.recoverMediaError(); return; }
     const at = el.currentTime || 0, go = !el.paused; try { h.destroy(); } catch {} el._hls = null; el.src = v.src; if (at) el.addEventListener('loadedmetadata', () => { el.currentTime = at; }, { once: true }); if (go) el.play().catch(() => {}); });   // the stream broke: the one file, from the same second
@@ -7694,11 +7741,12 @@ async function loginWatch() {
   for (const b of SOC) try { const j = await (await fetch(b + '/s/health', { cache: 'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined })).json(); store.set('lgAt', Date.now());
     for (const [k, name] of [['yt', 'YouTube'], ['ig', 'Instagram']]) { const v = j[k]; if (!v) continue;
       if (v.bad || !v.have) return notify(`${name} login on our servers stopped working. Tell Claude.`, 9000);
-      if (v.days != null && v.days < 21) return notify(`${name} login on our servers ends in ${v.days} days. Tell Claude.`, 9000); } } catch {}
+      if (v.days != null && v.days < 21) return notify(`${name} login on our servers ends in ${v.days} days. Tell Claude.`, 9000); }
+    if (j.yt && j.yt.slow) return notify('YouTube videos start slowly on our servers again. Tell Claude.', 9000); } catch {}   // (58) the quick way of finding a YouTube video stopped working there
 }
 function entShow() {
   if (panel !== 'ent') return;
-  loginWatch();
+  loginWatch(); socRace();
   segPaint(); entWake();
   $('entYt').hidden = entKind !== 'yt'; $('entFeedWrap').hidden = entKind === 'yt';
   document.body.classList.toggle('entNoChat', ENT.noChat);
@@ -7806,6 +7854,7 @@ const YT_SK = '<div class="ytRow sk"><div class="th"></div><div class="tx"><b></
 function ytRows(a) {
   $('ytList').innerHTML = a.map(v => `<div class="ytRow" data-id="${esc(v.id)}"><div class="th" style="background-image:url(https://i.ytimg.com/vi/${esc(v.id)}/mqdefault.jpg)">${v.length ? `<span>${esc(v.length)}</span>` : ''}</div><div class="tx"><b>${esc(v.title || '')}</b><small>${esc([v.author, v.ago].filter(Boolean).join(' · '))}</small></div><button type="button" class="sv" aria-label="Save" aria-pressed="${ENT.saved.some(x => x.id === v.id)}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6.5 3.75h11v16.5L12 16.5l-5.5 3.75z"/></svg></button></div>`).join('');
   ENT.rows = a;
+  if (ytSrv()) ytWarm(a.slice(0, 3).map(v => v.id));   // Xed 3 Dec (58): the top rows are got ready on the server, so a tap starts at once
 }
 function ytChip(i) {
   ENT.chip = i; ENT.pickAt = Date.now(); $('ytChips').querySelectorAll('button').forEach((b, j) => b.setAttribute('aria-pressed', j === i));
@@ -7849,7 +7898,7 @@ function ytSrvPlayer() {
     playVideo: () => { v.muted = false; v.play().catch(() => { v.muted = true; v.play().catch(() => {}); notify('Tap the video for sound.'); }); },
     pauseVideo: () => v.pause(), mute: () => { v.muted = true; }, unMute: () => { v.muted = false; }, isMuted: () => v.muted, setPlaybackRate: r => { v.playbackRate = r; },
     loadVideoById: async ({ videoId, startSeconds = 0 }, playing = true) => {
-      id = videoId; again = false; went = false; v.pause(); if (v._hls) { try { v._hls.destroy(); } catch {} v._hls = null; } v.removeAttribute('src'); pend = startSeconds || null; ytLook(-1);
+      id = videoId; again = false; went = false; v.pause(); if (v._hls) { try { v._hls.destroy(); } catch {} v._hls = null; } v.removeAttribute('src'); v.poster = 'https://i.ytimg.com/vi/' + videoId + '/hqdefault.jpg'; try { v.load(); } catch {} pend = startSeconds || null; ytLook(-1);   // (58) its picture shows at once; load() inside the tap lets an iPhone start it with sound later
       try { const i = await entInfo(ytLink(videoId)); if (id !== videoId) return; await vidAttach(v, i); if (id !== videoId) return; if (playing) p.playVideo(); }
       catch { if (id === videoId) notify('This video did not come through. Try another one, or again in a minute.'); } },
   };
@@ -7898,7 +7947,10 @@ async function feedLoad(k, more) {   // fill a feed: Shorts by topic, TikTok by 
   const f = ENT.feed[k];
   try {
     if (k === 'shorts') { const qs = shuffle(SHORT_TOPICS).slice(0, more ? 1 : 2).map(t => t[1] + (more ? ' ' + ['new', 'best', 'viral', 'today', 'trending'][f.length / 25 % 5 | 0] : ''));   // the topics mixed at random
-      if (!(await ytShortsFind(qs, f)) && !f.length) throw new Error('nothing came'); }
+      const rdy = !more && ytSrv() ? fetch(SOC[socBest] + '/s/ready?w=' + socSide, { cache: 'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(3000) : undefined }).then(r => r.json()).catch(() => []) : [];   // Xed 3 Dec (58)
+      const [rd, n] = await Promise.all([rdy, ytShortsFind(qs, f)]), first = shuffle(Array.isArray(rd) ? rd : []).filter(x => x && /^[\w-]{11}$/.test(x.y) && !ytBad.has(x.y));
+      if (first.length) { const ids = new Set(first.map(x => x.y)), rest = f.filter(x => !ids.has(x.y)); f.length = 0; f.push(...first.map(x => ({ y: x.y, thumb: `https://i.ytimg.com/vi/${x.y}/oardefault.jpg`, cap: x.title || '', wm: 1 })), ...rest); }   // these start at once
+      if (!n && !f.length) throw new Error('nothing came'); }
     else if (k === 'tiktok') {   // Xed 2 Dec (36): "For you" mixes every creator at random, like TikTok; a name shows only that one
       // Xed 2 Dec (43): no fixed creators: everything random and trending, TikTok's own lists from both servers (English, Urdu, Hindi, Punjabi only)
       const pick = ENT.cre >= 0 ? [ENT.creators[ENT.cre % ENT.creators.length]] : ttFavPick(2);   // Xed 3 Dec (56): two creators he likes join the trending mix each time (three videos each)
@@ -7921,11 +7973,11 @@ async function feedLoad(k, more) {   // fill a feed: Shorts by topic, TikTok by 
 function feedShow() {
   entFeedStop(); const k = entKind; feedTop();
   const go = () => { if (entKind !== k || panel !== 'ent') return; feedPaint(); };
-  if (!ENT.feed[k].length || k === 'reels' && ENT.igc === -1) { $('entFeed').innerHTML = '<div class="entLoad"></div>'; feedLoad(k).then(go); } else go();
+  if (!ENT.feed[k].length || k === 'reels' && ENT.igc === -1) { feedSpare(); $('entFeed').innerHTML = '<div class="entLoad"></div>'; feedLoad(k).then(go); } else go();
 }
 const slideKey = x => x.y ? 'y:' + x.y : 's:' + x.u;
 function feedPaint() {
-  const k = entKind, f = ENT.feed[k], box = $('entFeed');
+  const k = entKind, f = ENT.feed[k], box = $('entFeed'); feedSpare();
   if (!f.length) { const e = ENT.feedErr; ENT.feedErr = '';
     box.innerHTML = `<div class="entBad">${e === 'login' ? 'Reels from creators are not switched on yet<small>Shared reels still play: send one in chat, or share it from Instagram to 1+1=1.</small>' : e ? 'Couldn’t load videos<small>Check the internet.</small><button type="button" data-a="retry">Try again</button>' : k === 'reels' ? 'No shared reels yet<small>Send one in chat, or share it from Instagram to 1+1=1.</small>' : 'Nothing here yet'}</div>`; return; }
   box.innerHTML = f.map((x, i) => `<div class="slide" data-i="${i}">${x.thumb ? `<img class="poster" src="${esc(x.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}<div class="vbox"></div><div class="tapz"></div>
@@ -7940,34 +7992,38 @@ async function slideLoad(i) {   // put the real video into one slide (YouTube Sh
   const k = entKind, x = ENT.feed[k][i], s = $('entFeed').children[i]; if (!x || !s || s.dataset.ld) return;
   if (x.y && !ytSrv() && !x.srv) return;   // Xed 3 Dec (53): a Short through our servers loads like a reel
   s.dataset.ld = '1';
-  try { const v = await entInfo(slideU(x), x.y ? i % 2 : 0); if (entKind !== k || !s.isConnected || !s.dataset.ld) return;
+  try { const v = await entInfo(slideU(x)); if (entKind !== k || !s.isConnected || !s.dataset.ld) return;
     if (!x.cap && v.title) { x.cap = v.title; const c = s.querySelector('.cap span'); if (c) c.textContent = v.title.slice(0, 110); }
     if (!x.thumb && v.thumb) { const im = document.createElement('img'); im.className = 'poster'; im.src = v.thumb; im.referrerPolicy = 'no-referrer'; s.prepend(im); }
-    const el = document.createElement('video'); el.playsInline = true; el.loop = true; el.preload = i === ENT.cur || (i === ENT.cur + 1 && !slowNet()) ? 'auto' : 'metadata'; s.querySelector('.vbox').appendChild(el); vidAttach(el, v);   // Xed 2 Dec (49): on a slow line the next ones do not take the bandwidth from the one playing
+    const el = vidTake(), sg = { signal: el._ac.signal }; el.preload = i === ENT.cur || (i === ENT.cur + 1 && !slowNet()) ? 'auto' : 'metadata'; s.querySelector('.vbox').appendChild(el);   // Xed 2 Dec (49): on a slow line the next ones do not take the bandwidth from the one playing
     slideMend(el, x, i);
-    el.addEventListener('playing', () => { s.classList.add('on'); ENT.badRun = 0; });
-    el.addEventListener('loadedmetadata', () => el.classList.toggle('wide', el.videoWidth > el.videoHeight * 0.8));
-    el.addEventListener('timeupdate', () => { if (i === ENT.cur && el.duration && !ENT.barDrag) document.querySelector('.feedBar i').style.width = (el.currentTime / el.duration * 100) + '%'; });
-    el.addEventListener('timeupdate', () => { if (!x.seen && i === ENT.cur && el.duration && el.currentTime > el.duration * .9) { x.seen = true; ttFavAdd(x, 1); } });   // watched to the end (56)
+    el.addEventListener('playing', () => { s.classList.add('on'); if (i === ENT.cur) ENT.badRun = 0; else if (el._prime) { el._prime = false; el.pause(); } }, sg);   // (58) the next one, started silently: its first picture is there, then it waits
+    el.addEventListener('loadedmetadata', () => el.classList.toggle('wide', el.videoWidth > el.videoHeight * 0.8), sg);
+    el.addEventListener('timeupdate', () => { if (i === ENT.cur && el.duration && !ENT.barDrag) document.querySelector('.feedBar i').style.width = (el.currentTime / el.duration * 100) + '%'; }, sg);
+    el.addEventListener('timeupdate', () => { if (!x.seen && i === ENT.cur && el.duration && el.currentTime > el.duration * .9) { x.seen = true; ttFavAdd(x, 1); } }, sg);   // watched to the end (56)
+    await vidAttach(el, v); if (sg.signal.aborted) return;
     if (i === ENT.cur) slidePlay(i);
+    else if (i === ENT.cur + 1 && !slowNet()) { el._prime = true; el.muted = true; el.play().catch(() => { el._prime = false; }); }   // Xed 3 Dec (58): the next video starts silently and stops on its first picture, so a swipe plays at once instead of loading
   } catch (e) { s.dataset.ld = ''; s.classList.add('bad'); const stuck = i === ENT.cur && (ENT.badRun = (ENT.badRun || 0) + 1) >= 3;   // Xed 3 Dec (54): three in a row: the site is blocking our servers; say so instead of skipping on and on
     s.querySelector('.vbox').innerHTML = stuck ? `<div class="entBad">${x.y ? 'YouTube' : 'This site'} is blocking our servers right now<small>Try again in a while, or watch ${x.y ? 'Reels or TikTok' : 'another section'}</small></div>` : '<div class="entBad">Couldn’t play this one<small>Swipe for the next</small></div>';
     if (i === ENT.cur && !stuck) setTimeout(() => { if (ENT.cur === i && Date.now() - ENT.touchAt > 2000) feedGo($('entFeed'), i + 1); }, 2200); }   // like the real apps: a broken one moves on by itself
 }
 const slowNet = () => { const c = navigator.connection; return !!c && (c.saveData || /2g|3g/.test(c.effectiveType || '') || (c.downlink > 0 && c.downlink < 1.5)); };
 function slideMend(el, x, i) {   // Xed 2 Dec (49): a video that fails or sits stuck for 10 s is fetched again through the other server, from the same second, once
-  let t = 0, done = false;
-  const again = async () => { if (done || !el.isConnected) return; done = true; const at = el.currentTime || 0;
-    try { ENT.info.delete(slideU(x)); const v = await entInfo(slideU(x), x.y ? 1 - i % 2 : 1); if (!el.isConnected) return; await vidAttach(el, { src: v.src }); el.currentTime = at; if (ENT.cur === i) el.play().catch(() => {}); } catch {} };
-  el.addEventListener('error', again);
-  el.addEventListener('waiting', () => { clearTimeout(t); const was = el.currentTime; t = setTimeout(() => { if (ENT.cur === i && !el.paused && el.currentTime === was) again(); }, 10000); });
-  el.addEventListener('playing', () => clearTimeout(t));
+  let t = 0, done = false; const sg = { signal: el._ac.signal }, gone = () => sg.signal.aborted || !el.isConnected;   // (58) the element is used again for other videos: nothing of this one may act on it later
+  const again = async () => { if (done || gone() || !el.getAttribute('src') && !el._hls) return; done = true; const at = el.currentTime || 0;
+    try { ENT.info.delete(slideU(x)); const v = await entInfo(slideU(x), 1); if (gone()) return; await vidAttach(el, { src: v.src }); el.currentTime = at; if (ENT.cur === i) el.play().catch(() => {}); } catch {} };
+  el.addEventListener('error', again, sg);
+  el.addEventListener('waiting', () => { clearTimeout(t); const was = el.currentTime; t = setTimeout(() => { if (ENT.cur === i && !gone() && !el.paused && el.currentTime === was) again(); }, 10000); }, sg);
+  el.addEventListener('playing', () => clearTimeout(t), sg); sg.signal.addEventListener('abort', () => clearTimeout(t));
 }
-function slideFree(i) { const s = $('entFeed').children[i]; if (!s || !s.dataset.ld) return; const v = s.querySelector('video'); if (v) { v.pause(); if (v._hls) { try { v._hls.destroy(); } catch {} v._hls = null; } v.removeAttribute('src'); v.load(); v.remove(); } s.dataset.ld = ''; s.classList.remove('on'); }
+function slideFree(i) { const s = $('entFeed').children[i]; if (!s || !s.dataset.ld) return; const v = s.querySelector('video'); if (v) vidGive(v); s.dataset.ld = ''; s.classList.remove('on'); }
+function feedSpare() { $('entFeed').querySelectorAll('video').forEach(vidGive); }   // before the list is drawn again: its video elements are kept for the next videos
 function slidePlay(i) {
   const x = ENT.feed[entKind][i]; if (!x) return;
   if (x.y && !ytSrv() && !x.srv) return shortPlay(i);
-  const v = slideVid(i); if (!v) return; v.preload = 'auto'; v.muted = false; v.playbackRate = 1; v.play().catch(() => { v.muted = true; v.play().catch(() => {}); notify('Tap the video for sound.'); });
+  const v = slideVid(i); if (!v) return; v.preload = 'auto'; v._prime = false; v._shh = false; v.muted = false; v.playbackRate = 1;
+  v.play().catch(e => { if (!e || e.name !== 'NotAllowedError' || slideVid(ENT.cur) !== v) return; v.muted = true; v._shh = true; v.play().catch(() => {}); shhPaint(); }); shhPaint();   // Xed 3 Dec (58): the phone refused the sound: it plays silent with a small 'Tap for sound' on the video (was a notice over the row of sections, at every video)
 }
 const ytBad = new Set(store.get('ytBad', []));
 function shortPlay(i, at = 0, playing = true) {   // one YouTube player for the Short on screen; it moves into whichever slide is showing
@@ -7999,6 +8055,11 @@ function slideOn(i) {
   const bar = document.querySelector('.feedBar i'); if (bar) bar.style.width = '0';
   slideLoad(i); slidePlay(i);
   if (!slowNet()) { slideLoad(i + 1); slideLoad(i + 2); } else { const t0 = Date.now(), nx = setInterval(() => { const v = slideVid(i); if (ENT.cur !== i || (v && v.currentTime > 0) || Date.now() - t0 > 12000) { clearInterval(nx); if (ENT.cur === i) slideLoad(i + 1); } }, 300); }   // Xed 2 Dec (49): on a slow line the next video waits until this one plays
+  // Xed 3 Dec (58): like the real apps, the next videos are got ready before he reaches them. Shorts through our servers: the server finds the
+  // next six ahead and holds them. Reels and TikTok: the links of the three after the loaded ones are looked up ahead (tiny), so their video starts the moment it is near.
+  if (k === 'shorts' && ytSrv()) ytWarm(f.slice(i + 3, i + 9).filter(x => x.y && !x.wm).map(x => (x.wm = 1, x.y)), true);
+  else if (k !== 'shorts') setTimeout(() => { if (ENT.cur === i && entKind === k) for (const x of f.slice(i + 3, i + 6)) if (x.u) entInfo(x.u).catch(() => {}); }, 1500);
+  shhPaint();
   if (i >= f.length - 4 && (k !== 'reels' || ENT.igc !== -1)) feedLoad(k, true).then(() => { if (entKind === k) feedMore(); });
   const mine = ENT.userOpen || Date.now() - ENT.touchAt < 2500; ENT.userOpen = false;   // only a real swipe or tap moves the other phone; catching up never echoes back
   if (mine && !ENT.inbound) entSync({ s: slideKey(f[i]), pos: 0, pl: 1, ...(f[i].u ? { u: f[i].u } : { y: f[i].y }) });
@@ -8026,7 +8087,8 @@ function entFeedStop() {
   let holdT = 0, held = false, lastTap = 0, tapT = 0, sx = 0, sy = 0, moved = false;
   const rate = r => { const v = slideVid(ENT.cur); if (v) v.playbackRate = r; try { ENT.fyt && ENT.fyt.setPlaybackRate(r); } catch {} };
   const playing = () => { const v = slideVid(ENT.cur); if (v) return !v.paused; try { return ENT.fyt && ENT.fyt.getPlayerState() === 1; } catch { return false; } };
-  const toggle = () => { const v = slideVid(ENT.cur), on = playing();
+  const toggle = () => { if (Date.now() - (ENT.shhAt || 0) < 700) return;   // (58) this tap turned the sound on: it does not also pause
+    const v = slideVid(ENT.cur), on = playing();
     if (v) { if (on) v.pause(); else v.play().catch(() => {}); if (v.muted && !on) v.muted = false; } else try { on ? ENT.fyt.pauseVideo() : ENT.fyt.playVideo(); } catch {}
     entSync({ s: slideKey(ENT.feed[entKind][ENT.cur] || {}), pos: v ? v.currentTime : 0, pl: on ? 0 : 1 });
     const p = $('entPanel'); p.classList.toggle('paused', on); entWake(); };
@@ -8287,7 +8349,7 @@ function chatTabRoom() {   // the chat fills the space between the tabs and the 
 let ctrQ = 0; const chatTabRoomSoon = () => { if (!ctrQ) ctrQ = requestAnimationFrame(() => { ctrQ = 0; chatTabRoom(); }); };   // Xed 27 Nov (speed): many changes in a row are measured once, just before the screen is drawn, instead of the whole layout each time
 addEventListener('resize', chatTabRoomSoon);
 addEventListener('scroll', () => { if (scrollX) scrollTo(0, scrollY); }, { passive: true });   // Xed 27 Nov: never sideways
-addEventListener('scroll', () => { if (panel === 'ent' && scrollY && !typingBox()) scrollTo(0, 0); }, { passive: true });   // Xed 3 Dec (50): Entertainment never slides up under the top bar (iPhone)
+addEventListener('scroll', () => { if (panel === 'ent' && entKind !== 'yt' && scrollY && !typingBox()) scrollTo(0, 0); }, { passive: true });   // Xed 3 Dec (50): Entertainment never slides up under the top bar (iPhone); (58): not YouTube, whose list scrolls with the page (it could not be scrolled, and its rows jumped)
 new MutationObserver(ms => { if (ms.some(m => (m.oldValue === null) !== !m.target.hasAttribute('hidden'))) chatTabRoomSoon(); }).observe(document.querySelector('main'), { subtree: true, attributes: true, attributeFilter: ['hidden'], attributeOldValue: true });   // only a real change: the regular refresh sets the same value again and again   // a card above the chat came or went
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { if (b.dataset.p === 'us') { if ($('statSheet').hidden) { tap(); openStats(); } return; } const to = b.dataset.p === 'games' ? lastGame() : b.dataset.p === 'watch' ? entLastPart() : b.dataset.p; if (!okToLeave(to)) return; tap(); closeStats(); openPanel(to); });   // Us opens stats and the shop under the tabs; another tab leaves it for that section
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => { if (okToLeave('chat')) openPanel('chat'); });   // Done goes home: the chat
@@ -10861,7 +10923,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261203-092617';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261203-112459';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -13200,7 +13262,7 @@ let wasTyping = false;
 // (resizes-content), so it is measured against the tallest the page has been, not against the page itself.
 let fullH = innerHeight;
 addEventListener('resize', () => { fullH = Math.max(fullH, innerHeight); });
-matchMedia('(orientation: portrait)').addEventListener('change', () => { fullH = 0; });   // turned the phone: learn the new full height
+matchMedia('(orientation: portrait)').addEventListener('change', () => { fullH = 0; setTimeout(() => { if (!fullH && !typingBox()) fullH = innerHeight; }, 600); });   // turned the phone: learn the new full height; (59) also when the phone gave the new size BEFORE saying it was turned (the height stayed 0 and no keyboard was ever noticed again)
 const typingBox = () => { const a = document.activeElement; return !!a && (a.tagName === 'TEXTAREA' || a.isContentEditable || (a.tagName === 'INPUT' && !/^(button|checkbox|radio|range|file|submit|color)$/.test(a.type))); };
 const keyboardUp = () => typingBox() && Math.min(innerHeight, window.visualViewport ? visualViewport.height : innerHeight) < fullH - 120;   // review 29 Nov: no box selected, no keyboard: a smaller window (split screen, a folding phone) is not a keyboard
 // Xed 28 Nov: a reply opens the keyboard by itself, as if the box was tapped (it needed a second tap). Called right in the
@@ -13267,6 +13329,7 @@ if (window.visualViewport) {   // Xed 27 Nov: every phone (iPhone, and Android b
   };
   const soon = () => { if (!q) q = requestAnimationFrame(glue); };
   visualViewport.addEventListener('resize', soon); visualViewport.addEventListener('scroll', soon);
+  document.addEventListener('focusin', soon); document.addEventListener('focusout', () => setTimeout(soon, 60));   // Xed 3 Dec (59): a box selected a blink AFTER the keyboard reported (or let go and taken again) left the app believing the keyboard was down: the message box stayed under it
 }
 $('text').addEventListener('input', () => { if ($('text').value.length >= MSG_LEN) notify('A message can be up to 4,000 characters.', 3500); });   // audit 1 Dec: say so instead of cutting the end off silently
 const sendTyped = () => { if (!chatGate($('text').value, $('text'), !!editing)) return; if (editing) { sendEdit($('text').value); return; } sendChat($('text').value); $('text').value = ''; $('sendBtn').disabled = true; };
@@ -13738,6 +13801,9 @@ function fkBuild() {   // copies of the real top bar, chat header and message bo
   fkTopFill(dock);
   fkForm(dock);
   wrap.appendChild(top); box.replaceChildren(wrap, dock);
+  { const ms = dock.querySelector('.msgs'); let end = true, h0 = 0;   // Xed 3 Dec (59): the keyboard coming up makes the list shorter: the newest message stays in view (unless he had scrolled up to read)
+    ms.addEventListener('scroll', () => { if (ms.clientHeight === h0) end = ms.scrollHeight - ms.scrollTop - ms.clientHeight < 60; }, { passive: true });
+    new ResizeObserver(() => { h0 = ms.clientHeight; if (end) ms.scrollTop = ms.scrollHeight; }).observe(ms); }
   fkFit(true);   // the chat fills the screen under the top bar
   requestAnimationFrame(() => fkFit()); setTimeout(fkFit, 400); setTimeout(fkFit, 1500); if (document.fonts) document.fonts.ready.then(() => fkFit());   // Xed 27 Nov: after a restart the screen is still settling: measured again
 }
