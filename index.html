@@ -8020,6 +8020,9 @@ async function loginWatch() {
 function entShow() {
   if (panel !== 'ent') return;
   loginWatch(); entReady();
+  if (ENT.leftAt) { ENT.leftAt = 0; ENT.oldK = ENT.oldK || {};   // Xed 4 Dec (69): back from another section: new videos everywhere, never the list from before
+    for (const k of ['tiktok', 'reels', 'shorts']) if (ENT.feed[k].length) { ENT.oldK[k] = new Set(ENT.feed[k].map(slideKey)); ENT.feed[k] = []; ENT.idx[k] = 0; ENT.fl[k] = null; }
+    if (!ENT.ytId) $('ytList').dataset.bad = '1'; }
   segPaint(); entWake(); ENT.barOff = false; document.body.classList.remove('entBarOff');   // (62) a section just opened: its row shows
   $('entYt').hidden = entKind !== 'yt'; $('entFeedWrap').hidden = entKind === 'yt';
   document.body.classList.toggle('entNoChat', ENT.noChat); document.body.classList.toggle('entOver', entKind !== 'yt');   // (61) over a feed the row of sections floats on the video
@@ -8027,7 +8030,7 @@ function entShow() {
   entOrient(); entOvPaint(true); requestAnimationFrame(entFit);
   if (ENT.full && entKind === 'yt' && !ENT.ytId) { ENT.fullBack = true; entFullOff(true); }   // Xed 2 Dec (36): YouTube never starts by itself: with nothing chosen, its list shows; the chosen video comes back full
 }
-function entLeave() { ENT.awayAt = 0; ENT.wantChat = false; ENT.fullBack = false; if (ENT.full) entFullOff(); ytPause(); entFeedStop(); document.body.classList.remove('entNoChat'); }
+function entLeave() { ENT.leftAt = Date.now(); ENT.awayAt = 0; ENT.wantChat = false; ENT.fullBack = false; if (ENT.full) entFullOff(); ytPause(); entFeedStop(); document.body.classList.remove('entNoChat'); }
 function entOrient() { const o = screen.orientation; if (ENT.full && o && o.lock) o.lock(entKind === 'yt' ? 'landscape' : 'portrait').catch(() => {}); }
 // Xed 2 Dec (35): the whole app in full screen: asked at every start, or two taps on the name; a small way out in the corner; once on, nothing asks again
 let appFsMine = false, fsAsked = false, fsAgain = false;
@@ -8178,7 +8181,7 @@ async function ytPlay(id, at = 0, playing = true, fromPartner = false) {
 // Xed 3 Dec (53): YouTube's own player refuses the iPhone ("Sign in to confirm you're not a bot"), and now and then another phone:
 // there the video comes through Xed's own servers (signed in with a spare account) into a plain video, 360p with sound.
 // It answers to the same questions as YouTube's player, so the buttons, the bar and watching together work unchanged.
-const ytSrv = () => onIphone() || !!ENT.srvYt;
+const ytSrv = () => onIphone() || (!!ENT.srvYt && !(ytBlk[0] && ytBlk[1]));   // Xed 4 Dec (69): YouTube refusing both servers: this phone keeps YouTube's own player (all YouTube had stopped)
 const ytLink = id => 'https://www.youtube.com/watch?v=' + id;
 const slideU = x => x.u || 'https://www.youtube.com/shorts/' + x.y;
 function ytOnState(d) { ytLook(d); if (ENT.quiet) return; if (d === 1) entSync({ y: ENT.ytId, pos: ENT.yt.getCurrentTime(), pl: 1 }); if (d === 2) entSync({ y: ENT.ytId, pos: ENT.yt.getCurrentTime(), pl: 0 }); }
@@ -8219,7 +8222,7 @@ setInterval(() => {   // an advert: YouTube says "not started" while a clock run
     const adOn = () => { b.classList.add('ad'); if (!ENT.adMute && !ENT.yt.isMuted()) { ENT.yt.mute(); ENT.adMute = true; } };   // Xed 2 Dec (36): adverts play silent
     const adOff = () => { b.classList.remove('ad'); if (ENT.adMute) { ENT.yt.unMute(); ENT.adMute = false; } };
     if (st === -1 && ran && ytLast.t >= 0) { ytLast = { t, at: now }; adOn(); return; }
-    if ((st === -1 || st === 5) && t < .5 && now - (ENT.ytAt || now) > 7000) { ytLast = { t, at: now }; ENT.srvYt = true; ytPlay(ENT.ytId, 0, true, true); return; }   // Xed 3 Dec (53): never started (YouTube's own 'sign in' screen): from now on this phone gets YouTube through our servers (was (51): YouTube's picture shown)
+    if ((st === -1 || st === 5) && t < .5 && now - (ENT.ytAt || now) > 7000 && !(ytBlk[0] && ytBlk[1])) { ytLast = { t, at: now }; ENT.srvYt = true; ytPlay(ENT.ytId, 0, true, true); return; }   // Xed 3 Dec (53): never started (YouTube's own 'sign in' screen): from now on this phone gets YouTube through our servers (was (51): YouTube's picture shown)
     if (st !== 1 || ran) { ytLast = { t, at: now }; if (st === 1 || st === 2) adOff(); return; }
     if (now - ytLast.at > 1500) adOn(); } catch {}
 }, 500);
@@ -8277,7 +8280,7 @@ async function entReady() {
 setTimeout(entReady, 2500); setInterval(entReady, 600000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(entReady, 1200); });
 async function feedFill(k, more) {   // fill a feed: Shorts by topic, TikTok by creator, Reels from the links the two of you shared
-  const f = ENT.feed[k];
+  const f = ENT.feed[k], old = !more && ENT.oldK && ENT.oldK[k], renew = !!old;   // (69) renew: a new mix from the servers, and none of the videos shown before
   try {
     if (k === 'shorts') { const qs = shuffle(SHORT_TOPICS).slice(0, more ? 1 : 2).map(t => t[1] + (more ? ' ' + ['new', 'best', 'viral', 'today', 'trending'][f.length / 25 % 5 | 0] : ''));   // the topics mixed at random
       const rdy = !more && ytSrv() ? fetch(SOC[ytB()] + '/s/ready?w=' + socSide, { cache: 'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(3000) : undefined }).then(r => r.json()).catch(() => []) : [];   // Xed 3 Dec (58)
@@ -8288,7 +8291,7 @@ async function feedFill(k, more) {   // fill a feed: Shorts by topic, TikTok by 
       // Xed 2 Dec (43): no fixed creators: everything random and trending, TikTok's own lists from both servers (English, Urdu, Hindi, Punjabi only)
       const pick = ENT.cre >= 0 ? [ENT.creators[ENT.cre % ENT.creators.length]] : ttFavPick(2);   // Xed 3 Dec (56): two creators he likes join the trending mix each time (three videos each)
       const fav = Promise.all(pick.map((c, n) => socGet('/s/feed?c=' + encodeURIComponent(c), n % 2).then(({ j }) => shuffle(j).slice(0, ENT.cre >= 0 ? 99 : 3).map(x => ({ u: x.u, thumb: x.thumb, cap: x.title, by: '@' + c }))).catch(() => []))).then(a => a.flat());   // at most 3 each, so no one creator fills the list
-      const ex = b => fetch(b + '/s/explore' + (more ? '?more=1' : ''), { cache: 'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined }).then(r => r.json()).then(j => (Array.isArray(j) ? j : []).filter(x => socOk(x.u)).map(x => ({ u: x.u, thumb: x.thumb, cap: x.title, by: x.by, rdy: x.rdy }))).catch(() => []);
+      const ex = b => fetch(b + '/s/explore' + (more || renew ? '?more=1' : ''), { cache: 'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined }).then(r => r.json()).then(j => (Array.isArray(j) ? j : []).filter(x => socOk(x.u)).map(x => ({ u: x.u, thumb: x.thumb, cap: x.title, by: x.by, rdy: x.rdy }))).catch(() => []);
       const add = got => { const have = new Set(f.map(x => x.u)); for (const x of got) if (!have.has(x.u)) { have.add(x.u); f.push(x); } };
       if (ENT.cre >= 0) add(await fav);
       else if (more) add(feedOrder((await Promise.all([fav, ex(SOC[0]), ex(SOC[1])])).flat()));
@@ -8302,12 +8305,13 @@ async function feedFill(k, more) {   // fill a feed: Shorts by topic, TikTok by 
     else if (ENT.igc !== -1) {   // For you: creators mixed at random; a name: only that one
       const have = new Set(f.map(x => x.u));   // Xed 2 Dec (45): trending only, no shared reels mixed in (a reel tapped in chat still plays first)
       let why = '', got = [];   // Xed 2 Dec (44): Instagram's own Explore mix, random and trending, real reels only (never YouTube)
-      if (more && ENT.igMore === '') { got = []; } else try { const { j } = await socGet('/s/igexplore' + (more && ENT.igMore ? '?max=' + encodeURIComponent(ENT.igMore) : ''), more ? 1 : 0);
+      if (more && ENT.igMore === '') { got = []; } else try { const { j } = await socGet('/s/igexplore' + ((more || renew) && ENT.igMore ? '?max=' + encodeURIComponent(ENT.igMore) : ''), more ? 1 : 0);
         ENT.igMore = j.next || ''; got = (j.items || []).filter(x => socOk(x.u)).map(x => ({ u: x.u, thumb: x.thumb, cap: x.title, by: x.by, rdy: x.rdy })); } catch (e) { why = String(e.message || e); }
       if (!got.length && !more) try { const { j } = await socGet('/s/igexplore', 1); ENT.igMore = j.next || ''; got = (j.items || []).filter(x => socOk(x.u)).map(x => ({ u: x.u, thumb: x.thumb, cap: x.title, by: x.by, rdy: x.rdy })); } catch (e) { why = why || String(e.message || e); }   // Xed 2 Dec (49): nothing came: once more through the other server
       if (!got.length && !f.length) throw new Error(why || 'nothing came');
       for (const x of feedOrder(got)) if (!have.has(x.u)) { have.add(x.u); f.push(x); } }
     else { const have = new Set(f.map(x => x.u)); for (const x of entLinks()) if (!have.has(x.u)) f.push({ u: x.u, by: x.from === 'me' ? 'You' : who(), at: x.at }); }
+    if (old) { ENT.oldK[k] = null; const fresh = f.filter(x => !old.has(slideKey(x))); const nx = fresh.length >= 4 ? fresh : shuffle(f.slice()); f.length = 0; f.push(...nx); }   // (69) the ones seen before leave the list; if the site sent no new ones (Instagram: the same 19 for hours), at least a new order
   } catch (e) { if (!f.length) { ENT.feedErr = /login|log in|checking our account/i.test(String(e.message || e)) && isRemote && !hiding ? 'login' : 'net'; } }   // (65) the login news only on his phone, never in office mode
 }
 function feedShow() {
@@ -8381,7 +8385,7 @@ function shortPlay(i, at = 0, playing = true) {   // one YouTube player for the 
       onStateChange: e => { if (e.data === 1) s.classList.add('on'); if (e.data === 0) e.target.playVideo(); },   // shown only once it really plays
       onError: () => shortSrv(i, x, s),   // Xed 3 Dec (53): a Short YouTube will not play outside YouTube comes through our servers (was (39): skipped)
     } });
-    const me = ENT.fyt; setTimeout(() => { if (ENT.fyt !== me || ENT.cur !== i) return; let st = -1; try { st = me.getPlayerState(); } catch {} if (st < 0 || st === 5) { ENT.srvYt = true; shortSrv(i, x, s); } }, 8000);   // never started: YouTube refused this phone
+    const me = ENT.fyt; setTimeout(() => { if (ENT.fyt !== me || ENT.cur !== i) return; let st = -1; try { st = me.getPlayerState(); } catch {} if (st < 0 || st === 5) { if (ytBlk[0] && ytBlk[1]) return; ENT.srvYt = true; shortSrv(i, x, s); } }, 8000);   // never started: YouTube refused this phone
     clearInterval(ENT.fytT); ENT.fytT = setInterval(() => { try { const p = ENT.fyt, d = p.getDuration(); if (d && !ENT.barDrag) document.querySelector('.feedBar i').style.width = (p.getCurrentTime() / d * 100) + '%'; } catch {} }, 250);
   }).catch(() => notify('YouTube did not load. Check the internet and try again.'));
 }
@@ -8606,13 +8610,13 @@ document.addEventListener('click', e => {
     if (cr.dataset.cr === 'add') { const n = (prompt('TikTok name to add to the mix (for example khaby.lame)') || '').trim().replace(/^@/, ''); if (!/^[\w.]{2,30}$/.test(n)) return; ENT.creators = [...ENT.creators.filter(c => c !== n), n].slice(-12); store.set('ttCreators', ENT.creators); FEEDMIX.tt = null; ENT.cre = ENT.creators.length - 1; }
     else ENT.cre = +cr.dataset.cr;
     ENT.userOpen = true; ENT.feed.tiktok = []; ENT.idx.tiktok = 0; feedShow(); return; }
-  const ac = t.closest('#entFeed [data-a]'); if (ac) { const it = ENT.feed[entKind][+ac.closest('.slide').dataset.i]; if (!it) return;
+  if (t.closest('#entFeed [data-a=retry]')) { tap(); feedShow(); return; }   // (69) before the video buttons: it sits outside any video
+  const ac = t.closest('#entFeed [data-a]'); if (ac && ac.closest('.slide')) { const it = ENT.feed[entKind][+ac.closest('.slide').dataset.i]; if (!it) return;
     if (ac.dataset.a === 'like') { ENT.cur = +ac.closest('.slide').dataset.i; entLike(ac.getAttribute('aria-pressed') !== 'true'); }
     if (ac.dataset.a === 'send') { sendChat(it.u || `https://youtube.com/shorts/${it.y}`); notify('Sent in chat.'); }
     if (ac.dataset.a === 'save') { tap(); entSave(it); }
     if (ac.dataset.a === 'share') { tap(); entShare(it); }
     return; }
-  if (t.closest('#entFeed [data-a=retry]')) { tap(); feedShow(); return; }
 });
 document.addEventListener('submit', e => {
   if (e.target.id === 'ytForm') { e.preventDefault(); const q = $('ytQ').value.trim(); if (!q) return; $('ytQ').blur(); const y = ytIdOf(q); if (y) { ytPlay(y); return; } ENT.chip = -1; $('ytChips').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', 'false')); ytSearch(q); return; }
@@ -11481,7 +11485,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261204-005616';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261204-011558';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
