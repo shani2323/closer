@@ -1163,6 +1163,7 @@
   body.entOn.entOver:not(.entFull) .feedBox > .entOv { flex-wrap: nowrap; transition: opacity .35s, transform .32s cubic-bezier(.2, .8, .2, 1); }   /* one line always: a long name shortens with dots, the buttons never drop to a second line */
   body.entOn.entOver.entBarOff:not(.entFull) .feedBox > .entOv { transform: translateY(-58px); }
   body.entOn.entOver:not(.entFull) .feedBox > .entOv > :not(.entSeen) { flex: none; }
+  body:not(.entFull) #ytBox .entOv { flex-wrap: nowrap; } body:not(.entFull) #ytBox .entOv > :not(.entSeen) { flex: none; }   /* (63) YouTube too: one line, a long name shortens (it wrapped onto the play buttons in office mode) */
   body.entOn.entOver.entBarOff:not(.entFull) .entShh { top: 54px; }
   .entSecs { margin-left: auto; width: 34px; height: 34px; border: 0; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgba(28, 28, 30, .55); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
   .entSecs svg { width: 18px; height: 18px; } .entSecs:active { transform: scale(.94); } .entSecs + .entChat { margin-left: 0; }
@@ -1185,6 +1186,24 @@
   #ytBox .ytTap { display: block; position: absolute; inset: 0; z-index: 2; -webkit-tap-highlight-color: transparent; }
   #ytBox.ad .ytTap { inset: 0 0 38% 0; } #ytBox.ad .ytBar { display: none; }   /* an advert: YouTube's own Skip button sits low, so the lower part is left to it */
   #ytBox .ytBar { display: block; position: absolute; left: 0; right: 0; bottom: 0; margin: 0; z-index: 3; }
+  /* Xed 3 Dec (63): like YouTube. While the buttons show, the bar lifts off the edge with a round handle; a finger on it makes it thicker,
+     and a bubble above the finger shows where it will jump to. Two quick taps on the left or right part skip 10 s back / forward. */
+  #ytBox .ytBar { transition: left .25s ease-out, right .25s ease-out, bottom .25s ease-out, height .15s ease-out; }
+  #ytBox .ytBar::before { top: -22px; bottom: -12px; }
+  #ytBox .ytBar i { position: relative; border-radius: inherit; }
+  #ytBox .ytBar i::after { content: ''; position: absolute; right: -7px; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .4); transform: scale(0); transition: transform .15s ease-out; }
+  #entPanel:not(.calm) #ytBox:not(.ad) .ytBar, #entPanel.paused #ytBox:not(.ad) .ytBar, #ytBox .ytBar.drag { left: 14px; right: 14px; bottom: 14px; height: 4px; border-radius: 2px; }
+  #entPanel:not(.calm) #ytBox .ytBar i::after, #entPanel.paused #ytBox .ytBar i::after { transform: scale(1); }
+  #ytBox .ytBar.drag i::after { transform: scale(1.3); }
+  body.entFull #entPanel:not(.calm) #ytBox:not(.ad) .ytBar, body.entFull #entPanel.paused #ytBox:not(.ad) .ytBar, body.entFull #ytBox .ytBar.drag { bottom: calc(env(safe-area-inset-bottom) + 14px); }
+  #ytBox .ytTip { display: none; position: absolute; bottom: 18px; transform: translateX(-50%); padding: 4px 9px; border-radius: 8px; color: #fff; font: 600 13px system-ui, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; background: rgba(28, 28, 30, .72); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); pointer-events: none; }
+  #ytBox .ytBar.drag .ytTip { display: block; }
+  #entPanel #ytBox:not(.ad) .ytBar.drag { height: 6px; }   /* after the lifted rule, which it must beat */
+  #ytBox:has(.ytBar.drag) :is(.ytCtl, .entOv), #ytBox:has(.ytSk.on) :is(.ytCtl, .entOv) { opacity: 0 !important; pointer-events: none !important; transition-duration: .1s; }   /* like YouTube: while dragging or skipping, only the bar / the ripple shows */
+  #ytBox .ytSk { position: absolute; top: 0; bottom: 0; width: 38%; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: #fff; font: 600 13px system-ui, sans-serif; text-shadow: 0 1px 3px rgba(0, 0, 0, .6); background: rgba(255, 255, 255, .14); pointer-events: none; opacity: 0; transition: opacity .35s ease-out; }
+  #ytBox .ytSk.l { left: 0; border-radius: 0 50% 50% 0 / 0 50% 50% 0; } #ytBox .ytSk.r { right: 0; border-radius: 50% 0 0 50% / 50% 0 0 50%; }
+  #ytBox .ytSk.on { opacity: 1; transition: none; }
+  @media (prefers-reduced-motion: reduce) { #ytBox .ytBar, #ytBox .ytBar i::after { transition: none; } }
   #ytBox .ytPause { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; background: #000 center / cover no-repeat; pointer-events: none; }
   #ytBox .ytPause[hidden] { display: none; }
   /* Xed 2 Dec (42): our own YouTube buttons: back 10 s, play / pause, forward 10 s, and the time; they fade with the rest while the video plays */
@@ -2141,7 +2160,7 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
 
   <section id="entPanel" hidden>
     <div id="entYt" hidden>
-      <div id="ytBox" hidden><div id="ytSpot"></div><div class="ytPause" hidden><i></i></div><div class="ytTap"></div><div class="ytCtl"><button type="button" data-y="-10" aria-label="Back 10 seconds"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/><text x="12" y="15.2" font-size="7" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">10</text></svg></button><button type="button" data-y="p" class="ytPP" aria-label="Play or pause"><i></i></button><button type="button" data-y="10" aria-label="Forward 10 seconds"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4.5h-4.5"/><text x="12" y="15.2" font-size="7" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">10</text></svg></button><span class="ytTime"></span></div><div class="entBar ytBar"><i></i></div><div class="entOv"></div></div>
+      <div id="ytBox" hidden><div id="ytSpot"></div><div class="ytPause" hidden><i></i></div><div class="ytTap"></div><div class="ytSk l" aria-hidden="true"><svg width="22" height="14" viewBox="0 0 22 14" fill="currentColor" aria-hidden="true"><path d="M0 7l9-6v12zM11 7l9-6v12z"/></svg><b></b></div><div class="ytSk r" aria-hidden="true"><svg width="22" height="14" viewBox="0 0 22 14" fill="currentColor" aria-hidden="true"><path d="M22 7l-9-6v12zM11 7l-9-6v12z"/></svg><b></b></div><div class="ytCtl"><button type="button" data-y="-10" aria-label="Back 10 seconds"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/><text x="12" y="15.2" font-size="7" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">10</text></svg></button><button type="button" data-y="p" class="ytPP" aria-label="Play or pause"><i></i></button><button type="button" data-y="10" aria-label="Forward 10 seconds"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4.5h-4.5"/><text x="12" y="15.2" font-size="7" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">10</text></svg></button><span class="ytTime"></span></div><div class="entBar ytBar"><i></i><b class="ytTip"></b></div><div class="entOv"></div></div>
       <form id="ytForm" class="entSrch" role="search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.25"/><path d="m19.75 19.75-3.9-3.9"/></svg><input id="ytQ" type="search" enterkeyhint="search" placeholder="Search YouTube or paste a link" autocomplete="off" aria-label="Search YouTube"></form>
       <div class="entChips" id="ytChips"></div>
       <div id="ytList"></div>
@@ -7858,12 +7877,29 @@ function entSeek(r, done) {   // the bar dragged to r (0..1): the video jumps th
 }
 (() => {   // drag the thin bar at the bottom to move through the video
   const at = (b, e) => { const r = b.getBoundingClientRect(); return (e.clientX - r.left) / r.width; };
+  const tipAt = (b, r) => { const t = b.querySelector('.ytTip'); if (!t) return; let d = 0; try { d = ENT.yt.getDuration() || 0; } catch {} t.textContent = ytClock(d * r) + ' / ' + ytClock(d);   // (63) where the video will jump to, over the finger, kept inside the video
+    const w = b.getBoundingClientRect().width, half = (t.offsetWidth || 90) / 2; t.style.left = Math.min(w - half + 8, Math.max(half - 8, r * w)) + 'px'; };
   document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('#entPanel .entBar'); if (!b) return;
-    ENT.barDrag = b; b.classList.add('drag'); entWake(); try { b.setPointerCapture(e.pointerId); } catch {} b.firstChild.style.width = Math.min(100, Math.max(0, at(b, e) * 100)) + '%'; }, true);
-  document.addEventListener('pointermove', e => { const b = ENT.barDrag; if (b) b.firstChild.style.width = Math.min(100, Math.max(0, at(b, e) * 100)) + '%'; }, true);
+    ENT.barDrag = b; b.classList.add('drag'); entWake(); try { b.setPointerCapture(e.pointerId); } catch {} const r = Math.min(1, Math.max(0, at(b, e))); b.firstChild.style.width = r * 100 + '%'; tipAt(b, r); }, true);
+  document.addEventListener('pointermove', e => { const b = ENT.barDrag; if (!b) return; const r = Math.min(1, Math.max(0, at(b, e))); b.firstChild.style.width = r * 100 + '%'; tipAt(b, r); }, true);
   const up = e => { const b = ENT.barDrag; if (!b) return; ENT.barDrag = null; b.classList.remove('drag'); if (e.type === 'pointerup') entSeek(at(b, e), true); };
   document.addEventListener('pointerup', up, true); document.addEventListener('pointercancel', up, true);
 })();
+function ytSkip(y) { try { const p = ENT.yt, d = p.getDuration() || 0, to = Math.max(0, Math.min(d ? d - 1 : 1e9, p.getCurrentTime() + y)); p.seekTo(to, true); entSync({ y: ENT.ytId, pos: to, pl: p.getPlayerState() === 1 ? 1 : 0 }); ytCtlPaint(); } catch {} }
+// Xed 3 Dec (63): like YouTube: two quick taps on the left or right part of the video skip 10 s back / forward, each further tap 10 s more,
+// with a ripple on that side saying how far. One tap still pauses / plays (on the sides it waits 0.3 s to be sure no second tap comes).
+let ytTp = { at: 0, side: 0, n: 0, t: 0 };
+function ytTapAt(e) {
+  const box = $('ytBox'), r = box.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, side = x < .38 ? -1 : x > .62 ? 1 : 0, now = Date.now();
+  const toggle = () => { try { if (ENT.yt.srv && ENT.yt.isMuted() && ENT.yt.getPlayerState() === 1) ENT.yt.unMute(); else ENT.yt.getPlayerState() === 1 ? ENT.yt.pauseVideo() : ENT.yt.playVideo(); } catch {} };
+  if (!side || box.classList.contains('ad')) { clearTimeout(ytTp.t); ytTp = { at: 0, side: 0, n: 0, t: 0 }; return toggle(); }
+  clearTimeout(ytTp.t);
+  if (side === ytTp.side && now - ytTp.at < (ytTp.n ? 700 : 300)) {
+    ytTp.n++; ytTp.at = now; ytSkip(10 * side); tap();
+    const k = box.querySelector('.ytSk.' + (side < 0 ? 'l' : 'r')); k.querySelector('b').textContent = ytTp.n * 10 + ' seconds'; k.classList.add('on'); clearTimeout(k._t); k._t = setTimeout(() => k.classList.remove('on'), 650);
+    ytTp.t = setTimeout(() => { ytTp = { at: 0, side: 0, n: 0, t: 0 }; }, 700); return; }
+  ytTp = { at: now, side, n: 0, t: setTimeout(() => { ytTp = { at: 0, side: 0, n: 0, t: 0 }; toggle(); }, 300) };
+}
 const ytClock = v => { v = Math.max(0, Math.floor(v || 0)); const h = v / 3600 | 0, m = v % 3600 / 60 | 0, sec = String(v % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${sec}` : `${m}:${sec}`; };
 function ytCtlPaint() {   // the play / pause look and the time on our YouTube buttons
   const c = document.querySelector('#ytBox .ytCtl'); if (!c || !ENT.yt || !ENT.yt.getPlayerState) return;
@@ -8338,9 +8374,9 @@ document.addEventListener('click', e => {
   const kd = t.closest('.entKinds [data-k]'); if (kd) { segGo(kd.dataset.k); return; }
   const yc = t.closest('#ytBox [data-y]'); if (yc) { tap(); try { const p = ENT.yt, y = yc.dataset.y;
       if (y === 'p') p.getPlayerState() === 1 ? p.pauseVideo() : p.playVideo();
-      else { const d = p.getDuration() || 0, to = Math.max(0, Math.min(d ? d - 1 : 1e9, p.getCurrentTime() + +y)); p.seekTo(to, true); entSync({ y: ENT.ytId, pos: to, pl: p.getPlayerState() === 1 ? 1 : 0 }); }
+      else ytSkip(+y);
       ytCtlPaint(); } catch {} return; }
-  if (t.closest('.ytTap')) { try { if (ENT.yt.srv && ENT.yt.isMuted() && ENT.yt.getPlayerState() === 1) ENT.yt.unMute(); else ENT.yt.getPlayerState() === 1 ? ENT.yt.pauseVideo() : ENT.yt.playVideo(); } catch {} return; }
+  if (t.closest('.ytTap')) { ytTapAt(e); return; }
   const ch = t.closest('#ytChips [data-c]'); if (ch) { tap(); ytChip(+ch.dataset.c); return; }
   const sv = t.closest('.ytRow .sv'); if (sv) { tap(); const id = sv.closest('.ytRow').dataset.id, v = (ENT.rows || []).find(x => x.id === id); const on = !ENT.saved.some(x => x.id === id);
     ENT.saved = on ? [v, ...ENT.saved].slice(0, 100) : ENT.saved.filter(x => x.id !== id); store.set('ytSaved', ENT.saved); sv.setAttribute('aria-pressed', on); return; }
@@ -11025,7 +11061,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261203-154036';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261203-171530';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
