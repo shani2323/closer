@@ -1142,6 +1142,8 @@
   /* Xed 2 Dec (35): YouTube bare: its title bar and buttons sit in a strip above and below the picture that we cut off; our own tap, bar and pause cover */
   #ytBox { overflow: hidden; }
   #ytBox:not(.ad) iframe { top: -60px; height: calc(100% + 120px); }
+  #ytBox video.ytV { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }   /* Xed 3 Dec (53): YouTube through our own servers */
+  #ytBox.srv iframe, #ytBox.srv #ytSpot { display: none; }
   #ytBox .ytTap { display: block; position: absolute; inset: 0; z-index: 2; -webkit-tap-highlight-color: transparent; }
   #ytBox.ad .ytTap { inset: 0 0 38% 0; } #ytBox.ad .ytBar { display: none; }   /* an advert: YouTube's own Skip button sits low, so the lower part is left to it */
   #ytBox .ytBar { display: block; position: absolute; left: 0; right: 0; bottom: 0; margin: 0; z-index: 3; }
@@ -7632,15 +7634,15 @@ function entAddLink(u, from) {   // video links from chat (both ways) and from t
 }
 function entScanText(text, from) { for (const m of String(text || '').matchAll(/https?:\/\/[^\s<>"']+/g)) entAddLink(m[0].replace(/[).,!?]+$/, ''), from); }
 const entTogether = () => ENT.mode === 'together' && partnerLive();
-async function socGet(path, from = 0) {   // Singapore first, then London (or London first: from 1, to share the work); each found video stays on the server that found it
+async function socGet(path, from = 0, ms = 12000) {   // Singapore first, then London (or London first: from 1, to share the work); each found video stays on the server that found it
   let last = new Error('no server answered');
-  for (const b of from ? SOC.slice(from).concat(SOC.slice(0, from)) : SOC) { try { const r = await fetch(b + path, { cache: 'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined });   // Xed 2 Dec (49): a slow server never holds a video up: the other one is asked
+  for (const b of from ? SOC.slice(from).concat(SOC.slice(0, from)) : SOC) { try { const r = await fetch(b + path, { cache: 'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(ms) : undefined });   // Xed 2 Dec (49): a slow server never holds a video up: the other one is asked
       const j = await r.json(); if (r.ok) return { j, b }; last = new Error(j.error || r.status); if (r.status < 500) break; } catch (e) { last = e; } }
   throw last;
 }
 async function entInfo(u, from = 0) {   // the real video behind a link, asked once and kept for 30 minutes (from: which server first)
   const c = ENT.info.get(u); if (c && Date.now() - c.at < 1800000) return c.p;
-  const p = socGet('/s/info?u=' + encodeURIComponent(u), from).then(({ j, b }) => ({ ...j, src: j.hls ? j.src : b + j.src }));
+  const p = socGet('/s/info?u=' + encodeURIComponent(u), from, ytIdOf(u) ? 40000 : 12000).then(({ j, b }) => ({ ...j, src: j.hls ? j.src : b + j.src }));
   ENT.info.set(u, { p, at: Date.now() }); p.catch(() => ENT.info.delete(u)); return p;
 }
 function entSync(extra) {   // tell the other phone what is on and where, only when watching together
@@ -7784,14 +7786,45 @@ async function ytPlay(id, at = 0, playing = true, fromPartner = false) {
   ENT.hist = [row, ...ENT.hist.filter(v => v.id !== id)].slice(0, 40); store.set('ytHist', ENT.hist);
   $('ytBox').hidden = false; $('ytBox').classList.remove('ad'); ytLook(-1); entWake();
   if (!ENT.full && panel === 'ent' && ENT.fullBack) { ENT.fullBack = false; ENT.wantChat = false; entFullOn(); }   // chosen in full screen: straight to the video alone
-  try { await loadYt(); } catch { notify('YouTube did not load. Check the internet and try again.'); return; }
+  if (ytSrv()) { if (!ENT.yt || !ENT.yt.srv) ENT.yt = ytSrvPlayer(); ENT.yt.loadVideoById({ videoId: id, startSeconds: at }, playing); }   // Xed 3 Dec (53)
+  else { try { await loadYt(); } catch { notify('YouTube did not load. Check the internet and try again.'); return; }
   if (ENT.yt && ENT.yt.loadVideoById) { ENT.yt.loadVideoById({ videoId: id, startSeconds: at }); if (!playing) setTimeout(() => ENT.yt.pauseVideo && ENT.yt.pauseVideo(), 600); }
   else ENT.yt = new YT.Player('ytSpot', { videoId: id, playerVars: { playsinline: 1, controls: 0, rel: 0, fs: 0, disablekb: 1, iv_load_policy: 3, cc_load_policy: 0, modestbranding: 1, start: Math.floor(at), autoplay: 1, origin: location.origin }, events: {
     onReady: e => { if (!playing) e.target.pauseVideo(); },
-    onStateChange: e => { ytLook(e.data); if (ENT.quiet) return; if (e.data === 1) entSync({ y: ENT.ytId, pos: ENT.yt.getCurrentTime(), pl: 1 }); if (e.data === 2) entSync({ y: ENT.ytId, pos: ENT.yt.getCurrentTime(), pl: 0 }); },
-  } });
+    onStateChange: e => ytOnState(e.data),
+  } }); }
   if (!fromPartner) entSync({ y: id, pos: at, pl: 1 });
   scrollTo({ top: 0, behavior: 'smooth' });
+}
+// Xed 3 Dec (53): YouTube's own player refuses the iPhone ("Sign in to confirm you're not a bot"), and now and then another phone:
+// there the video comes through Xed's own servers (signed in with a spare account) into a plain video, 360p with sound.
+// It answers to the same questions as YouTube's player, so the buttons, the bar and watching together work unchanged.
+const ytSrv = () => onIphone() || !!ENT.srvYt;
+const ytLink = id => 'https://www.youtube.com/watch?v=' + id;
+const slideU = x => x.u || 'https://www.youtube.com/shorts/' + x.y;
+function ytOnState(d) { ytLook(d); if (ENT.quiet) return; if (d === 1) entSync({ y: ENT.ytId, pos: ENT.yt.getCurrentTime(), pl: 1 }); if (d === 2) entSync({ y: ENT.ytId, pos: ENT.yt.getCurrentTime(), pl: 0 }); }
+function ytSrvPlayer() {
+  const b = $('ytBox'), v = document.createElement('video'); v.className = 'ytV'; v.playsInline = true; v.preload = 'auto'; b.prepend(v); b.classList.add('srv'); b.classList.remove('ad');
+  if (ENT.yt) try { ENT.yt.pauseVideo(); } catch {}
+  let pend = null, id = '', again = false, went = false;
+  const p = { srv: true,
+    getPlayerState: () => v.ended ? 0 : v.paused ? (went ? 2 : -1) : v.readyState < 3 ? 3 : 1,
+    getCurrentTime: () => pend != null ? pend : v.currentTime || 0,
+    getDuration: () => isFinite(v.duration) ? v.duration : 0,
+    seekTo: t => { if (v.readyState < 1) pend = t; else v.currentTime = t; },
+    playVideo: () => { v.muted = false; v.play().catch(() => { v.muted = true; v.play().catch(() => {}); notify('Tap the video for sound.'); }); },
+    pauseVideo: () => v.pause(), mute: () => { v.muted = true; }, unMute: () => { v.muted = false; }, isMuted: () => v.muted, setPlaybackRate: r => { v.playbackRate = r; },
+    loadVideoById: async ({ videoId, startSeconds = 0 }, playing = true) => {
+      id = videoId; again = false; went = false; v.pause(); v.removeAttribute('src'); pend = startSeconds || null; ytLook(-1);
+      try { const i = await entInfo(ytLink(videoId)); if (id !== videoId) return; v.src = i.src; if (playing) p.playVideo(); }
+      catch { if (id === videoId) notify('This video did not come through. Try another one, or again in a minute.'); } },
+  };
+  v.addEventListener('playing', () => { went = true; });
+  ['playing', 'pause', 'ended'].forEach(e => v.addEventListener(e, () => ytOnState(p.getPlayerState())));
+  v.addEventListener('loadedmetadata', () => { if (pend != null) { v.currentTime = pend; pend = null; } });
+  v.addEventListener('error', async () => { if (!id || again || !v.getAttribute('src')) return; again = true; const at = v.currentTime || 0, me = id;   // once more through the other server, from the same second
+    try { ENT.info.delete(ytLink(me)); const i = await entInfo(ytLink(me), 1); if (id !== me) return; pend = at; v.src = i.src; v.play().catch(() => {}); } catch {} });
+  return p;
 }
 function ytPause() { try { ENT.yt && ENT.yt.pauseVideo && ENT.yt.pauseVideo(); } catch {} }
 function ytLook(st) {   // our own cover when paused or ended (YouTube's own shows other videos); 2 = paused, 0 = ended
@@ -7800,14 +7833,14 @@ function ytLook(st) {   // our own cover when paused or ended (YouTube's own sho
 }
 let ytLast = { t: -1, at: 0 };
 setInterval(() => {   // an advert: YouTube says "not started" while a clock runs (measured 2 Dec), or the clock stands still while "playing"; then YouTube's whole picture shows, so Skip can be pressed
-  const b = $('ytBox'); if (!b || b.hidden || !ENT.yt || !ENT.yt.getPlayerState) return;
+  const b = $('ytBox'); if (!b || b.hidden || !ENT.yt || !ENT.yt.getPlayerState || ENT.yt.srv) return;
   try { const st = ENT.yt.getPlayerState(), t = ENT.yt.getCurrentTime(), now = Date.now();
     const ran = Math.abs(t - ytLast.t) > .2;
     if (now - (ENT.sizeAt || 0) < 2000) { ytLast = { t, at: now }; return; }   // Xed 3 Dec (52): while the chat divider moves, the phone holds YouTube's clock: that is not an advert (the picture jumped and flickered)
     const adOn = () => { b.classList.add('ad'); if (!ENT.adMute && !ENT.yt.isMuted()) { ENT.yt.mute(); ENT.adMute = true; } };   // Xed 2 Dec (36): adverts play silent
     const adOff = () => { b.classList.remove('ad'); if (ENT.adMute) { ENT.yt.unMute(); ENT.adMute = false; } };
     if (st === -1 && ran && ytLast.t >= 0) { ytLast = { t, at: now }; adOn(); return; }
-    if ((st === -1 || st === 5) && t < .5 && now - (ENT.ytAt || now) > 7000) { b.classList.add('ad'); ytLast = { t, at: now }; return; }   // Xed 3 Dec (51): never started (YouTube's own 'sign in' screen): its whole picture shows, ours steps aside
+    if ((st === -1 || st === 5) && t < .5 && now - (ENT.ytAt || now) > 7000) { ytLast = { t, at: now }; ENT.srvYt = true; ytPlay(ENT.ytId, 0, true, true); return; }   // Xed 3 Dec (53): never started (YouTube's own 'sign in' screen): from now on this phone gets YouTube through our servers (was (51): YouTube's picture shown)
     if (st !== 1 || ran) { ytLast = { t, at: now }; if (st === 1 || st === 2) adOff(); return; }
     if (now - ytLast.at > 1500) adOn(); } catch {}
 }, 500);
@@ -7871,9 +7904,9 @@ function feedPaint() {
 function slideVid(i) { const s = $('entFeed').children[i]; return s && s.querySelector('video'); }
 async function slideLoad(i) {   // put the real video into one slide (YouTube Shorts: a picture until it is the one on screen)
   const k = entKind, x = ENT.feed[k][i], s = $('entFeed').children[i]; if (!x || !s || s.dataset.ld) return;
-  if (x.y) return;
+  if (x.y && !ytSrv() && !x.srv) return;   // Xed 3 Dec (53): a Short through our servers loads like a reel
   s.dataset.ld = '1';
-  try { const v = await entInfo(x.u); if (entKind !== k || !s.isConnected || !s.dataset.ld) return;
+  try { const v = await entInfo(slideU(x), x.y ? i % 2 : 0); if (entKind !== k || !s.isConnected || !s.dataset.ld) return;
     if (!x.cap && v.title) { x.cap = v.title; const c = s.querySelector('.cap span'); if (c) c.textContent = v.title.slice(0, 110); }
     if (!x.thumb && v.thumb) { const im = document.createElement('img'); im.className = 'poster'; im.src = v.thumb; im.referrerPolicy = 'no-referrer'; s.prepend(im); }
     const el = document.createElement('video'); el.playsInline = true; el.loop = true; el.preload = i === ENT.cur || (i === ENT.cur + 1 && !slowNet()) ? 'auto' : 'metadata'; el.src = v.src; s.querySelector('.vbox').appendChild(el);   // Xed 2 Dec (49): on a slow line the next ones do not take the bandwidth from the one playing
@@ -7889,7 +7922,7 @@ const slowNet = () => { const c = navigator.connection; return !!c && (c.saveDat
 function slideMend(el, x, i) {   // Xed 2 Dec (49): a video that fails or sits stuck for 10 s is fetched again through the other server, from the same second, once
   let t = 0, done = false;
   const again = async () => { if (done || !el.isConnected) return; done = true; const at = el.currentTime || 0;
-    try { ENT.info.delete(x.u); const v = await entInfo(x.u, 1); if (!el.isConnected) return; el.src = v.src; el.currentTime = at; if (ENT.cur === i) el.play().catch(() => {}); } catch {} };
+    try { ENT.info.delete(slideU(x)); const v = await entInfo(slideU(x), x.y ? 1 - i % 2 : 1); if (!el.isConnected) return; el.src = v.src; el.currentTime = at; if (ENT.cur === i) el.play().catch(() => {}); } catch {} };
   el.addEventListener('error', again);
   el.addEventListener('waiting', () => { clearTimeout(t); const was = el.currentTime; t = setTimeout(() => { if (ENT.cur === i && !el.paused && el.currentTime === was) again(); }, 10000); });
   el.addEventListener('playing', () => clearTimeout(t));
@@ -7897,7 +7930,7 @@ function slideMend(el, x, i) {   // Xed 2 Dec (49): a video that fails or sits s
 function slideFree(i) { const s = $('entFeed').children[i]; if (!s || !s.dataset.ld) return; const v = s.querySelector('video'); if (v) { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); } s.dataset.ld = ''; s.classList.remove('on'); }
 function slidePlay(i) {
   const x = ENT.feed[entKind][i]; if (!x) return;
-  if (x.y) return shortPlay(i);
+  if (x.y && !ytSrv() && !x.srv) return shortPlay(i);
   const v = slideVid(i); if (!v) return; v.preload = 'auto'; v.muted = false; v.playbackRate = 1; v.play().catch(() => { v.muted = true; v.play().catch(() => {}); notify('Tap the video for sound.'); });
 }
 const ytBad = new Set(store.get('ytBad', []));
@@ -7910,11 +7943,15 @@ function shortPlay(i, at = 0, playing = true) {   // one YouTube player for the 
     ENT.fyt = new YT.Player(spot, { videoId: x.y, playerVars: { playsinline: 1, controls: 0, rel: 0, loop: 1, playlist: x.y, start: Math.floor(at), autoplay: 1, origin: location.origin }, events: {
       onReady: e => { if (!playing) e.target.pauseVideo(); },
       onStateChange: e => { if (e.data === 1) s.classList.add('on'); if (e.data === 0) e.target.playVideo(); },   // shown only once it really plays
-      onError: () => { ytBad.add(x.y); store.set('ytBad', [...ytBad].slice(-400)); s.classList.remove('on'); s.classList.add('bad'); try { ENT.fyt.destroy(); } catch {} ENT.fyt = null;   // Xed 2 Dec (39): a Short YouTube will not play outside YouTube
-        s.querySelector('.vbox').innerHTML = '<div class="entBad">Not allowed outside YouTube<small>The next one is coming</small></div>'; setTimeout(() => { if (ENT.cur === i) feedGo($('entFeed'), i + 1); }, 900); },
+      onError: () => shortSrv(i, x, s),   // Xed 3 Dec (53): a Short YouTube will not play outside YouTube comes through our servers (was (39): skipped)
     } });
+    const me = ENT.fyt; setTimeout(() => { if (ENT.fyt !== me || ENT.cur !== i) return; let st = -1; try { st = me.getPlayerState(); } catch {} if (st < 0 || st === 5) { ENT.srvYt = true; shortSrv(i, x, s); } }, 8000);   // never started: YouTube refused this phone
     clearInterval(ENT.fytT); ENT.fytT = setInterval(() => { try { const p = ENT.fyt, d = p.getDuration(); if (d && !ENT.barDrag) document.querySelector('.feedBar i').style.width = (p.getCurrentTime() / d * 100) + '%'; } catch {} }, 250);
   }).catch(() => notify('YouTube did not load. Check the internet and try again.'));
+}
+function shortSrv(i, x, s) {   // Xed 3 Dec (53): this Short through our own servers, in a plain video
+  if (ENT.fyt) { try { ENT.fyt.destroy(); } catch {} ENT.fyt = null; clearInterval(ENT.fytT); }
+  x.srv = true; s.classList.remove('on', 'bad'); s.querySelector('.vbox').innerHTML = ''; delete s.dataset.ld; if (ENT.cur === i) slideLoad(i);
 }
 function slideOn(i) {
   const k = entKind, f = ENT.feed[k]; if (i === ENT.cur || !f[i]) return;
@@ -8088,7 +8125,7 @@ document.addEventListener('click', e => {
       if (y === 'p') p.getPlayerState() === 1 ? p.pauseVideo() : p.playVideo();
       else { const d = p.getDuration() || 0, to = Math.max(0, Math.min(d ? d - 1 : 1e9, p.getCurrentTime() + +y)); p.seekTo(to, true); entSync({ y: ENT.ytId, pos: to, pl: p.getPlayerState() === 1 ? 1 : 0 }); }
       ytCtlPaint(); } catch {} return; }
-  if (t.closest('.ytTap')) { try { ENT.yt.getPlayerState() === 1 ? ENT.yt.pauseVideo() : ENT.yt.playVideo(); } catch {} return; }
+  if (t.closest('.ytTap')) { try { if (ENT.yt.srv && ENT.yt.isMuted() && ENT.yt.getPlayerState() === 1) ENT.yt.unMute(); else ENT.yt.getPlayerState() === 1 ? ENT.yt.pauseVideo() : ENT.yt.playVideo(); } catch {} return; }
   const ch = t.closest('#ytChips [data-c]'); if (ch) { tap(); ytChip(+ch.dataset.c); return; }
   const sv = t.closest('.ytRow .sv'); if (sv) { tap(); const id = sv.closest('.ytRow').dataset.id, v = (ENT.rows || []).find(x => x.id === id); const on = !ENT.saved.some(x => x.id === id);
     ENT.saved = on ? [v, ...ENT.saved].slice(0, 100) : ENT.saved.filter(x => x.id !== id); store.set('ytSaved', ENT.saved); sv.setAttribute('aria-pressed', on); return; }
@@ -10773,7 +10810,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261203-041912';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261203-073856';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
