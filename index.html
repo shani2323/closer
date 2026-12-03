@@ -7650,6 +7650,10 @@ const SEG_G = [['draw', 'Draw'], ['game', 'Truth/Dare'], ['tower', 'Tower'], ['l
 const SEG_E = [['watch', 'Watch'], ['yt', 'YouTube'], ['shorts', 'Shorts'], ['reels', 'Reels'], ['tiktok', 'TikTok']];
 const ENT_K = ['yt', 'shorts', 'reels', 'tiktok'];
 let entKind = ENT_K.includes(store.get('entKind', 'yt')) ? store.get('entKind', 'yt') : 'yt', wLabel = 'Watch';
+// Xed 3 Dec (64): YouTube refuses our servers, and an iPhone can only play YouTube through them: he chose to leave YouTube and Shorts off on
+// iPhone. There Entertainment shows Watch, Reels and TikTok only; YouTube links open in the YouTube app. Android is unchanged (YouTube's own player).
+const ytOff = () => onIphone(), entOn = k => !(ytOff() && (k === 'yt' || k === 'shorts'));
+if (!entOn(entKind)) entKind = 'reels';
 const lastGame = () => { const g = store.get('lastGame', 'draw'); return GAME_P.includes(g) && !(hiding && g === 'game') ? g : 'draw'; };   // in disguise Truth or Dare never opens
 const entLastPart = () => store.get('entPart', 'watch') === 'ent' ? 'ent' : 'watch';
 const tabOn = (b, p) => b.dataset.p === p || (b.dataset.p === 'games' && GAME_P.includes(p)) || (b.dataset.p === 'watch' && p === 'ent');
@@ -7658,7 +7662,7 @@ function segPaint() {
   const g = GAME_P.includes(panel), e = panel === 'watch' || panel === 'ent', on = $('statSheet').hidden && (g || e);
   if (s.hidden === on) s.hidden = !on;
   if (!on) return;
-  const items = (g ? SEG_G : SEG_E).filter(([k]) => !(hiding && k === 'game')), cur = g ? panel : panel === 'watch' ? 'watch' : entKind;
+  const items = (g ? SEG_G : SEG_E).filter(([k]) => !(hiding && k === 'game') && entOn(k)), cur = g ? panel : panel === 'watch' ? 'watch' : entKind;
   const set = items.map(x => x[0]).join();
   if (s.dataset.set !== set) { s.dataset.set = set; s.style.gridTemplateColumns = `repeat(${items.length},1fr)`;
     s.innerHTML = '<span class="thumb"></span>' + items.map(([k, t]) => `<button type="button" data-s="${k}">${SEG_IC[k]}<span>${t}</span></button>`).join(''); }
@@ -7792,7 +7796,7 @@ function entOv() {   // Together | Alone and the chat button, over the video; th
   const chat = `<button type="button" class="entChat" aria-label="${ENT.full ? 'Leave full screen and show the chat' : ENT.noChat ? 'Show the chat' : 'Hide the chat'}" aria-pressed="${!ENT.noChat}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ENT.full ? '<path d="M9.5 4.5v5h-5M14.5 4.5v5h5M9.5 19.5v-5h-5M14.5 19.5v-5h5"/>' : `<path d="M12 4.5c4.7 0 8 3 8 6.6s-3.3 6.6-8 6.6c-.9 0-1.8-.1-2.6-.4L5 19l1-3.3C4.7 14.5 4 12.9 4 11.1 4 7.5 7.3 4.5 12 4.5z"/>${ENT.noChat ? '<path d="M4 4l16 16"/>' : ''}`}</svg></button>`;
   const bar = ENT.barOff && entKind !== 'yt' ? `<button type="button" class="entSecs" aria-label="Show the sections">${SEG_IC[entKind]}</button>` : '';   // (62) the row of sections is away: this brings it back
   if (!ENT.full) return (on ? sync : '') + seen + bar + link + chat;   // away: the chip says so, in place of the 'is away' line
-  return `<div class="entKinds">${ENT_K.map(k => `<button type="button" data-k="${k}" aria-label="${SEG_E.find(x => x[0] === k)[1]}" aria-pressed="${k === entKind}">${SEG_IC[k]}</button>`).join('')}<i class="sep"></i>${link}${chat}</div><i class="brk"></i>${sync}`;
+  return `<div class="entKinds">${ENT_K.filter(entOn).map(k => `<button type="button" data-k="${k}" aria-label="${SEG_E.find(x => x[0] === k)[1]}" aria-pressed="${k === entKind}">${SEG_IC[k]}</button>`).join('')}<i class="sep"></i>${link}${chat}</div><i class="brk"></i>${sync}`;
 }
 let entOvSig = '';
 function entOvPaint(force) {
@@ -8050,7 +8054,7 @@ let entReadyAt = 0;
 async function entReady() {
   if (document.hidden || !navigator.onLine || Date.now() - entReadyAt < 540000) return; entReadyAt = Date.now();
   socRaceAt = 0; await socRace().catch(() => {});
-  for (const k of ['reels', 'tiktok', 'shorts']) {
+  for (const k of ['reels', 'tiktok', 'shorts'].filter(entOn)) {
     if (panel === 'ent' && entKind === k || k === 'reels' && ENT.igc === -1) continue;   // the one on screen is never touched
     if (ENT.feed[k].length && Date.now() - (ENT.feedAt[k] || 0) > (k === 'shorts' ? 10800000 : 1800000)) { ENT.feed[k] = []; ENT.idx[k] = 0; }   // a list from over half an hour ago (Shorts: 3 hours, each one costs a YouTube lookup): a new one
     const f = ENT.feed[k], isNew = !f.length;
@@ -8062,6 +8066,7 @@ async function entReady() {
       if (isNew) for (const x of f.slice(0, 3)) if (x.thumb) { const im = new Image(); im.referrerPolicy = 'no-referrer'; im.src = x.thumb; }
     });
   }
+  if (ytOff()) return;   // (64) nothing of YouTube is got ready on an iPhone
   if (panel !== 'ent' && (!$('ytList').childElementCount || $('ytList').dataset.bad)) ytShow();
   if (ytSrv() && ENT.rows) ytWarm(ENT.rows.slice(0, 4).map(v => v.id));   // the top rows stay ready (the server looks one up again only when its 3 hours are over)
   if (ytSrv() && !onIphone()) loadHls().catch(() => {});   // the stream player's code, fetched ahead (an iPhone has its own)
@@ -8301,6 +8306,7 @@ function entLike(on, x, y) {
 }
 function gotEnt(m) {   // the other phone moved, played or paused while watching together
   if (ENT.mode !== 'together' || typeof m.k !== 'string' || !ENT_K.includes(m.k)) return;
+  if (!entOn(m.k)) { if (Date.now() - (ENT.ytOffAt || 0) > 600000) { ENT.ytOffAt = Date.now(); notify(`${who()} is watching YouTube. YouTube does not play in the app on iPhone.`, 6000); } return; }   // (64)
   ENT.lead = false; ENT.userOpen = false; ENT.heardAt = Date.now();
   if (panel !== 'ent' || entKind !== m.k) { if (!okToLeaveQuiet()) return; entKind = m.k; store.set('entKind', m.k); if (panel !== 'ent') openPanel('ent', true, true); else entShow(); }
   if (m.k === 'yt' && typeof m.y === 'string') {
@@ -8340,6 +8346,7 @@ async function entShare(it) {   // Xed 2 Dec (40): Share sends the video's publi
 const okToLeaveQuiet = () => panel !== 'watch' || !wstate.playing;
 function entPlayLink(u, from) {   // a video link tapped in chat: YouTube links in the YouTube part, others at the top of Reels
   const y = ytIdOf(u);
+  if (y && ytOff()) { notify('YouTube does not play in the app on iPhone. Open the link in the YouTube app.', 6000); return; }   // (64)
   if (!okToLeave('ent')) return;
   if (y && !/\/shorts\//.test(u)) { entKind = 'yt'; store.set('entKind', 'yt'); if (panel !== 'ent') openPanel('ent'); else entShow(); setTimeout(() => ytPlay(y), 50); return; }
   const host = (() => { try { return new URL(u).hostname; } catch { return ''; } })();   // Xed 2 Dec (46): each link in its own section; one with no section of its own plays in Watch
@@ -8359,7 +8366,7 @@ document.addEventListener('click', e => {
   const fs = t.closest('.entAsk [data-fs]'); if (fs) { tap(); entAskShut(); if (fs.dataset.fs === '1') appFsOn(); return; }
   if (t.closest('#fsExit')) { tap(); appFsOff(); return; }
   if (!t.closest('#entPanel')) {   // a video link in chat plays in our player
-    const a = t.closest('#msgs a[href], .lp[href]'); if (a && isVidLink(a.href)) { e.preventDefault(); const mine = !!a.closest('.me, .mine, [data-me]'); entPlayLink(a.href, mine ? 'me' : 'them'); }
+    const a = t.closest('#msgs a[href], .lp[href]'); if (a && isVidLink(a.href) && !(ytOff() && ytIdOf(a.href))) { e.preventDefault(); const mine = !!a.closest('.me, .mine, [data-me]'); entPlayLink(a.href, mine ? 'me' : 'them'); }
     return;
   }
   entWake();
@@ -11061,7 +11068,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261203-171530';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261203-173703';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
