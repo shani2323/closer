@@ -3776,7 +3776,7 @@ const reOut = r => r && { id: r.id, x: r.x, w: r.w };   // sent as the sender se
 // ok / sahi / theek hai) at most 5 a day; messages with a bad word at most 3 a day. Over the limit the message is not sent: a notice says
 // why and the words stay in the box (the bad word selected) so it can be changed and sent. Spellings are caught: kuttiii, k.u.t.t.i,
 // b*nchod, kut1, haraami, k u t t i... In the office chat the notice uses office words.
-const GATE_COLD = 5, GATE_BAD = 2, GATE_TU = 10;   // Xed 3 Dec (66): cold replies 5 a day again; tum / tumhara / tumhen... (every form) 10 a day
+const GATE_COLD = 5, GATE_BAD = 2, GATE_TU = 5;   // Xed 4 Dec (68): tu / tum / tujhe / bhaar / dafa (every spelling) 5 a day, like cold replies;   // Xed 3 Dec (66): cold replies 5 a day again; tum / tumhara / tumhen... (every form) 10 a day
 //   // Xed 1 Dec (8): bad words 2 a day (was 3); tu / tera / tum... 5 a day   // Xed 1 Dec (7): cold 10 a day (was 5)
 // Xed 1 Dec (26): the word rules, harder to get round. Each word is cleaned first: look-alike letters (Cyrillic, fancy fonts, accents),
 // numbers and signs used as letters (k1tti, b@nchod), signs and hidden marks put inside (k#u/t.t-i), letters said twice (kuttiiii).
@@ -3820,23 +3820,32 @@ function badWord(text) {   // the first bad word in a message and where it is, o
   // Xed 3 Dec (61): two sayings, in every spelling, and nothing that only looks like them. 'bhaar mein jao' (bhar / bhaad / bhad + me / mein / main / mn
   // + ja / jao / jaye / gaya / daalo / dafa...): 'bhar' alone is a normal word, and after a word like din / raat / pet ('raat bhar main jaa ke...')
   // it is left alone. 'munh maarna' (munh / muh / moonh + maar / marna / marta / maro...): only with the h, so 'mann maar ke' stays allowed.
-  const bh = /(?<![\p{L}])(b+h+a+[rd]+h?)[\s.\-_*]*m+[aeiy]*n*[\s.\-_*]+(?:(?:ch+a+l+[aeiy]+|d+a+f+a+)[\s.\-_*]+)?(?:j+a+(?:[aeiouy]+n?)?|g+a*y+[aei]+|g+a+i+|d+a+l+[aeiou]*|jh?o+n+k+[aeiou]*|d+a+f+a+)(?![\p{L}])/iu.exec(t);
-  if (bh && !(/^bhar$/i.test(bh[1]) && /(?:^|[^\p{L}])(?:din|raat|rat|saal|sal|haft[ae]|mahin[ae]|ghant[ae]|umar|umr|zindagi|pet|ji|jee|dil|jeb|pal|lamh[ae]|mut+hi|minute|glass|plate|bottle|balti|pani|a+nkh)\s+$/iu.test(t.slice(0, bh.index)))) return { at: bh.index, w: bh[0] };
   const mm = /(?<![\p{L}])m+[ou]+n*h+n?[\s.\-_*]*m+a+r+(?:[aeiouy]{1,3}|n+[aeiy]+y?|t+[aeiy]+y?|k+[aeo]*r?|[eo]+g+[aei]+|[eu]+n+g+[aei]+|w+a+[a-z]{0,5}|r+a+h+[aei]+)?(?![\p{L}])/iu.exec(t); if (mm) return { at: mm.index, w: mm[0] };
   // Xed 3 Dec (66): 'dafa ho' (dfa ho, dafaa hojao, dafa ho ja...) but not 'ek dafa ho gaya' (once it happened); 'mar ja' (marja, mar jao, mr ja) but not 'mar jaun' (I'd die for you)
-  const df = /(?<![\p{L}])d+a*f+a+[\s.\-_*]*h+o+(?:[\s.\-_*]*j+a+[aeiouy]*n?)?(?![\p{L}])/iu.exec(t);
-  if (df && !/(?:^|[^\p{L}])(?:ek|aik|1|do|2|teen|3|kai|kayi|kaee|har|is|us|es|pehli|pehle|dusri|doosri|aakhri|akhri|agli|pichli|kitni|kuch|kisi|bari)\s*$/iu.test(t.slice(0, df.index)) && !/^\s*(?:gaya|gya|gayi|gyi|gai|chuka|chuki|chuke|raha|rahi|sakta|sakti|jata|jati|ga|gi|ge|jaye|jae)(?![\p{L}])/iu.test(t.slice(df.index + df[0].length))) return { at: df.index, w: df[0] };
   const mj = /(?<![\p{L}])m+a*r+[\s.\-_*]*j+a+o*(?![\p{L}])/iu.exec(t); if (mj) return { at: mj.index, w: mj[0] };
   const ur = t.replace(/[\s​-‍⁠﻿ً-ٰٟ]+/g, ''); for (const w of BAD_UR) if (ur.includes(w)) return { at: Math.max(0, t.indexOf(w[0])), w };   // written in Urdu letters (also with marks or hidden spaces)
   const sp = /(?<![\p{L}\p{N}])(?:[\p{L}\p{N}@$!]{1,2}[^\p{L}\p{N}@$!\n]{1,3}){2,}[\p{L}\p{N}@$!]{1,3}(?![\p{L}\p{N}])/gu;   // spaced or broken up: k u t t i, ku-t t i, b h e n c h o d
   while ((m = sp.exec(t))) { const n = badNorm(m[0].replace(/[^\p{L}\p{N}@$!]/gu, '')); if (n.length >= 4 && badFuzzy(n, false)) return { at: m.index, w: m[0] }; }
   return null;
 }
+function sayWord(text) {   // Xed 4 Dec (68): bhaar / bhar / bhr and dafa / dfa (and 'bhaar mein jao', 'dafa ho') in every spelling: 5 a day, counted with tu / tum
+  const t = String(text || '');
+  const bh = /(?<![\p{L}])(b+h+a+[rd]+h?)[\s.\-_*]*m+[aeiy]*n*[\s.\-_*]+(?:(?:ch+a+l+[aeiy]+|d+a+f+a+)[\s.\-_*]+)?(?:j+a+(?:[aeiouy]+n?)?|g+a*y+[aei]+|g+a+i+|d+a+l+[aeiou]*|jh?o+n+k+[aeiou]*|d+a+f+a+)(?![\p{L}])/iu.exec(t);
+  if (bh && !(/^bhar$/i.test(bh[1]) && /(?:^|[^\p{L}])(?:din|raat|rat|saal|sal|haft[ae]|mahin[ae]|ghant[ae]|umar|umr|zindagi|pet|ji|jee|dil|jeb|pal|lamh[ae]|mut+hi|minute|glass|plate|bottle|balti|pani|a+nkh)\s+$/iu.test(t.slice(0, bh.index)))) return { at: bh.index, w: bh[0] };
+  const df = /(?<![\p{L}])d+a*f+a+[\s.\-_*]*h+o+(?:[\s.\-_*]*j+a+[aeiouy]*n?)?(?![\p{L}])/iu.exec(t);
+  if (df && !/(?:^|[^\p{L}])(?:ek|aik|1|do|2|teen|3|kai|kayi|kaee|har|is|us|es|pehli|pehle|dusri|doosri|aakhri|akhri|agli|pichli|kitni|kuch|kisi|bari)\s*$/iu.test(t.slice(0, df.index)) && !/^\s*(?:gaya|gya|gayi|gyi|gai|chuka|chuki|chuke|raha|rahi|sakta|sakti|jata|jati|ga|gi|ge|jaye|jae)(?![\p{L}])/iu.test(t.slice(df.index + df[0].length))) return { at: df.index, w: df[0] };
+  const lone = /(?<![\p{L}])(b+h+a*r+|b+h+a+d+|d+a*f+a+)(?![\p{L}])/giu; let m;   // the word alone, but not 'din bhar', 'bhar do' (fill), 'ek dafa' (once), 'dafa ho gaya'
+  while ((m = lone.exec(t))) { const before = t.slice(0, m.index), after = t.slice(m.index + m[0].length);
+    if (/^d/i.test(m[1]) ? /(?:^|[^\p{L}])(?:ek|aik|1|do|2|teen|3|kai|kayi|kaee|har|is|us|es|pehli|pehle|dusri|doosri|aakhri|akhri|agli|pichli|kitni|kuch|kisi|bari)\s*$/iu.test(before) || /^\s*(?:ho\s*)?(?:gaya|gya|gayi|gyi|gai|chuka|chuki|chuke|raha|rahi|sakta|sakti|jata|jati|ga|gi|ge|jaye|jae)(?![\p{L}])/iu.test(after)
+      : /(?:^|[^\p{L}])(?:din|raat|rat|saal|sal|haft[ae]|mahin[ae]|ghant[ae]|umar|umr|zindagi|pet|ji|jee|dil|jeb|pal|lamh[ae]|mut+hi|minute|glass|plate|bottle|balti|pani|a+nkh)\s+$/iu.test(before) || /^\s*(?:do|de|dein|den|di|diya|dia|diye|gaya|gya|gayi|gyi|gaye|gye|ke|k|kr|kar|ker|raha|rha|rahi|rhi|rahe|rhe|ta|ti|te|na|ni|ne|liya|lia|li|lo|lena|lein|len|jata|jati|aya|aaya|aai|aayi|aye|aaye|poor|pur|sakta|sakti|chuka|chuki)(?![\p{L}])/iu.test(after)) continue;
+    return { at: m.index, w: m[0] }; }
+  return null;
+}
 const RUDE_RE = /^(tu|tuj|tujh|tujhe|tujhy|tujhay|tujhai|tujko|tujhko|tujse|tujhse|tera|teri|tere|tery|terey|teray|tu?m+|tu?m+h?[aeiy]+n?|tu?m+h?[ae]?i+n|tu?m+h+[ae]?r+[aeiy]+|tu?m+a+r+[aeiy]+|tu?m+k+o|tu?m+s+[aeiy]|tu?m+n+[aeiy]|tu?m+h+[aeiy]*n*|tu?m+l+o+g+|tu?m+h?a+r+[aeiy]+y?)$/;   // Xed 3 Dec (66): tm / tum / tumhen / tmhein / tumhara / tmhary / tumko / tmse / tumne / tumlog... in every spelling
 function rudeWord(text) {   // Xed 1 Dec (8): "tu / tum / tera / tujhe..." instead of "aap"
   const t = String(text || ''); let m; const re = /[\p{L}]+/gu;
   while ((m = re.exec(t))) if (RUDE_RE.test(m[0].toLowerCase().replace(/(.)\1+/g, '$1'))) return { at: m.index, w: m[0] };
-  return null;
+  return sayWord(t);   // (68) counted together: 5 a day
 }
 const gateKey = kind => 'gate:' + room + ':' + kind + ':' + stDay(Date.now());
 function gateCount(kind) {   // sent today by this person (both their phones are in the chat), or as counted here if the chat was trimmed
@@ -3860,7 +3869,7 @@ function chatGate(text, box, edit) {   // true: it may go
   };
   if (bad && gateCount('bad') >= GATE_BAD) return stop(hiding ? 'Not sent: please keep it professional.' : `Not sent: only ${GATE_BAD} messages with bad words a day. Remove “${bad.w.trim()}” and send again.`, bad.w, `Remove “${bad.w.trim()}”, then send`);
   if (cold && gateCount('cold') >= GATE_COLD) return stop(hiding ? 'Not sent: please write a complete reply.' : `Not sent: only ${GATE_COLD} cold replies a day (hmm, ok, sahi, theek hai). Write something warmer ❤️`, null, 'Write something warmer, then send');
-  if (rude && gateCount('rude') >= GATE_TU) return stop(hiding ? 'Not sent: please use a polite form of address.' : `Not sent: only ${GATE_TU} messages with “tum / tumhara / tumhen” a day. Say “aap” instead of “${rude.w}” ❤️`, rude.w, `Use “aap” instead of “${rude.w}”, then send`);
+  if (rude && gateCount('rude') >= GATE_TU) return stop(hiding ? 'Not sent: please use a polite form of address.' : RUDE_RE.test(rude.w.toLowerCase().replace(/(.)\1+/g, '$1')) ? `Not sent: only ${GATE_TU} messages with “tu / tum / tumhara / tujhe” a day. Say “aap” instead of “${rude.w}” ❤️` : `Not sent: only ${GATE_TU} messages with “${rude.w}” words a day. Remove it and send again ❤️`, rude.w, RUDE_RE.test(rude.w.toLowerCase().replace(/(.)\1+/g, '$1')) ? `Use “aap” instead of “${rude.w}”, then send` : `Remove “${rude.w}”, then send`);
   if (rude) store.set(gateKey('rude'), gateCount('rude') + 1);
   if (bad) store.set(gateKey('bad'), gateCount('bad') + 1);
   if (cold) store.set(gateKey('cold'), gateCount('cold') + 1);
@@ -11472,7 +11481,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261204-004149';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261204-005616';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
