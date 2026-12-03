@@ -400,7 +400,8 @@
   /* Xed 29 Nov: rings for today's goals in the top bar (like Apple's Activity rings), levels, the 3-hour race, the love shop */
   .ringBar { flex: 1 1 0; min-width: 0; height: 32px; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 0; border: 0; background: none; overflow: hidden; }
   .ringBar[hidden], body.hiding .ringBar { display: none !important; }
-  .ringBar { position: relative; }
+  .ringBar { position: relative; margin-right: 6px; }   /* Xed 3 Dec (66): a gap before Stop, so a fact never touches it */
+  .hdr { flex: none; position: relative; z-index: 1; }
   .rbFact { position: absolute; inset: 0 4px; display: grid; align-content: center; text-align: center; opacity: 0; transform: translateY(6px) scale(.97); filter: blur(5px); pointer-events: none; transition: opacity .5s cubic-bezier(.2, .8, .2, 1), transform .5s cubic-bezier(.2, .8, .2, 1), filter .5s; }
   .ringBar.fct .rbFact { opacity: 1; transform: none; filter: none; } .rbFact b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 11px; line-height: 1.2; font-weight: 600; letter-spacing: -.015em; color: var(--label); }
   .rbFact small { font-size: 9px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #ff6fa5; line-height: 1.2; }
@@ -853,7 +854,9 @@
   .gifChips button.sug svg { width: 13px; height: 13px; opacity: .6; }
   .gifChips button:active { transform: scale(.96); transition: transform 100ms ease-out; }
   .gifSkel { pointer-events: none; }
-  .gifGrid { flex: 1; min-height: 0; overflow-y: auto; columns: 2; column-gap: 6px; padding-bottom: 8px; scrollbar-width: none; }
+  .gifGrid { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; display: flex; align-items: flex-start; gap: 6px; padding-bottom: 8px; scrollbar-width: none; overscroll-behavior: contain; }   /* Xed 3 Dec (66): two real columns that scroll down (CSS columns spilled sideways and loaded every page at once) */
+  .gifCol { flex: 1; min-width: 0; }
+  .gifItem.far:not(.ready) { animation: none; }   /* (66) far off screen: no shimmer running */
   .gifItem:not(.ready), .gifBox.loading:not(.ready):not(.veiled) { background: linear-gradient(100deg, rgba(255, 255, 255, .05) 30%, rgba(255, 255, 255, .13) 50%, rgba(255, 255, 255, .05) 70%) 0 0 / 300% 100%; animation: gifShim 1.4s linear infinite; }   /* still loading: a soft shimmer, and it cannot be sent yet */
   .gifItem:not(.ready) video { opacity: .55; }
   .gifItem.nudge { animation: gifNudge .32s ease-out; }
@@ -1428,6 +1431,9 @@
   .tcombo b { background: linear-gradient(90deg, #ffe08a, #ffb347); }
   .tcombo.gone { opacity: .35; }
   .tcombo[hidden] { display: none; }
+  .cardPay { display: block; width: 100%; margin: 10px 0 0; padding: 13px 16px; border: 0; border-radius: 14px; background: rgba(255, 55, 95, .16); color: #ff6b8a; font: 600 16px/1.2 system-ui, sans-serif; transition: transform .1s ease-out, background .15s; }   /* Xed 3 Dec (66): pay hearts instead of a lost-game dare */
+  .cardPay:active { transform: scale(.97); background: rgba(255, 55, 95, .26); }
+  .cardPay[hidden] { display: none; }
   .cardBan { display: block; margin: 8px auto 0; padding: 6px 12px; border: 0; background: none; color: var(--label2, rgba(255,255,255,.6)); font-size: 13px; }
   .ludoWins { margin: -4px 0 8px; font-size: 13px; font-weight: 600; color: var(--label2, rgba(255,255,255,.7)); font-variant-numeric: tabular-nums; }
   #towerHearts { font-size: 17px; letter-spacing: 1px; }
@@ -1472,7 +1478,7 @@
   .card small.held { margin: 14px 0 0; padding-top: 10px; border-top: .5px solid var(--sep, rgba(128,128,128,.3)); font-weight: 500; }
   .pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
   .pick button { height: 50px; border: 0; border-radius: 14px; background: var(--fill2); font-size: 17px; font-weight: 600; }
-  .pick button.primary, #cardDone, #penDone, #dareOk, #penGot { background: var(--act); color: var(--actText); }   /* Xed 1 Dec: the main choice of a pair in the Send green, like everywhere */
+  .pick button.primary, #cardDone, #penDone, #dareOk, #penGot, #bribePay { background: var(--act); color: var(--actText); }   /* Xed 1 Dec: the main choice of a pair in the Send green, like everywhere */
   .pick .truth { background: #5e5ce6; }
   .pick .truth:disabled { background: var(--fill); color: var(--label2); }
   .pick .dare { background: #ff375f; }
@@ -2097,9 +2103,11 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
     <div class="card" id="card"></div>
     <div class="pick" id="pick"><button class="truth" id="pickTruth">Truth</button><button class="dare" id="pickDare">Dare</button></div>
     <div class="pick" id="after" hidden><button id="cardDone">Done ✓</button><button id="cardSkip">Skip</button></div>
+    <button class="cardPay" id="cardPay" hidden></button>
     <button class="cardBan" id="cardBan" hidden>🚫 Never show this card</button>
     <div class="pick" id="penBtns" hidden><button id="penDone">I sent it ✓</button><button id="penOther">Choose another</button></div>
-    <div class="pick" id="dareCheck" hidden><button id="dareOk">Done properly ✓</button><button id="dareLie">Not done: a lie</button></div>
+    <div class="pick" id="dareCheck" hidden><button id="dareOk">Done properly ✓</button><button id="dareLie">Not done: a lie</button><button id="dareNew">New dare</button><button id="dareBribe">Ask for 💗</button></div>
+    <div class="pick" id="bribeAsk" hidden><button id="bribePay">Pay</button><button id="bribeNo">Refuse</button></div>
     <div class="pick" id="penCheck" hidden><button id="penGot">Got it ✓</button><button id="penNot">Not yet</button></div>
     <button class="gameEnd" id="gameEnd" hidden>Finish and see who won</button>
     <label class="row"><span>Nude photo penalties for me</span><input type="checkbox" class="switch" id="spicyPen"></label>
@@ -3767,12 +3775,13 @@ const reOut = r => r && { id: r.id, x: r.x, w: r.w };   // sent as the sender se
 // ok / sahi / theek hai) at most 5 a day; messages with a bad word at most 3 a day. Over the limit the message is not sent: a notice says
 // why and the words stay in the box (the bad word selected) so it can be changed and sent. Spellings are caught: kuttiii, k.u.t.t.i,
 // b*nchod, kut1, haraami, k u t t i... In the office chat the notice uses office words.
-const GATE_COLD = 10, GATE_BAD = 2, GATE_TU = 5;   // Xed 1 Dec (8): bad words 2 a day (was 3); tu / tera / tum... 5 a day   // Xed 1 Dec (7): cold 10 a day (was 5)
+const GATE_COLD = 5, GATE_BAD = 2, GATE_TU = 10;   // Xed 3 Dec (66): cold replies 5 a day again; tum / tumhara / tumhen... (every form) 10 a day
+//   // Xed 1 Dec (8): bad words 2 a day (was 3); tu / tera / tum... 5 a day   // Xed 1 Dec (7): cold 10 a day (was 5)
 // Xed 1 Dec (26): the word rules, harder to get round. Each word is cleaned first: look-alike letters (Cyrillic, fancy fonts, accents),
 // numbers and signs used as letters (k1tti, b@nchod), signs and hidden marks put inside (k#u/t.t-i), letters said twice (kuttiiii).
 // Then a word is bad if it is a bad word, or becomes one by taking away 1-2 stray keys at its start or end (kutag, bhenchodg, xkutti),
 // one stray key inside (kutxti), or two letters typed the wrong way round (ktuti, bhnechod). Normal words that would look the same are kept safe.
-const coldSquash = t => String(t || '').normalize('NFKD').replace(/\p{M}/gu, '').replace(/([hmn])[\s.\-_*~,'`|]+(?=[hmn])/gi, '$1');   // h m m, h.m.m
+const coldSquash = t => String(t || '').normalize('NFKD').replace(/\p{M}/gu, '').replace(/([hmn])[^\p{L}\p{N}\n]+(?=[hmn])/giu, '$1');   // h m m, h.m.m; (66) any sign between: h•mm, h·mm, h/mm, h–mm
 const coldHmm = t => /(?:^|[^a-z])(?:h+m{2,}|h+m+n+|m+h+m+|h+m+p+h+)[a-z]{0,2}(?![a-z])/i.test(coldSquash(t));   // hmm, hmmm, hmmmd, hmn, mhm (a plain "hm" is not cold)
 const coldOnly = t => { const s = coldSquash(t).toLowerCase().replace(/[^a-z\s]/g, ' ').replace(/(.)\1+/g, '$1').replace(/\s+/g, ' ').trim();
   return s !== 'sahib' && /^(sahi|sahe|sai|thek|thik|thk|tek|tik|thek)[a-z]?( (hai|hay|hy|he|h|ha|ae|e)[a-z]?)?$/.test(s); };
@@ -3783,7 +3792,7 @@ const BAD_RE = [/^kut(i|a|e|y|ay|ey|ai|ei|iya|ia|ya|io|on|ion|ian|eya|ty)s?$/, /
   /^gh+a?t([ie]+y?|y)a$/, /^h[ae]?ra+m(i|y|zad[aie]|zaday|khor)$/, /^gand[iuy]$/, /^(bsdk|bkl|mkc|tmkc|bhnc|bc|mc)$/,
   /^ch[ou]+t(iya|iye|ia|ya|ye|iyap[ae]|iap[ae])$/, /^bh?o+sd(i|a|e|ike|ika|iwal[ae]|ik[ae]?)$/, /^ra+nd(i|e|ie|iya|wa)$/, /^kanj(a|e)?r(i|y|ia|iya)?$/, /^(lau+da|law+d[ae]|lav+d[ae]|lo+du|lo+da)$/, /^cho+du$/,
   /^(bitch|bitches|bastard|ashole|motherfucker|mofo)$/,
-  /^b+h+[aouw]+n+k+(a|i|e|o|y|u|ay|ey|n[aeiy]+y?|t[aeiy]+y?|at[aeiy]|[eo]g[aei]|eng[ei]|ein|en|un|ung[ai]|ing|wa[a-z]{0,4}|r[aei]h[aei]|kar|ke|kr)?$/];   // Xed 3 Dec (61): bhonk, bhonkna, bhonkti, bhonkata, bhaunkna... (needs the n: 'bhook', hunger, stays allowed)   // Xed 1 Dec (26): chutiya, bhosdi, randi, kanjar, lauda/lodu, chodu, bc/mc and a few English ones added
+  /^b+h+[aouw]+n+k+(a|i|e|o|y|u|ay|ey|n[aeiy]+y?|t[aeiy]+y?|at[aeiy]|[eo]g[aei]|eng[ei]|ein|en|un|ung[ai]|ing|wa[a-z]{0,4}|r[aei]h[aei]|kar|ke|kr|ny|ty|nki|nk[ae])?$/, /^b+[aouw]+n+k+(n[aeiy]+y?|t[aeiy]+y?|o|e|ay|ey|ing[a-z]?)$/];   // (66) bhonkny, bhonkty, bonkna, bonkte   // Xed 3 Dec (61): bhonk, bhonkna, bhonkti, bhonkata, bhaunkna... (needs the n: 'bhook', hunger, stays allowed)   // Xed 1 Dec (26): chutiya, bhosdi, randi, kanjar, lauda/lodu, chodu, bc/mc and a few English ones added
 const BAD_UR = ['کتی', 'کتا', 'کتے', 'کتیا', 'بہنچود', 'بھنچود', 'لعنتی', 'گھٹیا', 'ماںچود', 'مادرچود', 'حرامی', 'حرامزادہ', 'گندی', 'چوتیا', 'بھوسڑی', 'رنڈی', 'کنجر', 'بھونک', 'بھاڑمیں', 'بھاڑمے', 'بھاڑمین', 'منہمار', 'منھمار', 'مونہمار'];
 const BAD_SAFE = new Set(['lunch', 'lunches', 'lunchbox', 'lungi', 'lunar', 'lunatic', 'gandum', 'lantern', 'lanterns', 'kutub', 'qutub', 'kutab', 'mcq', 'bcz', 'abc', 'bca', 'mca', 'mba', 'bcs', 'bco', 'mcd', 'bcoz', 'chutney', 'chutni', 'randomly', 'random', 'kandi', 'candy', 'gandhi', 'chuti', 'chutiyan', 'chutian', 'chutiyon', 'lodge', 'loder', 'khanjar', 'claude', 'branded', 'grande', 'grandee', 'bosed', 'brande', 'rander', 'random', 'randomly']);
 const BAD_TOK = /[\p{L}\p{N}\p{M}@$*!._\-#/\\|,+~^'"`€£¡​-‍⁠﻿]+/gu;
@@ -3795,6 +3804,7 @@ function badFuzzy(n, inside = true) {   // the word itself, or with a stray key 
   for (const k of [1, 2]) if (n.length - k >= 4) { v.add(c(n.slice(0, -k))); v.add(c(n.slice(k))); }   // what is left must be 4+ letters: short ones (lun, bkl) count only as written
   if (inside && n.length >= 5) for (let i = 1; i < n.length; i++) { if (n.length >= 6 && i < n.length - 1) v.add(c(n.slice(0, i) + n.slice(i + 1))); v.add(c(n.slice(0, i - 1) + n[i] + n[i - 1] + n.slice(i + 1))); }   // a stray key inside (words of 6+); two letters swapped (5+)
   for (const x of v) if (x.length >= 4 && !BAD_SAFE.has(x) && badHit(x) && !/^(bc|mc)$/.test(x)) return true;   // two-letter short forms only when written as such
+  if (n.length >= 6) for (let k = 4; k <= n.length - 2; k++) { const x = n.slice(0, k); if (!BAD_SAFE.has(x) && badHit(x)) return true; }   // Xed 3 Dec (66): a bad word with more run on after it: kutakbi (kuta kbi), kuttikahin, haramikahin
   return false;
 }
 function badWord(text) {   // the first bad word in a message and where it is, or null
@@ -3812,12 +3822,16 @@ function badWord(text) {   // the first bad word in a message and where it is, o
   const bh = /(?<![\p{L}])(b+h+a+[rd]+h?)[\s.\-_*]*m+[aeiy]*n*[\s.\-_*]+(?:(?:ch+a+l+[aeiy]+|d+a+f+a+)[\s.\-_*]+)?(?:j+a+(?:[aeiouy]+n?)?|g+a*y+[aei]+|g+a+i+|d+a+l+[aeiou]*|jh?o+n+k+[aeiou]*|d+a+f+a+)(?![\p{L}])/iu.exec(t);
   if (bh && !(/^bhar$/i.test(bh[1]) && /(?:^|[^\p{L}])(?:din|raat|rat|saal|sal|haft[ae]|mahin[ae]|ghant[ae]|umar|umr|zindagi|pet|ji|jee|dil|jeb|pal|lamh[ae]|mut+hi|minute|glass|plate|bottle|balti|pani|a+nkh)\s+$/iu.test(t.slice(0, bh.index)))) return { at: bh.index, w: bh[0] };
   const mm = /(?<![\p{L}])m+[ou]+n*h+n?[\s.\-_*]*m+a+r+(?:[aeiouy]{1,3}|n+[aeiy]+y?|t+[aeiy]+y?|k+[aeo]*r?|[eo]+g+[aei]+|[eu]+n+g+[aei]+|w+a+[a-z]{0,5}|r+a+h+[aei]+)?(?![\p{L}])/iu.exec(t); if (mm) return { at: mm.index, w: mm[0] };
+  // Xed 3 Dec (66): 'dafa ho' (dfa ho, dafaa hojao, dafa ho ja...) but not 'ek dafa ho gaya' (once it happened); 'mar ja' (marja, mar jao, mr ja) but not 'mar jaun' (I'd die for you)
+  const df = /(?<![\p{L}])d+a*f+a+[\s.\-_*]*h+o+(?:[\s.\-_*]*j+a+[aeiouy]*n?)?(?![\p{L}])/iu.exec(t);
+  if (df && !/(?:^|[^\p{L}])(?:ek|aik|1|do|2|teen|3|kai|kayi|kaee|har|is|us|es|pehli|pehle|dusri|doosri|aakhri|akhri|agli|pichli|kitni|kuch|kisi|bari)\s*$/iu.test(t.slice(0, df.index)) && !/^\s*(?:gaya|gya|gayi|gyi|gai|chuka|chuki|chuke|raha|rahi|sakta|sakti|jata|jati|ga|gi|ge|jaye|jae)(?![\p{L}])/iu.test(t.slice(df.index + df[0].length))) return { at: df.index, w: df[0] };
+  const mj = /(?<![\p{L}])m+a*r+[\s.\-_*]*j+a+o*(?![\p{L}])/iu.exec(t); if (mj) return { at: mj.index, w: mj[0] };
   const ur = t.replace(/[\s​-‍⁠﻿ً-ٰٟ]+/g, ''); for (const w of BAD_UR) if (ur.includes(w)) return { at: Math.max(0, t.indexOf(w[0])), w };   // written in Urdu letters (also with marks or hidden spaces)
   const sp = /(?<![\p{L}\p{N}])(?:[\p{L}\p{N}@$!]{1,2}[^\p{L}\p{N}@$!\n]{1,3}){2,}[\p{L}\p{N}@$!]{1,3}(?![\p{L}\p{N}])/gu;   // spaced or broken up: k u t t i, ku-t t i, b h e n c h o d
   while ((m = sp.exec(t))) { const n = badNorm(m[0].replace(/[^\p{L}\p{N}@$!]/gu, '')); if (n.length >= 4 && badFuzzy(n, false)) return { at: m.index, w: m[0] }; }
   return null;
 }
-const RUDE_RE = /^(tu|tm|tum|tuj|tujh|tujhe|tujhy|tujhay|tujhai|tujko|tujhko|tumhe|tumhen|tumhain|tumhay|tmhe|tmhen|tmhy|tumko|tmko|tera|teri|tere|tery|terey|tumhara|tumhari|tumhare|tumhary|tmhara|tmhari|tmhare|tmhary|tumara|tumari|tumare)$/;
+const RUDE_RE = /^(tu|tuj|tujh|tujhe|tujhy|tujhay|tujhai|tujko|tujhko|tujse|tujhse|tera|teri|tere|tery|terey|teray|tu?m+|tu?m+h?[aeiy]+n?|tu?m+h?[ae]?i+n|tu?m+h+[ae]?r+[aeiy]+|tu?m+a+r+[aeiy]+|tu?m+k+o|tu?m+s+[aeiy]|tu?m+n+[aeiy]|tu?m+h+[aeiy]*n*|tu?m+l+o+g+|tu?m+h?a+r+[aeiy]+y?)$/;   // Xed 3 Dec (66): tm / tum / tumhen / tmhein / tumhara / tmhary / tumko / tmse / tumne / tumlog... in every spelling
 function rudeWord(text) {   // Xed 1 Dec (8): "tu / tum / tera / tujhe..." instead of "aap"
   const t = String(text || ''); let m; const re = /[\p{L}]+/gu;
   while ((m = re.exec(t))) if (RUDE_RE.test(m[0].toLowerCase().replace(/(.)\1+/g, '$1'))) return { at: m.index, w: m[0] };
@@ -3837,7 +3851,7 @@ function gateEdit(word, why) {
 }
 function chatGate(text, box, edit) {   // true: it may go
   const t = String(text || '').trim(), main = box === $('text'); if (!t) return true;
-  const bad = badWord(t), cold = !edit && isCold(t);   // Xed 1 Dec (14): tu / tum / tera no longer limited
+  const bad = badWord(t), cold = !edit && isCold(t), rude = !edit && rudeWord(t);   // Xed 1 Dec (14): tu / tum / tera no longer limited; Xed 3 Dec (66): limited again, 10 a day
   const stop = (toast, w, why) => {
     notify(toast, 6000, true);
     if (box) { box.focus(); const i = w ? box.value.indexOf(w) : -1; if (i >= 0) try { box.setSelectionRange(i, i + w.length); } catch {} }
@@ -3845,6 +3859,8 @@ function chatGate(text, box, edit) {   // true: it may go
   };
   if (bad && gateCount('bad') >= GATE_BAD) return stop(hiding ? 'Not sent: please keep it professional.' : `Not sent: only ${GATE_BAD} messages with bad words a day. Remove “${bad.w.trim()}” and send again.`, bad.w, `Remove “${bad.w.trim()}”, then send`);
   if (cold && gateCount('cold') >= GATE_COLD) return stop(hiding ? 'Not sent: please write a complete reply.' : `Not sent: only ${GATE_COLD} cold replies a day (hmm, ok, sahi, theek hai). Write something warmer ❤️`, null, 'Write something warmer, then send');
+  if (rude && gateCount('rude') >= GATE_TU) return stop(hiding ? 'Not sent: please use a polite form of address.' : `Not sent: only ${GATE_TU} messages with “tum / tumhara / tumhen” a day. Say “aap” instead of “${rude.w}” ❤️`, rude.w, `Use “aap” instead of “${rude.w}”, then send`);
+  if (rude) store.set(gateKey('rude'), gateCount('rude') + 1);
   if (bad) store.set(gateKey('bad'), gateCount('bad') + 1);
   if (cold) store.set(gateKey('cold'), gateCount('cold') + 1);
   if (main) gateEdit(null);
@@ -5001,6 +5017,8 @@ function stBadgesHtml() { const b = dayBadges(); if (!b.length) return '<p class
   return `<div class="stGoals stBadges" data-t="Badges"><h3>Today’s badges 🏅</h3>${b.length ? `<div class="bdDay">${b.map(x => `<span style="--bc:${x.col}">${x.ic} ${esc(x.name)}</span>`).join('')}</div>` : ''}</div>`; }
 // Xed 29 Nov: a bought thing waits until both say it's done; before that it can be sold back for its full price; hearts can be cashed out (1 💗 = Rs HEART_RS)
 const DONE_RE = /^✅ Done: ([^\s<>&"']+) (.+)$/u, SOLD_RE = /^↩️ Sold back: ([^\s<>&"']+) (.+) \(\+(\d+) 💗\)$/u, CASH_RE = /^💵 Cash-out: ([\d,]+) 💗 = Rs ([\d,.]+)$/u, PAID_RE = /^✅ Paid: Rs ([\d,.]+)$/u, UNCASH_RE = /^↩️ Cash-out cancelled: ([\d,]+) 💗$/u, HEART_RS = 5;
+const BRIBE_RE = /^🤝 Bribe paid: (\d{1,4}) 💗$/u, BASK_RE = /^(🤝 Bribe asked: \d{1,4} 💗|🙅 Bribe refused)$/u;   // Xed 3 Dec (66): a dare not done: the judge asks hearts, the other pays or refuses
+const DPAY_RE = /^💸 Dare paid off: (\d{2,4}) 💗$/u, AWAY_RE = /^💔 Away (\d{1,3}) h: [−-](\d{1,2}) 💗$/u;   // Xed 3 Dec (66): the loser pays hearts instead of a lost-game dare (they go to the other one, to spend or cash out); hearts drop while someone stays away
 const UNDO_RE = /^↩️ Buy undone: ([\w-]{4,24}) \(\+(\d+) 💗\)$/u, DLV_RE = /^📦 Delivered: ([\w-]{4,24}) · proof ([\w-]{4,24})$/u, NOTGOT_RE = /^↩️ Not received: ([\w-]{4,24})$/u;   // Xed 1 Dec (9): undo a buy, delivered with proof, not received: each names the order by its message
 const DSALE_RE = /^🎨 Drawing for sale: ([\w-]{4,24}) \((\d+) 💗\)$/u, DOFFER_RE = /^🤝 Offer for drawing ([\w-]{4,24}): (\d+) 💗$/u, DSOLD_RE = /^🖼️ Drawing sold: ([\w-]{4,24}) \((\d+) 💗\)$/u, DBUY_RE = /^🖼️ Drawing bought: ([\w-]{4,24}) \((\d+) 💗\)$/u;
 const DW_CAP = '🎨 My drawing, for you to buy', isDw = c => !!(c && c.im && c.im.c === DW_CAP);   // Xed 29 Nov: a drawing for sale stays hidden from the buyer until it is bought
@@ -5014,7 +5032,7 @@ const dwShow = t => { let x; t = String(t || '');   // the drawing lines carry t
   if ((x = DSALE_RE.exec(t))) return `🎨 My drawing is for sale · ${x[2]} 💗`; if ((x = DOFFER_RE.exec(t))) return `🤝 I offer ${x[2]} 💗 for your drawing`;
   if ((x = DSOLD_RE.exec(t))) return `🖼️ Deal! The drawing is yours for ${x[2]} 💗`; if ((x = DBUY_RE.exec(t))) return `🖼️ I bought your drawing for ${x[2]} 💗`;
   if ((x = UNDO_RE.exec(t))) return `↩️ I undid my buy (+${x[2]} 💗)`; if (DLV_RE.test(t)) return '📦 Delivered, with proof'; if (NOTGOT_RE.test(t)) return '↩️ Not received yet'; return t; };   // Xed 1 Dec (9)
-const shopLine = x => DSALE_RE.test(x) || DOFFER_RE.test(x) || DSOLD_RE.test(x) || DBUY_RE.test(x) || GIFT_RE.test(x) || DONE_RE.test(x) || SOLD_RE.test(x) || CASH_RE.test(x) || PAID_RE.test(x) || UNCASH_RE.test(x) || UNDO_RE.test(x) || DLV_RE.test(x) || NOTGOT_RE.test(x), isRefund = k => k.startsWith('rg:') || k.startsWith('rc:') || k.startsWith('dw:');   // a drawing sale only moves hearts between you: not earning   // money back is not earning
+const shopLine = x => DSALE_RE.test(x) || DOFFER_RE.test(x) || DSOLD_RE.test(x) || DBUY_RE.test(x) || GIFT_RE.test(x) || DONE_RE.test(x) || SOLD_RE.test(x) || CASH_RE.test(x) || PAID_RE.test(x) || UNCASH_RE.test(x) || UNDO_RE.test(x) || DLV_RE.test(x) || NOTGOT_RE.test(x) || DPAY_RE.test(x) || AWAY_RE.test(x) || BRIBE_RE.test(x) || BASK_RE.test(x), isRefund = k => k.startsWith('rg:') || k.startsWith('rc:') || k.startsWith('dw:') || k.startsWith('dp:') || k.startsWith('bb:');   // a drawing sale only moves hearts between you: not earning   // money back is not earning
 const orderOf = id => { const m = chat.find(c => c && c.id === id), x = GIFT_RE.exec(m && typeof m.text === 'string' ? m.text : ((loveLed().sh || {})[id] || [])[1] || ''); return x ? { ic: x[1], name: x[2] } : { ic: '🎁', name: 'An order' }; };   // Xed 1 Dec (9): what an order line is about
 function shopCard(c) {   // Xed 29 Nov: shop, drawing and cash-out messages are cards, not plain text (like Apple Cash in Messages)
   if (hiding || c.vn || c.im || c.gif || typeof c.text !== 'string') return null;
@@ -5253,7 +5271,7 @@ function shopNextHtml(have) {   // Xed 29 Nov: the cheapest thing still out of r
 }
 // Xed 30 Nov (review): each phone keeps its own copy of every shop line the first time it sees it, so an edit, a deleted message,
 // Clear chat or the 200-message limit can never change what was bought or paid back. Money is worked out from those copies, in time order.
-const SHOP_OWN = /^(gift|cash|rg|rc|dw):/, shopId = k => k.slice(k.indexOf(':') + 1);
+const SHOP_OWN = /^(gift|cash|rg|rc|dw|dp|away|bb):/, shopId = k => k.slice(k.indexOf(':') + 1);
 function shopRec(L) { const sh = L.sh || (L.sh = {}); let ch = false;
   for (const m of chat) { if (!m || m.vn || m.im || m.gif || typeof m.text !== 'string' || typeof m.id !== 'string' || sh[m.id] || !shopLine(m.text)) continue; sh[m.id] = [m.who, m.text, +m.at || 0, 0]; ch = true; }
   return ch; }
@@ -5279,6 +5297,9 @@ function giftBook(L) {   // what was bought, what both said was done, what was s
       continue; }
     if ((x = GIFT_RE.exec(t))) { const p = +x[3]; if (p > 0 && can(w, p)) { const r = spend(w, p); ev['gift:' + id] = two(w, -p, at); gifts.push({ id, from: w, ic: x[1], name: x[2], p, r, at, done: {}, sold: 0, dlv: null, dlvd: 0, back: 0 }); } }   // a gift nobody could pay for doesn't count
     else if ((x = CASH_RE.exec(t))) { const p = num(x[1]); if (p > 0 && x[2] === f(p * HEART_RS) && canCash(w, p)) { bal[w] -= p; ev['cash:' + id] = two(w, -p, at); cash.push({ id, from: w, p, rs: x[2], at, paid: 0, off: 0 }); } }   // the rupees must match the hearts; only earned hearts
+    else if ((x = BRIBE_RE.exec(t))) { const p = +x[1], o = w === 'me' ? 'them' : 'me'; if (p >= 1 && can(w, p)) { spend(w, p); bal[o] += p; ev['bb:' + id] = w === 'me' ? [-p, p, at] : [p, -p, at]; } }   // (66) a bribe paid
+    else if ((x = DPAY_RE.exec(t))) { const p = +x[1], o = w === 'me' ? 'them' : 'me'; if (p >= 50 && p <= 3200 && can(w, p)) { spend(w, p); bal[o] += p; ev['dp:' + id] = w === 'me' ? [-p, p, at] : [p, -p, at]; } }   // (66) a dare paid off: the hearts move to the other one, theirs to spend or cash out
+    else if ((x = AWAY_RE.exec(t))) { const q = Math.min(+x[2], AWAY_MAX, Math.max(0, bal[w])); if (q > 0) { spend(w, q); ev['away:' + id] = two(w, -q, at); } }   // (66) hearts lost while away; never below zero
     else if ((x = DONE_RE.exec(t))) { const g = gifts.find(g => open(g) && g.ic === x[1] && g.name === x[2] && !g.done[w]); if (g) g.done[w] = at; }
     else if ((x = SOLD_RE.exec(t))) { const ok = g => !g.sold && !g.dlvd && !Object.keys(g.done).length && g.ic === x[1] && g.name === x[2], g = gifts.find(g => g.from === w && ok(g)) || gifts.find(g => g.from !== w && ok(g));
       if (g) { g.sold = id; bal[g.from] += g.p; rec[g.from] += g.r; ev['rg:' + id] = two(g.from, g.p, at); } }   // never once someone said Done; the hearts go back to whoever paid
@@ -5293,6 +5314,24 @@ function giftBook(L) {   // what was bought, what both said was done, what was s
   return { gifts, cash, ev, draws, bal, rec };
 }
 const gfOver = g => (g.done.me && g.done.them) || (g.dlv && Date.now() - g.dlv.at > 864e5);   // Xed 1 Dec (9): enjoyed: both said done (old way), or delivered and 24 h passed
+const AWAY_MAX = 30;
+function awayCost(from, to) {   // Xed 3 Dec (66): gentle at first, more the longer someone stays away
+  let ms = 0; for (let t = from; t < to; t += 60000) { const h = new Date(t + 5 * 3600000).getUTCHours(); if (h >= 8) ms += Math.min(60000, to - t); }   // Pakistan time; sleep is never counted
+  const hrs = Math.floor(ms / 3600000) - 1; let q = 0; for (let k = 1; k <= hrs; k++) q += k <= 3 ? 1 : k <= 8 ? 2 : 3;
+  return { h: Math.round(ms / 3600000), q: Math.min(AWAY_MAX, q) };
+}
+function awayCheck() {   // runs while the app is open and unlocked (every 30 s, and at once when the app comes back)
+  if (document.hidden || !$('lock').hidden || !room || !pairKey) return;
+  const now = Date.now(), k = 'actAt:' + room; let last = +store.get(k, 0) || 0;
+  if (!last) { store.set(k, now); return; }   // the first time on this phone: the clock only starts
+  for (let i = chat.length - 1; i >= 0 && i > chat.length - 400; i--) { const c = chat[i]; if (c && c.who === 'me') { last = Math.max(last, +c.at || 0); break; } }   // a message from this person's other phone counts as being here too
+  store.set(k, now);
+  if (!last || now - last < 3600000 || last < FRESH_AT) return;
+  const a = awayCost(last, now); if (a.q < 1) return;
+  sendChat(`💔 Away ${a.h} h: −${a.q} 💗`);
+  if (!hiding) notify(`You were away ${a.h} hours: −${a.q} 💗`, 6000);
+}
+steady(() => awayCheck(), 30000); addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(awayCheck, 3000); });
 const cashable = B => Math.max(0, Math.min(coins().me, (B = B || giftBook()).bal.me - B.rec.me));   // Xed 1 Dec (9): only hearts you earned yourself
 function giftsHtml() {   // Xed 1 Dec (9): orders: the buyer can undo until it is delivered; the other one delivers with a photo or voice note; the buyer has 24 h to say not received
   const B = giftBook(), U = esc(who()), b = coins(), f = n => n.toLocaleString('en-US'), cm = cashable(B), live = B.gifts.filter(g => !g.sold && !gfOver(g)), done = B.gifts.filter(gfOver).length, grp = [];
@@ -5572,7 +5611,138 @@ const FUN_LIB = [
   ['s11', 'spicy', '👀 Eyes widen for the one you want'],
   ['s12', 'spicy', '💞 Loving makes couples feel bonded'],
   ['s13', 'spicy', '😊 Loving helps you sleep better'],
-  ['s14', 'spicy', '🔥 Desire runs on dopamine']
+  ['s14', 'spicy', '🔥 Desire runs on dopamine'],
+  // Xed 3 Dec (66): 130 more, so the same facts no longer come round so soon
+  ["n1", "kiss", "📜 Kissing was written about 4,500 years ago"],
+  ["n2", "kiss", "🌍 Romantic kissing is in 46% of cultures"],
+  ["n3", "kiss", "🇫🇷 French got a word for French kiss in 2014"],
+  ["n4", "kiss", "🗿 Rodin’s The Kiss shows lovers from Dante"],
+  ["n5", "kiss", "🎨 Klimt’s The Kiss uses real gold leaf"],
+  ["n6", "kiss", "📸 The famous Times Square kiss photo: 1945"],
+  ["n7", "kiss", "🦋 A butterfly kiss is done with eyelashes"],
+  ["n8", "kiss", "👄 Lips look red because their skin is so thin"],
+  ["n9", "kiss", "👄 Lips have no sweat glands"],
+  ["n10", "kiss", "📖 Kiss comes from the Old English cyssan"],
+  ["n11", "kiss", "🏛️ Romans had 3 different words for kiss"],
+  ["n12", "kiss", "✉️ An X at the end of a note means a kiss"],
+  ["n13", "kiss", "🌿 Mistletoe kisses go back to 1700s England"],
+  ["n14", "kiss", "🍫 Hershey’s Kisses date back to 1907"],
+  ["n15", "kiss", "🧪 A kiss may help us judge a partner"],
+  ["n16", "kiss", "❄️ Inuit kunik: a sweet nose-and-cheek sniff kiss"],
+  ["n17", "kiss", "🐒 Chimps kiss and hug to make up after a fight"],
+  ["n18", "kiss", "💋 Many cultures greet with a kiss on the cheek"],
+  ["n19", "love", "🤗 More hugs, milder colds, one study found"],
+  ["n20", "love", "⏱️ An average hug lasts about 3 seconds"],
+  ["n21", "love", "🤗 Most people lead a hug with the right arm"],
+  ["n22", "love", "📅 National Hugging Day is 21 January"],
+  ["n23", "love", "✋ Touch is the first sense we develop"],
+  ["n24", "love", "✋ Skin has nerves made for gentle caresses"],
+  ["n25", "love", "🤝 Holding hands can sync your brainwaves"],
+  ["n26", "love", "✋ A touch on the arm can say love"],
+  ["n27", "love", "🇧🇷 Cafuné: running fingers through their hair"],
+  ["n28", "love", "😊 You can hear a smile on the phone"],
+  ["n29", "love", "👕 Their T-shirt’s scent can help you sleep better"],
+  ["n30", "love", "👕 Your partner’s scent can calm your stress"],
+  ["n31", "love", "🥱 Yawns spread most between loved ones"],
+  ["n32", "love", "😴 Sleeping together brings more dream sleep"],
+  ["n33", "love", "💌 Oldest valentine: 1415, Tower of London"],
+  ["n34", "love", "📜 Chaucer first tied Valentine’s Day to love"],
+  ["n35", "world", "📱 The first text ever said “Merry Christmas” (1992)"],
+  ["n36", "world", "😀 The first emoji set (1999) had 176 icons"],
+  ["n37", "world", "📞 First phone words: “Mr. Watson, come here”"],
+  ["n38", "world", "📞 Edison made “hello” the phone greeting"],
+  ["n39", "world", "📞 Bell wanted phones answered with “ahoy”"],
+  ["n40", "world", "🌊 Your video calls travel through undersea cables"],
+  ["n41", "world", "💡 Light can circle Earth 7.5 times a second"],
+  ["n42", "love", "👶 Babies know mum’s voice from the womb"],
+  ["n43", "love", "🐧 Penguins find their mate by voice in a crowd"],
+  ["n44", "love", "🧠 Some 20-year couples keep new-love brains"],
+  ["n45", "love", "🧪 New love lowers serotonin in the brain"],
+  ["n46", "love", "❓ 36 questions can make strangers feel close"],
+  ["n47", "love", "🎉 Cheering their good news grows love"],
+  ["n48", "love", "➕ Happy couples: 5 good moments per bad"],
+  ["n49", "love", "🔔 Answering little “bids” keeps couples together"],
+  ["n50", "love", "💬 Couples start talking alike over time"],
+  ["n51", "love", "👃 We may like scents of different genes"],
+  ["n52", "love", "😊 A real smile crinkles the eyes"],
+  ["n53", "love", "🔁 The more we see a face, the more we like it"],
+  ["n54", "love", "🪞 We like people who mirror us a little"],
+  ["n55", "love", "🎟️ Shared moments beat new things"],
+  ["n56", "love", "✍️ Writing about love helps couples last"],
+  ["n57", "love", "👫 Couples who are best friends are happier"],
+  ["n58", "love", "🙈 “Love is blind”: love dims the brain’s critic"],
+  ["n59", "love", "🐶 Dog and owner gazes raise oxytocin in both"],
+  ["n60", "love", "🎵 Music chills come from a dopamine rush"],
+  ["n61", "love", "😴 Good sleep means fewer couple arguments"],
+  ["n62", "love", "😴 Sleep turns today’s moments into memories"],
+  ["n63", "love", "🐦 Albatross couples stay together for decades"],
+  ["n64", "love", "💃 Albatross pairs invent their own dance"],
+  ["n65", "love", "🦅 Bald eagles lock talons and spin"],
+  ["n66", "love", "🐦 Bowerbirds build a stage to win a mate"],
+  ["n67", "love", "🐡 A pufferfish draws sand art to woo a mate"],
+  ["n68", "love", "🦩 Flamingos dance in groups to find love"],
+  ["n69", "love", "🦫 Beaver couples build their home together"],
+  ["n70", "love", "🐘 Elephants greet loved ones by twining trunks"],
+  ["n71", "love", "🐋 Humpback songs can last for hours"],
+  ["n72", "love", "🦗 Crickets sing love songs with their wings"],
+  ["n73", "love", "🐸 Frog choruses are mostly love calls"],
+  ["n74", "love", "✨ Fireflies flash codes to find their match"],
+  ["n75", "love", "🦚 Peacocks rattle their tails to impress"],
+  ["n76", "love", "🕺 Birds of paradise dance to win a partner"],
+  ["n77", "love", "🐒 Titi monkey couples twine their tails together"],
+  ["n78", "love", "🐦 Zebra finch couples stay together for life"],
+  ["n79", "love", "🐴 Seahorse dads carry the babies"],
+  ["n80", "love", "🐦 Hornbill dads feed mum through a slit"],
+  ["n81", "love", "🧽 Japan gives a shrimp-couple wedding gift"],
+  ["n82", "world", "🐬 Dolphins have name-like whistles"],
+  ["n83", "world", "🦦 Sea otters keep a favourite rock"],
+  ["n84", "world", "🐀 Rats giggle when they are tickled"],
+  ["n85", "world", "🐄 Cows are calmer with their best friend"],
+  ["n86", "world", "🦋 Butterflies taste with their feet"],
+  ["n87", "world", "🐨 Koalas sleep up to 20 hours a day"],
+  ["n88", "love", "💍 First known diamond engagement ring: 1477"],
+  ["n89", "love", "💍 Claddagh ring: friendship, love, loyalty"],
+  ["n90", "love", "🏛️ Ancient Greek had several words for love"],
+  ["n91", "love", "🌹 Victorians sent secret messages with flowers"],
+  ["n92", "love", "🔒 Paris took off 45 tonnes of love locks"],
+  ["n93", "love", "💌 Volunteers in Verona answer letters to Juliet"],
+  ["n94", "love", "🤟 This hand sign means “I love you” in ASL"],
+  ["n95", "love", "🍫 Cadbury made the first heart chocolate box"],
+  ["n96", "love", "🇯🇵 Koi no yokan: sensing you’ll fall in love"],
+  ["n97", "love", "🇵🇭 Kilig: the Filipino word for love butterflies"],
+  ["n98", "love", "🇫🇷 Retrouvailles: the joy of meeting again"],
+  ["n99", "love", "🇵🇹 Saudade: missing someone you love deeply"],
+  ["n100", "love", "🇩🇪 Sehnsucht: a deep longing for someone far"],
+  ["n101", "love", "❤️ In Urdu, ishq means deep, passionate love"],
+  ["n102", "love", "✨ Beshert: Yiddish for your destined one"],
+  ["n103", "love", "🧵 A red thread ties destined lovers"],
+  ["n104", "love", "🌉 Qixi: star lovers meet on a magpie bridge"],
+  ["n105", "love", "🎋 Tanabata: Japan’s star-lover day, 7 July"],
+  ["n106", "love", "⭐ The Qixi lovers are the stars Vega and Altair"],
+  ["n107", "love", "🏛️ Plato: lovers are two halves seeking each other"],
+  ["n108", "love", "📝 The word soulmate was first used in 1822"],
+  ["n109", "love", "🥄 Welsh lovers carved wooden love spoons"],
+  ["n110", "love", "📅 St Dwynwen’s Day: Welsh love day, 25 Jan"],
+  ["n111", "love", "📜 The oldest love poem is 4,000 years old"],
+  ["n112", "love", "📜 Love poems survive from ancient Egypt"],
+  ["n113", "love", "💍 Some couples stay married over 85 years"],
+  ["n114", "world", "✨ The atoms in you were made inside stars"],
+  ["n115", "world", "🌈 No two people see the exact same rainbow"],
+  ["n116", "world", "🌠 Most shooting stars are grains of dust"],
+  ["n117", "world", "🌌 Andromeda and our galaxy drift together"],
+  ["n118", "world", "⭐ Many stars live in pairs"],
+  ["n119", "world", "🪐 Pluto and Charon always face each other"],
+  ["n120", "world", "🌙 Moonlight reaches you in about 1.3 seconds"],
+  ["n121", "world", "🫀 Your heart pumps about 7,000 litres a day"],
+  ["n122", "world", "🌻 Young sunflowers follow the sun all day"],
+  ["n123", "world", "💭 Most dreams fade within minutes of waking"],
+  ["n124", "world", "👆 Fingertips can feel bumps just 13 nm high"],
+  ["n125", "world", "🧴 Skin is your body’s largest organ"],
+  ["n126", "world", "🐝 Honeybees dance to tell where flowers are"],
+  ["n127", "world", "🌳 The oldest known tree is over 4,800 years old"],
+  ["n128", "world", "🌍 Earth’s spin is slowly making days longer"],
+  ["n129", "world", "🐦 Arctic terns fly pole to pole every year"],
+  ["n130", "world", "🌕 Moon footprints can last millions of years"],
 ];
 function funMine() {   // yours: one-liners from your own time together
   const D = togetherSince(Date.now()).days + 1, f = n => Math.round(n).toLocaleString('en-US'), big = n => n >= 1e9 ? (n / 1e9).toFixed(1) + ' billion' : n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + ' million' : f(n), out = [], add = (k, txt) => out.push({ k, tag: 'us', txt });
@@ -6524,10 +6694,17 @@ function gifClipLog(v, where, ok) {   // the first 6 clips of each search and ev
   if (where === 'grid' && ok && ++gifLogN > 6) return;
   logEv('gif_clip', { w: where, ok, ms: Date.now() - +v.dataset.t0, k: gifKind(v.dataset.src || ''), err: ok ? 0 : (v.error && v.error.code) || 0 });
 }
+function gifPut(list, skel) {   // (66) each tile under the shorter of the two columns, so nothing already shown ever moves
+  const g = $('gifGrid'); let cols = g.querySelectorAll(':scope > .gifCol');
+  if (cols.length !== 2) { g.innerHTML = '<div class="gifCol"></div><div class="gifCol"></div>'; cols = g.querySelectorAll(':scope > .gifCol'); }
+  const h = [...cols].map(c => skel ? 0 : +c.dataset.h || 0), html = ['', ''];
+  for (const [r, t] of list) { const k = h[0] <= h[1] ? 0 : 1; html[k] += t; h[k] += 1 / r; }
+  cols.forEach((c, k) => { c.insertAdjacentHTML('beforeend', html[k]); if (!skel) c.dataset.h = h[k]; });
+}
 async function gifLoad(fresh) {
   if (!fresh && (gifBusy || gifEnd)) return;
   const tok = ++gifTok;
-  if (fresh) { gifPage = 1; gifItems = []; gifEnd = false; gifLogN = 0; $('gifGrid').scrollTop = 0; $('gifGrid').innerHTML = [1.25, .8, 1, 1.3, .9, 1.1].map(r => `<div class="gifItem gifSkel" style="aspect-ratio:${r}" aria-hidden="true"></div>`).join(''); }   // Xed 18 Nov: soft tiles where the GIFs will be, instead of a line of text
+  if (fresh) { gifPage = 1; gifItems = []; gifEnd = false; gifLogN = 0; $('gifGrid').scrollTop = 0; $('gifGrid').innerHTML = ''; gifPut([1.25, .8, 1, 1.3, .9, 1.1].map(r => [r, `<div class="gifItem gifSkel" style="aspect-ratio:${r}" aria-hidden="true"></div>`]), true); }   // Xed 18 Nov: soft tiles where the GIFs will be, instead of a line of text
   gifBusy = true; const want = `${gifSrc}|${gifQ}|${gifPage}`;
   $('gifNote').textContent = 'Loading…'; $('gifNote').hidden = !!$('gifGrid').querySelector('.gifSkel'); $('gifNote').classList.remove('retry'); $('gifNote').removeAttribute('role');
   let d = null, err = '';
@@ -6548,8 +6725,8 @@ async function gifLoad(fresh) {
   $('gifNote').hidden = !!(gifItems.length + items.length); $('gifNote').textContent = 'Nothing found. Try other words.';
   const start = gifItems.length; gifItems.push(...items); gifPage++;
   if (items.length) gifAhead(gifUrl(gifSrc, gifQ, gifPage, gifLang));
-  $('gifGrid').insertAdjacentHTML('beforeend', items.map((it, k) => `<button type="button" class="gifItem" data-i="${start + k}" style="aspect-ratio:${Math.max(.5, Math.min(2, it.w / it.h)).toFixed(3)}" aria-label="Send this GIF"><video muted loop playsinline preload="none"${it.p ? ` poster="${esc(it.p)}"` : ''} data-src="${esc(it.v)}"></video></button>`).join(''));
-  for (const b of $('gifGrid').querySelectorAll('.gifItem:not([data-on])')) { b.dataset.on = 1; gifSeen.observe(b); b.onclick = () => {   // only a GIF that has really loaded can be sent (Xed 13 Nov)
+  gifPut(items.map((it, k) => { const r = Math.max(.5, Math.min(2, it.w / it.h)); return [r, `<button type="button" class="gifItem" data-i="${start + k}" style="aspect-ratio:${r.toFixed(3)}" aria-label="Send this GIF"><video muted loop playsinline preload="none"${it.p ? ` poster="${esc(it.p)}"` : ''} data-src="${esc(it.v)}"></video></button>`]; }));
+  for (const b of $('gifGrid').querySelectorAll('.gifItem:not([data-on])')) { b.dataset.on = 1; gifSeen.observe(b); gifShow.observe(b); gifFar.observe(b); b.onclick = () => {   // only a GIF that has really loaded can be sent (Xed 13 Nov)
     if (!b.classList.contains('ready')) { b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge'); return; }
     sendGif(gifItems[+b.dataset.i], gifSrc === 'adult'); gifOpen(false);
   }; }
@@ -6564,9 +6741,15 @@ $('msgs').addEventListener('ended', ev => {   // one play over: again, until it 
   if (n < GIF_TIMES) { v.currentTime = 0; v.play().catch(() => {}); } else b.classList.add('gifRest');
 }, true);   // only the GIFs you can see play
 const gifNear = new IntersectionObserver(es => { for (const e of es) { const v = e.target; if (e.isIntersecting) gifLive(v); else if (v.getAttribute('src')) { v.pause(); v.removeAttribute('src'); v.load(); v.closest('.gifBox').classList.remove('loading', 'ready'); } } }, { root: $('msgs'), rootMargin: '700px 0px' });   // Xed 14 Nov: a chat full of GIFs loads only those near the screen and lets go of far ones
-const gifSeen = new IntersectionObserver(es => {   // only the GIFs on screen play, to save data
-  for (const e of es) { const v = e.target.querySelector('video'); if (!v) continue; if (e.isIntersecting) { if (!v.src && v.dataset.src) { v.dataset.t0 = Date.now(); v.src = v.dataset.src; } v.play().catch(() => {}); } else v.pause(); }
-}, { root: $('gifGrid'), rootMargin: '300px' });   // every GIF on screen plays, and the next ones are ready before they scroll in
+const gifSeen = new IntersectionObserver(es => {   // the next ones load before they scroll in
+  for (const e of es) { const v = e.target.querySelector('video'); if (v && e.isIntersecting) { e.target.classList.remove('far'); if (!v.getAttribute('src') && v.dataset.src) { v.dataset.t0 = Date.now(); v.src = v.dataset.src; } } }
+}, { root: $('gifGrid'), rootMargin: '300px' });
+const gifShow = new IntersectionObserver(es => {   // Xed 3 Dec (66): only the GIFs really on screen play (the panel hung with many playing out of sight)
+  for (const e of es) { const v = e.target.querySelector('video'); if (!v) continue; if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }
+}, { root: $('gifGrid') });
+const gifFar = new IntersectionObserver(es => {   // (66) far off screen: the GIF lets go of its video (it loads again if you scroll back), so any number of pages stays smooth
+  for (const e of es) { const v = e.target.querySelector('video'); if (!v || e.isIntersecting) continue; e.target.classList.add('far'); if (v.getAttribute('src')) { v.pause(); v.removeAttribute('src'); v.load(); e.target.classList.remove('ready'); } }
+}, { root: $('gifGrid'), rootMargin: '1200px 0px' });
 $('gifGrid').addEventListener('loadeddata', ev => { const b = ev.target.closest && ev.target.closest('.gifItem'); if (b) { b.classList.add('ready'); gifClipLog(ev.target, 'grid', true); } }, true);
 $('gifGrid').addEventListener('error', ev => { const b = ev.target.closest && ev.target.closest('.gifItem'); if (b && ev.target.tagName === 'VIDEO') { gifClipLog(ev.target, 'grid', false); b.remove(); } }, true);   // a clip that will not load leaves the grid
 $('msgs').addEventListener('loadeddata', ev => { const g = ev.target.closest && ev.target.closest('.gifBox'); if (g) { g.classList.add('ready'); gifClipLog(ev.target, 'chat', true); } }, true);
@@ -7280,6 +7463,7 @@ const swipeReply = (() => {
       if (o.start) o.start();
     };
     box.addEventListener('pointerdown', ev => {
+      if (sw && sw.pid !== ev.pointerId) end();   // (66) a swipe still open from a finger that is gone: closed, so this one works
       if (sw || (o.skip && o.skip()) || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
       let el = ev.target.closest(o.sel);
       if (!el && !ev.target.closest('button, a, input, textarea, img, video, .vnWave')) el = [...box.querySelectorAll(o.sel)].find(b => { const r = b.getBoundingClientRect(); return r.height && ev.clientY >= r.top - 4 && ev.clientY <= r.bottom + 4; }) || null;   // Xed 1 Dec: a lone emoji is a tiny target: the whole line of a message starts the swipe
@@ -7319,6 +7503,7 @@ const swipeReply = (() => {
       if (c) { o.reply(c); retypeUntil = Date.now() + 600; }
     };
     box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
+    addEventListener('pointerup', ev => { if (sw && ev.pointerId === sw.pid) end(ev); }, true); addEventListener('pointercancel', ev => { if (sw && ev.pointerId === sw.pid) end(ev); }, true);   // Xed 3 Dec (66): sticker swipes missed: a lost finger-up left the swipe half open
     box.addEventListener('touchend', () => { if (Date.now() < retypeUntil && o.retype) { retypeUntil = 0; o.retype(); } }, { passive: true });
     box.addEventListener('click', ev => { if (Date.now() < quietUntil) { ev.stopPropagation(); ev.preventDefault(); } }, true);
   };
@@ -8127,6 +8312,10 @@ function feedPaint() {
   entFit(); const i = Math.min(ENT.idx[k], f.length - 1); box.scrollTop = box.children[i].offsetTop; ENT.cur = -1; slideOn(i);
 }
 function slideVid(i) { const s = $('entFeed').children[i]; return s && s.querySelector('video'); }
+function entMoving() {   // (66) a video is really playing on this phone in Entertainment right now
+  try { if (entKind === 'yt') return !!(ENT.yt && ENT.yt.getPlayerState && ENT.yt.getPlayerState() === 1);
+    if (ENT.fyt && ENT.fyt.getPlayerState && ENT.fyt.getPlayerState() === 1) return true;
+    const v = slideVid(ENT.cur); return !!v && !v.paused && !v.ended && v.readyState > 2; } catch { return false; } }
 async function slideLoad(i) {   // put the real video into one slide (YouTube Shorts: a picture until it is the one on screen)
   const k = entKind, x = ENT.feed[k][i], s = $('entFeed').children[i]; if (!x || !s || s.dataset.ld) return;
   if (x.y && !ytSrv() && !x.srv) return;   // Xed 3 Dec (53): a Short through our servers loads like a reel
@@ -8313,7 +8502,7 @@ function gotEnt(m) {   // the other phone moved, played or paused while watching
   if (m.k === 'yt' && typeof m.y === 'string') {
     if (m.y !== ENT.ytId) { ENT.quiet = true; ytPlay(m.y, +m.pos || 0, !!m.pl, true); setTimeout(() => { ENT.quiet = false; }, 1500); return; }
     try { ENT.quiet = true; const p = ENT.yt, late = (Date.now() - (+m.at || Date.now())) / 1000, want = (+m.pos || 0) + (m.pl ? late : 0);
-      if (Math.abs(p.getCurrentTime() - want) > 1.5) p.seekTo(want, true); m.pl ? p.playVideo() : p.pauseVideo(); } catch {}
+      if (Math.abs(p.getCurrentTime() - want) > (m.b ? 3 : 1.5)) p.seekTo(want, true); if (!m.b || (m.pl ? p.getPlayerState() !== 1 : true)) m.pl ? p.playVideo() : p.pauseVideo(); } catch {}   // (66) a beat corrects only a real drift
     setTimeout(() => { ENT.quiet = false; }, 800); return;
   }
   const f = ENT.feed[m.k], key = typeof m.s === 'string' ? m.s : '';
@@ -8322,7 +8511,10 @@ function gotEnt(m) {   // the other phone moved, played or paused while watching
   if (i < 0) return;
   const box = $('entFeed'), s = box.children[i]; if (!s) return;
   ENT.inbound = true; if (ENT.cur !== i) feedGo(box, i); setTimeout(() => { ENT.inbound = false; }, 1500);
-  const v = s.querySelector('video'); if (v && typeof m.pos === 'number') { if (Math.abs(v.currentTime - m.pos) > 1.5) v.currentTime = m.pos; m.pl ? v.play().catch(() => {}) : v.pause(); }
+  const v = s.querySelector('video'); if (v && typeof m.pos === 'number') {   // (66) where the other phone is NOW (the message took a moment), corrected only when really apart; a beat never stops or restarts a video still loading here
+    const late = m.pl ? Math.min(1, Math.max(0, (Date.now() - (+m.at || Date.now())) / 1000)) : 0, d = v.duration || 0; let want = m.pos + late; if (d && want >= d) want = want % d;
+    if (!(m.b && (v.readyState < 3 || v.seeking)) && Math.abs(v.currentTime - want) > (m.b ? 3 : 1.5)) v.currentTime = want;
+    if (m.pl ? v.paused : !v.paused) m.pl ? v.play().catch(() => {}) : v.pause(); }
 }
 const entFiles = new Map();
 async function entFile(it) {   // the video itself as a file, to keep or to send to WhatsApp and others (YouTube does not hand its videos out)
@@ -8419,9 +8611,11 @@ function shareTake() {   // once a second: a shared link waiting, and the app op
   if (!u || !isVidLink(u)) { notify('Only video links open here: TikTok, Instagram, YouTube, Snapchat, X, Facebook, Drive or Dropbox.', 7000); return; }
   entPlayLink(u, 'me');
 }
-function entResync() { const it = ENT.feed[entKind] && ENT.feed[entKind][ENT.cur];   // back to Together: say where this phone is, so the other one can join
-  if (entKind === 'yt' && ENT.ytId && ENT.yt && ENT.yt.getCurrentTime) entSync({ y: ENT.ytId, pos: ENT.yt.getCurrentTime(), pl: ENT.yt.getPlayerState() === 1 ? 1 : 0 });
-  else if (it) { const v = slideVid(ENT.cur); entSync({ s: slideKey(it), pos: v ? v.currentTime : 0, pl: v && !v.paused ? 1 : 0, ...(it.u ? { u: it.u } : { y: it.y }) }); } }
+function entResync(beat) { const it = ENT.feed[entKind] && ENT.feed[entKind][ENT.cur];   // back to Together: say where this phone is, so the other one can join
+  // Xed 3 Dec (66): the 4-second reminder (beat) is sent only while this phone's video really moves: a video still loading here said 'at 0 s,
+  // paused' every 4 s, and the other phone jumped back to the start again and again (and both felt slow from the constant jumping)
+  if (entKind === 'yt' && ENT.ytId && ENT.yt && ENT.yt.getCurrentTime) { const st = ENT.yt.getPlayerState(); if (beat && st !== 1) return; entSync({ y: ENT.ytId, pos: ENT.yt.getCurrentTime(), pl: st === 1 ? 1 : 0, ...(beat ? { b: 1 } : {}) }); }
+  else if (it) { const v = slideVid(ENT.cur); if (beat && (!v || v.paused || v.seeking || v.readyState < 3)) return; entSync({ s: slideKey(it), pos: v ? v.currentTime : 0, pl: v && !v.paused ? 1 : 0, ...(beat ? { b: 1 } : {}), ...(it.u ? { u: it.u } : { y: it.y }) }); } }
 let entWasOnline = false;
 function entTick() {   // once a second while Entertainment is open: the other one left (Alone) or came back (Together again, by itself)
   if (panel !== 'ent') return;
@@ -8429,7 +8623,7 @@ function entTick() {   // once a second while Entertainment is open: the other o
   if (on !== entWasOnline) { entWasOnline = on; entOvPaint(true);
     if (!on && ENT.mode === 'together') notify(`${who()} left · you are watching alone. Together starts again when ${who()} comes back.`, 5000);
     if (on && ENT.mode === 'together' && (ENT.lead || (ENT.actAt || 0) > (ENT.heardAt || 0))) entResync(); }
-  if (ENT.lead && entTogether()) { const now = Date.now(); if (now - (ENT.beatAt || 0) > 4000) { ENT.beatAt = now; entResync(); } }   // the one who acted last keeps both in step
+  if (ENT.lead && entTogether()) { const now = Date.now(); if (now - (ENT.beatAt || 0) > 4000) { ENT.beatAt = now; entResync(true); } }   // the one who acted last keeps both in step
 }
 addEventListener('resize', () => requestAnimationFrame(entFit));
 new ResizeObserver(() => entFit()).observe($('dock'));   // Xed 2 Dec (49): dragging the chat divider moves the bottom of TikTok, Reels and Shorts with it (the chat covered them)
@@ -8924,6 +9118,47 @@ const CARDS = {
       'Love making ki kis jagah ki fantasy hai jo aap ne kabhi kisi ko nahi batayi: beach, car, hotel ya kahin aur?',
       'Kaunsi role play fantasy aap {X} ke saath try karna chahti hain?',
       'Agar {X} aaj raat aap ki ek fantasy poori kar sake, to woh kaunsi hogi?',
+      // Xed 3 Dec (66): fresh, more romantic cards (added at the end, so the numbers of used and banned cards stay the same)
+      "{X} ki kaunsi aadat ne aap ka dil sab se pehle chura liya tha, aur kya woh ab bhi utni hi pyari lagti hai?",
+      "Agar aap {X} ko sirf ek lafz mein bayan karein, to woh lafz kya hoga aur kyun?",
+      "{X} ka kaunsa message ya voice note aap ne sambhal kar rakha hai aur baar baar sunti hain?",
+      "Pehli dafa {X} ki awaaz phone par sun kar aap ke dil mein kya hua tha?",
+      "Aap ko kab laga ke {X} sirf aap ka pyar nahi, aap ka ghar hai?",
+      "Agar {X} aaj raat achanak aap ke darwaze par aa jaye, to aap ke munh se pehli baat kya niklegi?",
+      "{X} ke saath aap ka sab se pyara sapna kaunsa hai jo aap ne abhi tak usay nahi sunaya?",
+      "Shaadi ke baad pehli subah aap {X} ko kaise jagana chahengi?",
+      "{X} ki kaunsi tasveer aap ke phone mein sab se zyada dafa khulti hai, aur kyun?",
+      "Agar {X} ki birthday aap ke haath mein ho, to subah se raat tak kya kya surprise dengi?",
+      "Door rehte hue kaunsa lamha tha jab aap ko {X} ki sab se zyada zaroorat mehsoos hui?",
+      "{X} ne kab aap ko bina kuch kahe samajh liya tha?",
+      "Aap ke khayal mein {X} aap se pyar kyun karta hai? Teen wajahein batayein.",
+      "Aap apne bachon mein {X} ki kaunsi baat zaroor dekhna chahengi?",
+      "Agar aap {X} ke liye ek gaana likhtin, to us ka naam kya hota?",
+      "Aap {X} ke saath budhapa kaisa guzarna chahti hain: kahan, kaise, aur kis aadat ke saath?",
+      "{X} ki kaunsi baat par aap ko chupke se fakhr hota hai magar usay kabhi bataya nahi?",
+      "Pehli mulaqat se pehle aap ne {X} ke baare mein kya imagine kiya tha, aur woh kitna sach nikla?",
+      "{X} ke kaunse lafz aap ne dil mein likh kar rakh liye hain?",
+      "Jab aap dono larte hain, {X} ki kaunsi baat aap ko foran mana leti hai?",
+      "Agli mulaqat ke pehle ghante mein aap {X} ke saath bina kuch kahe sirf kya karna chahti hain?",
+      "Aap ne {X} ke liye kaunsi dua sab se zyada maangi hai?",
+      "Agar {X} roz aap ke liye ek chhoti si cheez kare, to woh kya ho?",
+      "{X} ka haath pakar kar aap kahan chalna chahengi: barish mein, beach par ya kisi purani gali mein?",
+      "Kaunsi film ya drama ki jodi aap ko apni aur {X} ki kahani lagti hai?",
+      "Is doori ne aap ko {X} ke baare mein kya sikhaya jo paas reh kar shayad na seekhtin?",
+      "{X} ke liye aap dil mein kaunsa pyar ka naam leti hain jo abhi tak zubaan par nahi aaya?",
+      "{X} ke saath aap ka pehla ghar kaisa hoga: sheher, kamre, aur woh ek cheez jo zaroor hogi?",
+      "Aap {X} ke liye kaunsi aadat khushi se chhorne ko tayyar hain?",
+      "Agar aap {X} ke liye ek khat das saal baad kholne ke liye rakhtin, to us ki pehli line kya hoti?",
+      "Aap ne {X} ke baare mein kisi saheli ko sab se pyari baat kya batayi hai?",
+      "Jab aap udaas hoti hain, {X} paas hota to aap chahtin woh aap ko kaise chup karwaye?",
+      "{X} ki awaaz ka kaunsa andaz, subah wala ya raat wala, aap ko zyada pyara hai?",
+      "Aap {X} ko I love you ke ilawa kis tarah pyar jatana pasand karti hain?",
+      "Agar aaj ki raat ko {X} ke saath ek naam dena ho, to kya naam rakhengi?",
+      "{X} ke saath ek lambi, dheemi raat mein aap ko kis lamhe ka sab se zyada intezar hai: pehli kiss, lipatna, ya baad ki khamoshi?",
+      "{X} ki kaunsi nazar aap ko ek saath sharmati bhi hai aur pighlati bhi?",
+      "Aap ke liye sab se romantic love making kaisi hogi: candles, halka gaana, ya sirf khamoshi aur {X} ki saansein?",
+      "Jab {A} bilkul halka chalta hai, aap {X} ki kaunsi pyari yaad sochti hain?",
+      "Pehli raat saath, {X} ke seene par sar rakh kar aap us se kya kehna chahengi?",
     ],
     dare: [
       'Voice note mein {X} ko teen cheezein batayein jo aap ko us mein sab se zyada pasand hain.',
@@ -9010,6 +9245,47 @@ const CARDS = {
       'Chat mein apni sab se wild fantasy teen jumlon mein likhein, phir {X} ek jumla aage likhe.',
       'Voice note mein ek role play shuru karein: aap massage therapist hain aur {X} aap ka client.',
       'Chat mein {X} ko apni fantasy ki jagah, waqt aur kapre likhein, jaise kisi film ka scene ho.',
+      // Xed 3 Dec (66): fresh, more romantic cards (added at the end, so the numbers of used and banned cards stay the same)
+      "Chat mein {X} ke liye \"Mujhe tum se pyar hai kyunki...\" se shuru hone wale paanch jumle likhein, har ek ki alag wajah.",
+      "Voice note mein {X} ko aahista aur pyar se ek lori sunayein, jab tak woh \"so gaya\" na likhe.",
+      "Apni bachpan ki ek photo {X} ko bhejein aur likhein ke us chhoti larki ko {X} ke baare mein kya batana chahengi.",
+      "Draw par ek dil banayein jis ke andar aap dono ke naam ke pehle harf hon, phir {X} us ke gird kuch aur banaye.",
+      "Chat mein {X} ke liye ek khat likhein jo woh agli mulaqat ke din kholega, kam se kam paanch line.",
+      "Video call par apna haath screen par rakhein aur {X} se kahein woh bhi rakhe; dono das tak ginein bina kuch bole.",
+      "Voice note mein {X} ki nakal karte hue us ka pasandeeda jumla bolein, phir apni awaaz mein us ka pyara sa jawab dein.",
+      "Dupatte ya chadar se sar dhak kar dulhan jaisi ek selfie lein aur {X} ko bhejein, caption: “kab le jaoge?”",
+      "Chat mein {X} ko woh teen lamhe likhein jab aap us ke saath sab se zyada hansi thin.",
+      "Video call par aankhein band karke {X} ka chehra bayan karein, jaise kisi artist ko bata rahi hon, jab tak woh sharma na jaye.",
+      "Kaagaz par apni handwriting mein {X} ka naam dil ke saath likhein, photo lein aur usay bhejein.",
+      "Chat mein {X} ko woh dua likhein jo aap roz us ke liye maangti hain.",
+      "Voice note mein {X} ko teen alag pyar ke naamon se pukarein, har naam ke saath us ki wajah.",
+      "Video call par ek minute tak lagatar {X} ki tareef karein; atak gayin to dobara shuru.",
+      "Apne cup ke saath ek doosra khaali cup rakh kar photo lein aur {X} ko likhein: “yeh tumhara hai”.",
+      "Chat mein apne aur {X} ke ghar ki teen choti cheezein likhein: parde ka rang, kitchen ki khushboo, aur bed ki kaunsi taraf us ki.",
+      "Voice note mein {X} ko woh shaam sunayein jab aap dono boorhe ho kar balcony mein saath chai pi rahe honge.",
+      "Draw par chand aur do sitare banayein, ek par apna naam aur ek par {X} ka, aur usay dikhayein.",
+      "Chat mein {X} ko teen wade bhejein: ek mazaq wala, ek pyar wala, aur ek garam.",
+      "Voice note mein {X} ke liye ek chhoti si nazm parhein, chahe kisi aur ki ho, aur batayein kis line mein woh hai.",
+      "Apni aankhon ki close-up photo bhejein aur {X} ko likhein ke in mein is waqt kaun hai.",
+      "Chat mein {X} ko woh khwab likhein jo aap ne us ke baare mein kabhi dekha, ya aaj raat dekhna chahti hain.",
+      "Video call par haathon se dil bana kar us mein se {X} ko dekhein aur ek baat kahein jo aaj tak nahi kahi.",
+      "Chat mein {X} ka pehla message ya us ki pehli baat yaad karke likhein, aur batayein us waqt aap ne kya socha tha.",
+      "Voice note mein {X} ko batayein ke agli mulaqat par airport ya station par usay dekhte hi aap kya karengi.",
+      "Video call par apne honthon par ek kiss rakh kar ungli camera par lagayein, jaise {X} ke honthon tak pahuncha rahi hon.",
+      "Voice note mein aahista se {X} ko batayein ke us ki baahon mein lipat kar sone ka khayal aap ko kitna mehfooz aur garam lagta hai.",
+      "Chat mein {X} ko likhein ke pehli raat saath, candles aur halke gaane ke saath, aap pehle das minute kaise guzarengi.",
+      "{X} se kahein {A} bilkul halka chalaye, aur us dauran voice note mein batayein ke is waqt us ki kaunsi pyari baat yaad aa rahi hai.",
+      "Video call par lights band karke sirf mobile ki halki roshni mein {X} se teen pyari baatein whisper karein.",
+      "Voice note mein {X} ke naam ke har harf se us ki ek tareef banayein.",
+      "Draw par {X} ke liye ek chhota sa card banayein: bahar dil, andar teen lafz jo aap ka sab se gehra jazba batayein.",
+      "Video call par {X} ka koi purana message ya voice note usay parh kar sunayein jo aap ko sab se pyara laga tha.",
+      "Chat mein {X} ko likhein ke agar aap dono ki kahani ek kitaab hoti, to us ka naam kya hota aur pehla chapter kahan se shuru hota.",
+      "Baalon mein koi phool ya pyari si cheez laga kar selfie lein aur {X} ko bhejein, caption: “tumhare liye saji hoon”.",
+      "Voice note mein {X} ko batayein ke aap usay apne gharwalon se kaise milwayengi, aur sab se pehle kya kahengi.",
+      "Video call par kisi film ki apni pasandeeda romantic line {X} ke liye poore drame ke saath bolein, jab tak woh hans na de.",
+      "Chat mein {X} ko woh paanch chhoti cheezein likhein jo aap ne us ke baare mein notice ki hain magar kabhi batayi nahi.",
+      "Chat mein {X} ke saath pehli kiss ka scene likhein: aap jagah aur waqt likhein, woh baqi likhe, aur aap aakhri line likhein.",
+      "Video call par {X} se poochein us ka din kaisa tha, aur paanch minute sirf pyar se sunein, beech mein sirf haan aur muskurahat.",
     ],
   },
   remote: {
@@ -9099,6 +9375,47 @@ const CARDS = {
       'Love making ki kis jagah ki fantasy hai jo aap ne kabhi kisi ko nahi batayi?',
       'Agar {S} aaj raat aap ki ek fantasy poori kar sake, to woh kaunsi hogi?',
       'Aap ki woh fantasy kaunsi hai jo kisi film ya kahani se aayi hai?',
+      // Xed 3 Dec (66): fresh, more romantic cards (added at the end, so the numbers of used and banned cards stay the same)
+      "{S} ki kaunsi aadat ne aap ka dil sab se pehle chura liya tha, aur kya woh ab bhi utni hi pyari lagti hai?",
+      "Agar aap {S} ko sirf ek lafz mein bayan karein, to woh lafz kya hoga aur kyun?",
+      "{S} ka kaunsa message ya voice note aap ne sambhal kar rakha hai aur baar baar sunte hain?",
+      "Pehli dafa {S} ki awaaz phone par sun kar aap ke dil mein kya hua tha?",
+      "Aap ko kab laga ke {S} sirf aap ka pyar nahi, aap ka ghar hai?",
+      "{S} ko pehli baar dulhan ke roop mein dekh kar aap us se kya kehna chahenge?",
+      "Shaadi ke baad pehli subah aap {S} ke liye kya karenge?",
+      "{S} ki kaunsi tasveer aap ke phone mein sab se zyada dafa khulti hai, aur kyun?",
+      "Agar {S} ki birthday aap ke haath mein ho, to subah se raat tak kya kya surprise denge?",
+      "Door rehte hue kaunsa lamha tha jab aap ko {S} ki sab se zyada zaroorat mehsoos hui?",
+      "{S} ne kab aap ko bina kuch kahe samajh liya tha?",
+      "Aap ke khayal mein {S} aap se pyar kyun karti hai? Teen wajahein batayein.",
+      "Aap apni beti mein {S} ki kaunsi baat zaroor dekhna chahenge?",
+      "Agar aap {S} ke liye ek gaana likhte, to us ka naam kya hota?",
+      "Aap {S} ke saath budhapa kaisa guzarna chahte hain: kahan, kaise, aur kis aadat ke saath?",
+      "Pehli mulaqat se pehle aap ne {S} ke baare mein kya imagine kiya tha, aur woh kitna sach nikla?",
+      "{S} ke kaunse lafz aap ne dil mein likh kar rakh liye hain?",
+      "Jab aap dono larte hain, {S} ki kaunsi baat aap ko foran naram kar deti hai?",
+      "Agli mulaqat ke pehle ghante mein aap {S} ke saath bina kuch kahe sirf kya karna chahte hain?",
+      "Aap ne {S} ke liye kaunsi dua sab se zyada maangi hai?",
+      "{S} ka haath pakar kar aap kahan chalna chahenge: barish mein, beach par ya kisi purani gali mein?",
+      "Kaunsi film ya drama ki jodi aap ko apni aur {S} ki kahani lagti hai?",
+      "Is doori ne aap ko {S} ke baare mein kya sikhaya jo paas reh kar shayad na seekhte?",
+      "{S} ke liye aap dil mein kaunsa pyar ka naam lete hain jo abhi tak zubaan par nahi aaya?",
+      "{S} ke saath aap ka pehla ghar kaisa hoga: sheher, kamre, aur woh ek cheez jo zaroor hogi?",
+      "Aap {S} ke liye kaunsi aadat khushi se chhorne ko tayyar hain?",
+      "Agar aap {S} ke liye ek khat das saal baad kholne ke liye rakhte, to us ki pehli line kya hoti?",
+      "Aap ne {S} ke baare mein kisi dost ko sab se pyari baat kya batayi hai?",
+      "Jab {S} udaas hoti hai, aap paas hote to usay kaise chup karwate?",
+      "{S} ke kis andaz par aap ko sab se zyada pyar aata hai: jab woh naraz ho, sharmaye ya khul kar hanse?",
+      "Jab {S} video call par so jati hai, us waqt usay dekh kar aap kya sochte hain?",
+      "{S} ki awaaz ka kaunsa andaz, subah wala ya raat wala, aap ko zyada pyara hai?",
+      "Aap {S} ko I love you ke ilawa kis tarah pyar jatana pasand karte hain?",
+      "Agar aaj ki raat ko {S} ke saath ek naam dena ho, to kya naam rakhenge?",
+      "{S} ke saath ek lambi, dheemi raat mein aap ko kis lamhe ka sab se zyada intezar hai: pehli kiss, lipatna, ya baad ki khamoshi?",
+      "{S} ki kaunsi nazar aap ko ek saath pyar bhi dilati hai aur bechain bhi karti hai?",
+      "{S} ke saath sab se romantic love making aap ke liye kaisi hogi: candles, halka gaana, ya sirf khamoshi aur us ki saansein?",
+      "Jab aap {A} ko bilkul halka chalate hain, us waqt {S} se kaunsi pyari baat kehne ka dil karta hai?",
+      "Pehli raat saath, {S} ke so jane ke baad aap usay dekh kar kya karenge?",
+      "Agar {S} roz aap ke liye ek chhoti si cheez kare, to aap kya chahenge woh kya ho?",
     ],
     dare: [
       'Voice note mein {S} ko teen cheezein batayein jo aap ko us mein sab se zyada pasand hain.',
@@ -9185,6 +9502,47 @@ const CARDS = {
       'Chat mein apni sab se wild fantasy teen jumlon mein likhein, phir {S} ek jumla aage likhe.',
       'Voice note mein ek role play shuru karein: aap massage therapist hain aur {S} aap ki client.',
       'Chat mein {S} ko apni fantasy ki jagah, waqt aur kapre likhein, jaise kisi film ka scene ho.',
+      // Xed 3 Dec (66): fresh, more romantic cards (added at the end, so the numbers of used and banned cards stay the same)
+      "Chat mein {S} ke liye \"Mujhe tum se pyar hai kyunki...\" se shuru hone wale paanch jumle likhein, har ek ki alag wajah.",
+      "Voice note mein {S} ko aahista aur pyar se ek lori sunayein, jab tak woh \"so gayi\" na likhe.",
+      "Apni bachpan ki ek photo {S} ko bhejein aur likhein ke woh chhota larka {S} ko dekh kar kya kehta.",
+      "Draw par ek dil banayein jis ke andar aap dono ke naam ke pehle harf hon, phir {S} us ke gird kuch aur banaye.",
+      "Chat mein {S} ke liye ek khat likhein jo woh agli mulaqat ke din kholegi, kam se kam paanch line.",
+      "Video call par apna haath screen par rakhein aur {S} se kahein woh bhi rakhe; dono das tak ginein bina kuch bole.",
+      "Voice note mein {S} ko shaadi ka proposal karein, poore dil se, jaise ghutne par baithe hon, chahe bed par hi hon.",
+      "Chat mein {S} ko woh teen lamhe likhein jab aap us ke saath sab se zyada hanse the.",
+      "Video call par aankhein band karke {S} ka chehra bayan karein, jaise kisi artist ko bata rahe hon, jab tak woh sharma na jaye.",
+      "Kaagaz par apni handwriting mein {S} ka naam dil ke saath likhein, photo lein aur usay bhejein.",
+      "Chat mein {S} ko woh dua likhein jo aap roz us ke liye maangte hain.",
+      "Voice note mein {S} ko teen alag pyar ke naamon se pukarein, har naam ke saath us ki wajah.",
+      "Video call par ek minute tak lagatar {S} ki tareef karein; atak gaye to dobara shuru.",
+      "Apne cup ke saath ek doosra khaali cup rakh kar photo lein aur {S} ko likhein: “yeh tumhara hai”.",
+      "Chat mein apne aur {S} ke ghar ki teen choti cheezein likhein: parde ka rang, kitchen ki khushboo, aur bed ki kaunsi taraf us ki.",
+      "Voice note mein {S} ko woh shaam sunayein jab aap dono boorhe ho kar balcony mein saath chai pi rahe honge.",
+      "Draw par chand aur do sitare banayein, ek par apna naam aur ek par {S} ka, aur usay dikhayein.",
+      "Chat mein {S} ko teen wade bhejein: ek mazaq wala, ek pyar wala, aur ek garam.",
+      "Voice note mein {S} ke liye ek chhoti si nazm parhein, chahe kisi aur ki ho, aur batayein kis line mein woh hai.",
+      "Apni aankhon ki close-up photo bhejein aur {S} ko likhein ke in mein is waqt kaun hai.",
+      "Chat mein {S} ko woh khwab likhein jo aap ne us ke baare mein kabhi dekha, ya aaj raat dekhna chahte hain.",
+      "Video call par haathon se dil bana kar us mein se {S} ko dekhein aur ek baat kahein jo aaj tak nahi kahi.",
+      "Chat mein {S} ka pehla message ya us ki pehli baat yaad karke likhein, aur batayein us waqt aap ne kya socha tha.",
+      "Voice note mein {S} ko batayein ke agli mulaqat par airport ya station par usay dekhte hi aap kya karenge.",
+      "Video call par apne honthon par ek kiss rakh kar ungli camera par lagayein, jaise {S} ke honthon tak pahuncha rahe hon.",
+      "Voice note mein aahista se {S} ko batayein ke usay baahon mein le kar sone ka khayal aap ko kitna sukoon aur garmi deta hai.",
+      "Chat mein {S} ko likhein ke pehli raat saath, candles aur halke gaane ke saath, aap pehle das minute kaise guzarenge.",
+      "{A} ko bilkul halka chalayein, aur saath voice note mein {S} ko batayein ke is waqt us ki kaunsi pyari baat yaad aa rahi hai.",
+      "Video call par lights band karke sirf mobile ki halki roshni mein {S} se teen pyari baatein whisper karein.",
+      "Voice note mein {S} ke naam ke har harf se us ki ek tareef banayein.",
+      "Draw par {S} ke liye ek chhota sa card banayein: bahar dil, andar teen lafz jo aap ka sab se gehra jazba batayein.",
+      "Video call par {S} ka koi purana message ya voice note usay parh kar sunayein jo aap ko sab se pyara laga tha.",
+      "Chat mein {S} ko likhein ke agar aap dono ki kahani ek kitaab hoti, to us ka naam kya hota aur pehla chapter kahan se shuru hota.",
+      "Chat mein {S} ke liye un kaamon ki list likhein jo aap karenge jab woh thaki hogi: chai, baal sehlana, aur teen aur.",
+      "Voice note mein {S} ko batayein ke aap usay apne gharwalon se kaise milwayenge, aur sab se pehle kya kahenge.",
+      "Video call par kisi film ki apni pasandeeda romantic line {S} ke liye poore drame ke saath bolein, jab tak woh hans na de.",
+      "Chat mein {S} ko woh paanch chhoti cheezein likhein jo aap ne us ke baare mein notice ki hain magar kabhi batayi nahi.",
+      "Chat mein {S} ke saath pehli kiss ka scene likhein: aap jagah aur waqt likhein, woh baqi likhe, aur aap aakhri line likhein.",
+      "{B} ko das second ke liye halka chalayein, phir voice note mein {S} ko batayein ke us lamhe aap us ke maathe se shuru karke kahan tak choomte.",
+      "Video call par {S} se poochein us ka din kaisa tha, aur paanch minute sirf pyar se sunein, beech mein sirf haan aur muskurahat.",
     ],
   },
 };
@@ -10374,7 +10732,7 @@ const newPen = old => {   // never the same one twice in a row
   return left[Math.floor(Math.random() * left.length)];
 };
 const blankScore = () => ({ host: { t: 0, d: 0, s: 0, p: 0, r: 0, l: 0 }, remote: { t: 0, d: 0, s: 0, p: 0, r: 0, l: 0 } });
-const cleanScore = s => { const n = x => Number.isInteger(x) && x >= 0 && x < 10000 ? x : 0, one = o => ({ t: n(o && o.t), d: n(o && o.d), s: n(o && o.s), p: n(o && o.p), r: n(o && o.r), l: n(o && o.l), b: Number.isInteger(o && o.b) && o.b >= 0 && o.b < 1e5 ? o.b : 0 }); return s && typeof s === 'object' ? { host: one(s.host), remote: one(s.remote) } : null; };   // audit 1 Dec: b = truths and dares done before the score last started again (kept for the hearts, never shown)
+const cleanScore = s => { const n = x => Number.isInteger(x) && x >= 0 && x < 10000 ? x : 0, one = o => ({ t: n(o && o.t), d: n(o && o.d), s: n(o && o.s), p: n(o && o.p), r: n(o && o.r), l: n(o && o.l), q: n(o && o.q), b: Number.isInteger(o && o.b) && o.b >= 0 && o.b < 1e5 ? o.b : 0 }); return s && typeof s === 'object' ? { host: one(s.host), remote: one(s.remote) } : null; };   // audit 1 Dec: b = truths and dares done before the score last started again (kept for the hearts, never shown)
 const carryScore = s => { const o = blankScore(); for (const r of ['host', 'remote']) o[r].b = (s && s[r] ? (s[r].b || 0) + (s[r].t || 0) + (s[r].d || 0) : 0); return o; };   // audit 1 Dec: a fresh score that remembers how many were done before
 const points = o => o.t + o.d - o.l;   // a done truth or dare is one point; a skip is none; a lie takes one away
 const many = (n, one, more) => `${n} ${n === 1 ? one : more}`;
@@ -10402,18 +10760,19 @@ const cleanHold = h => {
   return !h.k && p && ['sweet', 'spicy'].includes(p.l) && Number.isInteger(p.i) && p.i >= 0 ? { turn: h.turn, k: null, i: -1, pen: { l: p.l, i: p.i, sent: !!p.sent } } : undefined;
 };
 const heldNote = () => { const h = game.hold; return h ? `<small class="held">Paused: ${h.pen ? 'the penalty' : h.k === 'truth' ? 'the truth' : 'the dare'} for ${h.turn === myRole ? 'you' : esc(who())} comes back after this</small>` : ''; };
-const afterForfeit = (score, did) => setGame(game.hold ? { ...game.hold, score, did } : { turn: myRole, k: null, i: -1, score, did });   // the waiting card comes back, or the winner goes next
+const afterForfeit = (score, did, turn = myRole) => setGame(game.hold ? { ...game.hold, score, did } : { turn, k: null, i: -1, score, did });   // the waiting card comes back, or the winner goes next
 function renderGame() {
   const mineTurn = game.turn === myRole, list = deck(game.turn, game.k), card = list ? fillCard(list[game.i]) : null;
   $('turnText').textContent = mineTurn ? 'Your turn' : `${who()}'s turn`;
   const over = game.over && !card ? game.over : null, otherRole = myRole === 'host' ? 'remote' : 'host', pen = !card && penText(game);
   const mustDare = game.score[game.turn].r >= MAX_TRUTHS;
   $('card').innerHTML = card
-    ? `<div><small>${game.chk ? (mineTurn ? `Waiting for ${esc(who())} to judge it` : `${esc(who())} says it is done. Done properly?`) : game.fo ? `Dare for ${mineTurn ? 'you' : esc(who())} for losing: no point, ${mineTurn ? esc(who()) : 'you'} judge${mineTurn ? 's' : ''} it` : `${game.k === 'truth' ? 'Truth' : 'Dare'} for ${mineTurn ? 'you' : esc(who())}`}</small>${esc(card)}${heldNote()}</div>`
+    ? `<div><small>${game.chk ? (game.bribe ? (mineTurn ? `${esc(who())} asks ${game.bribe} 💗 to let it pass` : `Waiting for ${esc(who())} to answer: ${game.bribe} 💗`) : mineTurn ? `Waiting for ${esc(who())} to judge it` : `${esc(who())} says it is done. Done properly?`) : game.fo ? `Dare for ${mineTurn ? 'you' : esc(who())} for losing: no point, ${mineTurn ? esc(who()) : 'you'} judge${mineTurn ? 's' : ''} it` : `${game.k === 'truth' ? 'Truth' : 'Dare'} for ${mineTurn ? 'you' : esc(who())}`}</small>${esc(card)}${heldNote()}</div>`
     : pen ? `<div><small>${game.pen.sent ? (mineTurn ? `Waiting for ${esc(who())} to check` : `${esc(who())} says it is sent`) : `Penalty for ${mineTurn ? 'you' : esc(who())}`}</small>${esc(pen)}${heldNote()}</div>`
     : `<div><small>${over ? 'Game over' : mustDare ? '3 truths in a row' : mineTurn ? 'Your pick' : 'Waiting'}</small>${over ? esc(winnerText(over)) + '<br>' : ''}${mustDare ? (mineTurn ? 'This one must be a dare.' : esc(who()) + ' must pick a dare.') : mineTurn ? 'Truth or dare?' : esc(who()) + ' is choosing…'}</div>`;
   $('pick').hidden = !!card || !!pen || !mineTurn;
   $('after').hidden = !card || !mineTurn || !!game.chk;   // only the person whose card it is can finish it
+  const payN = darePrice(); $('cardPay').hidden = !card || !mineTurn || !!game.chk || !(game.fo || game.k === 'dare'); $('cardPay').textContent = `Pay ${payN} 💗 instead`;   // (66)
   const sent = !!(pen && game.pen.sent);
   $('penBtns').hidden = !pen || !mineTurn || sent;
   $('penCheck').hidden = !pen || mineTurn || !sent;   // the other phone confirms; the game waits until it does
@@ -10423,7 +10782,8 @@ function renderGame() {
   const a = game.score[myRole], b = game.score[otherRole];
   $('gameScore').innerHTML = side('You', a, points(a) > points(b)) + side(who(), b, points(b) > points(a));
   $('gameEnd').hidden = !(a.t + a.d + b.t + b.d + a.s + b.s + a.l + b.l);
-  $('dareCheck').hidden = !card || mineTurn || !game.chk;   // a lost-game dare: the other phone judges it
+  $('dareCheck').hidden = !card || mineTurn || !game.chk || !!game.bribe;   // a dare marked done: the other phone judges it
+  $('bribeAsk').hidden = !card || !mineTurn || !game.chk || !game.bribe; $('bribePay').textContent = `Pay ${game.bribe || 0} 💗`;   // (66) the judge asked hearts to let it pass
   $('cardBan').hidden = !game.k || game.i < 0 || !!game.pen;
 }
 function winnerText(o) {
@@ -10458,7 +10818,7 @@ function loserDare(loser) {   // the tower fell on their drop: both phones go to
   setGame({ turn: loser, k: null, i: -1, score: game.score, fo: true, hold });   // a dare for losing: no point, the winner judges it
   pickCard('dare');
 }
-function pickCard(k) {   // her turn: cards for her with the eggs; his turn: cards for him, far away
+function pickCard(k, did) {   // her turn: cards for her with the eggs; his turn: cards for him, far away
   if (game.pen || (k === 'truth' && game.score[game.turn].r >= MAX_TRUTHS)) return;
   const n = deck(game.turn, k).length, u = used(game.turn, k), ban = bannedCards(game.turn, k), all = [...Array(n).keys()];
   let left = all.filter(x => !u.has(x) && !ban.has(x));   // a card either of you banned never comes back
@@ -10466,7 +10826,7 @@ function pickCard(k) {   // her turn: cards for her with the eggs; his turn: car
   if (!left.length) left = all;
   const i = left[Math.floor(Math.random() * left.length)];
   u.add(i); saveUsed();
-  tap(); setGame({ turn: game.turn, k, i, score: game.score, fo: game.fo && k === 'dare', hold: game.hold });
+  tap(); setGame({ turn: game.turn, k, i, score: game.score, fo: game.fo && k === 'dare', hold: game.hold, did });
 }
 function gotGame(m) {
   const g = m.game || {};
@@ -10476,13 +10836,20 @@ function gotGame(m) {
   if (!(m.v > gameV)) return;
   gameV = m.v; keep('gameV', gameV), store.set('gameV:' + room, gameV);
   if (g.k) { used(g.turn, g.k).add(g.i); saveUsed(); }   // the partner's card is used up here too
-  const did = ['done', 'skip', 'skipdare', 'pensent', 'pennot', 'penalty', 'fodone', 'fook', 'folie'].includes(g.did) ? g.did : null, kind = g.kind === 'truth' ? 'truth' : 'dare', pen = !g.k && g.pen && ['sweet', 'spicy'].includes(g.pen.l) && Number.isInteger(g.pen.i) && g.pen.i >= 0 ? { l: g.pen.l, i: g.pen.i, sent: !!g.pen.sent } : undefined, over = g.over && cleanScore({ host: { t: g.over.host }, remote: { t: g.over.remote } });
-  setGame({ turn: g.turn, k: g.k, i: g.k ? g.i : -1, score: cleanScore(g.score) || game.score, pen, fo: g.fo === true && g.k === 'dare' || undefined, chk: g.chk === true && g.k === 'dare' || undefined, hold: cleanHold(g.hold), over: over ? { host: over.host.t, remote: over.remote.t } : undefined }, true);
+  const newFo = g.fo === true && g.k === 'dare' && !game.fo;   // (66) a lost-game dare just dealt
+  const did = ['done', 'skip', 'skipdare', 'pensent', 'pennot', 'penalty', 'fodone', 'fook', 'folie', 'fopaid', 'ddone', 'dpaid', 'dnew', 'bask', 'bpaid', 'bno'].includes(g.did) ? g.did : null, kind = g.kind === 'truth' ? 'truth' : 'dare', pen = !g.k && g.pen && ['sweet', 'spicy'].includes(g.pen.l) && Number.isInteger(g.pen.i) && g.pen.i >= 0 ? { l: g.pen.l, i: g.pen.i, sent: !!g.pen.sent } : undefined, over = g.over && cleanScore({ host: { t: g.over.host }, remote: { t: g.over.remote } });
+  setGame({ turn: g.turn, k: g.k, i: g.k ? g.i : -1, score: cleanScore(g.score) || game.score, pen, fo: g.fo === true && g.k === 'dare' || undefined, chk: g.chk === true && g.k === 'dare' || undefined, bribe: g.chk === true && g.k === 'dare' && Number.isInteger(g.bribe) && g.bribe > 0 && g.bribe < 10000 ? g.bribe : undefined, hold: cleanHold(g.hold), over: over ? { host: over.host.t, remote: over.remote.t } : undefined }, true);
   if (g.k && did !== 'fodone') tap();
+  if ((newFo || did === 'bask') && panel !== 'game') openPanel('game', true, true);   // Xed 3 Dec (66): the dare for losing brings this phone to Truth or Dare too, even if the move itself was missed
   const back = ['fook', 'folie', 'penalty'].includes(did) && (g.k || pen) ? 'Back to the card from before' : '';
   if (over && !g.k) burst('🏆');
-  else if (did === 'fodone' && g.turn !== myRole) turnFx(`${who()} says the dare is done`, 'Done properly? You judge it');
+  else if ((did === 'fodone' || did === 'ddone') && g.turn !== myRole) turnFx(`${who()} says the dare is done`, 'Done properly? You judge it');
   else if (did === 'fook' && (g.turn !== myRole || back)) turnFx(`${who()} accepted your dare 🔥`, back || `${who()}'s turn`);
+  else if (did === 'fopaid' || did === 'dpaid') turnFx(`${who()} paid hearts instead of the dare 💸`, 'The hearts are yours');   // a game message always comes from the other one
+  else if (did === 'dnew') turnFx(`${who()} wants another dare 😈`, 'Do this one instead');
+  else if (did === 'bask') turnFx(`${who()} asks ${g.bribe} hearts to let it pass 🤝`, 'Pay it, or refuse');
+  else if (did === 'bpaid') turnFx(`${who()} paid your price 💸`, 'The hearts are yours');
+  else if (did === 'bno') turnFx(`${who()} will not pay 🙅`, 'Judge the dare again');
   else if (did === 'folie' && (g.turn !== myRole || back)) turnFx(`${who()} says you did not do it 🙈`, 'Counted as a lie: one point off');
   else if (did === 'skipdare' && g.turn !== myRole) turnFx(`${who()} skipped the dare 😈`, 'Penalty time');
   else if (did === 'pensent' && g.turn !== myRole) turnFx(`${who()} sent the penalty 📸`, 'Check it, then press Got it');
@@ -10498,6 +10865,7 @@ const nextTurn = did => {
     else setGame({ turn: myRole, k: null, i: -1, score: game.score, did: 'skipdare', pen: newPen(), hold: game.hold });
     return;
   }
+  if (did === 'done' && game.k === 'dare') { tap(); if (!game.chk) setGame({ ...game, did: 'ddone', chk: true }); return; }   // Xed 3 Dec (66): a dare marked done: the other one judges it first
   const score = cleanScore(game.score), me = score[myRole];
   if (did === 'skip') me.s++; else if (game.k === 'truth') me.t++; else me.d++;
   me.r = game.k === 'truth' ? me.r + 1 : 0;   // a skipped truth still counts toward the 3
@@ -10505,12 +10873,39 @@ const nextTurn = did => {
   if (did === 'skip' && game.k === 'dare') { setGame({ turn: myRole, k: null, i: -1, score, did: 'skipdare', pen: newPen() }); return; }
   setGame({ turn: myRole === 'host' ? 'remote' : 'host', k: null, i: -1, score, did, kind: game.k });
 };
-$('dareOk').onclick = () => { if (game.turn !== myRole && game.chk) { tap(); afterForfeit(game.score, 'fook'); } };
+$('dareOk').onclick = () => { if (game.turn === myRole || !game.chk) return; tap(); const score = cleanScore(game.score), o = score[game.turn]; o.q = 0;
+  if (game.fo) afterForfeit(score, 'fook'); else { o.d++; o.r = 0; setGame({ turn: myRole, k: null, i: -1, score, did: 'fook' }); } };   // a dare really done: a point for a normal dare, and the next pay-off is 50 again   // (66) a dare really done: the next pay-off is 50 again
+const darePrice = () => 50 * 2 ** Math.min(6, (game.score[myRole] || {}).q || 0);   // Xed 3 Dec (66): 50, then 100, 200... for each dare paid off in a row (at most 3,200)
+$('cardPay').onclick = () => {
+  if (game.turn !== myRole || !(game.fo || game.k === 'dare') || game.chk) return;
+  const p = darePrice(), have = coins().me; tap();
+  if (have < p) { notify(`You need ${p} 💗 to pay off this dare. You have ${have} 💗.`, 5000); return; }
+  if (!confirm(`Pay ${p} 💗 to ${who()} instead of doing this dare?`)) return;
+  sendChat(`💸 Dare paid off: ${p} 💗`);
+  const score = cleanScore(game.score), other = myRole === 'host' ? 'remote' : 'host'; score[myRole].q++;
+  if (game.fo) afterForfeit(score, 'fopaid', other); else { score[myRole].r = 0; setGame({ turn: other, k: null, i: -1, score, did: 'dpaid' }); }   // no point; the other one goes next
+};
 $('dareLie').onclick = () => {
   if (game.turn === myRole || !game.chk) return;
   const score = cleanScore(game.score); score[game.turn].l++;
-  tap(); afterForfeit(score, 'folie');
+  tap(); if (game.fo) afterForfeit(score, 'folie'); else { score[game.turn].r = 0; setGame({ turn: myRole, k: null, i: -1, score, did: 'folie' }); }
 };
+$('dareNew').onclick = () => { if (game.turn !== myRole && game.chk && !game.bribe) pickCard('dare', 'dnew'); };   // (66) not done: another dare for them instead
+$('dareBribe').onclick = () => {   // (66) not done: the judge names a price in hearts; it goes in the chat as an offer
+  if (game.turn === myRole || !game.chk || game.bribe) return; tap();
+  const n = parseInt(String(prompt(`How many 💗 should ${who()} pay to let this dare pass?`, '50') || '').replace(/[^\d]/g, ''), 10);
+  if (!(n >= 1 && n <= 9999)) return;
+  sendChat(`🤝 Bribe asked: ${n} 💗`); setGame({ ...game, did: 'bask', bribe: n });
+};
+$('bribePay').onclick = () => {   // the doer accepts: the hearts move to the judge (a chat line both phones read the same way)
+  if (game.turn !== myRole || !game.chk || !game.bribe) return;
+  const p = game.bribe, have = coins().me; tap();
+  if (have < p) { notify(`You need ${p} 💗. You have ${have} 💗.`, 5000); return; }
+  sendChat(`🤝 Bribe paid: ${p} 💗`);
+  const score = cleanScore(game.score), other = myRole === 'host' ? 'remote' : 'host';
+  if (game.fo) afterForfeit(score, 'bpaid', other); else { score[myRole].r = 0; setGame({ turn: other, k: null, i: -1, score, did: 'bpaid' }); }
+};
+$('bribeNo').onclick = () => { if (game.turn === myRole && game.chk && game.bribe) { tap(); sendChat('🙅 Bribe refused'); setGame({ ...game, did: 'bno', bribe: undefined }); } };
 $('penDone').onclick = () => { if (game.turn === myRole && game.pen && !game.pen.sent) { tap(); setGame({ ...game, did: 'pensent', pen: { ...game.pen, sent: true } }); } };
 $('penGot').onclick = () => {
   if (game.turn === myRole || !game.pen || !game.pen.sent) return;
@@ -11010,6 +11405,7 @@ window.lockHold = () => {
   if (vnBusy()) return true;   // a voice note being recorded or played (Xed 13 Nov)
   if (call) return true;   // a call ringing or going on (Xed 26 Nov)
   if (panel === 'watch' && wstate.playing && here() && !vid.paused && !vid.ended) return true;   // Xed 12 Nov: only a video really moving on this phone, not paused, ended or still loading
+  if (panel === 'ent' && !(hiding && !fkMini) && entMoving()) return true;   // Xed 3 Dec (66): a video playing in Entertainment (hers leading, him only watching) never locks; paused, it waits like a game
   const toy = Object.values(state).some(e => e.connected);
   if (!isRemote) { if (Object.values(state).some(e => e.connected && e.level)) toyRanAt = Date.now(); if (toy && Date.now() - toyRanAt < 60000) return true; }
   if (playP && playP !== panel) { playP = null; playN = 0; }   // left the game: its turns no longer count
@@ -11069,7 +11465,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261203-202422';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261204-002737';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -14246,7 +14642,7 @@ function chatSpring(from, to, v, paint, done) {   // critically damped (a slight
   const paint = () => { raf = 0; if (!d || !d.on) return; setSmall(d.h); };
   // Xed 27 Nov: whatever grows the small chat later (a pinned message, the office copy, another screen size), its top never goes
   // behind the top bar: it gives up just that much height, so the line to pull it down by is always there
-  const clamp = () => { if (d || run || chatTab) return; const dock = cur(); if (!dock || (hiding && !fkMini)) return;
+  const clamp = () => { if (d || run || chatTab || document.body.classList.contains('kbUp')) return; const dock = cur(); if (!dock || (hiding && !fkMini)) return;   // Xed 3 Dec (66): typing while watching: the keyboard lifts the chat for a moment; that never shrinks the chat for good (after sending, the divider fell to the bottom)
     const over = topLim() - dock.getBoundingClientRect().top; if (over < 1) return;
     if (!cl.contains('chatSized')) { const m = dock.querySelector('.msgs'); if (m && panel === 'ent') setSmall(m.getBoundingClientRect().height - over); return; }   // Xed 3 Dec (50): the office chat at its own size covered the video's bottom
     st.setProperty('--chatH', Math.max(0, (parseFloat(st.getPropertyValue('--chatH')) || 0) - over) + 'px'); };
