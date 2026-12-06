@@ -1969,13 +1969,13 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
   let mode = null, typed = '', first = '', awayAt = 0, busy = false, changing = false, askedAt = 0;
   const FKEY = 'closer:lockfake', savedFake = () => { try { const v = JSON.parse(localStorage.getItem(FKEY)); return v && v.h && v.s ? v : null; } catch { return null; } };   // Xed 14 Nov: a second code that opens the fake office chat
   const isFake = async code => { const f = savedFake(); return !!f && await hash(code, f.s) === f.h; };
-  const TITLES = { fake1: 'Choose a fake passcode', fake2: 'Enter it again', set1: 'Choose a 4-digit passcode', set2: 'Enter it again', change: 'Choose a new 4-digit passcode', enter: 'Enter passcode' };
+  const TITLES = { fake1: 'Choose a fake passcode', fake2: 'Enter it again', set1: 'Choose a 4-digit passcode', set2: 'Enter it again', change: 'Choose a new 4-digit passcode', enter: 'Enter passcode', old: 'Enter your current passcode' };
   function dots() { const i = $l('lockDots').firstElementChild; if (!i || !typed.length) return; i.classList.remove('tick'); void i.offsetWidth; i.classList.add('tick'); }   // Xed 29 Nov: a flicker per key, never a count
   function show(m, hint) {
     mode = m; typed = '';
     $l('lock').classList.remove('cover'); $l('lock').hidden = false; $l('calc').hidden = m !== 'calc'; $l('lockPad').hidden = m === 'calc'; behind(true);
     if (m === 'calc') { document.title = 'Calculator'; ss('lockDecoy', '1'); calcReset(); }
-    else { document.title = title; $l('lockTitle').textContent = TITLES[m]; padOrder(m === 'enter');   /* Xed 30 Nov: on her phone too, every time */ $l('lockHint').textContent = hint || (m === 'set1' ? 'You will need it every time Loveline opens.' : m === 'fake1' ? 'Typed instead of your passcode, it opens an office chat.' : ''); }
+    else { document.title = title; $l('lockTitle').textContent = TITLES[m]; padOrder(m === 'enter' || m === 'old');   /* Xed 30 Nov: on her phone too, every time */ $l('lockHint').textContent = hint || (m === 'set1' ? 'You will need it every time Loveline opens.' : m === 'fake1' ? 'Typed instead of your passcode, it opens an office chat.' : ''); }
     $l('lockCancel').textContent = 'Cancel';
     $l('lockCancel').style.visibility = changing && m !== 'calc' ? 'visible' : 'hidden';   // only a change of passcode can be cancelled; no Forgot (Xed 11 Nov)
     try { document.activeElement && document.activeElement.blur(); } catch {}
@@ -1997,9 +1997,14 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
   window.lockFakeOn = () => !!savedFake();
   window.lockFakeOff = () => { try { localStorage.removeItem(FKEY); } catch {} };
   window.lockAsk = () => { if (saved()) { show('enter'); return true; } return false; };   // Xed 14 Nov: leaving the fake chat asks for the passcode
-  window.lockChange = () => { changing = true; show('change'); };
+  let oldWrong = 0;
+  window.lockChange = () => { changing = true; oldWrong = 0; show(saved() ? 'old' : 'change'); };   // Xed 6 Dec (77): the current passcode first, so a phone left open cannot be given a new code (it also goes to the other phone)
   window.lockReset = name => { if (mode !== 'enter' || Date.now() - askedAt > 120000) return; askedAt = 0; show('set1', `${name} said yes. Choose a new code.`); };   // the other phone approved
   async function full() {
+    if (mode === 'old') { const v = saved(); if (v && await hash(typed, v.s) === v.h) { oldWrong = 0; show('change'); return; }
+      const d = $l('lockDots'); d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake'); try { navigator.vibrate && navigator.vibrate([60, 40, 60]); } catch {}
+      if (++oldWrong >= 5) { changing = false; show('enter'); return; }   // five wrong: the app locks, as if left alone
+      show('old', 'Wrong passcode. Try again.'); return; }
     if (mode === 'fake1') { const v = saved(); if (v && await hash(typed, v.s) === v.h) { show('fake1', 'That is your real passcode. Choose a different one.'); return; } first = typed; show('fake2'); return; }
     if (mode === 'fake2') {
       if (typed !== first) { first = ''; show('fake1', 'They did not match. Try again.'); const d = $l('lockDots'); d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake'); return; }
@@ -11668,7 +11673,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261206-163552';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261206-170528';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
