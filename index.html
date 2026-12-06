@@ -11673,7 +11673,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261206-171530';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261206-174741';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -14581,9 +14581,9 @@ function fkBuild() {   // copies of the real top bar, chat header and message bo
   top.querySelectorAll('.hleft .me').forEach(x => x.remove());   // no heart
   const eye = top.querySelector('.hideBtn'); eye.innerHTML = EYE_ON; eye.setAttribute('aria-label', 'Show'); eye.dataset.fk = 'show';
   const dock = fkCopy($('dock')); dock.classList.add('open');
-  dock.querySelectorAll('.grab, .peek, .pinBar, .toEndWrap, .typing, .quick, .gifPanel, .replyBar, .recBar, .emoHint, .bubble, .lp').forEach(x => x.remove());
+  dock.querySelectorAll('.grab, .peek, .pinBar, .typing, .quick, .gifPanel, .replyBar, .recBar, .emoHint, .bubble, .lp').forEach(x => x.remove());
   fkTopFill(dock);
-  fkForm(dock);
+  fkForm(dock); fkArrow(dock);
   wrap.appendChild(top); box.replaceChildren(wrap, dock);
   { const ms = dock.querySelector('.msgs'); let end = true, h0 = 0;   // Xed 3 Dec (59): the keyboard coming up makes the list shorter: the newest message stays in view (unless he had scrolled up to read)
     ms.addEventListener('scroll', () => { if (ms.clientHeight === h0) end = ms.scrollHeight - ms.scrollTop - ms.clientHeight < 60; }, { passive: true });
@@ -14624,13 +14624,19 @@ function fkForm(dock) {   // the message box of the office chat: what is typed g
     input.value = ''; form.classList.remove('typed'); fkReply(null); fkToEnd = true; sendChat(x);
   };
 }
+function fkArrow(dock) {   // Xed 6 Dec (79): scrolled up in the office chat, the same round down arrow as the real chat brings back the newest message
+  const ms = dock.querySelector('.msgs'), b = dock.querySelector('.toEnd'); if (!ms || !b) return;
+  const st = () => b.classList.toggle('on', ms.scrollHeight - ms.scrollTop - ms.clientHeight > 250);
+  ms.addEventListener('scroll', st, { passive: true }); requestAnimationFrame(st);
+  b.onclick = ev => { ev.stopPropagation(); tap(); fkToEnd = true; ms.scrollTo({ top: ms.scrollHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+}
 function fkBuildMini(open) {   // a copy of the small chat as it is right now (same size, same place), with the colleague in it
   const dock = fkCopy($('dock')), t0 = Date.now(); dock.classList.toggle('open', !!open);
   const ms = dock.querySelector('.msgs'); new ResizeObserver(() => { if (Date.now() - t0 < 1500) ms.scrollTop = ms.scrollHeight; }).observe(ms);   // its size settles a moment later (coming from the big one): it still opens at the newest message
-  dock.querySelectorAll((open ? '.peek, ' : '.chatTop, ') + '.pinBar, .toEndWrap, .typing, .quick, .gifPanel, .replyBar, .recBar, .emoHint, .lp').forEach(x => x.remove());
+  dock.querySelectorAll((open ? '.peek, ' : '.chatTop, .toEndWrap, ') + '.pinBar, .typing, .quick, .gifPanel, .replyBar, .recBar, .emoHint, .lp').forEach(x => x.remove());
   if (open) { fkTopFill(dock); const m = dock.querySelector('.msgs'), h = Math.round($('msgs').getBoundingClientRect().height); if (m && h > 0) { m.style.height = h + 'px'; m.style.maxHeight = h + 'px'; } }   // Xed 27 Nov: exactly as tall as the real full chat under it
   const pk = dock.querySelector('.peek'), sn = fkSeen(); if (pk) { pk.innerHTML = `<b>${esc(fk.name)}</b> <i>· ${esc(sn)}</i>`; pk.classList.toggle('live', sn === 'online'); }
-  fkForm(dock); $('fake').replaceChildren(dock); if (window.chatClamp) chatClamp();
+  fkForm(dock); if (open) fkArrow(dock); $('fake').replaceChildren(dock); if (window.chatClamp) chatClamp();
 }
 let fkOpen = false;   // Xed 27 Nov: the office chat in a section is full (banner, taller), like the real one opened there
 let fkRe = null, fkPeekId = null, fkToEnd = false, fkSeenWas;
@@ -14832,7 +14838,15 @@ function dtBuzzAlert() {
   navigator.serviceWorker.ready.then(r => r.showNotification('1+1=1', { tag: 'fkb', body: '', silent: false, renotify: true, vibrate: [90, 80, 90], icon: 'icon-192.png', data: { fkb: 1 } })
     .then(() => setTimeout(() => r.getNotifications({ tag: 'fkb' }).then(l => l.forEach(n => n.close())).catch(() => {}), 1500))).catch(() => {});
 }
-for (const t of ['pointerup', 'touchend']) addEventListener(t, () => { if (dtBuzz) dtBuzzNow(); }, true);   // dt: the taps so far (n), the last one's time, where the first was
+for (const t of ['pointerup', 'touchend']) addEventListener(t, () => { if (dtBuzz) dtBuzzNow(); }, true);
+{ // Xed 6 Dec (79): scrolling is never one of the three taps, in either mode: a finger that moves over 10 px, that the browser takes over to scroll,
+  // or that is held over a third of a second ends the count, so quick swipes through old messages never switch modes
+  let p0 = null; const off = () => { p0 = null; dt = null; if (window.fkTapOff) window.fkTapOff(); };
+  addEventListener('pointerdown', ev => { if (ev.isPrimary) p0 = { x: ev.clientX, y: ev.clientY, at: ev.timeStamp }; }, true);
+  addEventListener('pointermove', ev => { if (p0 && ev.isPrimary && Math.hypot(ev.clientX - p0.x, ev.clientY - p0.y) > 10) off(); }, true);
+  addEventListener('pointercancel', ev => { if (ev.isPrimary) off(); }, true);
+  addEventListener('pointerup', ev => { if (p0 && ev.isPrimary && ev.timeStamp - p0.at > 350) off(); p0 = null; }, true);
+}   // dt: the taps so far (n), the last one's time, where the first was
 function dtHide(mode) {
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   store.set('fake', null);
@@ -14990,9 +15004,9 @@ function chatSpring(from, to, v, paint, done) {   // critically damped (a slight
   }
 }
 { // three quick taps anywhere in the office chat (small or big): back to the real chat, passcode first. Never with the fake passcode.
-  let ft = null;
+  let ft = null; window.fkTapOff = () => { ft = null; };
   $('fake').addEventListener('pointerdown', ev => {
-    if (!ev.isPrimary || !hiding || fkDuress() || ev.target.closest('.bar, .replyBar')) { ft = null; return; }   // never from the message box
+    if (!ev.isPrimary || !hiding || fkDuress() || ev.target.closest('.bar, .replyBar, .toEnd')) { ft = null; return; }   // never from the message box   // Xed 6 Dec (79): nor the down arrow (tapped again and again)
     if (ft && ev.timeStamp - ft.at < 350 && Math.hypot(ev.clientX - ft.x, ev.clientY - ft.y) < 60) {
       ft.at = ev.timeStamp; if (++ft.n < 3) return;
       ft = null; ev.preventDefault(); ev.stopImmediatePropagation(); dtEatAt = Date.now();
