@@ -8002,20 +8002,29 @@ const ENT = { mode: 'together', lead: false, touchAt: 0, userOpen: false, feed: 
   liked: new Set(store.get('entLiked', [])), hist: store.get('ytHist', []), saved: store.get('ytSaved', []), creators: store.get('ttCreators', isRemote ? ['mrbeast', 'zachking', 'charlidamelio', 'brentrivera', 'khaby.lame'] : ['jannatmirza', 'zaidalit', 'alishbaanjum']), cre: -1, igMix: true, ig: store.get('igCreators', isRemote ? ['mrbeast', 'zachking', 'khaby00'] : ['zaidaliofficial', 'bhuvan.bam22', 'jannatmirza']), igc: -2, feedErr: '', topic: 0, noChat: false };
 // Xed 2 Dec (36): her side is Pakistan and India, his side USA, UK and Europe
 // Xed 2 Dec (40): mostly Pakistani, Indian and brown, some of the world. Her side: girls, fun memes, trending. His side: fun memes, funny, trending.
-// Xed 6 Dec (72): "reels Pakistani and Indian funny memes, same TikToks and Shorts": six of the nine topics are Pakistani / Indian funny memes, the other three (trending, his / her earlier picks) keep some variety
+// Xed 6 Dec (72): "reels Pakistani and Indian funny memes, same TikToks and Shorts": six of the nine topics are Pakistani / Indian funny memes, the other three (trending, his / her earlier picks) keep some variety; (73b) they are the desi half of Shorts again, one in turn with YouTube's own feed (shortsHalf)
 const SHORT_TOPICS = isRemote ? [['Memes', 'pakistani memes funny'], ['Desi', 'desi memes funny urdu hindi'], ['Indian', 'indian funny memes hindi'], ['Comedy', 'pakistani comedy funny scenes'], ['Punjabi', 'punjabi funny memes'], ['Brown', 'brown memes comedy'], ['Trending', 'trending india pakistan'], ['Bold', 'desi hot dance'], ['Funny', 'pakistani indian funny']]
   : [['Memes', 'pakistani memes funny'], ['Desi', 'desi memes funny urdu hindi'], ['Indian', 'indian funny memes hindi'], ['Comedy', 'pakistani comedy funny scenes'], ['Punjabi', 'punjabi funny memes'], ['Brown', 'brown memes comedy'], ['Trending', 'trending pakistan india'], ['Girls', 'pakistani girls trending'], ['Style', 'desi fashion makeup']];
-const TT_DESI = ['zaidalit', 'mughalsahab.og', 'haroonkaleem06', 'siasi_shoorli', 'irfanjunejo', 'mominsaqib', 'mrbaldisneat', 'ghazanfargondal26', 'ghazanfargondal66', 'khizaromer', 'ch.zulqarnain25', 'itsnadirshah', 'punjabihits009', 'bandarseries', 'urdutoonstales09', 'ghazanfar.khan9456', 'chotu29260', 'thea1pathan', 'deheistduo', 'pakistannoze', 'hamza.memes2', 'mnedits.6957', 'attawrites11', 'talhaahmed_official', 'therealprito', 'duckybhai', 'fyznrao', 'sherryhearts', 'storyarc97', 'team.12027',
-  'jezbreezy', 'akaashsinghcomedy', 'zarnagarg', 'taar2113', 'sangtarr', 'punjabimemes06', 'punjabi.banter', 'aialltheway0', 'hotvickkrishna', 'rajpreet_7', 'memesbybishal', 'h20chronicles'];   // Xed 6 Dec (72): Pakistani (first line) and Indian / desi abroad (second) comedy and meme makers on TikTok, each checked 6 Dec: their newest videos come through our servers and are funny desi ones (TikTok's own trending list there is Singapore's and the UK's)
-function desiMix(d, w) {   // (72) three Pakistani / Indian videos, then one from TikTok's trending list, and so on: the trending ones at most a quarter
-  d = shuffle(d); w = feedOrder(w).slice(0, d.length ? Math.ceil(d.length / 3) : w.length); const out = [];
-  while (d.length || w.length) { out.push(...d.splice(0, 3)); if (w.length) out.push(w.shift()); }
+function mix1(a, b) {   // Xed 6 Dec (73b): "half trending, half desi": one of each in turn; when one runs out, at most 4 more of the other (the next batch brings both again)
+  const out = [], m = Math.min(a.length, b.length); for (let i = 0; i < m; i++) out.push(a[i], b[i]);
+  return out.concat((a.length > m ? a : b).slice(m, a.length && b.length ? m + 4 : undefined));
+}
+async function shortsHalf(qs, f, more, old) {   // (73b) one Short from YouTube's own feed, one from the desi searches (SHORT_TOPICS), in turn
+  const d = [], [t] = await Promise.all([shortsTrend(f, more, old), ytShortsFind(qs, d)]), have = new Set(f.map(x => x.y)); let n = 0;
+  for (const x of mix1(t, d.map(x => ({ ...x, k: 'd' })))) if (!have.has(x.y)) { have.add(x.y); f.push(x); n++; }   // k: which half (for checks)
+  return n;
+}
+async function shortsTrend(f, more, old) {   // Xed 6 Dec (73): "real trending mix as in the apps": YouTube's own Shorts feed as our two servers see it (Singapore, London; kept there 20 min), mixed; none seen before. The searches (SHORT_TOPICS) only when both give nothing
+  const get1 = (b, m) => fetch(b + '/s/shorts' + (m ? '?more=1' : ''), { cache: 'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined }).then(r => r.json()).then(j => Array.isArray(j) ? j : []).catch(() => []);
+  const get = b => old && !more ? Promise.all([get1(b), get1(b, 1)]).then(([x, y]) => y.concat(x)) : get1(b, more);   // (73b) back from another section: the servers' kept list is the one shown before, so their next page too (its newest first)
+  const [a, b] = await Promise.all([get(SOC[0]), get(SOC[1])]), have = new Set(f.map(x => x.y).concat(old ? [...old].map(k => k.slice(2)) : [])), out = [];   // (73b) handed back for shortsHalf to mix
+  for (let i = 0; i < Math.max(a.length, b.length); i++) for (const x of [a[i], b[i]]) if (x && /^[\w-]{11}$/.test(x.y) && !have.has(x.y) && !ytBad.has(x.y) && !entSeen.has('y:' + x.y)) { have.add(x.y); out.push({ y: x.y, thumb: `https://i.ytimg.com/vi/${x.y}/oardefault.jpg`, cap: x.title || '', k: 't' }); }
   return out;
 }
 async function ytShortsFind(qs, f, by) {   // YouTube Shorts for some searches, mixed, none already in the list or refused before
   const j = (await Promise.all(qs.map(q => fetch(YTS + '/yt/shorts?q=' + encodeURIComponent(q)).then(r => r.json()).catch(() => [])))).flat();
   const have = new Set(f.map(x => x.y)); let n = 0;
-  for (const x of shuffle(j)) if (x && x.id && !have.has(x.id) && !ytBad.has(x.id)) { have.add(x.id); f.push(by ? { y: x.id, thumb: x.thumb, by } : { y: x.id, thumb: x.thumb }); n++; }
+  for (const x of shuffle(j)) if (x && x.id && !have.has(x.id) && !ytBad.has(x.id) && !entSeen.has('y:' + x.id)) { have.add(x.id); f.push(by ? { y: x.id, thumb: x.thumb, by } : { y: x.id, thumb: x.thumb }); n++; }
   return n;
 }
 const YT_CHIPS = isRemote ? [['Shows', 'tv series full episode 2026 usa uk'], ['Trending', 'trending usa uk europe'], ['Songs', 'new songs 2026 usa uk'], ['Saved', ''], ['History', '']]
@@ -8409,20 +8418,20 @@ async function feedFill(k, more) {   // fill a feed: Shorts by topic, TikTok by 
   try {
     if (k === 'shorts') { const qs = shuffle(SHORT_TOPICS).slice(0, more ? 1 : 2).map(t => t[1] + (more ? ' ' + ['new', 'best', 'viral', 'today', 'trending'][f.length / 25 % 5 | 0] : ''));   // the topics mixed at random
       const rdy = !more && ytSrv() ? fetch(SOC[ytB()] + '/s/ready?w=' + socSide, { cache: 'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(3000) : undefined }).then(r => r.json()).catch(() => []) : [];   // Xed 3 Dec (58)
-      const [rd, n] = await Promise.all([rdy, ytShortsFind(qs, f)]), first = shuffle(Array.isArray(rd) ? rd : []).filter(x => x && /^[\w-]{11}$/.test(x.y) && !ytBad.has(x.y));
+      const [rd, n] = await Promise.all([rdy, shortsHalf(qs, f, more, old)]), first = shuffle(Array.isArray(rd) ? rd : []).filter(x => x && /^[\w-]{11}$/.test(x.y) && !ytBad.has(x.y) && !entSeen.has('y:' + x.y));   // (73b) nor one seen before
       if (first.length) { const ids = new Set(first.map(x => x.y)), rest = f.filter(x => !ids.has(x.y)); f.length = 0; f.push(...first.map(x => ({ y: x.y, thumb: `https://i.ytimg.com/vi/${x.y}/oardefault.jpg`, cap: x.title || '', wm: 1 })), ...rest); }   // these start at once
       if (!n && !f.length) throw new Error('nothing came'); }
     else if (k === 'tiktok') {   // Xed 2 Dec (36): "For you" mixes every creator at random, like TikTok; a name shows only that one
       // Xed 2 Dec (43): no fixed creators: everything random and trending, TikTok's own lists from both servers (English, Urdu, Hindi, Punjabi only)
       const pick = ENT.cre >= 0 ? [ENT.creators[ENT.cre % ENT.creators.length]] : ttFavPick(2);   // Xed 3 Dec (56): two creators he likes join the trending mix each time (three videos each)
       const fav = Promise.all(pick.map((c, n) => socGet('/s/feed?c=' + encodeURIComponent(c), n % 2).then(({ j }) => shuffle(j).slice(0, ENT.cre >= 0 ? 99 : 2).map(x => ({ u: x.u, thumb: x.thumb, cap: x.title, by: '@' + c }))).catch(() => []))).then(a => a.flat());   // at most 2 each (72; was 3), so no one creator fills the list
-      const desi = ENT.cre >= 0 ? Promise.resolve([]) : Promise.all(mixNext('ttDesi', TT_DESI, 12).map((c, n) => socGet('/s/feed?c=' + encodeURIComponent(c), n % 2, 6000).then(({ j }) => shuffle(j).filter(x => !entSeen.has(x.u)).slice(0, 2).map(x => ({ u: x.u, thumb: x.thumb, cap: x.title, by: '@' + c }))).catch(() => []))).then(a => a.flat());   // Xed 6 Dec (72): twelve Pakistani / Indian makers each time, the next ones of a shuffled round (so one list and the next have different makers), two unseen videos each
+      const desi = ENT.cre >= 0 ? Promise.resolve([]) : socGet('/s/desi', more ? 1 : 0, 6000).then(({ j }) => (Array.isArray(j) ? j : []).filter(x => socOk(x.u) && !entSeen.has(x.u)).map(x => ({ u: x.u, thumb: x.thumb, cap: x.title, by: x.by }))).catch(() => []);   // Xed 6 Dec (73b): the desi half: 42 Pakistani / Indian comedy and meme makers, kept on the servers (read there in the background: twelve read at once took 26 s), two videos from each of the next twelve of a shuffled round
       const ex = b => fetch(b + '/s/explore' + (more || renew ? '?more=1' : ''), { cache: 'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined }).then(r => r.json()).then(j => (Array.isArray(j) ? j : []).filter(x => socOk(x.u)).map(x => ({ u: x.u, thumb: x.thumb, cap: x.title, by: x.by, rdy: x.rdy }))).catch(() => []);
-      const add = got => { const have = new Set(f.map(x => x.u)), per = {}; for (const x of got) if (!have.has(x.u) && !entSeen.has(x.u) && (ENT.cre >= 0 || (per[x.by] = (per[x.by] || 0) + 1) <= 2)) { have.add(x.u); f.push(x); } };   // (72) a video seen before never comes again; at most 2 of one maker in each new batch
+      const add = got => { const have = new Set(f.map(x => x.u)), per = {}; for (const x of got) if (!have.has(x.u) && !entSeen.has(x.u) && !(old && old.has(slideKey(x))) && (ENT.cre >= 0 || (per[x.by] = (per[x.by] || 0) + 1) <= 2)) { have.add(x.u); f.push(x); } };   // (72) a video seen before never comes again; at most 2 of one maker in each new batch; (73) nor one from the list before coming back (the other server's list, joining late, brought one back)
       if (ENT.cre >= 0) add(await fav);
-      else if (more) { const [d, w0, w1] = await Promise.all([Promise.all([desi, fav]).then(a => a.flat()), ex(SOC[0]), ex(SOC[1])]); add(desiMix(d, w0.concat(w1))); }   // (72) mostly Pakistani / Indian
-      else {   // Xed 6 Dec (72): the Pakistani / Indian makers' videos (asked at most 6 s; the servers keep each maker's list 15 min) mixed with the nearer server's trending list, about one in four; the other server's list only when nothing came (was (60): the trending list first, the rest joined later)
-        const [d, w] = await Promise.all([Promise.all([desi, fav]).then(a => a.flat()), ex(SOC[socBest])]); add(desiMix(d, w)); if (!f.length) add(feedOrder(await ex(SOC[1 - socBest])));
+      else if (more) { const [d, w0, w1] = await Promise.all([Promise.all([desi, fav]).then(a => a.flat()), ex(SOC[0]), ex(SOC[1])]); add(mix1(feedOrder(w0.concat(w1)), shuffle(d))); }   // (73b) one of TikTok's trending, one desi, in turn
+      else {   // Xed 6 Dec (73b): "half trending, half desi": the nearer server's trending list and the desi makers' videos (asked at most 6 s), one of each in turn, a trending one first (ready on the server, it starts at once); the other server's list only when nothing came
+        const [d, w] = await Promise.all([Promise.all([desi, fav]).then(a => a.flat()), ex(SOC[socBest])]); add(mix1(feedOrder(w), shuffle(d))); if (!f.length) add(feedOrder(await ex(SOC[1 - socBest])));
       }
       if (!f.length && !more) await feedFill(k, true);   // (72) all that came was seen already: the next mix
       if (!f.length) throw new Error('nothing came'); }
@@ -8508,16 +8517,28 @@ function shortPlay(i, at = 0, playing = true) {   // one YouTube player for the 
   const s = $('entFeed').children[i], x = ENT.feed[entKind][i]; if (!s || !x) return;
   loadYt().then(() => {
     if (ENT.cur !== i || !s.isConnected) return;
-    const spot = document.createElement('div'); s.querySelector('.vbox').appendChild(spot);
+    const pre = ENT.fytN && ENT.fytN.i === i && ENT.fytN.s === s && ENT.fytN.y === x.y && ENT.fytN.p; if (pre) ENT.fytN = null;   // Xed 6 Dec (73): made ahead while the last one played: it only starts (measured: each new player took 2.1-3.2 s after a swipe)
     if (ENT.fyt) { try { ENT.fyt.destroy(); } catch {} ENT.fyt = null; }
+    if (pre) { ENT.fyt = pre; try { pre.unMute(); if (at) pre.seekTo(at, true); if (playing) pre.playVideo(); else pre.pauseVideo(); } catch {} }
+    else { const spot = document.createElement('div'); s.querySelector('.vbox').appendChild(spot);
     ENT.fyt = new YT.Player(spot, { videoId: x.y, playerVars: { playsinline: 1, controls: 0, rel: 0, loop: 1, playlist: x.y, start: Math.floor(at), autoplay: 1, origin: location.origin }, events: {
       onReady: e => { if (!playing) e.target.pauseVideo(); },
-      onStateChange: e => { if (e.data === 1) s.classList.add('on'); if (e.data === 0) e.target.playVideo(); },   // shown only once it really plays
+      onStateChange: e => { if (e.data === 1) { s.classList.add('on'); if (ENT.fyt === e.target && ENT.cur === i) shortPrep(i + 1); } if (e.data === 0) e.target.playVideo(); },   // shown only once it really plays; (73) then the next one is made ready
       onError: () => shortSrv(i, x, s),   // Xed 3 Dec (53): a Short YouTube will not play outside YouTube comes through our servers (was (39): skipped)
-    } });
+    } }); }
     const me = ENT.fyt; setTimeout(() => { if (ENT.fyt !== me || ENT.cur !== i) return; let st = -1; try { st = me.getPlayerState(); } catch {} if (st < 0 || st === 5) { if (ytBlk[0] && ytBlk[1]) return; ENT.srvYt = true; shortSrv(i, x, s); } }, 8000);   // never started: YouTube refused this phone
     clearInterval(ENT.fytT); ENT.fytT = setInterval(() => { try { const p = ENT.fyt, d = p.getDuration(); if (d && !ENT.barDrag) document.querySelector('.feedBar i').style.width = (p.getCurrentTime() / d * 100) + '%'; } catch {} }, 250);
   }).catch(() => notify('YouTube did not load. Check the internet and try again.'));
+}
+function shortPrep(i) {   // Xed 6 Dec (73): the next Short's player, made while this one plays: silent, it stops on its first picture and waits for the swipe
+  const s = $('entFeed').children[i], x = ENT.feed[entKind] && ENT.feed[entKind][i];
+  if (ENT.fytN && (ENT.fytN.i !== i || !ENT.fytN.s.isConnected)) { try { ENT.fytN.p.destroy(); } catch {} ENT.fytN = null; }
+  if (ENT.fytN || !s || !x || !x.y || ytSrv() || x.srv || entKind !== 'shorts' || slowNet() || typeof YT !== 'object' || !YT.Player) return;
+  const spot = document.createElement('div'); s.querySelector('.vbox').appendChild(spot); const n = ENT.fytN = { i, s, y: x.y, p: null };
+  n.p = new YT.Player(spot, { videoId: x.y, playerVars: { playsinline: 1, controls: 0, rel: 0, loop: 1, playlist: x.y, autoplay: 1, mute: 1, origin: location.origin }, events: {
+    onStateChange: e => { if (e.data === 1) { s.classList.add('on'); if (ENT.fyt !== e.target) e.target.pauseVideo(); else if (ENT.cur === i) shortPrep(i + 1); } if (e.data === 0) e.target.playVideo(); },   // on screen now: the one after it is made ready in turn
+    onError: () => { if (ENT.fytN === n) ENT.fytN = null; try { n.p.destroy(); } catch {} },
+  } });
 }
 function shortSrv(i, x, s) {   // Xed 3 Dec (53): this Short through our own servers, in a plain video
   if (ENT.fyt) { try { ENT.fyt.destroy(); } catch {} ENT.fyt = null; clearInterval(ENT.fytT); }
@@ -8528,7 +8549,7 @@ function slideOn(i) {
   const was = ENT.cur; ENT.cur = i; ENT.curIt = f[i]; ENT.idx[k] = i; entWake(); $('entPanel').classList.remove('paused');   // audit 5 Dec: another video: the 'paused' look of the last one goes (the buttons stayed over every next video)
   if (was >= 0 && i > was && !ENT.barOff && !ENT.full && !(ENT.inbound && Date.now() - (ENT.paintAt || 0) < 1500)) barSet(true);   // (62) swiped up to the next video; audit 5 Dec: not the jump to the other phone's video the moment the section opens (she was brought in and never saw the row)
   const ov = $('entFeed').children[was];
-  if (f[i].u && !entSeen.has(f[i].u)) { entSeen.add(f[i].u); store.set('entSeen', [...entSeen].slice(-2000)); }   // Xed 6 Dec (72): on screen = seen, and never in a list again, also after a restart (the newest 2000 kept); before: only one that played and was swiped away, and it only went to the end
+  const sk = f[i].u || 'y:' + f[i].y; if (!entSeen.has(sk)) { entSeen.add(sk); store.set('entSeen', [...entSeen].slice(-2000)); }   // (73) Shorts too ('y:' + id)   // Xed 6 Dec (72): on screen = seen, and never in a list again, also after a restart (the newest 2000 kept); before: only one that played and was swiped away, and it only went to the end
   if (ov) { const v = ov.querySelector('video'); if (v) v.pause(); ov.classList.remove('on', 'cur'); }
   const nv = $('entFeed').children[i]; if (nv) nv.classList.add('cur');   // only the video on screen shows a loading circle
   if (ENT.fyt) { try { ENT.fyt.destroy(); } catch {} ENT.fyt = null; clearInterval(ENT.fytT); }
@@ -8562,6 +8583,7 @@ function entFeedStop() {
   const box = $('entFeed'); if (!box) return;
   box.querySelectorAll('video').forEach(v => v.pause());
   if (ENT.fyt) { try { ENT.fyt.destroy(); } catch {} ENT.fyt = null; clearInterval(ENT.fytT); }
+  if (ENT.fytN) { try { ENT.fytN.p.destroy(); } catch {} ENT.fytN = null; }   // (73) the Short made ahead goes too
   ENT.cur = -1;
 }
 // touches on a video: tap = pause / play, hold = 2x while held, double tap = like with a heart where the finger is
@@ -11636,7 +11658,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261206-134157';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261206-152543';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
