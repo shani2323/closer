@@ -953,8 +953,8 @@
   .fake [data-fk=show], body.hiding #hideBtn { display: none !important; }
   #hideBtn { display: none !important; }   /* Xed 27 Nov: gone: three taps on the chat, or two on the app name, do it */
   .fkPv { position: fixed; z-index: 30; border-radius: 14px; overflow: hidden; background: #000; box-shadow: 0 12px 40px rgba(0, 0, 0, .45); pointer-events: none; transform-origin: var(--o, 50% 100%); animation: fkPvIn 160ms cubic-bezier(.2, .8, .2, 1); }   /* Xed 26 Nov: held photo or GIF in the office chat: a small square preview */
-  .fkPv.loading { background: linear-gradient(100deg, #222 30%, #3a3a3a 50%, #222 70%) 0 0 / 300% 100%; animation: fkPvIn 160ms cubic-bezier(.2, .8, .2, 1), fkPvWait 1.2s linear infinite; }   /* the photo is still coming */
-  @keyframes fkPvWait { to { background-position: -300% 0; } }
+  .fkPv.loading { background: linear-gradient(100deg, #222 30%, #3a3a3a 50%, #222 70%) 0 0 / 300% 100%; animation: fkPvIn 160ms cubic-bezier(.2, .8, .2, 1), fkPvWait 1.2s linear infinite; }   /* the photo is still coming */
+  @keyframes fkPvWait { to { background-position: -300% 0; } }
   .fkPv img, .fkPv video { width: 100%; height: 100%; object-fit: cover; display: block; }
   @keyframes fkPvIn { from { opacity: 0; transform: scale(.92); } }
   .closeChat, body.hiding .tabs [data-p=play], body.hiding .tabs [data-p=game] { display: none !important; }   /* Xed 26 Nov: no close button (a double tap makes the chat small); in disguise (fake passcode too) no Play, no Truth or Dare */   /* Xed 26 Nov: no Show button in disguise; a long press on the app name asks for the passcode */
@@ -2032,7 +2032,7 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
     }
     const v = saved(); busy = true;
     const code = typed, ok = !!v && await hash(code, v.s) === v.h, fk = !ok && await isFake(code); busy = false;
-    if (ok) { await storeV(code); unlock(); } else if (fk) unlock(true); else show('calc');   // the fake code: the office chat; a wrong code: only a calculator   // a wrong code: only a calculator
+    if (ok) { await storeV(code); unlock(); dispatchEvent(new Event('lockok')); } else if (fk) unlock(true); else show('calc');   // the fake code: the office chat; a wrong code: only a calculator   // a wrong code: only a calculator
   }
   $l('lockKeys').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || busy || !mode || mode === 'calc') return;
@@ -2062,7 +2062,7 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
     else if (c === '%') { tail = ''; if (cur !== 'Error') { cur = fmt(+cur / 100); fresh = true; } }
     else if (c === '=') {
       const v = saved(), t = tail; tail = '';
-      if (t.length === 4 && v && await hash(t, v.s) === v.h) { await storeV(t); unlock(); return; }
+      if (t.length === 4 && v && await hash(t, v.s) === v.h) { await storeV(t); unlock(); dispatchEvent(new Event('lockok')); return; }
       if (t.length === 4 && await isFake(t)) { unlock(true); return; }
       if (t.length === 4 && retry) { cand = t; candV = await hash(t, 'loveline-shared'); dispatchEvent(new Event('lockv')); }   // a code, then =: only tried with the other phone; nothing is saved unless it matches   // the code, then =: back into Loveline
       if (op && cur !== 'Error') { cur = fmt(calc(acc, +cur, op)); op = null; acc = null; fresh = true; }
@@ -4602,7 +4602,11 @@ function gotAck(m) {
   const st = c && (c.vn || c.im) ? (m.pl ? 3 : 2) : m.seen ? 3 : 2;   // a voice note turns blue only when it was played, not when the chat was looked at
   if (c && (c.st || 0) < st) { logEv('msg_st', { id: c.id, st, ageMs: Date.now() - c.at, via: m.rcp ? 'receipt' : 'live' }); c.st = st; saveChat(); renderChat(); }
   if (c && c.im && c.im.vo && m.pl && vnHave.has(c.id)) imSpent(c.id);   // she opened his view-once photo: it goes from his phone too
-  if (c && (c.vn || c.im) && m.vn && !c.fa) { c.fa = 1; saveChat(); if (c.bf) boxDel(c.id, false); }   // the file itself is there: the mailbox copy goes
+  if (c && (c.vn || c.im) && m.vn) {   // the file itself is there: the mailbox copy for that phone goes
+    const cur = isRemote ? hostPair : pair, tgt = c.bfo || (cur && cur.id);   // Xed 7 Dec: the shared copy is for the connected phone; the other phone has its own
+    if (!tgt || m.from === tgt || !ppAdd([]).some(x => x.id === m.from)) { if (!c.fa) { c.fa = 1; saveChat(); if (c.bf) boxDel(c.id, false); } }
+    else if (!(c.fp || []).includes(m.from)) { c.fp = [...(c.fp || []), m.from]; saveChat(); if (c.bo) boxDelAlt(c.id, m.from); }
+  }
   if (c && (c.vn || c.im) && m.rcp && !m.vn && !c.fa && !c.rq) { c.rq = 1; saveChat(); }   // a receipt from a sleeping phone: only the message reached it, not the file yet
   if (!c && m.vn) archTx('readwrite', st => { const q = st.get(m.id); q.onsuccess = () => {   // an older message, kept only in the phone's database
     const o = q.result; if (!o || o.who !== 'me') return;
@@ -4714,7 +4718,7 @@ async function gotVpart(m) {
   const c = p.c; if (!c || imSpentNow(c)) return;
   const mt = (c.vn || c.im).m, blob = new Blob(p.got, { type: mt });
   if (!(await vnTx('readwrite', s => { s.put({ b: blob, m: mt }, m.id); }).then(() => true, () => false))) { vnGone.set(m.id, Date.now()); renderChat(); return; }   // not stored: not confirmed; asked for again in a minute
-  vnHave.add(m.id); renderChat(); boxDel(m.id, true);   // a copy may also wait in the mailbox: no longer needed
+  vnHave.add(m.id); renderChat(); boxMine(m.id);   // a copy may also wait in the mailbox: no longer needed
   send({ t: 'ack', id: m.id, vn: true, pl: !!c.pl });
 }
 // ---- the bubble: play, waveform (tap or drag to jump), length, speed while playing
@@ -8999,6 +9003,7 @@ async function entReady() {
 }
 setTimeout(entReady, 2500); setInterval(entReady, 600000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(entReady, 1200); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) return; ytPause(); document.querySelectorAll('#entFeed video, #ytBox video').forEach(v => v.pause()); try { ENT.fyt && ENT.fyt.pauseVideo(); } catch {} });   // Xed 7 Dec: leaving the app or locking the phone pauses the video on this phone (phones play on behind the lock); nothing is sent while hidden (entSync), so a Together partner keeps watching, alone
 document.addEventListener('visibilitychange', () => { if (document.hidden || panel !== 'ent' || !entTogether() || ghostAt) return; ENT.lead = false; send({ t: 'ent', k: entKind, ask: 1, at: Date.now() }); });   // Xed 6 Dec: back on screen while watching together: ask where the other one is now and join them there
 async function feedFill(k, more) {   // fill a feed: Shorts by topic, TikTok by creator, Reels from the links the two of you shared
   const f = ENT.feed[k], old = !more && ENT.oldK && ENT.oldK[k], renew = !!old;   // (69) renew: a new mix from the servers, and none of the videos shown before
@@ -9256,6 +9261,7 @@ function entLike(on, x, y) {
 }
 function gotEnt(m) {   // the other phone moved, played or paused while watching together
   if (ENT.mode !== 'together' || typeof m.k !== 'string' || !ENT_K.includes(m.k)) return;
+  if (document.hidden) return;   // Xed 7 Dec: off screen this phone stays paused (the other one watches alone); back on screen it asks where they are and joins
   if (!entOn(m.k)) { if (Date.now() - (ENT.ytOffAt || 0) > 600000) { ENT.ytOffAt = Date.now(); notify(`${who()} is watching YouTube. YouTube does not play in the app on iPhone.`, 6000); } return; }   // (64)
   if (m.ask) { if (panel === 'ent' && entKind === m.k) entResync(); return; }   // Xed 6 Dec: the other one is back on screen: tell them where this phone is (it kept playing)
   ENT.lead = false; ENT.userOpen = false; ENT.heardAt = Date.now();
@@ -12246,7 +12252,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261207-005315';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261207-045147';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -12256,72 +12262,72 @@ function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after no
   if (hiding) notify('⚠️ Update pending. Close the app from Recent apps and open it again.', 9000, true);
   else updShow();   // Xed 27 Nov: an Update button for each phone
 }
-logLink(`opened as ${isRemote ? 'his' : 'her'} side, ${APP_V}`);
-// ---- Xed 27 Nov: the update card. When the two phones run different versions (in the real app), each phone gets an Update
-// button with its name: one updates this phone, the other asks the other phone to update itself. A bar shows the download;
-// then the app restarts on the new version. The office chat keeps its plain note instead.
-let partnerAv = '', updMine = null, updTheirsSt = null;
-const verText = v => { const m = /^v-(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)/.exec(v || ''); if (!m) return 'unknown'; const d = new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5]);
-  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' · ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); };
-function updPaint() {
-  const card = $('updCard'); if (card.hidden) return;
-  const latest = [APP_V, partnerAv, newerV].filter(Boolean).sort().pop();
-  const side = (el, name, v, st, mine) => {
-    el.querySelector('.updName').textContent = name; el.querySelector('.updV').textContent = v ? verText(v) : 'not seen yet';
-    const b = el.querySelector('.updBtn'), busy = !!(st && st.p != null && !st.done);
-    el.classList.toggle('busy', busy); el.querySelector('.updBar > i').style.transform = `scaleX(${busy ? Math.max(.03, Math.min(1, st.p)) : 0})`;
-    if (st && st.msg) { b.textContent = st.msg; b.disabled = true; b.classList.remove('ok'); }
-    else if (v && v === latest) { b.textContent = 'Up to date'; b.disabled = true; b.classList.add('ok'); }
-    else { b.textContent = !mine && !partnerOnline() ? 'Offline' : mine && call ? 'After the call' : 'Update'; b.disabled = (!mine && !partnerOnline()) || (mine && !!call); b.classList.remove('ok'); }
-  };
-  side($('updMe'), myName || 'This phone', APP_V, updMine, true);
-  side($('updThem'), who(), partnerAv, updTheirsSt, false);
-  const both = APP_V === latest && partnerAv === latest;
-  $('updTitle').textContent = both ? 'Both phones are up to date' : 'A new version is ready';
-  if (both && !updMine && !updTheirsSt) { clearTimeout(updPaint.t); updPaint.t = setTimeout(() => { if (APP_V === partnerAv) $('updCard').hidden = true; }, 2500); }
-}
-function updShow() { if (hiding) return; $('updCard').hidden = false; updPaint(); }
-$('updX').onclick = () => { tap(); $('updCard').hidden = true; };
-async function updForce(report) {   // download the newest copy now (the bar follows the bytes), keep it for the helper, restart on it
-  const say = (p, msg) => report({ p, msg });
-  try {
-    say(.03, 'Downloading…');
-    const r = await fetch('index.html?nc=' + Date.now(), { cache: 'no-store' }); if (!r.ok || !r.body) throw 0;
-    const total = (performance.getEntriesByType('navigation')[0] || {}).decodedBodySize || 900000, rd = r.body.getReader(), parts = []; let got = 0, last = 0;
-    for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; if (Date.now() - last > 120) { last = Date.now(); say(Math.min(.9, .03 + got / total * .87), 'Downloading…'); } }
-    const text = new TextDecoder().decode(await new Blob(parts).arrayBuffer()), v = (/const APP_V = '(v-[\d-]+)'/.exec(text) || [])[1];
-    if (!v) throw 0;
-    if (v === APP_V) { report({ p: 1, msg: 'Already the newest', done: true }); return; }
-    say(.94, 'Installing…'); await shellHas(v);
+logLink(`opened as ${isRemote ? 'his' : 'her'} side, ${APP_V}`);
+// ---- Xed 27 Nov: the update card. When the two phones run different versions (in the real app), each phone gets an Update
+// button with its name: one updates this phone, the other asks the other phone to update itself. A bar shows the download;
+// then the app restarts on the new version. The office chat keeps its plain note instead.
+let partnerAv = '', updMine = null, updTheirsSt = null;
+const verText = v => { const m = /^v-(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)/.exec(v || ''); if (!m) return 'unknown'; const d = new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5]);
+  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' · ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); };
+function updPaint() {
+  const card = $('updCard'); if (card.hidden) return;
+  const latest = [APP_V, partnerAv, newerV].filter(Boolean).sort().pop();
+  const side = (el, name, v, st, mine) => {
+    el.querySelector('.updName').textContent = name; el.querySelector('.updV').textContent = v ? verText(v) : 'not seen yet';
+    const b = el.querySelector('.updBtn'), busy = !!(st && st.p != null && !st.done);
+    el.classList.toggle('busy', busy); el.querySelector('.updBar > i').style.transform = `scaleX(${busy ? Math.max(.03, Math.min(1, st.p)) : 0})`;
+    if (st && st.msg) { b.textContent = st.msg; b.disabled = true; b.classList.remove('ok'); }
+    else if (v && v === latest) { b.textContent = 'Up to date'; b.disabled = true; b.classList.add('ok'); }
+    else { b.textContent = !mine && !partnerOnline() ? 'Offline' : mine && call ? 'After the call' : 'Update'; b.disabled = (!mine && !partnerOnline()) || (mine && !!call); b.classList.remove('ok'); }
+  };
+  side($('updMe'), myName || 'This phone', APP_V, updMine, true);
+  side($('updThem'), who(), partnerAv, updTheirsSt, false);
+  const both = APP_V === latest && partnerAv === latest;
+  $('updTitle').textContent = both ? 'Both phones are up to date' : 'A new version is ready';
+  if (both && !updMine && !updTheirsSt) { clearTimeout(updPaint.t); updPaint.t = setTimeout(() => { if (APP_V === partnerAv) $('updCard').hidden = true; }, 2500); }
+}
+function updShow() { if (hiding) return; $('updCard').hidden = false; updPaint(); }
+$('updX').onclick = () => { tap(); $('updCard').hidden = true; };
+async function updForce(report) {   // download the newest copy now (the bar follows the bytes), keep it for the helper, restart on it
+  const say = (p, msg) => report({ p, msg });
+  try {
+    say(.03, 'Downloading…');
+    const r = await fetch('index.html?nc=' + Date.now(), { cache: 'no-store' }); if (!r.ok || !r.body) throw 0;
+    const total = (performance.getEntriesByType('navigation')[0] || {}).decodedBodySize || 900000, rd = r.body.getReader(), parts = []; let got = 0, last = 0;
+    for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; if (Date.now() - last > 120) { last = Date.now(); say(Math.min(.9, .03 + got / total * .87), 'Downloading…'); } }
+    const text = new TextDecoder().decode(await new Blob(parts).arrayBuffer()), v = (/const APP_V = '(v-[\d-]+)'/.exec(text) || [])[1];
+    if (!v) throw 0;
+    if (v === APP_V) { report({ p: 1, msg: 'Already the newest', done: true }); return; }
+    say(.94, 'Installing…'); await shellHas(v);
     if (report.recheck && updBusy()) { report({ p: null, msg: updBusy(), done: true }); return; }   // review 28 Nov: something started during the download: no restart (it waits for the next one)
-    say(1, 'Restarting…'); logLink(`update ${v} by the Update button`, 'update', { v, why: 'button' });
-    setTimeout(() => updApply(v, 'button'), 450);
-  } catch { report({ p: null, msg: 'Failed: tap to retry', fail: true }); }
-}
-$('updMe').querySelector('.updBtn').onclick = () => {
-  if (updMine && !updMine.fail) return; tap();
-  updForce(st => { updMine = st.fail ? null : st; if (st.fail) notify('The update could not be downloaded. Check the internet and try again.'); updPaint(); if (st.done) setTimeout(() => { updMine = null; updPaint(); }, 1500); });
-};
-$('updThem').querySelector('.updBtn').onclick = () => {
-  if (!partnerOnline()) return; tap();
-  updTheirsSt = { p: .02, msg: 'Asking…' }; updPaint(); send({ t: 'updNow' });
-  clearTimeout(updTheirsSt.t); updTheirsSt.t = setTimeout(() => { if (updTheirsSt && updTheirsSt.msg === 'Asking…') { updTheirsSt = null; updPaint(); } }, 15000);
-};
+    say(1, 'Restarting…'); logLink(`update ${v} by the Update button`, 'update', { v, why: 'button' });
+    setTimeout(() => updApply(v, 'button'), 450);
+  } catch { report({ p: null, msg: 'Failed: tap to retry', fail: true }); }
+}
+$('updMe').querySelector('.updBtn').onclick = () => {
+  if (updMine && !updMine.fail) return; tap();
+  updForce(st => { updMine = st.fail ? null : st; if (st.fail) notify('The update could not be downloaded. Check the internet and try again.'); updPaint(); if (st.done) setTimeout(() => { updMine = null; updPaint(); }, 1500); });
+};
+$('updThem').querySelector('.updBtn').onclick = () => {
+  if (!partnerOnline()) return; tap();
+  updTheirsSt = { p: .02, msg: 'Asking…' }; updPaint(); send({ t: 'updNow' });
+  clearTimeout(updTheirsSt.t); updTheirsSt.t = setTimeout(() => { if (updTheirsSt && updTheirsSt.msg === 'Asking…') { updTheirsSt = null; updPaint(); } }, 15000);
+};
 const updBusy = () => call ? 'In a call' : toyBusy() ? 'Toy in use' : vnBusy() ? 'Recording' : editing || replyTo || (document.activeElement === $('text') && $('text').value.trim()) ? 'Typing' : [...document.querySelectorAll('video')].some(x => !x.paused) ? 'Watching' : '';   // a restart now would lose what she is doing
-function gotUpdNow() {   // the other phone asked this one to update now
+function gotUpdNow() {   // the other phone asked this one to update now
   const busy = updBusy();   // review 28 Nov: the same care as the update by itself: a restart now would lose what she is doing
-  if (busy) { send({ t: 'updProg', msg: busy, p: null, done: true }); return; }
-  let last = 0;
-  const rep = st => { updMine = st.fail || st.done ? null : st; updPaint(); if (Date.now() - last > 250 || st.p === 1 || st.fail || st.done) { last = Date.now(); send({ t: 'updProg', p: st.p, msg: st.msg, done: !!st.done, fail: !!st.fail }); } };
-  if (!hiding) { $('updCard').hidden = false; updPaint(); }
-  rep.recheck = true; updForce(rep);
-}
-function gotUpdProg(m) {
-  const p = typeof m.p === 'number' ? Math.max(0, Math.min(1, m.p)) : null, msg = typeof m.msg === 'string' ? m.msg.slice(0, 30) : '';
-  clearTimeout(updTheirsSt && updTheirsSt.t); updTheirsSt = { p, msg, done: !!m.done }; updPaint();
+  if (busy) { send({ t: 'updProg', msg: busy, p: null, done: true }); return; }
+  let last = 0;
+  const rep = st => { updMine = st.fail || st.done ? null : st; updPaint(); if (Date.now() - last > 250 || st.p === 1 || st.fail || st.done) { last = Date.now(); send({ t: 'updProg', p: st.p, msg: st.msg, done: !!st.done, fail: !!st.fail }); } };
+  if (!hiding) { $('updCard').hidden = false; updPaint(); }
+  rep.recheck = true; updForce(rep);
+}
+function gotUpdProg(m) {
+  const p = typeof m.p === 'number' ? Math.max(0, Math.min(1, m.p)) : null, msg = typeof m.msg === 'string' ? m.msg.slice(0, 30) : '';
+  clearTimeout(updTheirsSt && updTheirsSt.t); updTheirsSt = { p, msg, done: !!m.done }; updPaint();
   if (m.done || m.fail) setTimeout(() => { updTheirsSt = null; updPaint(); }, 2500);
-  else { const st = updTheirsSt; st.t = setTimeout(() => { if (updTheirsSt === st) { updTheirsSt = null; updPaint(); } }, 45000); }   // never stuck: no word from her phone for 45 s, the card shows what it knows
-}
+  else { const st = updTheirsSt; st.t = setTimeout(() => { if (updTheirsSt === st) { updTheirsSt = null; updPaint(); } }, 45000); }   // never stuck: no word from her phone for 45 s, the card shows what it knows
+}
 
 function shellHas(v) {   // asks the phone's helper to fetch and keep version v; true when it has it (or when there is no helper: the server answers directly)
   const sw = navigator.serviceWorker && navigator.serviceWorker.controller; if (!sw) return Promise.resolve(true);
@@ -13779,7 +13785,8 @@ function boxOut(leaving) {
     if (c.who !== 'me' || now - c.at > 7 * 86400000) continue;   // Xed 30 Nov: a week, as long as the mailbox keeps them
     const age = now - c.at, soon = !here || leaving === true;
     if (!c.bx && (c.st || 0) < 2 && (soon || age >= 6000) && !boxWaiting('m' + c.id)) boxMsg(c);   // not delivered: the message waits in the mailbox
-    if ((c.vn || c.im) && !c.bf && !c.fa && ((c.st || 0) < 2 || c.rq) && vnHave.has(c.id) && !imSpentNow(c) && (soon || age >= 30000) && !boxWaiting('f' + c.id)) boxFile(c);   // the file has not arrived over there: it waits too
+    if ((c.vn || c.im) && !c.bo && !(c.im && c.im.vo) && vnHave.has(c.id) && !imSpentNow(c) && (soon || age >= 30000) && !boxWaiting('a' + c.id)) boxAlt(c);   // Xed 7 Dec: a copy for each of the other person's other phones
+    if ((c.vn || c.im) && !c.bf && !c.fa && ((c.st || 0) < 2 || c.rq || c.fp) && vnHave.has(c.id) && !imSpentNow(c) && (soon || age >= 30000) && !boxWaiting('f' + c.id)) boxFile(c);   // the file has not arrived over there: it waits too
   }
 }
 async function boxMsg(c) {
@@ -13810,9 +13817,30 @@ async function boxFile(c) {
     const st = await Promise.all(BOXES.map(b => fetch(`${b}/f/${a.fThem}/${c.id}`, { method: 'PUT', body, signal: AbortSignal.timeout(180000) }).then(r => r.status, () => 0))), ok = st.filter(x => x === 200).length;
     if (!ok) boxFailed('f' + c.id, Math.max(...st));
     else if (c.fa || imSpentNow(c)) boxDel(c.id, false);   // it arrived over the direct way while this was uploading: the copy goes at once
-    else { c.bf = 1; saveChat(); }
+    else { const cur = isRemote ? hostPair : pair; c.bf = 1; if (cur) c.bfo = cur.id; saveChat(); }   // bfo: the phone this copy is locked for
     logEv('box_file_out', { id: c.id, ok, kb: Math.round(body.length / 1024), ms: Date.now() - t0 });
   } catch {} finally { boxFileBusy = false; boxSending.delete('f' + c.id); }
+}
+// Xed 7 Dec: "received on 2nd phone but not 1st main one": both phones of a person share one mailbox, and the one copy was locked
+// for the connected phone and deleted by whichever phone took it first. Now each other phone gets its own copy under its own name.
+const fAlt = async (id, pid) => b64url(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`loveline-file:${id}:${pid}`)))).slice(0, 11);
+const boxDelAlt = (id, pid) => fAlt(id, pid).then(n => boxDel(n, false)).catch(() => {});
+function boxMine(id) { if (!(twinKey || store.get(TW_K))) boxDel(id, true); fAlt(id, me).then(n => boxDel(n, true)).catch(() => {}); }   // the shared copy may be for this person's other phone: it stays for that one
+async function boxAlt(c) {
+  if (boxSending.has('a' + c.id)) return;
+  boxSending.add('a' + c.id);
+  try {
+    const xs = (await ppOthers()).filter(x => !(c.fp || []).includes(x.id)); if (!xs.length) { c.bo = 1; saveChat(); return; }
+    const v = await vnLoad(c.id); if (!v || !v.b) return;
+    const a = await boxAddr(), bytes = new Uint8Array(await v.b.arrayBuffer()); let ok = 0;
+    for (const x of xs) {
+      const body = await sealBytes(bytes, c.id, x.key), n = await fAlt(c.id, x.id);
+      const st = await Promise.all(BOXES.map(b => fetch(`${b}/f/${a.fThem}/${n}`, { method: 'PUT', body, signal: AbortSignal.timeout(180000) }).then(r => r.status, () => 0)));
+      if (st.includes(200)) ok++; else boxFailed('a' + c.id, Math.max(...st));
+    }
+    if (ok === xs.length) { c.bo = 1; saveChat(); }
+    logEv('box_alt_out', { id: c.id, ok, of: xs.length });
+  } catch {} finally { boxSending.delete('a' + c.id); }
 }
 // ---- Xed 27 Nov: two phones on the same side keep the same chat (his two phones, or her two phones).
 // They pair once, by themselves, when both are open with the same passcode: each only proves it knows the code (the same
@@ -14186,6 +14214,7 @@ const PF = {
   sfSeen: [v => !!v && typeof v === 'object' && !Array.isArray(v), () => {}],   // Xed 1 Dec (14): merged in pfTake, never replaced   // Xed 1 Dec: notifications on/off, phone by phone (merged in pfTake)
 };
 addEventListener('locknew', () => { try { const l = JSON.parse(localStorage.getItem('closer:lock')), v = localStorage.getItem('closer:lockv'); if (l && l.s && l.h && v) store.set('lockSync', { s: l.s, h: l.h, v }); } catch {} });   // Xed 6 Dec (74)
+addEventListener('lockok', () => { try { const l = JSON.parse(localStorage.getItem('closer:lock')), c = store.get('lockSync'); if (l && (!c || c.s !== l.s || c.h !== l.h)) dispatchEvent(new Event('locknew')); } catch {} });   // Xed 7 Dec: "my 2nd phone passcode is not synced": a passcode set before the sync existed goes to the other phone the first time this one is opened with it
 let pfAt = store.get('pfAt', null) || { name: myName ? 1 : 0, dp: myDp ? 1 : 0, ghostAt: ghostAt || 0 };   // before this version nothing had a time: a set name, a picture or ghost mode on beats an empty one
 let pfQuiet = false, pfBoxT = 0;
 const pfRawSet = store.set;
@@ -14364,18 +14393,18 @@ async function boxFiles() {   // a photo or voice note that cannot come from the
 async function boxGet(c, a) {   // one file from the mailbox; tried again in a minute when it is not there
   try {
     const md = c.vn || c.im;
-    for (const b of BOXES) {
-      const r = await fetch(`${b}/f/${a.fMe}/${c.id}`, { cache: 'no-store', signal: AbortSignal.timeout(180000) }).catch(() => null);
+    got: for (const n of [c.id, await fAlt(c.id, me)]) for (const b of BOXES) {   // Xed 7 Dec: the shared copy (for the connected phone), then this phone's own
+      const r = await fetch(`${b}/f/${a.fMe}/${n}`, { cache: 'no-store', signal: AbortSignal.timeout(180000) }).catch(() => null);
       if (!r || !r.ok) continue;
       const plain = await unsealBytes(new Uint8Array(await r.arrayBuffer()), c.id);
       if (!plain || plain.length !== md.s) continue;
-      if (vnHave.has(c.id) || imSpentNow(c) || cleared.has(c.id) || delAll.has(c.id)) { boxDel(c.id, true); break; }   // it came the direct way meanwhile, was opened (view once) or cleared: never stored again
-      if (!(await vnTx('readwrite', s => { s.put({ b: new Blob([plain], { type: md.m }), m: md.m }, c.id); }).then(() => true, () => false))) break;   // not stored: tried again in a minute
+      if (vnHave.has(c.id) || imSpentNow(c) || cleared.has(c.id) || delAll.has(c.id)) { n === c.id ? boxMine(n) : boxDel(n, true); break got; }   // it came the direct way meanwhile, was opened (view once) or cleared: never stored again
+      if (!(await vnTx('readwrite', s => { s.put({ b: new Blob([plain], { type: md.m }), m: md.m }, c.id); }).then(() => true, () => false))) break got;   // not stored: tried again in a minute
       vnPend.delete(c.id); vnGone.delete(c.id); vnHave.add(c.id); renderChat();
       logEv('box_file_in', { id: c.id, kb: Math.round(plain.length / 1024), ageS: Math.round((Date.now() - c.at) / 1000) });
       send({ t: 'ack', id: c.id, vn: true, pl: !!c.pl });
-      boxDel(c.id, true);
-      break;
+      n === c.id ? boxMine(n) : boxDel(n, true);   // the shared copy stays while this person has another phone (the sender drops it once that phone has it)
+      break got;
     }
   } catch {}
 }
@@ -14820,7 +14849,7 @@ function dropMsgs(ids) {
 }
 function deleteMsgs(ids) {   // for both phones
   const boxIt = !(partnerOnline() && !partnerBgAt) || chatAll().some(c => ids.includes(c.id) && c.bx);   // audit 1 Dec: her app is away (or the message waits in the mailbox): the delete waits there too
-  for (const c of chatAll()) if (ids.includes(c.id) && c.who === 'me' && (c.vn || c.im) && c.bf) boxDel(c.id, false);   // a photo or voice note still waiting in the mailbox goes from there too
+  for (const c of chatAll()) if (ids.includes(c.id) && c.who === 'me' && (c.vn || c.im) && (c.bf || c.bo)) { boxDel(c.id, false); if (c.bo) for (const x of ppAdd([])) boxDelAlt(c.id, x.id); }   // a photo or voice note still waiting in the mailbox goes from there too (each phone's copy, Xed 7 Dec)
   dropMsgs(ids); delGone(ids);
   delOut = [...delOut.filter(x => !ids.includes(x)), ...ids].slice(-300); store.set('delOut:' + room, delOut);
   send({ t: 'del', ids });
