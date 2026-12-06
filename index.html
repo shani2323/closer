@@ -6381,8 +6381,8 @@ const OUR_HINT = { jaan: 'jaan', jan: 'jaan', bushy: 'bushy', bushra: 'bushra', 
 // when she has just written something sad, a soft word offers a hug first; stickers you two really send are learned too
 Object.assign(OUR_HINT, { spank: ['spank', 'spankbed'], spanking: ['spank', 'spankbed'], naughty: ['spankbed', 'spank'], blindfold: ['blindfold'], cuffs: ['cuffs'], handcuffs: ['cuffs'], tie: ['tied'], tied: ['tied'],
   thappar: ['slapcute'], thapar: ['slapcute'], slap: ['slapcute'], chaanta: ['slapcute'], chanta: ['slapcute'], cheeks: ['cheeksquish'], gaal: ['cheeksquish', 'slapcute'], threesome: ['ffmbed', 'ffmkiss'], ffm: ['ffmbed', 'ffmkiss'] });   // Xed 1 Dec (5)
-Object.assign(OUR_HINT, { threesome: ['ffmmoon', 'mmfmoon', 'ffmbed', 'mmf'], ffm: ['ffmmoon', 'ffmbath', 'ffmbed', 'ffmkiss'], mmf: ['mmfmoon', 'mmfbath', 'mmf', 'mmfkiss'],   // Xed 6 Dec (76): the night threesomes; 'night' only next to threesome/ffm/mmf (a plain 'night' in everyday talk brings none)
-  'threesome night': ['ffmmoon', 'mmfmoon', 'ffmsofa'], 'ffm night': ['ffmmoon', 'ffmdance', 'ffmsofa'], 'mmf night': ['mmfmoon', 'mmfdance', 'mmfsofa'] });
+Object.assign(OUR_HINT, { threesome: ['ffmmoon', 'ffmbed', 'ffmkiss'], ffm: ['ffmmoon', 'ffmbath', 'ffmbed', 'ffmkiss'], mmf: ['mmfkiss'],   // Xed 6 Dec (76): the night threesomes; 'night' only next to threesome/ffm/mmf (a plain 'night' in everyday talk brings none)
+  'threesome night': ['ffmmoon', 'ffmdance', 'ffmsofa'], 'ffm night': ['ffmmoon', 'ffmdance', 'ffmsofa'] });   // Xed 6 Dec (77): the marked mmf scenes are out
 Object.assign(OUR_HINT, { heer: 'sohniye', sohni: 'sohniye', laado: 'sohniye', lado: 'sohniye', billo: 'sohniye', pyaari: 'sohniye', pyari: 'sohniye', mithi: 'sohniye', meethi: 'sohniye', dilruba: 'sohniye',
   ranjha: 'sohneya', channa: 'sohneya', chann: 'sohneya', raja: 'sohneya', gabru: 'sohneya', sajna: 'jaanu', sajni: 'jaanu', sanam: 'jaanu', jaaneman: 'jaanu', janeman: 'jaanu', dildar: 'jaanu',
   shona: 'babu', sona: 'babu', patola: 'sexy', patakha: 'sexy', pataka: 'sexy', hottie: 'sexy', hot: 'sexy', nashili: 'sexy', shararti: 'dflirt', naughty: 'dflirt', 'teri haan': 'jindmeri', 'tera haan': 'jindmeri',
@@ -7362,7 +7362,7 @@ for (const o of OUR_HERS) OURS.splice(OURS.findIndex(x => x.k === o.of) + 1, 0, 
 const OUR_PEOPLE = ['hugtight', 'hugback', 'huglift', 'foreheadkiss', 'kissus', 'dance', 'holdhands', 'piggyback', 'ontop', 'cowgirl', 'behind', 'spoon', 'standing', 'lap', 'forhim', 'forher', 'hugbed', ...OUR_MORE.map(o => o.k)];
 OUR_PEOPLE.push(...OUR_HERS.map(o => o.k));   // Xed 6 Dec (72): her versions are couple scenes too (shown big, counted for the goals)
 for (const o of OURS) if (OUR_PEOPLE.includes(o.k)) o.p = 1;   // whole scenes: shown bigger in the panel
-const OUR_DROP = new Set('nosekiss dipkiss bedkiss flyingkiss chai pinned bedforhim sorryhug sleepback sleepface spank spankbed blindfold cuffs tied slapcute cheeksquish spoon pillowfight sexy bushy zee bushra zeeshan bushzi jaan ilu shahzadi queen cute masomri khajaon choosna sohniye sohneya babu mahi jindmeri jaanu sixtynine okjaan omw'.split(' '));   // Xed 1 Dec (12): his list of scenes out, and no words on emojis (an old message with one shows its plain emoji)   // Xed 6 Dec (72): shaadi back in
+const OUR_DROP = new Set('nosekiss dipkiss bedkiss flyingkiss chai pinned bedforhim sorryhug sleepback sleepface spank spankbed blindfold cuffs tied slapcute cheeksquish spoon pillowfight sexy bushy zee bushra zeeshan bushzi jaan ilu shahzadi queen cute masomri khajaon choosna sohniye sohneya babu mahi jindmeri jaanu sixtynine okjaan omw mmfmoon mmfbath mmfdance mmfsofa mmf'.split(' '));   // Xed 6 Dec (77): he marked these 5 threesome scenes out   // Xed 1 Dec (12): his list of scenes out, and no words on emojis (an old message with one shows its plain emoji)   // Xed 6 Dec (72): shaadi back in
 for (let i = OURS.length; i--;) if (OUR_DROP.has(OURS[i].k)) OURS.splice(i, 1);
 for (let i = OUR_PEOPLE.length; i--;) if (OUR_DROP.has(OUR_PEOPLE[i])) OUR_PEOPLE.splice(i, 1);
 for (const o of OURS) if (!o.p) { const f = feSrc(o.b); if (f) o.u = f; }
@@ -11673,7 +11673,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261206-170528';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261206-171530';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
