@@ -53,7 +53,7 @@
   .topbar { position: sticky; top: 0; z-index: 5; margin: -12px -16px 0; padding: max(6px, env(safe-area-inset-top)) 16px 8px; background: var(--bg); transition: background-color .3s; }   /* Xed 13 Nov: title + sections stay put, slim */
   body.chatTab .topbar.small { background: var(--bg) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }   /* Xed 29 Nov: typing pushed the page up and the bar turned see-through */
   .topbar.small { background: rgba(0, 0, 0, .78); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); box-shadow: 0 .5px 0 rgba(255, 255, 255, .1); }
-  header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 0 0 6px; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 0 0 6px; min-height: 32px; }   /* Xed 7 Dec (84): the Stop button and ring bar (32 px) come and go: the bar keeps one height, so nothing below jumps */
   h1 { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -.025em; line-height: 1.1; white-space: nowrap; }
   .me { max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .hdr { display: flex; align-items: center; gap: 8px; }
@@ -1114,6 +1114,8 @@
 
   body::after { content: ""; position: fixed; inset: 0; z-index: 9; pointer-events: none; transition: box-shadow .5s; }
   body.trio::after { box-shadow: inset 0 0 26px 1px rgba(191, 90, 242, .38); }
+  html body.hiding::after { box-shadow: inset 0 0 14px rgba(10, 132, 255, .28), inset 0 0 44px rgba(48, 176, 199, .12) !important; }   /* Xed 7 Dec (84): the office glow on the whole app, corner to corner, in every office tab (the red one showed on Games) */
+  html body.hiding::before { inset: -36px; filter: blur(24px); opacity: .6; background: radial-gradient(circle at 0 0, rgba(10, 132, 255, .5) 0 20px, transparent 64px), radial-gradient(circle at 100% 0, rgba(10, 132, 255, .5) 0 20px, transparent 64px), radial-gradient(circle at 0 100%, rgba(10, 132, 255, .5) 0 20px, transparent 64px), radial-gradient(circle at 100% 100%, rgba(10, 132, 255, .5) 0 20px, transparent 64px), radial-gradient(circle at 50% 0, rgba(48, 176, 199, .4) 0 16px, transparent 56px), radial-gradient(circle at 50% 100%, rgba(48, 176, 199, .4) 0 16px, transparent 56px), radial-gradient(circle at 0 50%, rgba(48, 176, 199, .4) 0 16px, transparent 56px), radial-gradient(circle at 100% 50%, rgba(48, 176, 199, .4) 0 16px, transparent 56px) !important; }   /* its soft corner lights, as in the big office chat */
   body.alone #tabs, body.alone #together, body.alone .msgs, body.alone .typing, body.alone .compose, body.alone #quick { display: none !important; }
   body.alone .dock { display: none; }
   body.calling::after { animation: callglow 1.4s ease-in-out infinite alternate; }
@@ -1301,7 +1303,6 @@
   .fsAsk { left: 50% !important; right: auto !important; top: auto !important; bottom: calc(var(--dock, 90px) + 14px); transform: translateX(-50%); white-space: nowrap; animation: fsAskIn .45s cubic-bezier(.2, .9, .3, 1); }
   @keyframes fsAskIn { from { opacity: 0; transform: translate(-50%, 16px) scale(.96); filter: blur(6px); } }
   body.appFs .topbar { padding-top: max(6px, env(safe-area-inset-top)); }   /* Xed 2 Dec (46): full screen: the name goes right up to the top */
-  body.appFs:not(.entFull) :is(.topbar, #entTop, .entSrch, .entChips, .compose, .chatTop, .msgs .bubble, .panelBox) { zoom: 1.08; }   /* and everything grows a little to fill the screen; parts sized from the screen height are left alone */   /* full screen: the status bar is gone, so the name keeps clear of the camera */
   .entAsk [data-fs="1"], .entAsk [data-f="x"] { background: #fff; color: #000; } .entAsk [data-fs="0"] { width: 34px; padding: 0; background: rgba(118, 118, 128, .28); color: #fff; }
   body.appFs.entFull #entFeed .cap { bottom: calc(env(safe-area-inset-bottom) + 40px); }   /* the exit corner sits below the caption */
   body.entFull { overflow: hidden; }
@@ -3174,7 +3175,7 @@ function render() {
   const items = [
     [myName || 'You', meShown(), meShown() ? '' : ', offline'],
     [who(), partnerShown(), partnerShown() ? '' : seenShown() ? `, ${seenText(seenShown())}` : isRemote ? ', waiting' : ', not here'],
-    ...(solo ? onKinds : Object.keys(KINDS)).map(k => [faces[k] + ' ' + label(k), state[k].connected, state[k].connected ? (state[k].battery != null ? ` ${state[k].battery}%` : '') : toySeen[k] ? `, off, ${seenText(toySeen[k])}` : ', off']),
+    ...(hiding ? [] : solo ? onKinds : Object.keys(KINDS)).map(k =>   /* Xed 7 Dec (84): no toy chips in the office/college disguise */ [faces[k] + ' ' + label(k), state[k].connected, state[k].connected ? (state[k].battery != null ? ` ${state[k].battery}%` : '') : toySeen[k] ? `, off, ${seenText(toySeen[k])}` : ', off']),
   ];
   renderSeen(); noteToys();
   { const h = items.map(([n, on, extra]) => `<li class="${on ? 'on' : ''}"><span class="dot"></span>${esc(n)}${esc(extra)}</li>`).join(''); if (render.st !== h) { render.st = h; $('status').innerHTML = h; } }   // audit 5 Dec: written only when it changes (it was rebuilt about three times a second for ever)
@@ -4431,6 +4432,13 @@ async function archOlder(n) {   // the next n older messages from this phone's d
     out = got.filter(c => c && !have.has(c.id) && !cleared.has(c.id));
     if (out.length >= n || span === Infinity || !first) break;
     span = span >= 300 * 864e5 ? Infinity : span * 8;
+  }
+  if (!out.length && first && archIds.size > all.length) {   // Xed 7 Dec (84): "before 5 Dec nothing loads": the phone keeps more than is shown, yet the date index
+    // found none older. A message whose time was saved another way (written out, or missing) is never in that index: read them all once.
+    const tm = c => typeof c.at === 'number' ? c.at : Date.parse(c.at) || +c.at || 0, top = tm(first); let got = [];
+    await archTx('readonly', st => { const r = st.getAll(); r.onsuccess = () => { got = r.result || []; }; }).catch(() => {});
+    out = got.filter(c => c && !have.has(c.id) && !cleared.has(c.id) && tm(c) < top).map(c => typeof c.at === 'number' ? c : { ...c, at: tm(c) }).sort((a, b) => a.at - b.at);
+    logEv('older_scan', { found: out.length, kept: archIds.size, have: all.length });
   }
   out = out.slice(-n);   // oldest first already: the n nearest to what is shown
   if (out.length) older = [...out, ...older];
@@ -6524,11 +6532,12 @@ const sfHash = t => { let h = 2166136261; for (const ch of t) { h ^= ch.charCode
 const sfNextOf = () => { const sh = sfShown(), all = seenFacts(); let round = +sh['#round'] || 0;
   let left = all.filter(x => { const t = +sh[sfId(x)] || 0; return !t || t < round; });
   if (!left.length && all.length) { round = Date.now(); const last = Math.max(...all.map(x => +sh[sfId(x)] || 0)); sh['#round'] = round; sfKeep(sh); twinSend({ t: 'pf', v: { sfSeen: [{ '#round': round }, round] } }); left = all.filter(x => all.length < 2 || (+sh[sfId(x)] || 0) !== last); }   // all shown: a new round, never opening with the one just shown
+  sfNextOf.n = all.length - left.length; sfNextOf.of = all.length;   // Xed 7 Dec (84): how far this round is, for the log
   return left.sort((a, b) => (b.near || 0) - (a.near || 0) || sfHash(sfId(a) + round) - sfHash(sfId(b) + round))[0] || null; };
 function seenFact() {   // Xed 29 Nov: facts only once you have both been here 5 minutes; then a new one every 11 s (30 Nov: was 7 s, too quick to read)
   const now = Date.now();
   if (!sfOnAt) { sfOnAt = now; sfNext = now + SF_WAIT; }
-  if (now >= sfNext) { sfCur = sfNextOf(); if (sfCur) sfMark(sfCur); sfNext = now; }   // Xed 1 Dec (14): it goes on from where it was, on both phones, through updates and restarts
+  if (now >= sfNext) { const first = !sfCur; sfCur = sfNextOf(); if (sfCur) { sfMark(sfCur); if (first) logEv('fact', { n: sfNextOf.n, of: sfNextOf.of }); } sfNext = now; }   // Xed 7 Dec (84): the first fact after opening logs how many this round had shown ("starts from 0 after an update")   // Xed 1 Dec (14): it goes on from where it was, on both phones, through updates and restarts
   return now - sfOnAt < SF_WAIT ? null : sfCur;
 }
 function sfFit() {   // a little too long: it glides along in the same space, then back
@@ -12374,7 +12383,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261207-102618';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261206-174741';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -13735,7 +13744,7 @@ function dayName(t) {   // Today, Yesterday, else Mon, 30 Nov (with the year whe
 let dayDrawn = 0;   // the day the "Today" lines were last worked out
 steady(() => { if (dayDrawn && dayDrawn !== pkDayNo(Date.now()) && !document.hidden) { keepShow = true; renderChat(); } }, 60000);   // past midnight with the chat open: "Today" becomes "Yesterday" by itself
 function callMix(view, f) {
-  const first = view[0], from = !first || chat.indexOf(first) <= 0 ? -Infinity : first.at;   // reading from the very first message: every older call shows too
+  const first = view[0], from = !first || (first === chatAll()[0] && olderDone) ? -Infinity : first.at;   // reading from the very first message: every older call shows too   // Xed 7 Dec (84): "only call records on previous dates": a message from the older ones read back counted as the very first, so every older day's calls piled up above it
   const recs = callLog.filter(r => r.at >= from).sort((a, b) => a.at - b.at);
   let out = '', i = 0, day = null; dayDrawn = pkDayNo(Date.now());
   const dayRow = at => { const d = pkDayNo(at); if (d === day) return ''; day = d; return `<div class="dayDiv">${dayName(at)}</div>`; };   // audit 5 Dec: a small line where a new day starts (Today, Yesterday, Mon, 30 Nov): scrolling back showed only clock times, never which day
