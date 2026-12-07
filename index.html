@@ -2537,6 +2537,7 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
     <div class="stGroup">
       <label class="row"><span>Open in office chat<small>Every time the app opens, it starts in disguise. Show keeps the real app until it is closed or hidden again.</small></span><input type="checkbox" class="switch" id="fkStartOn"></label>
       <label class="row" id="ghostRow"><span>Ghost mode<small>She sees you offline, your last seen stops, and her messages stay unread</small></span><input type="checkbox" class="switch" id="ghostOn"></label>
+      <button type="button" class="row action" id="fakeChangeBtn" hidden>Change fake passcode</button>
       <button type="button" class="row action" id="fakeCodeBtn">Set fake passcode</button>
     </div>
   </div>
@@ -11520,7 +11521,8 @@ const NEWG = {
   tower: { what: 'This tower comes down on both phones. Your best height stays.', done: () => !tower.f, reset: () => { const t = blankTower(tower.best), v = nextV(towerV); t.turn = tower.turn; applyTower(t, v, null); send({ t: 'tower', tower: t, v }); } }
 };
 window.lockAskHelp = () => partnerOnline() ? (send({ t: 'lockAsk' }), { asked: true, text: `Asked ${who()}. When ${who()} says yes, you can choose a new code.` }) : { asked: false, text: `${who()} must have Loveline open to say yes. Try again then.` };
-const fakeLabel = () => { $('fakeCodeBtn').textContent = window.lockFakeOn && window.lockFakeOn() ? 'Remove fake passcode' : 'Set fake passcode'; };
+const fakeLabel = () => { const on = !!(window.lockFakeOn && window.lockFakeOn()); $('fakeCodeBtn').textContent = on ? 'Remove fake passcode' : 'Set fake passcode'; $('fakeCodeBtn').classList.toggle('danger', on); $('fakeCodeBtn').classList.toggle('action', !on); $('fakeChangeBtn').hidden = !on; };   // Xed 7 Dec (84): Change as its own row, Remove in red
+$('fakeChangeBtn').onclick = () => { tap(); if (!window.lockSetFake) return; $('nameSheet').hidden = true; window.lockSetFake(); };   // the new fake code replaces the old one
 $('fakeCodeBtn').onclick = () => {   // Xed 14 Nov: a second passcode that opens the fake office chat
   tap();
   if (window.lockFakeOn && window.lockFakeOn()) { if (confirm('Remove the fake passcode?')) { window.lockFakeOff(); fakeLabel(); notify('The fake passcode is removed.'); } return; }
@@ -12372,7 +12374,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261207-092724';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261207-094438';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
