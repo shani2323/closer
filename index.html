@@ -1201,7 +1201,7 @@
   .entOv { position: absolute; z-index: 4; top: 10px; left: 12px; right: 12px; display: flex; align-items: center; gap: 8px; pointer-events: none; transition: opacity .35s; }
   .entOv > * { pointer-events: auto; }
   .entOv > * { transition: opacity .35s; }
-  #entPanel.calm:not(.paused) .entOv > :not(.entChat):not(.entSecs):not(.entKinds) { opacity: 0; pointer-events: none; }   /* Xed 3 Dec (51): the chat button always stays; (55): and the bar that switches YouTube / Shorts / Reels / TikTok over a video alone */
+  #entPanel.calm:not(.paused) .entOv > :not(.entChat):not(.entSecs):not(.entKinds):not(.entPeek) { opacity: 0; pointer-events: none; }   /* Xed 3 Dec (51): the chat button always stays; (55): and the bar that switches YouTube / Shorts / Reels / TikTok over a video alone */
   .entShh { display: none; position: absolute; z-index: 4; left: 50%; top: 58px; transform: translateX(-50%); align-items: center; gap: 7px; height: 32px; padding: 0 13px 0 11px; border-radius: 999px; color: #fff; font: 600 13px system-ui, sans-serif; letter-spacing: .01em; white-space: nowrap; background: rgba(28, 28, 30, .6); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); pointer-events: none; }   /* Xed 3 Dec (58): on the video, not a notice over the sections; the tap goes through to the video */
   #entPanel.shh .entShh { display: flex; } body.entFull .entShh { top: calc(env(safe-area-inset-top) + 122px); }
   @media (prefers-reduced-transparency: reduce) { .entShh { background: #1c1c1e; -webkit-backdrop-filter: none; backdrop-filter: none; } }
@@ -1332,6 +1332,15 @@
   .entKinds button[data-k][aria-pressed=true] { background: rgba(255, 255, 255, .24); color: #fff; }
   .entKinds .entChat { color: #fff; } .entKinds .sep { width: 1px; height: 20px; margin: 0 5px; background: rgba(255, 255, 255, .2); }
   .entKinds svg { width: 21px; height: 21px; }
+  /* Xed 7 Dec (94): full screen: the bar fades with the rest 3.5 s after the last touch (paused too); a small handle stays to bring it back */
+  body.entFull .entOv > .entKinds { transition: opacity .3s, transform .3s cubic-bezier(.2, .8, .2, 1); }
+  body.entFull #entPanel.calm .entOv > .entKinds { opacity: 0; transform: translateY(-10px) scale(.96); pointer-events: none; }
+  .entPeek { display: none; }
+  body.entFull #entPanel.calm .entOv > .entPeek { display: grid; place-items: center; position: absolute; top: 0; left: 50%; width: 56px; height: 32px; margin-left: -28px; padding: 0; border: 0; border-radius: 999px; background: rgba(30, 30, 32, .38); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); color: rgba(255, 255, 255, .8); pointer-events: auto; animation: peekIn .3s ease-out; }
+  .entPeek::before { content: ''; position: absolute; inset: -8px -6px; }   /* a bigger touch area than it looks */
+  .entPeek svg { width: 20px; height: 20px; } .entPeek:active { transform: scale(.92); }
+  @keyframes peekIn { from { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { body.entFull .entOv > .entKinds { transition: opacity .2s; } body.entFull #entPanel.calm .entOv > .entKinds { transform: none; } .entPeek { animation: none !important; } }
   @media (prefers-reduced-transparency: reduce) { .entKinds { background: rgba(30, 30, 32, .94); -webkit-backdrop-filter: none; backdrop-filter: none; } }
   @media (prefers-reduced-motion: reduce) { .entKinds button:active { transform: none; } }
   #entPanel .entBar { pointer-events: auto; touch-action: none; } .entBar::before { content: ''; position: absolute; left: 0; right: 0; top: -16px; bottom: -4px; }
@@ -1836,6 +1845,7 @@
   .callBtn.rpt svg { width: 18px; height: 18px; }
   body.hiding.ringOut .callBar { display: none !important; }
   .callBar { position: fixed; top: 0; left: 0; right: 0; z-index: 55; padding: max(6px, env(safe-area-inset-top)) 12px 6px; background: var(--bg); }
+  body.entFull .toast { z-index: 73; }   /* Xed 7 Dec (94): notices were behind the full-screen video (it sits at 70) */
   body.entFull .callBar { z-index: 71; } body.entFull .callPocket { z-index: 72; } body.entFull.callMini :is(#ytBox, .feedBox) > .entOv { top: calc(max(6px, env(safe-area-inset-top)) + 64px); }   /* Xed 6 Dec: in the installed app a full-screen video covered the call bar and the pocket-lock question; both stay on top of it, the video's top buttons just under the bar */
   .callBar > div { display: flex; align-items: center; gap: 8px; max-width: 456px; height: 48px; margin: 0 auto; padding: 0 6px; border-radius: 24px; background: rgba(0, 92, 75, .55); box-shadow: inset 0 0 0 1px rgba(78, 188, 167, .35); animation: cbIn .42s cubic-bezier(.32, .72, 0, 1) both; }
   @keyframes cbIn { from { opacity: 0; transform: translateY(-10px) scale(.96); } }
@@ -2134,7 +2144,7 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
   setInterval(() => {
     const h = window.lockHold ? window.lockHold() : false;   // true: never now; a number: wait that long instead of 15 s
     if (mode || document.hidden || h === true) { lastAct = lastOwn = performance.now(); return; }
-    if (performance.now() - lastAct >= (typeof h === 'number' ? h : IDLE())) show(saved() ? 'enter' : 'set1');
+    if (performance.now() - lastAct >= (typeof h === 'number' ? h : IDLE())) { show(saved() ? 'enter' : 'set1'); dispatchEvent(new Event('lockidle')); }   // (93) the app below: Open in office chat
   }, 1000);
   document.addEventListener('DOMContentLoaded', () => { if (mode) behind(true); });   // the app below is only built after this runs
 })();
@@ -3250,12 +3260,23 @@ let mineQuiet = false;   // Xed 30 Nov: a move copied from this person's other p
     else { t.style.transform = ''; t.style.opacity = ''; toastTimer = setTimeout(() => t.classList.add('hide'), 2500); } };
   t.addEventListener('pointerup', up); t.addEventListener('pointercancel', up);
 }
+function toastClear() {   // Xed 7 Dec (94): a notice never sits on a button (YouTube play/skip, the chat button over a video, game tiles): from where it would go, the nearest spot that covers none
+  const t = $('toast'); if (getComputedStyle(t).top === 'auto' || document.body.classList.contains('hiding')) return;   // at the bottom (Watch) or over the office chat: as it was
+  const r = t.getBoundingClientRect(), h = r.height, y0 = r.top - (parseFloat(getComputedStyle(t).transform.split(',')[5]) || 0), top0 = document.body.classList.contains('entFull') ? y0 : 6;   // full screen: never up into the camera band
+  const vis = el => el.checkVisibility ? el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) : !!el.offsetParent;
+  const boxes = []; for (const el of document.querySelectorAll('button, a[href], input, textarea, [role=tab], .ytCtl > *')) { if (el.closest('#toast')) continue; const b = el.getBoundingClientRect(); if (b.width < 4 || b.height < 4 || b.bottom < 0 || b.top > innerHeight || !vis(el)) continue; let o = 1; for (let e = el; e && e !== document.body; e = e.parentElement) o *= +getComputedStyle(e).opacity; if (o >= .15) boxes.push(b); }
+  const n = y => boxes.filter(b => Math.min(b.right, r.right) - Math.max(b.left, r.left) > 6 && Math.min(b.bottom, y + h) - Math.max(b.top, y) > 6).length;
+  if (!n(y0)) return; let best = y0, bn = n(y0);
+  for (let d = 6; d < innerHeight; d += 6) for (const y of [y0 + d, y0 - d]) { if (y < top0 || y + h > innerHeight * .8) continue; const c = n(y); if (!c) { t.style.top = Math.round(y) + 'px'; return; } if (c < bn) { bn = c; best = y; } }
+  t.style.top = Math.round(best) + 'px';
+}
 function toastSpot() {   // audit 1 Dec: in Chat a notice sits just under the header row (name, Call, Repeat call, Search), never on top of those buttons
+  if (panel === 'ent' && !hiding && document.body.classList.contains('entFull')) { $('toast').style.top = 'calc(env(safe-area-inset-top) + 10px)'; return; }   // (94) full screen: from the very top; toastClear moves it under the bar when the bar shows
   if (panel === 'ent' && !hiding) { const e = (entKind === 'yt' ? $('entYt') : $('entFeedWrap')).getBoundingClientRect(); $('toast').style.top = Math.round(Math.max(Math.max(0, e.top) + (entKind === 'yt' ? 58 : 66), $('subSeg').getBoundingClientRect().bottom + 8)) + 'px'; return; }   // Xed 3 Dec (58): in Entertainment a notice sits over the video, not on the row of sections (it covered and squeezed that row)
   const ct = chatTab && !hiding && !document.body.classList.contains('watching') && $('dock').querySelector('.chatTop'), r = ct && ct.getBoundingClientRect();
   $('toast').style.top = r && r.bottom > 0 && r.bottom < innerHeight / 2 ? Math.round(r.bottom + 6) + 'px' : '';
 }
-function notify(msg, ms = 4000, safe = false) { if (mineQuiet) return; toastSpot(); $('toast').style.transform = ''; $('toast').style.opacity = ''; $('toast').classList.remove('gone'); $('toast').classList.toggle('fkOk', !!safe); $('toast').textContent = msg; $('toast').classList.remove('hide'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.add('hide'), ms); }
+function notify(msg, ms = 4000, safe = false) { if (mineQuiet) return; $('toast').style.transform = ''; $('toast').style.opacity = ''; $('toast').classList.remove('gone'); $('toast').classList.toggle('fkOk', !!safe); $('toast').textContent = msg; toastSpot(); toastClear(); $('toast').classList.remove('hide'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.add('hide'), ms); }
 
 // ---- keys and locked messages
 let linkKey, pairKey, keys, pair = null, hostPair = null;
@@ -8744,7 +8765,8 @@ function entAddLink(u, from) {   // video links from chat (both ways) and from t
   if (!socOk(u)) return; const l = entLinks().filter(x => x.u !== u); l.unshift({ u, from, at: Date.now() }); store.set('entLinks', l.slice(0, 200));
 }
 function entScanText(text, from) { for (const m of String(text || '').matchAll(/https?:\/\/[^\s<>"']+/g)) entAddLink(m[0].replace(/[).,!?]+$/, ''), from); }
-const entTogether = () => ENT.mode === 'together' && partnerLive();
+const entTogether = () => ENT.mode === 'together' && partnerLive() && !ENT.otherAway;   // (93) otherAway: the other phone said it left (lock, cover, background): Alone at once, not after 30 s
+const entGone = () => document.hidden || !$('lock').hidden;   // Xed 7 Dec (93): the app's own cover or lock is up (app switcher, notification bar, auto-lock) while the phone still says 'on screen'
 function ghostSolo() {   // Xed 7 Dec (84): while ghost mode is on, everything that can run alone does: Entertainment and Draw
   if (!isRemote) return;
   if (ghostAt) { if (ENT.mode !== 'alone') { ENT.mode = 'alone'; try { entOvPaint(true); } catch {} } }
@@ -8821,14 +8843,14 @@ async function vidAttach(el, v) {   // Xed 3 Dec (54): a YouTube stream steps 14
   h.loadSource(v.hlsSrc); h.attachMedia(el); el._hls = h;
 }
 function entSync(extra) {   // tell the other phone what is on and where, only when watching together
-  if (document.hidden) return;   // Xed 6 Dec: off screen the phone itself pauses the video: that is not a pause for the other one, who keeps watching
+  if (entGone()) return;   // Xed 6 Dec: off screen the phone itself pauses the video: that is not a pause for the other one, who keeps watching ((93) behind the app's own cover or lock too)
   if (panel === 'ent') ENT.actAt = Date.now();   // acted here: when the other one comes back, this phone brings them along
   if (!entTogether() || panel !== 'ent' || ghostAt) return;   // audit 5 Dec: ghost mode: his videos never move her phone either (a swipe took her phone into Entertainment)
   ENT.lead = true; send({ t: 'ent', k: entKind, ...extra, at: Date.now() });
 }
 function entOv() {   // Together | Alone and the chat button, over the video; they fade while it plays and come back on a touch
-  const on = partnerShown(), tog = ENT.mode === 'together';   // audit 5 Dec: ghost mode: her screen showed the Together | Alone switch only while he was really connected, so it told her he was there
-  const sOn = partnerShown(), sAt = seenShown(), sm = sAt ? Math.floor((Date.now() - sAt) / 60000) : -1;   // (61) the same 'online / seen' the name chips showed (ghost mode respected), short
+  const on = partnerShown() && !ENT.otherAway, tog = ENT.mode === 'together';   // audit 5 Dec: ghost mode: her screen showed the Together | Alone switch only while he was really connected, so it told her he was there
+  const sOn = partnerShown() && !ENT.otherAway, sAt = seenShown(), sm = sAt ? Math.floor((Date.now() - sAt) / 60000) : -1;   // (61) the same 'online / seen' the name chips showed (ghost mode respected), short
   const seen = `<span class="entSeen${sOn ? ' on' : ''}"><i></i><b><span>${esc(who())}</span><span> · ${sOn ? 'online' : sm < 0 ? 'away' : sm < 1 ? 'just now' : sm < 60 ? sm + ' min ago' : sm < 1440 ? Math.floor(sm / 60) + ' h ago' : Math.floor(sm / 1440) + ' d ago'}</span></b></span>`;
   if (on) ENT.awayAt = 0; else if (!ENT.awayAt) ENT.awayAt = Date.now();   // Xed 3 Dec (55): 'is away' shows for 4.5 s when the other one leaves or this section opens, then stays out of the way
   const told = !on && Date.now() - ENT.awayAt >= 4500;
@@ -8838,7 +8860,7 @@ function entOv() {   // Together | Alone and the chat button, over the video; th
   const chat = `<button type="button" class="entChat" aria-label="${ENT.full ? 'Leave full screen and show the chat' : ENT.noChat ? 'Show the chat' : 'Hide the chat'}" aria-pressed="${!ENT.noChat}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ENT.full ? '<path d="M9.5 4.5v5h-5M14.5 4.5v5h5M9.5 19.5v-5h-5M14.5 19.5v-5h5"/>' : `<path d="M12 4.5c4.7 0 8 3 8 6.6s-3.3 6.6-8 6.6c-.9 0-1.8-.1-2.6-.4L5 19l1-3.3C4.7 14.5 4 12.9 4 11.1 4 7.5 7.3 4.5 12 4.5z"/>${ENT.noChat ? '<path d="M4 4l16 16"/>' : ''}`}</svg></button>`;
   const bar = ENT.barOff && entKind !== 'yt' ? `<button type="button" class="entSecs" aria-label="Show the sections">${SEG_IC[entKind]}</button>` : '';   // (62) the row of sections is away: this brings it back
   if (!ENT.full) return (on ? sync : '') + seen + bar + link + chat;   // away: the chip says so, in place of the 'is away' line
-  return `<div class="entKinds">${ENT_K.filter(entOn).map(k => `<button type="button" data-k="${k}" aria-label="${SEG_E.find(x => x[0] === k)[1]}" aria-pressed="${k === entKind}">${SEG_IC[k]}</button>`).join('')}<i class="sep"></i>${link}${chat}</div><i class="brk"></i>${sync}`;
+  return `<button type="button" class="entPeek" aria-label="Show the controls"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button><div class="entKinds">${ENT_K.filter(entOn).map(k => `<button type="button" data-k="${k}" aria-label="${SEG_E.find(x => x[0] === k)[1]}" aria-pressed="${k === entKind}">${SEG_IC[k]}</button>`).join('')}<i class="sep"></i>${link}${chat}</div><i class="brk"></i>${sync}`;
 }
 let entOvSig = '';
 function entOvPaint(force) {
@@ -9130,8 +9152,12 @@ async function entReady() {
 }
 setTimeout(entReady, 2500); setInterval(entReady, 600000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(entReady, 1200); });
-document.addEventListener('visibilitychange', () => { if (!document.hidden) return; ytPause(); document.querySelectorAll('#entFeed video, #ytBox video').forEach(v => v.pause()); try { ENT.fyt && ENT.fyt.pauseVideo(); } catch {} });   // Xed 7 Dec: leaving the app or locking the phone pauses the video on this phone (phones play on behind the lock); nothing is sent while hidden (entSync), so a Together partner keeps watching, alone
-document.addEventListener('visibilitychange', () => { if (document.hidden || panel !== 'ent' || !entTogether() || ghostAt) return; ENT.lead = false; send({ t: 'ent', k: entKind, ask: 1, at: Date.now() }); });   // Xed 6 Dec: back on screen while watching together: ask where the other one is now and join them there
+function entHide() { ytPause(); document.querySelectorAll('#entFeed video, #ytBox video').forEach(v => v.pause()); try { ENT.fyt && ENT.fyt.pauseVideo(); } catch {}
+  if (panel === 'ent' && entTogether() && !ghostAt) { ENT.saidAway = true; send({ t: 'ent', k: entKind, away: 1, at: Date.now() }); } }   // Xed 7 Dec (93): the other one switches to Alone at once and keeps playing
+document.addEventListener('visibilitychange', () => { if (document.hidden) entHide(); });   // Xed 7 Dec: leaving the app or locking the phone pauses the video on this phone (phones play on behind the lock); nothing is sent while hidden (entSync), so a Together partner keeps watching, alone
+function entShowAgain() { if (entGone()) return; const said = ENT.saidAway; ENT.saidAway = false; if (panel !== 'ent' || !entTogether() || ghostAt) { if (said) send({ t: 'ent', k: entKind, back: 1, at: Date.now() }); return; } ENT.lead = false; send({ t: 'ent', k: entKind, ask: 1, at: Date.now() }); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) entShowAgain(); });
+{ let was = false; new MutationObserver(() => { const up = !$('lock').hidden; if (up === was) return; was = up; if (document.hidden) return; if (up) entHide(); else entShowAgain(); try { applyState(); } catch {} }).observe($('lock'), { attributes: true, attributeFilter: ['hidden'] }); }   // (93) the app's own cover or lock: the same as leaving the app   // Xed 6 Dec: back on screen while watching together: ask where the other one is now and join them there
 async function feedFill(k, more) {   // fill a feed: Shorts by topic, TikTok by creator, Reels from the links the two of you shared
   const f = ENT.feed[k], old = !more && ENT.oldK && ENT.oldK[k], renew = !!old;   // (69) renew: a new mix from the servers, and none of the videos shown before
   try {
@@ -9388,7 +9414,9 @@ function entLike(on, x, y) {
 }
 function gotEnt(m) {   // the other phone moved, played or paused while watching together
   if (ENT.mode !== 'together' || typeof m.k !== 'string' || !ENT_K.includes(m.k)) return;
-  if (document.hidden) return;   // Xed 7 Dec: off screen this phone stays paused (the other one watches alone); back on screen it asks where they are and joins
+  if (m.away) { ENT.otherAway = Date.now(); entOvPaint(true); return; }   // (93) the other one left: this phone keeps playing, Alone
+  if (ENT.otherAway) { ENT.otherAway = 0; entOvPaint(true); } if (m.back) return;   // any word from them: they are back
+  if (entGone()) return;   // Xed 7 Dec: off screen this phone stays paused (the other one watches alone); back on screen it asks where they are and joins
   if (!entOn(m.k)) { if (Date.now() - (ENT.ytOffAt || 0) > 600000) { ENT.ytOffAt = Date.now(); notify(`${who()} is watching YouTube. YouTube does not play in the app on iPhone.`, 6000); } return; }   // (64)
   if (m.ask) { if (panel === 'ent' && entKind === m.k) entResync(); return; }   // Xed 6 Dec: the other one is back on screen: tell them where this phone is (it kept playing)
   ENT.lead = false; ENT.userOpen = false; ENT.heardAt = Date.now();
@@ -9458,6 +9486,7 @@ document.addEventListener('click', e => {
   }
   entWake();
   const md = t.closest('.entSync [data-m]'); if (md) { if (isRemote && ghostAt && md.dataset.m === 'together') { notify('Ghost mode is on: you watch alone.', 2500); return; } tap(); ENT.mode = md.dataset.m; entOvPaint(true); if (ENT.mode === 'together') entResync(); return; }
+  if (t.closest('.entPeek')) { tap(); return; }   // (94) the controls are back (entWake above)
   if (t.closest('.entLink')) { tap(); if (ENT.ytId) entShare('https://youtu.be/' + ENT.ytId); else notify('Pick a video first.'); return; }
   if (t.closest('.entSecs')) { tap(); barSet(false); return; }
   if (t.closest('.entChat')) { tap(); entAskShut();
@@ -12385,7 +12414,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261207-202743';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261207-220139';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -12767,8 +12796,8 @@ steady(() => {   // once a second: keep the library in step, fetch missing video
   if (lanes && Date.now() - lanesAt > 60000) { lanes.forEach(c => c.end(true)); lanes = null; wakeSlow(); }
   if (wstate.id && wstate.id !== loadedId && panel === 'watch' && vidMap[wstate.id] && (vidMap[wstate.id].ready || canStream())) applyState();
   if (loadedId && vid.error && vid.error.code === 2 && !(vidMap[loadedId] || {}).link && Date.now() - vidReloadAt > 10000) { vidReloadAt = Date.now(); const at = curPos(); vid.load(); vid.currentTime = at; }   // the part took too long: ask again (review 28 Nov: not a link, which has its own retry, and at most every 10 s; a broken link reloaded every second)
-  if (document.hidden && here() && !vid.paused) vid.pause();   // only here: nothing plays behind the lock, and the other phone is not told
-  if (here() && !vid.seeking && panel === 'watch' && !document.hidden) {
+  if (entGone() && here() && !vid.paused) vid.pause();   // only here: nothing plays behind the lock, and the other phone is not told
+  if (here() && !vid.seeking && panel === 'watch' && !entGone()) {
     if (wstate.playing) {
       if (wstate.from === me) {
         if (!vid.paused && Date.now() > wQuiet && Date.now() - beatAt >= 2000) { beatAt = Date.now(); send({ t: 'wbeat', id: wstate.id, v: wstate.v, pos: vid.currentTime }); }
@@ -15624,6 +15653,7 @@ addEventListener('lockopen', () => {   // Xed 27 Nov: back from the fake passcod
 });   // the real passcode: the tabs work again   // the fake passcode was typed: the office chat (stays if it was already showing)
 addEventListener('lockopen', () => { if (hiding && hideAskAt && Date.now() - hideAskAt < 600000) { hideAskAt = 0; hideSet(false); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden && !hiding && store.get('fkStart', false)) { if (call) { callHidePend = true; return; } store.set('fake', null); hideSet(true, panel !== 'chat' && !chatIsOpen()); } });   // Xed 26 Nov: an accidental switch back never lands on the real chat   // audit 1 Dec: not during a call (hiding mutes it both ways): it hides when the call ends
+addEventListener('lockidle', () => { if (!hiding && store.get('fkStart', false) && !call) { store.set('fake', null); hideSet(true, panel !== 'chat' && !chatIsOpen()); } });   // Xed 7 Dec (93): the auto-lock too: with Open in office chat on, the passcode opens the office chat; off, the normal chat stays
 if (killed()) { fkDuress(true); hideSet(true); killSweep(); steady(() => { if (killed() && bondOk()) { try { localStorage.removeItem(KILL); } catch {} if (fkDuress()) { fkDuress(false); if (hiding) hideSet(false); } } }, 3000); }   // Xed 7 Dec (82): after the kill switch, only the sealed office chat, until the two are paired again
 else if ((store.get('fake') && (isRemote || fkDuress() || fkThisOpen())) || store.get('fkStart', false)) hideSet(true);   // it stays hidden after the app is closed and opened again; with Open in office chat on, every open starts hidden   // Xed 26 Nov: her phone opens in the real chat after the app is closed (she does not know how to unhide yet), unless she turns Open in office chat on herself; a refresh keeps the cover (review: the fake passcode must never refresh its way to the real chat)
 new MutationObserver(() => { if (fkMini && !fkOpen && chatIsOpen()) hideSet(true, chatTab ? false : 'open'); }).observe($('dock'), { attributes: true, attributeFilter: ['class'] });   // the real chat opened (Chat tab): the big office chat instead
