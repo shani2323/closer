@@ -12289,7 +12289,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261207-075531';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261207-081732';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -15165,6 +15165,8 @@ function fkTalk() {
     // current beat when it answers the other side's line there; otherwise the talk moves to the next beat. So a streak of hers walks
     // her lines in order (each side's lines read on by themselves), and my reply after it answers her latest line.
     const s = c.who === 'me' ? 1 : 0;
+    if (!o || o.who !== c.who || from === i) { let n = 0; for (let j = i; j < all.length && n < 400; j++) { const x = all[j]; if (x.im || x.gif || x.vn || emojiOnly(x.text || '')) continue; if (x.who !== c.who) break; n++; }   // Xed 7 Dec (83): a streak starts: it is told as ONE topic, so if this topic has too few lines left for it, the next topic starts fresh
+      const left = T[0].length - (p >= 0 && got[1 - s] && !got[s] ? p : p + 1); if (left < Math.min(n, T[0].length) && p >= 0) { k++; T = FK_SRC[order[(base + k) % L]]; p = -1; got = [false, false]; } }
     if (!(p >= 0 && got[1 - s] && !got[s])) { if (++p >= T[0].length) { p = 0; k++; T = FK_SRC[order[(base + k) % L]]; } got = [false, false]; }   // the topic is talked out: the next one
     got[s] = true; map.set(c.id, T[s][p]);
   }
@@ -15373,13 +15375,13 @@ function fkSeenPaint(seen) {   // the line under the colleague's name: online, l
 steady(() => { if (hiding && fk && !$('fake').hidden) fkSeenPaint(); }, 500);   // typing… comes and goes within half a second
 function fkPeekPaint() {   // held: that one bubble shows its real words; let go: the office line again
   for (const b of $('fake').querySelectorAll('.bubble[data-rid]')) {
-    const tx = b.querySelector('.fkTx'), c = b.dataset.rid === fkPeekId && chat.find(x => x.id === fkPeekId); if (!tx) continue;
+    const tx = b.querySelector('.fkTx'), c = b.dataset.rid === fkPeekId && msgById(fkPeekId);   // Xed 7 Dec (83): older ones read back by scrolling up too if (!tx) continue;
     if (c) { if (c.text) tx.innerHTML = ownHtml(esc(c.text)); b.classList.add('fkPeek'); const big = ['big', 'bigR'].find(k => b.classList.contains(k)); if (big && !emojiOnly(c.text || '')) { b.dataset.bk = big; b.classList.remove(big); } }   // Xed 2 Dec (46): the real words were shown at the size of the office emoji
     else if (b.classList.contains('fkPeek')) { tx.innerHTML = feHtml(esc(tx.dataset.x)); b.classList.remove('fkPeek'); if (b.dataset.bk) { b.classList.add(b.dataset.bk); delete b.dataset.bk; } }
     const q = b.querySelector('.quote > span');   // Xed 26 Nov: an answer also shows the real message it answers
     if (q && c && c.re) { if (q.dataset.x == null) q.dataset.x = q.textContent; q.innerHTML = ownHtml(esc(c.re.x || '')); } else if (q && !c && q.dataset.x != null) { q.textContent = q.dataset.x; delete q.dataset.x; }   // Xed 1 Dec: our own emoji in the quote, not the plain one
   }
-  const pc = fkPeekId && chat.find(x => x.id === fkPeekId);
+  const pc = fkPeekId && msgById(fkPeekId);
   if (pc && (pc.im || pc.gif)) fkPvOpen(pc); else fkPvClose();
 }
 let fkPv = null;
