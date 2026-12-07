@@ -60,6 +60,7 @@ self.addEventListener('message', e => {
 let ringId = null;
 // Xed 27 Nov: office words, each side its own world. The app notes which phone this is: his phone hears from "Boss" (work),
 // hers from "Madam" (college). (26 Nov had them the wrong way round here: his closed app said Madam.)
+const notMain = async () => { try { const r = await (await caches.open(SHELL)).match(here('__main')); return !!r && (await r.text()) === '0'; } catch { return false; } };
 const role = async () => { try { const r = await (await caches.open(SHELL)).match(here('__side')); return r && (await r.text()) === 'her' ? 'Madam' : 'Boss'; } catch { return 'Boss'; } };
 const roleIc = async () => (await role()) === 'Madam' ? '📚' : '💼';   // college books for her, a briefcase for him
 const IPHONE = /iPhone|iPad/.test(navigator.userAgent), nap = ms => new Promise(r => setTimeout(r, ms));
@@ -77,6 +78,10 @@ async function ringCall(id, back) {
   if (rungIds.has(id)) return; rungIds.add(id);
   let told = false;
   ringId = id; const end = Date.now() + 65000, from = await role();   // the caller sends 'stopped' as soon as it gives up
+  if (await notMain()) {   // Xed 7 Dec (84): a phone that is not this side's main one shows the call quietly first and rings 12 s later
+    await self.registration.showNotification('1+1=1', { body: `📞 ${from} is calling you`, tag: 'call', silent: true, requireInteraction: true, data: { call: id }, icon: 'icon-192.png' });
+    for (let i = 0; i < 12 && ringId === id; i++) await nap(1000);
+  }
   while (ringId === id && Date.now() < end) {
     const open = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     if (open.some(c => c.visibilityState === 'visible') && !IPHONE) {   // Loveline is on screen: it rings there itself

@@ -1066,6 +1066,34 @@
   #nameSheet form { padding-top: 6px; } #nameSheet .grabber { margin-bottom: 10px; } #nameSheet .dpRow { margin: 0 0 8px; } #nameSheet h2 { font-size: 20px; } #nameSheet p { margin-bottom: 10px; font-size: 14px; } #nameSheet .row, #nameSheet .alertHelp { padding-left: 0; padding-right: 0; }   /* design 5 Dec: the rows start on the same left edge as the heading, the name box and the buttons above them (they sat 16 px further in) */
   #nameSheet .field { height: 44px; } #nameSheet .primary, #nameSheet .ghost { height: 44px; margin-top: 8px; font-size: 16px; } #nameSheet .sideNow { margin-top: 10px; }
   #nameSheet .row { min-height: 42px; padding-top: 4px; padding-bottom: 4px; }   /* compact: more fits on one screen */
+  /* Xed 7 Dec (84): Settings like WhatsApp: a profile card, one short list of rows with icons, each row opens its own page (in from the right, back to the left) */
+  .stTitle { margin: 0 0 8px; font-size: 28px !important; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .stCard { display: grid !important; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; background: var(--fill); }
+  .stCard .dp.big { width: 60px; height: 60px; font-size: 24px; }
+  .stCard .dpRow { flex-direction: column; gap: 2px; margin: 0 !important; } .stCard .dpRow > div { display: flex; gap: 10px; } .stCard .dpPick { font-size: 13px; min-height: 28px; padding: 0; }
+  .stName { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
+  .stName .field { flex: 1; min-width: 0; height: 44px !important; margin: 0; background: rgba(0, 0, 0, .25); }
+  .stName .primary { width: auto !important; height: 44px !important; margin: 0 !important; padding: 0 16px; flex: none; }
+  #stHome .sideNow { margin: 8px 4px 0 !important; font-size: 13px !important; color: var(--label2); }
+  .stList, .stGroup { margin-top: 12px; border-radius: 14px; background: var(--fill); overflow: hidden; }
+  .stRow { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 5px 12px; border: 0; background: none; color: var(--label); text-align: left; font: inherit; -webkit-tap-highlight-color: transparent; transition: background-color .12s ease-out; }
+  .stRow:active { background: var(--fill2); }
+  .stRow + .stRow .tx, .stRow + .stRow .stChev { box-shadow: 0 -.5px 0 var(--hair); }
+  .stRow .tx { flex: 1; min-width: 0; align-self: stretch; display: flex; flex-direction: column; justify-content: center; }
+  .stRow b { font-size: 16px; font-weight: 500; line-height: 1.25; } .stRow small { margin-top: 1px; font-size: 13px; line-height: 1.3; color: var(--label2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stRow .ic { width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 8px; color: #fff; }
+  .stRow .ic svg { width: 18px; height: 18px; } .stChev { width: 16px; height: 16px; flex: none; align-self: stretch; height: auto; color: var(--label3); }
+  #nameSheet .stList .row, #nameSheet .stGroup .row { min-height: 50px; padding: 6px 14px; }
+  #nameSheet .stGroup > .row:first-child, #nameSheet .stList > .row:first-child, #nameSheet .stGroup > .addRow:first-child .row:first-child { border-top: 0; }
+  #nameSheet .stGroup .alertHelp, #nameSheet .stGroup .alertNote { margin: 0; padding: 8px 14px 10px; font-size: 13px; color: var(--label2); }
+  #nameSheet .stGroup .row.action { color: var(--link); font-weight: 500; }
+  .stBack { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; margin: -6px 0 0 -6px; padding: 0 8px 0 0; border: 0; background: none; color: var(--link); font-size: 17px; }
+  .stBack svg { width: 24px; height: 24px; }
+  .stH { margin: 0 0 4px !important; font-size: 24px !important; font-weight: 700; letter-spacing: -.015em; }
+  #mainRow .pill { flex: none; min-height: 36px; padding: 0 12px; border: 0; border-radius: 18px; background: var(--fill2); color: var(--link); font-size: 14px; font-weight: 600; }
+  .stPage.stIn { animation: stIn .26s cubic-bezier(.2, .8, .2, 1); } .stPage.stOut { animation: stOut .26s cubic-bezier(.2, .8, .2, 1); }
+  @keyframes stIn { from { transform: translateX(28px); opacity: 0; } } @keyframes stOut { from { transform: translateX(-28px); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .stPage.stIn, .stPage.stOut { animation: stFade .15s ease; } @keyframes stFade { from { opacity: 0; } } }
   .grabber { width: 36px; height: 5px; border-radius: 3px; background: var(--fill2); margin: 0 auto 14px; }
   .sheet h2 { margin: 0 0 4px; font-size: 22px; font-weight: 700; letter-spacing: -.025em; }
   .sheet p { margin: 0 0 14px; color: var(--label2); font-size: 15px; }
@@ -2258,24 +2286,11 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
     <button class="row action" id="connect">Connect</button>
     <label class="row"><span id="allowLabel">Let your partner control</span><input type="checkbox" class="switch" id="allow" checked></label>
     <button class="row" id="rejoinBtn">Reconnect Leo and Max</button>
-    <button class="row" id="copyLink">Copy your partner's link</button>
-    <button class="row switchSide" hidden>Switch this phone to his side</button>
-    <button class="row findPartner">Find my partner's phone</button>
-    <button class="row phonesBtn" hidden>Partner's phones</button>
-    <button class="row danger forgetPartner" hidden>Forget partner's phone</button>
-    <button type="button" class="row danger killBtn" id="killBtnH"><span>Kill switch<small>Hold 3 seconds. Wipes everything on your phones and stops your partner's messages until you both pair again.</small></span></button>
-    <button class="row copyReport">Copy connection report</button>
   </section>
 
   <section class="group glass" id="remotePanel" hidden>
     <h2 id="remoteTitle">Holding the remote</h2>
     <p class="note" id="remoteText"></p>
-    <button class="row switchSide" hidden>Switch this phone to her side</button>
-    <button class="row findPartner">Find my partner's phone</button>
-    <button class="row phonesBtn" hidden>Partner's phones</button>
-    <button class="row danger forgetPartner" hidden>Forget partner's phone</button>
-    <button type="button" class="row danger killBtn" id="killBtn"><span>Kill switch<small>Hold 3 seconds. Wipes everything on your phones and stops your partner's messages until you both pair again.</small></span></button>
-    <button class="row copyReport">Copy connection report</button>
   </section>
 </main>
 
@@ -2477,28 +2492,84 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
 <div class="sheet" id="nameSheet" hidden>
   <form id="nameForm" class="glass">
     <div class="grabber"></div>
-    <div class="dpRow"><button type="button" class="dp big" id="myDp" aria-label="Change your photo"></button><div><button type="button" class="dpPick" id="dpPick">Change photo</button><button type="button" class="dpPick danger" id="dpDrop" hidden>Remove</button></div><input type="file" id="dpFile" accept="image/*" hidden></div>
-    <h2>Your name</h2>
-    <p>Your partner sees your photo and name in the chat.</p>
-    <input class="field" id="nameInput" maxlength="24" autocomplete="off" aria-label="Your name" required>
-    <button class="primary">Save</button>
+  <div class="stPage" id="stHome">
+    <h2 class="stTitle">Settings</h2>
+    <div class="stCard"><div class="dpRow"><button type="button" class="dp big" id="myDp" aria-label="Change your photo"></button><div><button type="button" class="dpPick" id="dpPick">Change photo</button><button type="button" class="dpPick danger" id="dpDrop" hidden>Remove</button></div><input type="file" id="dpFile" accept="image/*" hidden></div><div class="stName"><input class="field" id="nameInput" maxlength="24" autocomplete="off" aria-label="Your name" required><button class="primary">Save</button></div></div>
     <p class="sideNow" id="sideNow"></p>
-    <button type="button" class="primary alt switchSide">Switch this phone to the other side</button>
-    <button type="button" class="ghost" id="lockChangeBtn">Change passcode</button>
-    <button type="button" class="ghost" id="fakeCodeBtn">Set fake passcode</button>
-    <div class="row" id="twinRow"><span>Your other phone<small id="twinNote">Not linked yet.</small></span><span class="twinDot" id="twinDot" aria-hidden="true"></span></div>
-    <div class="addRow" id="addRow" hidden><button type="button" class="ghost" id="addPhoneBtn">Add a phone</button><button type="button" class="ghost" id="haveCodeBtn">I have a code</button><button type="button" class="ghost" id="allPhonesBtn">Phones</button></div>
-    <label class="row"><span>Notifications on this phone<small id="aoMeNote">Messages and Thinking of you reach this phone when Loveline is closed</small></span><input type="checkbox" class="switch alertsOn" id="aoMe"></label>
-    <p class="alertHelp" hidden></p>
-    <label class="row" id="aoTwinRow" hidden><span>Notifications on your other phone<small id="aoTwinNote"></small></span><input type="checkbox" class="switch" id="aoTwin"></label>
-    <label class="row"><span>Lock after<small>No touch, or away from the app, this long</small></span><select class="lockSel" id="lockMs" aria-label="Lock after"><option value="10000">10 seconds</option><option value="30000">30 seconds</option><option value="60000">1 minute</option><option value="120000">2 minutes</option><option value="300000">5 minutes</option></select></label>
-    <label class="row"><span>Games, Play, Draw and videos lock after<small>While playing, drawing, using Play or in Entertainment</small></span><select class="lockSel" id="playLockMs" aria-label="Games, Play, Draw and videos lock after"><option value="30000">30 seconds</option><option value="60000">1 minute</option><option value="120000">2 minutes</option><option value="180000">3 minutes</option><option value="300000">5 minutes</option><option value="600000">10 minutes</option></select></label>
-    <label class="row"><span>Open in office chat<small>Every time the app opens, it starts in disguise. Show keeps the real app until it is closed or hidden again.</small></span><input type="checkbox" class="switch" id="fkStartOn"></label>
-    <label class="row" id="ghostRow"><span>Ghost mode<small>She sees you offline, your last seen stops, and her messages stay unread</small></span><input type="checkbox" class="switch" id="ghostOn"></label>
-    <label class="row"><span>Send technical logs to fix problems (times and events only, never messages or names)</span><input type="checkbox" class="switch" id="logsOn"></label>
-    <div class="row" id="verRow"><span>App version<small id="verNote"></small></span></div>
-    <button type="button" class="ghost danger" id="clearChat">Clear chat</button>
-    <button type="button" class="ghost danger" id="resetAll">Reset all game scores</button>
+    <div class="stList">
+      <button type="button" class="stRow" data-go="stPhones"><span class="ic" style="background:#30b47c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span><span class="tx"><b>Phones and partner</b><small>Other phone, main phone, find or forget</small></span><svg class="stChev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
+      <button type="button" class="stRow" data-go="stPrivacy"><span class="ic" style="background:#0a84ff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg></span><span class="tx"><b>Privacy and lock</b><small>Passcode, auto-lock</small></span><svg class="stChev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
+      <button type="button" class="stRow" data-go="stDisguise"><span class="ic" style="background:#8e5cf7"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 6.1A9.7 9.7 0 0 1 12 6c5 0 9 6 9 6a17 17 0 0 1-2.9 3.5M6.6 6.6C4.3 8.1 3 12 3 12s4 6 9 6a8.9 8.9 0 0 0 4.1-1"/></svg></span><span class="tx"><b>Disguise</b><small>Office chat, fake passcode</small></span><svg class="stChev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
+      <button type="button" class="stRow" data-go="stAlerts"><span class="ic" style="background:#ff453a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6.5 2.5 8.5 2.5 8.5h-17S6 15.5 6 9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></span><span class="tx"><b>Notifications</b><small>Alerts on each phone, chime</small></span><svg class="stChev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
+      <button type="button" class="stRow" data-go="stChats"><span class="ic" style="background:#13a3a3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.5a8 8 0 0 1-11.7 7.1L4 19.8l1.2-4.4a8 8 0 1 1 15.3-3.9z"/></svg></span><span class="tx"><b>Chats and games</b><small>Clear chat, reset scores</small></span><svg class="stChev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
+      <button type="button" class="stRow" data-go="stHelp"><span class="ic" style="background:#636366"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.2 9.2a2.9 2.9 0 0 1 5.6.9c0 2-2.8 2.3-2.8 4.1M12 17.6h.01"/></svg></span><span class="tx"><b>Help</b><small>Connection report, logs, version</small></span><svg class="stChev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="stList">
+      <button type="button" class="row danger killBtn" id="killBtn"><span>Kill switch<small>Hold 3 seconds: wipes your phones, blocks your partner</small></span></button>
+    </div>
+  </div>
+  <div class="stPage" id="stPhones" hidden>
+    <button type="button" class="stBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg>Settings</button>
+    <h2 class="stH">Phones and partner</h2>
+    <div class="stGroup">
+      <div class="row" id="twinRow"><span>Your other phone<small id="twinNote">Not linked yet.</small></span><span class="twinDot" id="twinDot" aria-hidden="true"></span></div>
+      <div class="row" id="mainRow" hidden><span>Main phone<small id="mainNote"></small></span><button type="button" class="pill" id="mainBtn" hidden>Make this main</button></div>
+      <div class="addRow" id="addRow" hidden><button type="button" class="row action" id="addPhoneBtn">Add a phone</button><button type="button" class="row action" id="haveCodeBtn">I have a code</button><button type="button" class="row action" id="allPhonesBtn">Phones</button></div>
+      <button type="button" class="row action switchSide">Switch this phone to the other side</button>
+      <button type="button" class="row action findPartner">Find my partner's phone</button>
+      <button type="button" class="row action phonesBtn" hidden>Partner's phones</button>
+      <button type="button" class="row action" id="copyLink">Copy your partner's link</button>
+      <button type="button" class="row danger forgetPartner" hidden>Forget partner's phone</button>
+    </div>
+  </div>
+  <div class="stPage" id="stPrivacy" hidden>
+    <button type="button" class="stBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg>Settings</button>
+    <h2 class="stH">Privacy and lock</h2>
+    <div class="stGroup">
+      <button type="button" class="row action" id="lockChangeBtn">Change passcode</button>
+      <label class="row"><span>Lock after<small>No touch, or away from the app, this long</small></span><select class="lockSel" id="lockMs" aria-label="Lock after"><option value="10000">10 seconds</option><option value="30000">30 seconds</option><option value="60000">1 minute</option><option value="120000">2 minutes</option><option value="300000">5 minutes</option></select></label>
+      <label class="row"><span>Games, Play, Draw and videos lock after<small>While playing, drawing, using Play or in Entertainment</small></span><select class="lockSel" id="playLockMs" aria-label="Games, Play, Draw and videos lock after"><option value="30000">30 seconds</option><option value="60000">1 minute</option><option value="120000">2 minutes</option><option value="180000">3 minutes</option><option value="300000">5 minutes</option><option value="600000">10 minutes</option></select></label>
+    </div>
+  </div>
+  <div class="stPage" id="stDisguise" hidden>
+    <button type="button" class="stBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg>Settings</button>
+    <h2 class="stH">Disguise</h2>
+    <div class="stGroup">
+      <label class="row"><span>Open in office chat<small>Every time the app opens, it starts in disguise. Show keeps the real app until it is closed or hidden again.</small></span><input type="checkbox" class="switch" id="fkStartOn"></label>
+      <label class="row" id="ghostRow"><span>Ghost mode<small>She sees you offline, your last seen stops, and her messages stay unread</small></span><input type="checkbox" class="switch" id="ghostOn"></label>
+      <button type="button" class="row action" id="fakeCodeBtn">Set fake passcode</button>
+    </div>
+  </div>
+  <div class="stPage" id="stAlerts" hidden>
+    <button type="button" class="stBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg>Settings</button>
+    <h2 class="stH">Notifications</h2>
+    <div class="stGroup">
+      <label class="row"><span>Notifications on this phone<small id="aoMeNote">Messages and Thinking of you reach this phone when Loveline is closed</small></span><input type="checkbox" class="switch alertsOn" id="aoMe"></label>
+      <p class="alertHelp" hidden></p>
+      <button type="button" class="row action alertTest" hidden>Send me a test alert</button>
+      <label class="row" id="aoTwinRow" hidden><span>Notifications on your other phone<small id="aoTwinNote"></small></span><input type="checkbox" class="switch" id="aoTwin"></label>
+      <label class="row"><span>Chime for Thinking of you</span><input type="checkbox" class="switch buzzSound" checked></label>
+      <p class="alertNote">A phone on silent keeps alerts quiet; no website can change that. To let them through Do Not Disturb, open phone Settings, then Do Not Disturb, then Apps, and add Chrome.</p>
+      <p class="alertNote pAlerts"></p>
+    </div>
+  </div>
+  <div class="stPage" id="stChats" hidden>
+    <button type="button" class="stBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg>Settings</button>
+    <h2 class="stH">Chats and games</h2>
+    <div class="stGroup">
+      <button type="button" class="row danger" id="clearChat">Clear chat</button>
+      <button type="button" class="row danger" id="resetAll">Reset all game scores</button>
+    </div>
+  </div>
+  <div class="stPage" id="stHelp" hidden>
+    <button type="button" class="stBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg>Settings</button>
+    <h2 class="stH">Help</h2>
+    <div class="stGroup">
+      <button type="button" class="row action copyReport">Copy connection report</button>
+      <label class="row"><span>Send technical logs to fix problems (times and events only, never messages or names)</span><input type="checkbox" class="switch" id="logsOn"></label>
+      <div class="row" id="verRow"><span>App version<small id="verNote"></small></span></div>
+    </div>
+  </div>
   </form>
 </div>
 
@@ -12301,7 +12372,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261207-085937';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261207-092724';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -13143,7 +13214,7 @@ async function nearby(device) {   // a remembered egg can only be reached after 
   ac.abort();
 }
 async function autoJoin() {   // eggs picked on an earlier visit, where Chrome remembers them
-  if (!navigator.bluetooth || !navigator.bluetooth.getDevices) return;
+  if (!navigator.bluetooth || !navigator.bluetooth.getDevices || !isMain()) return;   // Xed 7 Dec (84): only the main phone
   try { for (const d of await navigator.bluetooth.getDevices()) if ((d.name || '').startsWith('Fancy')) keepTrying(eggFor(d)); } catch {}
 }
 function linkUp(c) {   // one attempt at a time per egg
@@ -13431,7 +13502,7 @@ function callIncoming(id) {
   if (rpt) { rpt = null; clearTimeout(rptT); }   // the other one calls in the middle of repeat calls: that call is the answer
   call = { id, dir: 'in', st: 'ring', at: Date.now(), last: Date.now() + (online ? 0 : 15000), ice: [], nIn: 0 };   // review 29 Nov: opened from the call alert, still connecting: the caller's rings need time to arrive
   callMini = false;
-  send({ t: 'call', k: 'rang', id }); callTone('in'); callRun(); callShow(); lockNote(true);
+  send({ t: 'call', k: 'rang', id }); if (twinLive() && !isMain()) setTimeout(() => { if (call && call.id === id && call.st === 'ring') callTone('in'); }, 12000); else callTone('in'); callRun(); callShow(); lockNote(true);   // Xed 7 Dec (84): the main phone rings first
   logLink('call: ringing here', 'call', { s: 'in' });
 }
 async function callStart(ringMs, quiet) {   // quiet: from office mode (Xed 2 Dec 46): no sound, no bar; it ends when answered
@@ -14144,7 +14215,7 @@ async function gotTwin(txt) {
   if (m.t === 'idk') { cardGot(m, 'twin'); return; }   // lean plan L1 (dark)
   if (m.t === 'gq') { if (groupOn()) glogCheck(); return; }   // lean L2/L3
   if (m.t === 'kill') { killWipe(); return; }   // Xed 7 Dec (82): the kill switch was held on this person's other phone
-  if (m.t === 'pf') { pfTake(m.v); return; }
+  if (m.t === 'pf') { if (m.all && m.main && !isMain()) pfTake(m.v, true); else if (m.all && !m.main && isMain()) pfTake(m.v, false, true); else pfTake(m.v); return; }   // Xed 7 Dec (84): when the two disagree, the main phone's copy wins
   if (m.t === 'lg') { lgTake(m.ev); return; }
   if (m.t === 'ga') { gaTake(m.o); return; }
   if (m.t === 'gl') { glTake(m.d, m.n); return; }
@@ -14167,7 +14238,7 @@ async function gotTwin(txt) {
   if (m.t === 'hi') { ppAdd(m.pp); const e = m.mp && m.mp.e; if (typeof e === 'string' && okEndpoint(e) && m.mp.k && e !== twinPush.e) { twinPush = { e, k: m.mp.k }; store.set('twinPush:' + room, twinPush); if (pairLive()) pushSay(); } }   // Xed 30 Nov: the other person learns this person's other phone's alert address too (audit 1 Dec: even when this phone's own alerts are off)
   if (m.t === 'hi' && Number.isFinite(m.se) && m.se < (shopEd.v || 0)) twinSend({ t: 'shopEd', ed: shopEd });
   if (m.t === 'hi') { rdTake(m.rd); if (typeof m.lg === 'string' && m.lg !== lgSig()) lgOut(); if (Number.isInteger(m.cb) && m.cb < banCount()) twinSend({ t: 'cb', all: store.get('cardBan:' + room) || {} }); }
-  if (m.t === 'hi' && +m.pv !== pfTop() && pfTop()) twinSend({ t: 'pf', v: pfAll() });   // settings differ: send them all, the newer of each wins there
+  if (m.t === 'hi' && +m.pv !== pfTop() && pfTop()) twinSend({ t: 'pf', v: pfAll(), all: 1, main: isMain() ? 1 : 0 });   // settings differ: send them all, the newer of each wins there
   if (m.t === 'hi') { const mine = twinAll(); if (typeof m.cs === 'string' && m.cs !== mine && m.cs + '|' + mine !== twinCalm) twinAskIds(); if (back || Date.now() - twinHiAt > 9000) twinHi(); twinOldOut(+m.old); return; }
   if (m.t === 'ids' && Array.isArray(m.ids)) {   // send back what the other phone is missing, and ask for what this one is missing
     const have = new Map(m.ids.filter(x => typeof x === 'string' && x.length < 40).slice(0, 1200).map(x => { const i = x.lastIndexOf(':'); return [x.slice(0, i), x.slice(i + 1)]; }));
@@ -14261,6 +14332,7 @@ const PF = {
   rpt: [v => !!v && typeof v === 'object' && !Array.isArray(v), v => { rptCfg = Object.assign({ ring: 30, n: 3, stop: true, gap: 3 }, v); }],
   alertsOff: [v => !!v && typeof v === 'object' && !Array.isArray(v), () => aoApply()],
   lockSync: [v => !!v && typeof v === 'object' && /^[0-9a-f]{24}$/.test(v.s) && /^[0-9a-f]{64}$/.test(v.h) && /^[0-9a-f]{64}$/.test(v.v), v => { try { localStorage.setItem('closer:lock', JSON.stringify({ s: v.s, h: v.h })); localStorage.setItem('closer:lockv', v.v); } catch {} dispatchEvent(new Event('lockv')); notify('Your passcode was changed on your other phone.', 5000); }],   // Xed 6 Dec (74): one passcode on all of a person's phones (only a change goes across; turning it off never does)
+  mainPh: [v => typeof v === 'string' && v.length <= 40, () => mainPaint()],   // Xed 7 Dec (84)
   sfSeen: [v => !!v && typeof v === 'object' && !Array.isArray(v), () => {}],   // Xed 1 Dec (14): merged in pfTake, never replaced   // Xed 1 Dec: notifications on/off, phone by phone (merged in pfTake)
 };
 addEventListener('locknew', () => { try { const l = JSON.parse(localStorage.getItem('closer:lock')), v = localStorage.getItem('closer:lockv'); if (l && l.s && l.h && v) store.set('lockSync', { s: l.s, h: l.h, v }); } catch {} });   // Xed 6 Dec (74)
@@ -14276,9 +14348,12 @@ store.set = (k, v) => {   // a change made on this phone gets its time and goes 
 };
 const pfAll = () => Object.fromEntries(Object.keys(PF).filter(k => pfAt[k]).map(k => [k, [store.get(k, null), pfAt[k]]]));
 const pfTop = () => Math.max(0, ...Object.values(pfAt).map(x => +x || 0));
-function pfTake(v) {   // what the other phone has: anything changed there later than here is taken
+const PF_OWN = new Set(['ghostAt', 'mainPh', 'lockSync', 'sfSeen', 'alertsOff']);   // these always go by the newest change (a ghost mode or passcode never goes back)
+function pfTake(v, force, only) {   // what the other phone has: anything changed there later than here is taken (force: the main phone's copy wins)
   if (!v || typeof v !== 'object') return;
   for (const k of Object.keys(PF)) {
+    if (only && !PF_OWN.has(k)) continue;
+    if (force && !PF_OWN.has(k)) { const e = v[k]; if (Array.isArray(e) && PF[k][0](e[0]) && JSON.stringify(e[0]) !== JSON.stringify(store.get(k, null))) { pfQuiet = true; try { store.set(k, e[0]); } finally { pfQuiet = false; } pfAt[k] = Math.max(+e[1] || 0, +pfAt[k] || 0); pfRawSet('pfAt', pfAt); try { PF[k][1](e[0]); } catch {} } continue; }
     const e = v[k]; if (k === 'sfSeen') { if (Array.isArray(e)) sfMerge(e[0]); continue; }
     if (k === 'alertsOff') { if (Array.isArray(e) && e[0] && typeof e[0] === 'object' && !Array.isArray(e[0])) aoMerge(e); continue; }
     if (!Array.isArray(e) || !(+e[1] > (+pfAt[k] || 0)) || +e[1] > Date.now() + 600000 || !PF[k][0](e[0])) continue;
@@ -14655,13 +14730,24 @@ async function alertsOff() {
   try { const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); if (sub) await sub.unsubscribe(); } catch {}
   myPush = null; store.set('myPush:' + room, null); pushSay(); alertHelp(''); showAlerts();   // audit 1 Dec: pushSay, so the other phone's alert address still goes along
 }
-document.querySelectorAll('.group .switchSide').forEach(b => b.insertAdjacentHTML('beforebegin', `<label class="row"><span>Alerts when Loveline is closed</span><input type="checkbox" class="switch alertsOn"></label><p class="alertHelp" hidden></p><button class="row alertTest" hidden>Send me a test alert</button><p class="alertNote">A phone on silent keeps alerts quiet; no website can change that. To let them through Do Not Disturb, open phone Settings, then Do Not Disturb, then Apps, and add Chrome.</p><p class="alertNote pAlerts"></p><label class="row"><span>Chime for Thinking of you</span><input type="checkbox" class="switch buzzSound" checked></label>`));
 // Xed 1 Dec: notifications on or off for each phone, his and hers. The choice is kept on the phone and goes to the person's other phone
 // (live, and through the mailbox servers for a phone that sleeps), so it can be set from either phone, survives updates and is never asked again.
 // Each phone's choice has its own time, so two phones changing at once never undo each other.
 function aoAll() { const v = store.get('alertsOff', null); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; }
 function aoOff(id) { const e = id && aoAll()[id]; return Array.isArray(e) && e[0] === true; }
 function twinIdNow() { return store.get('twinId:' + room, '') || ''; }
+// Xed 7 Dec (84): the MAIN phone of this side (a phone alone always is). Chosen in Settings; until then the phone with the smaller id.
+// The main phone rings first, connects her toys, and its settings win when the two phones disagree.
+const isMain = () => { const t = twinIdNow(); if (!twinKey || !t) return true; const m = store.get('mainPh', ''); return m === phoneId || (m !== t && phoneId < t); };
+function mainSet() { tap(); store.set('mainPh', phoneId); mainPaint(); }
+function mainPaint() {
+  const m = isMain(), two = !!twinKey && !!twinIdNow();
+  if (mainPaint.was !== m) { mainPaint.was = m; try { caches.open('loveline-shell-1').then(c => c.put(new URL('__main', location.href).href, new Response(m ? '1' : '0'))).catch(() => {}); } catch {} }   // the helper rings later on a phone that is not main
+  const row = $('mainRow'); if (!row) return; row.hidden = !two;
+  $('mainNote').textContent = m ? 'This phone. It rings first' + (isRemote ? '' : ', connects Leo and Max') + ' and its settings win.' : 'Your other phone. This one rings a little later' + (isRemote ? '.' : ' and does not connect Leo and Max.');
+  $('mainBtn').hidden = m;
+}
+steady(mainPaint, 3000);
 function twinIdSee(id) { if (typeof id === 'string' && id && id.length <= 40 && id !== phoneId && id !== twinIdNow()) { store.set('twinId:' + room, id); aoPaint(); } }
 function aoChoose(id, off) { if (!id) return; store.set('alertsOff', { ...aoAll(), [id]: [!!off, Date.now()] }); aoPaint(); }
 function aoMerge(e) {   // the other phone's list: each phone's newer choice wins
@@ -14865,6 +14951,16 @@ $('joinNo').onclick = () => { tap(); joinNo(); };
 $('rmYes').onclick = () => { tap(); rmGo(); };
 $('rmNo').onclick = () => { tap(); rmFor = null; $('rmSheet').hidden = true; };
 $('forgetNo').onclick = () => { $('forgetSheet').hidden = true; };
+$('mainBtn').onclick = () => mainSet();
+// Xed 7 Dec (84): Settings, WhatsApp style: a row opens its page from the right, Back slides home in from the left
+function stGo(id) {
+  const to = $(id || 'stHome'); $('stHome').hidden = !!id;
+  for (const p of document.querySelectorAll('#nameForm .stPage:not(#stHome)')) p.hidden = p.id !== id;
+  to.classList.remove('stIn', 'stOut'); void to.offsetWidth; to.classList.add(id ? 'stIn' : 'stOut'); $('nameForm').scrollTop = 0;
+}
+for (const r of document.querySelectorAll('#stHome .stRow[data-go]')) r.onclick = () => { tap(); stGo(r.dataset.go); };
+for (const b of document.querySelectorAll('#nameForm .stBack')) b.onclick = () => { tap(); stGo(''); };
+if (isRemote) $('copyLink').hidden = true;   // her link is copied on her phone
 for (const b of document.querySelectorAll('.killBtn')) {   // Xed 7 Dec (82): held 3 s (it fills red); let go sooner and nothing happens
   const lab = b.querySelector('span').firstChild, sm = b.querySelector('small'), text0 = sm.textContent;   // Xed 7 Dec (84): a countdown while held, Wiping when done
   let t = 0, tick = 0, at = 0; const say = x => { sm.textContent = x; };
@@ -15795,7 +15891,7 @@ addEventListener('popstate', () => {
 });
 $('splashSide').textContent = isRemote ? 'His side' : 'Her side';
 $('splash').classList.add('out'); setTimeout(() => $('splash').remove(), 200);   // the logo only covers the moment the app is getting ready, never a fixed wait
-$('meBtn').onclick = () => { requestAnimationFrame(() => { $('nameForm').scrollTop = 0; }); twinSay(); $('verNote').textContent = `This phone: ${verText(APP_V)}` + (partnerAv ? ` · ${who()}'s phone: ${verText(partnerAv)}${partnerAv === APP_V ? ' (same)' : ''}` : ''); $('nameInput').value = myName; $('sideNow').textContent = `This phone is on ${isRemote ? 'his side: the remote' : 'her side: it holds Leo and Max'}.`; $('nameSheet').hidden = false; };
+$('meBtn').onclick = () => { stGo(''); requestAnimationFrame(() => { $('nameForm').scrollTop = 0; }); twinSay(); $('verNote').textContent = `This phone: ${verText(APP_V)}` + (partnerAv ? ` · ${who()}'s phone: ${verText(partnerAv)}${partnerAv === APP_V ? ' (same)' : ''}` : ''); $('nameInput').value = myName; $('sideNow').textContent = `This phone is on ${isRemote ? 'his side: the remote' : 'her side: it holds Leo and Max'}.`; $('nameSheet').hidden = false; };
 $('nameForm').onsubmit = ev => {
   ev.preventDefault();
   myName = $('nameInput').value.trim().slice(0, 24); store.set('name', myName);
@@ -15952,6 +16048,7 @@ if (isRemote) {
 else {
   $('hostPanel').hidden = false;
   $('connect').onclick = async () => {
+    if (!isMain()) { notify('Leo and Max connect on your main phone. To use this phone, make it the main phone in Settings.', 5000); return; }   // Xed 7 Dec (84)
     if (bt === 'nochrome') { try { await navigator.clipboard.writeText(location.href); notify('Address copied. Open Chrome and paste it.'); } catch { prompt('Copy this address into Chrome', location.href); } return; }
     try { await connectEgg(); bt = 'ok'; }
     catch (e) {
