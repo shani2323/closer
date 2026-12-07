@@ -2,7 +2,7 @@
 const PART = 1 << 19, MOST = 8, WAIT_MS = 120000;
 // The app opens from a copy kept on this phone (13 Nov: every open used to download the whole app again, twice).
 // The only question asked on each open is a 20-byte "which version is newest?"; a newer one is fetched once, checked, kept, and the open app told.
-const SHELL = 'loveline-shell-1', LIBS = new Set(['mqtt.min.js', 'hls.light.min.js', 'rapier2d.mjs', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest', 'talk-o.json', 'talk-c.json']);
+const SHELL = 'loveline-shell-1', LIBS = new Set(['mqtt.min.js', 'hls.light.min.js', 'rapier2d.mjs', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest']);
 const here = p => new URL(p, self.registration.scope).href;
 const keptV = async () => { const c = await caches.open(SHELL), r = await c.match(here('__v')); return r ? r.text() : ''; };
 // Xed 14 Nov: the app's big block of code is kept as its own file on this phone. The browser then keeps its ready-to-run form, so opening skips that work.
@@ -106,6 +106,7 @@ async function callTap(id) {
   if (!c) return;
   c.postMessage({ t: 'callTap', id }); await nap(1500); c.postMessage({ t: 'callTap', id });   // a second time for a Loveline that was still starting
 }
+self.addEventListener('push', e => e.waitUntil(shellCheck().catch(() => {})));   // Xed 7 Dec (84): each alert also fetches a newer app (20 bytes when there is none), so the next open is already the new version
 self.addEventListener('push', e => e.waitUntil((async () => {   // Thinking of you, with the app closed. The message is fixed here, so no words travel through the helper.
   const open = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
   let kind = ''; try { kind = e.data ? e.data.text() : ''; } catch {}   // q: an unread message, o: the other one is online, u: several unread messages; nothing: Thinking of you

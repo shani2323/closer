@@ -4014,8 +4014,8 @@ const KILL = 'closer:killed', killed = () => { try { return localStorage.getItem
 const killAt = () => { try { return +localStorage.getItem('closer:killAt') || 0; } catch { return 0; } };   // kept for good: nothing written before it is ever brought back from the partner's phone
 async function killNow() {
   if (leaving) return;
-  await Promise.race([twinSend({ t: 'kill' }).catch(() => {}), wait(2000)]);
-  if (twinKey && twinAddr) { const body = 'T.' + await seal({ from: phoneId, kill: 1, ts: Date.now() }, twinKey); await Promise.race([Promise.all(BOXES.map(b => fetch(`${b}/m/${twinAddr}`, { method: 'POST', body, keepalive: true, signal: AbortSignal.timeout(8000) }).catch(() => {}))), wait(8000)]); }   // for the other phone while it sleeps
+  const box = (async () => { if (!twinKey || !twinAddr) return; const body = 'T.' + await seal({ from: phoneId, kill: 1, ts: Date.now() }, twinKey); await Promise.all(BOXES.map(b => fetch(`${b}/m/${twinAddr}`, { method: 'POST', body, keepalive: true }).catch(() => {}))); })().catch(() => {});   // for the other phone while it sleeps; keepalive: it still goes after the wipe reloads the page
+  await Promise.race([Promise.all([twinSend({ t: 'kill' }).catch(() => {}), box]), wait(2000)]);   // Xed 7 Dec (84): at most 2 s, both at once (it was up to 10 s of nothing on screen)
   killWipe();
 }
 async function killWipe() {
@@ -12289,7 +12289,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261207-081732';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261207-083910';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -14854,9 +14854,15 @@ $('rmYes').onclick = () => { tap(); rmGo(); };
 $('rmNo').onclick = () => { tap(); rmFor = null; $('rmSheet').hidden = true; };
 $('forgetNo').onclick = () => { $('forgetSheet').hidden = true; };
 for (const b of document.querySelectorAll('.killBtn')) {   // Xed 7 Dec (82): held 3 s (it fills red); let go sooner and nothing happens
-  let t = 0; const stop = () => { clearTimeout(t); t = 0; b.classList.remove('holding'); };
-  b.addEventListener('pointerdown', () => { stop(); b.classList.add('holding'); tap(); t = setTimeout(() => { t = 0; b.classList.remove('holding'); try { navigator.vibrate && navigator.vibrate([90, 60, 90]); } catch {} killNow(); }, 3000); });
-  for (const e of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(e, stop); b.addEventListener('contextmenu', ev => ev.preventDefault());
+  const lab = b.querySelector('span').firstChild, sm = b.querySelector('small'), text0 = sm.textContent;   // Xed 7 Dec (84): a countdown while held, Wiping when done
+  let t = 0, tick = 0, at = 0; const say = x => { sm.textContent = x; };
+  const stop = () => { if (!t) return; clearTimeout(t); clearInterval(tick); t = 0; b.classList.remove('holding'); const ms = Date.now() - at; logEv('kill_hold', { ms }); say(ms < 3000 ? 'Let go too soon. Keep your finger on it for 3 seconds.' : text0); clearTimeout(stop.back); stop.back = setTimeout(() => say(text0), 3500); };
+  b.addEventListener('pointerdown', ev => { if (t || leaving) return; try { b.setPointerCapture(ev.pointerId); } catch {} b.classList.add('holding'); tap(); at = Date.now(); clearTimeout(stop.back);
+    const left = () => say(`Keep holding… ${Math.max(1, Math.ceil((3000 - (Date.now() - at)) / 1000))}`); left(); tick = setInterval(left, 250);
+    t = setTimeout(() => { t = 0; clearInterval(tick); lab.textContent = 'Wiping…'; say('Do not close the app.'); try { navigator.vibrate && navigator.vibrate([90, 60, 90]); } catch {} killNow(); }, 3000); });
+  b.addEventListener('pointerup', stop); b.addEventListener('touchend', stop); b.addEventListener('touchcancel', stop);
+  b.addEventListener('pointercancel', ev => { if (ev.pointerType !== 'touch') stop(); });   // Android sends this when it takes a still finger for a long-press; the finger is still down, so only touchend counts
+  b.addEventListener('contextmenu', ev => ev.preventDefault());
 }
 $('forgetSheet').onclick = ev => { if (ev.target === $('forgetSheet')) $('forgetSheet').hidden = true; };
 $('forgetForm').onsubmit = ev => { ev.preventDefault(); $('forgetSheet').hidden = true; forgetPartner(); };
