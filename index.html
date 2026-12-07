@@ -12374,7 +12374,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261207-094438';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261207-102618';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -14206,7 +14206,7 @@ async function twinOldIn(items) {
   stRecountSoon(); twinOldN += put.length; clearTimeout(twinOldT); twinOldT = setTimeout(() => { logLink(`${twinOldN} older messages from this side's other phone`); twinOldN = 0; }, 3000);
 }
 function twinAskIds() { if (Date.now() - twinIdsAt > 8000) { twinIdsAt = Date.now(); twinSend({ t: 'ids', ids: twinIds(), from: chat.length >= 150 ? +chat[0].at || 0 : 0 }); } }
-function twinDel(list) { const ids = (Array.isArray(list) ? list : []).filter(x => typeof x === 'string' && /^[\w-]{1,24}$/.test(x) && !delAll.has(x)).slice(0, 300); if (ids.length) { dropMsgs(ids); delGone(ids); } }   // deleted for both: here too
+function twinDel(list) { const ids = (Array.isArray(list) ? list : []).filter(x => typeof x === 'string' && /^[\w-]{1,24}$/.test(x) && !delAll.has(x)).slice(0, 300); if (ids.length) { dropMsgs(ids); delGone(ids); logEv('del_twin', { n: ids.length }); } }   // deleted for both: here too
 async function gotTwin(txt) {
   if (!twinKey || twinHeard.has(txt)) return;
   twinHeard.add(txt); if (twinHeard.size > 600) twinHeard.delete(twinHeard.values().next().value);
@@ -15009,7 +15009,7 @@ function dropMsgs(ids) {
 function deleteMsgs(ids) {   // for both phones
   const boxIt = !(partnerOnline() && !partnerBgAt) || chatAll().some(c => ids.includes(c.id) && c.bx);   // audit 1 Dec: her app is away (or the message waits in the mailbox): the delete waits there too
   for (const c of chatAll()) if (ids.includes(c.id) && c.who === 'me' && (c.vn || c.im) && (c.bf || c.bo)) { boxDel(c.id, false); if (c.bo) for (const x of ppAdd([])) boxDelAlt(c.id, x.id); }   // a photo or voice note still waiting in the mailbox goes from there too (each phone's copy, Xed 7 Dec)
-  dropMsgs(ids); delGone(ids);
+  dropMsgs(ids); delGone(ids); logEv('del_both', { n: ids.length });   // Xed 7 Dec (84): which phone deleted how many for both (a count, never words)
   delOut = [...delOut.filter(x => !ids.includes(x)), ...ids].slice(-300); store.set('delOut:' + room, delOut);
   send({ t: 'del', ids });
   if (boxIt) boxNote({ t: 'del', ids });
@@ -15018,7 +15018,7 @@ function gotDel(m) {
   if (!Array.isArray(m.ids)) return;
   const ids = m.ids.filter(x => typeof x === 'string' && /^[\w-]{1,24}$/.test(x)).slice(0, 300);
   if (!ids.length) return;
-  dropMsgs(ids); delGone(ids); send({ t: 'delok', ids });
+  dropMsgs(ids); delGone(ids); send({ t: 'delok', ids }); logEv('del_in', { n: ids.length });
 }
 function showDel() { $('delTitle').textContent = delFor.length > 1 ? `Delete ${delFor.length} messages?` : 'Delete message?'; $('delSheet').hidden = false; }
 function gotDelOk(m) {
