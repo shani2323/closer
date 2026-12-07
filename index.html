@@ -1303,10 +1303,11 @@
   .fsAsk { left: 50% !important; right: auto !important; top: auto !important; bottom: calc(var(--dock, 90px) + 14px); transform: translateX(-50%); white-space: nowrap; animation: fsAskIn .45s cubic-bezier(.2, .9, .3, 1); }
   @keyframes fsAskIn { from { opacity: 0; transform: translate(-50%, 16px) scale(.96); filter: blur(6px); } }
   body.appFs .topbar { padding-top: max(6px, env(safe-area-inset-top)); }   /* Xed 2 Dec (46): full screen: the name goes right up to the top */
-  body.appFs { padding-top: 12px; } body.appFs .topbar { padding-top: max(6px, calc(env(safe-area-inset-top) - 32px)); } body.appFs .topbar h1 { margin-left: min(env(safe-area-inset-top), 36px); }   /* Xed 7 Dec (89): "so much space useless, make it immersive": the camera band was counted twice (page + name bar) and left empty; the name row now sits up in that band, moved right past a corner camera hole. No cutout (a browser tab): unchanged */
+  body.appFs { padding-top: 12px; } body.appFs .topbar { padding-top: max(6px, calc(env(safe-area-inset-top) - 20px)); } body.appFs .topbar h1 { margin-left: min(env(safe-area-inset-top), 36px); }   /* Xed 7 Dec (89): "so much space useless, make it immersive": the camera band was counted twice (page + name bar) and left empty; the name row now sits up in that band (its lower part: Xed "a bit lower"), moved right past a corner camera hole. No cutout (a browser tab): unchanged */
   .entAsk [data-fs="1"], .entAsk [data-f="x"] { background: #fff; color: #000; } .entAsk [data-fs="0"] { width: 34px; padding: 0; background: rgba(118, 118, 128, .28); color: #fff; }
   body.appFs.entFull #entFeed .cap { bottom: calc(env(safe-area-inset-bottom) + 40px); }   /* the exit corner sits below the caption */
   body.entFull { overflow: hidden; }
+  body.entFull .topbar { top: -12px; }   /* Xed 7 Dec (89b): with the page frozen for a full-screen video, the stuck name bar took the page's 12 px top gap and slipped down 12 px; now it stays put */
   body.entFull #entPanel { position: fixed; inset: 0; z-index: 70; margin: 0; padding: 0; background: #000; }
   body.entFull #entYt > :not(#ytBox), body.entFull #entTop { display: none !important; }
   body.entFull #ytBox { position: fixed; inset: 0; margin: 0; aspect-ratio: auto; z-index: 1; overflow: hidden; container-type: size; }
@@ -12384,7 +12385,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261207-181334';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261207-201834';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
