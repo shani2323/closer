@@ -312,6 +312,10 @@
   .chatWhoT small { display: block; font-size: 12px; color: var(--label2); }
   .chatWhoT small.live { color: var(--greenSoft); }
   #clearSheet, #askSheet, #newSheet, #delSheet, #forgetSheet { z-index: 12; }
+  .killBtn { position: relative; overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; }   /* Xed 7 Dec (82): the kill switch fills red while held; let go before 3 s and nothing happens */
+  .killBtn span { display: block; text-align: left; } .killBtn small { display: block; margin-top: 2px; font-size: 13px; line-height: 1.3; color: var(--label2); }
+  .killBtn::after { content: ''; position: absolute; inset: 0; background: rgba(255, 59, 48, .32); transform: scaleX(0); transform-origin: left; pointer-events: none; transition: transform 160ms ease-out; }
+  .killBtn.holding::after { transform: scaleX(1); transition: transform 3s linear; }
   .msgMenu button.danger { color: #ff453a; }
   /* the end of a game: the loser and the winner each see where it goes next; taps pass through, so Stop always works */
   .result { position: fixed; inset: 0; z-index: 13; display: grid; place-items: center; padding: 16px; pointer-events: none; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); animation: resIn .35s ease-out; }
@@ -2004,7 +2008,7 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
   window.lockSetFake = () => { if (!saved()) return false; changing = true; show('fake1'); return true; };
   window.lockFakeOn = () => !!savedFake();
   window.lockFakeOff = () => { try { localStorage.removeItem(FKEY); } catch {} };
-  window.lockAsk = () => { if (saved()) { show('enter'); return true; } return false; };   // Xed 14 Nov: leaving the fake chat asks for the passcode
+  window.lockAsk = () => { if (saved()) { show('enter'); return true; } if (localStorage.getItem('closer:killed') === '1') { show('set1'); return true; } return false; };   // (82) leaving the office chat after a kill: a new passcode first   // Xed 14 Nov: leaving the fake chat asks for the passcode
   let oldWrong = 0;
   window.lockChange = () => { changing = true; oldWrong = 0; show(saved() ? 'old' : 'change'); };   // Xed 6 Dec (77): the current passcode first, so a phone left open cannot be given a new code (it also goes to the other phone)
   window.lockReset = name => { if (mode !== 'enter' || Date.now() - askedAt > 120000) return; askedAt = 0; show('set1', `${name} said yes. Choose a new code.`); };   // the other phone approved
@@ -2075,7 +2079,7 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
     calcShow();
   });
   // when to lock: every fresh open, and after 10 seconds away (another app, the home screen, the screen off)
-  if (!saved()) show('set1');
+  if (!saved()) { if (localStorage.getItem('closer:killed') !== '1') show('set1'); }   // Xed 7 Dec (82): after the kill switch the app opens on the office chat, never on a Loveline passcode screen
   else if (ss('lockDecoy')) show('calc');
   else if (!(realNow() - +(ss('lockSeen') || 0) < Math.min(10000, lockMs()))) show('enter');   // a reload a moment ago (an update) stays open   // audit 1 Dec: the phone's own clock, never the corrected one, for every lock time here
   setInterval(() => { if (!document.hidden && !mode) ss('lockSeen', String(realNow())); }, 1000);
@@ -2259,6 +2263,7 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
     <button class="row findPartner">Find my partner's phone</button>
     <button class="row phonesBtn" hidden>Partner's phones</button>
     <button class="row danger forgetPartner" hidden>Forget partner's phone</button>
+    <button type="button" class="row danger killBtn" id="killBtnH"><span>Kill switch<small>Hold 3 seconds. Wipes everything on your phones and stops your partner's messages until you both pair again.</small></span></button>
     <button class="row copyReport">Copy connection report</button>
   </section>
 
@@ -2269,6 +2274,7 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
     <button class="row findPartner">Find my partner's phone</button>
     <button class="row phonesBtn" hidden>Partner's phones</button>
     <button class="row danger forgetPartner" hidden>Forget partner's phone</button>
+    <button type="button" class="row danger killBtn" id="killBtn"><span>Kill switch<small>Hold 3 seconds. Wipes everything on your phones and stops your partner's messages until you both pair again.</small></span></button>
     <button class="row copyReport">Copy connection report</button>
   </section>
 </main>
@@ -2629,7 +2635,7 @@ const tap = () => { try { navigator.vibrate && navigator.vibrate(8); } catch {} 
 }
 const store = {
   get(k, d) { try { const v = localStorage.getItem('closer:' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
-  set(k, v) { try { v == null ? localStorage.removeItem('closer:' + k) : localStorage.setItem('closer:' + k, JSON.stringify(v)); return true; } catch { if (!store.warned) { store.warned = 1; setTimeout(() => { try { notify('This phone’s storage for the app is full, so new things may not be saved. Clear some old chat photos.', 9000); } catch {} }, 0); } return false; } },
+  set(k, v) { if (store.off) return true; try { v == null ? localStorage.removeItem('closer:' + k) : localStorage.setItem('closer:' + k, JSON.stringify(v)); return true; } catch { if (!store.warned) { store.warned = 1; setTimeout(() => { try { notify('This phone’s storage for the app is full, so new things may not be saved. Clear some old chat photos.', 9000); } catch {} }, 0); } return false; } },
 };
 
 // A hidden page's own timers slow to once a minute. A helper thread's do not, so whatever must keep going runs on one.
@@ -4001,6 +4007,33 @@ async function forgetPartner() {
   await Promise.race([moveDbs(room, r), new Promise(res => setTimeout(res, 6000))]).catch(() => {});
   location.replace(location.pathname + (isRemote ? '#r=' + r + '&k=' + k : '#h=1&r=' + r + '&k=' + k)); location.reload();
 }
+// Xed 7 Dec (82): the kill switch. Held 3 s in settings: everything of this person is wiped on this phone and on their other phone
+// (live, or from the mailbox when it next opens). Nothing is sent to the partner: this side just leaves for a new empty room, so the
+// partner's messages stay on one tick. Until the two pair again, the app opens only on the sealed office (college) chat with a made-up talk.
+const KILL = 'closer:killed', killed = () => { try { return localStorage.getItem(KILL) === '1'; } catch { return false; } };
+const killAt = () => { try { return +localStorage.getItem('closer:killAt') || 0; } catch { return 0; } };   // kept for good: nothing written before it is ever brought back from the partner's phone
+async function killNow() {
+  if (leaving) return;
+  await Promise.race([twinSend({ t: 'kill' }).catch(() => {}), wait(2000)]);
+  if (twinKey && twinAddr) { const body = 'T.' + await seal({ from: phoneId, kill: 1, ts: Date.now() }, twinKey); await Promise.race([Promise.all(BOXES.map(b => fetch(`${b}/m/${twinAddr}`, { method: 'POST', body, keepalive: true, signal: AbortSignal.timeout(8000) }).catch(() => {}))), wait(8000)]); }   // for the other phone while it sleeps
+  killWipe();
+}
+async function killWipe() {
+  if (leaving) return; leaving = true; hushed = true; logEv('kill');
+  for (const c of clients) try { c.end(true); } catch {}
+  if (!isRemote) await stopAll().catch(() => {});
+  await Promise.race([navigator.serviceWorker.ready.then(reg => reg.pushManager.getSubscription()).then(sub => sub && sub.unsubscribe()), wait(3000)]).catch(() => {});   // no more alerts from the partner
+  const old = room, r = b64url(rand(12)), k = b64url(rand(32));
+  try { const dbs = indexedDB.databases ? await indexedDB.databases() : []; await Promise.race([Promise.all(dbs.map(d => new Promise(res => { const q = indexedDB.deleteDatabase(d.name); q.onsuccess = q.onerror = q.onblocked = res; }))), wait(3000)]); } catch {}   // the rest goes at the next start (killSweep)
+  try { for (const n of await caches.keys()) if (n !== 'loveline-shell-1' && n !== 'fe-1') await caches.delete(n); } catch {}   // the app itself and the emoji pictures stay
+  try { for (const key of Object.keys(localStorage)) if (key.startsWith('closer:')) localStorage.removeItem(key); sessionStorage.clear(); localStorage.setItem(KILL, '1'); localStorage.setItem('closer:killAt', String(Date.now())); } catch {}   // last, all at once: nothing can write the old room back in between
+  store.set('deadRooms', [old]); if (isRemote) store.set('lastRemote', location.origin + location.pathname + '#r=' + r + '&k=' + k); else store.set('hostRoom', { r, k });   // the home-screen icon opens the new empty room, never the old one
+  store.off = true;   // nothing more is written (the page's own closing notes would bring old bits back)
+  location.replace(location.pathname + (isRemote ? '#r=' + r + '&k=' + k : '#h=1&r=' + r + '&k=' + k)); location.reload();
+}
+async function killSweep() {   // after a wipe: any store of an older room still left (it was open while being deleted) goes now
+  try { for (const d of indexedDB.databases ? await indexedDB.databases() : []) if (/:/.test(d.name) && !d.name.endsWith(':' + room)) indexedDB.deleteDatabase(d.name); } catch {}
+}
 async function startNet() {
   linkKey = await crypto.subtle.importKey('raw', unb64url(hp.get('k')), 'AES-GCM', false, ['encrypt', 'decrypt']);
   keys = await loadKeys();
@@ -4430,9 +4463,11 @@ const BAD_RE = [/^kut(i|a|e|y|ay|ey|ai|ei|iya|ia|ya|io|on|ion|ian|eya|ty)s?$/, /
   /^gh+a?t([ie]+y?|y)a$/, /^h[ae]?ra+m(i|y|zad[aie]|zaday|khor)$/, /^gand[iuy]$/, /^(bsdk|bkl|mkc|tmkc|bhnc|bc|mc)$/,
   /^ch[ou]+t(iya|iye|ia|ya|ye|iyap[ae]|iap[ae])$/, /^bh?o+sd(i|a|e|ike|ika|iwal[ae]|ik[ae]?)$/, /^ra+nd(i|e|ie|iya|wa)$/, /^kanj(a|e)?r(i|y|ia|iya)?$/, /^(lau+da|law+d[ae]|lav+d[ae]|lo+du|lo+da)$/, /^cho+du$/,
   /^(bitch|bitches|bastard|ashole|motherfucker|mofo)$/,
+  /^h[ae]?ra+m$/, /^ga+n+d(a|i|e|o|u|y|ay|ey|agi|gi|iyan|on)?$/, /^gn+d[aeiouy]?$/, /^la*n+a?t+(i|y|u|e|a|o|ia|iya|ya|ion|on|an|in|iyan)?$/,   // Xed 7 Dec (82): haram, gand / gandi / ganda, lant / lanti / lantu, every use
+  /^ma+r+(a|i|e|o|u|y|ay|ey|na|ni|ne|ny|ta|ti|te|ty|ega|egi|enge|engy|egy|oge|ogi|ogy|en|ein|un|unga|ungi|wa|wana|wao)?$/,   // (82) mar / maar / mara / marna / marega... every use (needs the a: mri, mera, Mr stay allowed)
   /^b+h+[aouw]+n+k+(a|i|e|o|y|u|ay|ey|n[aeiy]+y?|t[aeiy]+y?|at[aeiy]|[eo]g[aei]|eng[ei]|ein|en|un|ung[ai]|ing|wa[a-z]{0,4}|r[aei]h[aei]|kar|ke|kr|ny|ty|nki|nk[ae])?$/, /^b+[aouw]+n+k+(n[aeiy]+y?|t[aeiy]+y?|o|e|ay|ey|ing[a-z]?)$/];   // (66) bhonkny, bhonkty, bonkna, bonkte   // Xed 3 Dec (61): bhonk, bhonkna, bhonkti, bhonkata, bhaunkna... (needs the n: 'bhook', hunger, stays allowed)   // Xed 1 Dec (26): chutiya, bhosdi, randi, kanjar, lauda/lodu, chodu, bc/mc and a few English ones added
-const BAD_UR = ['کتی', 'کتا', 'کتے', 'کتیا', 'بہنچود', 'بھنچود', 'لعنتی', 'گھٹیا', 'ماںچود', 'مادرچود', 'حرامی', 'حرامزادہ', 'گندی', 'چوتیا', 'بھوسڑی', 'رنڈی', 'کنجر', 'بھونک', 'بھاڑمیں', 'بھاڑمے', 'بھاڑمین', 'منہمار', 'منھمار', 'مونہمار'];
-const BAD_SAFE = new Set(['lunch', 'lunches', 'lunchbox', 'lungi', 'lunar', 'lunatic', 'gandum', 'lantern', 'lanterns', 'kutub', 'qutub', 'kutab', 'mcq', 'bcz', 'abc', 'bca', 'mca', 'mba', 'bcs', 'bco', 'mcd', 'bcoz', 'chutney', 'chutni', 'randomly', 'random', 'kandi', 'candy', 'gandhi', 'chuti', 'chutiyan', 'chutian', 'chutiyon', 'lodge', 'loder', 'khanjar', 'claude', 'branded', 'grande', 'grandee', 'bosed', 'brande', 'rander', 'random', 'randomly']);
+const BAD_UR = ['حرام', 'لعنت', 'हराम', 'کتی', 'کتا', 'کتے', 'کتیا', 'بہنچود', 'بھنچود', 'لعنتی', 'گھٹیا', 'ماںچود', 'مادرچود', 'حرامی', 'حرامزادہ', 'گندی', 'چوتیا', 'بھوسڑی', 'رنڈی', 'کنجر', 'بھونک', 'بھاڑمیں', 'بھاڑمے', 'بھاڑمین', 'منہمار', 'منھمار', 'مونہمار'];
+const BAD_SAFE = new Set(['muharram', 'muharam', 'moharram', 'moharam', 'aram', 'summary', 'summaries', 'married', 'marriage', 'marriages', 'marry', 'marrying', 'market', 'markets', 'marketing', 'march', 'marzi', 'mareez', 'mariz', 'maryam', 'mariam', 'mariyam', 'marina', 'marine', 'maroon', 'maroof', 'kumari', 'hamara', 'hamari', 'hamare', 'hamary', 'hamaray', 'humara', 'humari', 'humare', 'humary', 'humaray', 'plant', 'plants', 'planted', 'planting', 'gallant', 'atlanta', 'slant', 'uganda', 'sugand', 'sugandh', 'imarat', 'samar', 'samara', 'lunch', 'lunches', 'lunchbox', 'lungi', 'lunar', 'lunatic', 'gandum', 'lantern', 'lanterns', 'kutub', 'qutub', 'kutab', 'mcq', 'bcz', 'abc', 'bca', 'mca', 'mba', 'bcs', 'bco', 'mcd', 'bcoz', 'chutney', 'chutni', 'randomly', 'random', 'kandi', 'candy', 'gandhi', 'chuti', 'chutiyan', 'chutian', 'chutiyon', 'lodge', 'loder', 'khanjar', 'claude', 'branded', 'grande', 'grandee', 'bosed', 'brande', 'rander', 'random', 'randomly']);
 const BAD_TOK = /[\p{L}\p{N}\p{M}@$*!._\-#/\\|,+~^'"`€£¡​-‍⁠﻿]+/gu;
 const badNorm = w => [...w.normalize('NFKD').replace(/[\p{M}​-‍⁠﻿]/gu, '').toLowerCase()].map(c => BAD_LOOK[c] || BAD_LEET[c] || c).join('').replace(/[^a-z؀-ۿ]/g, '').replace(/(.)\1+/g, '$1');
 const badHit = n => n.length >= 2 && BAD_RE.some(r => r.test(n));
@@ -4448,11 +4483,12 @@ function badFuzzy(n, inside = true) {   // the word itself, or with a stray key 
 function badWord(text) {   // the first bad word in a message and where it is, or null
   const t = String(text || ''); let m;
   const re = new RegExp(BAD_TOK.source, 'gu'); while ((m = re.exec(t))) { const w = m[0], l = [w, ...(/[0-9]/.test(w) ? [...'aeiou'].map(x => w.replace(/[0-9]/g, x)) : [])];   // a number in place of a vowel: k1tti
-    if (l.some(x => { const n = badNorm(x); return n.length >= 2 && !BAD_SAFE.has(n) && badFuzzy(n); })) return { at: m.index, w }; }
+    if (l.some(x => { const n = badNorm(x); return !BAD_SAFE.has(x.toLowerCase()) && n.length >= 2 && !BAD_SAFE.has(n) && badFuzzy(n); })) return { at: m.index, w }; }
   const toks = [...t.matchAll(new RegExp(BAD_TOK.source, 'gu'))];   // two words written apart: bhen chod, madar chod, haram zada, ku tti
   for (let i = 0; i + 1 < toks.length; i++) { if (toks[i + 2] && /^(ke|k|kr|kar|ker|do|diya|dia|dena|deta|di|gaya|gayi|gya|gyi|aao|ao|aa)$/i.test(toks[i + 2][0])) continue;   // 'ma chod ke aao' = leave mom and come
-    const a = badNorm(toks[i][0]), b = badNorm(toks[i + 1][0]); if (!a || !b || a.length + b.length < 4) continue; const n = (a + b).replace(/(.)\1+/g, '$1');
+    const a = badNorm(toks[i][0]), b = badNorm(toks[i + 1][0]); if (!a || !b || a.length + b.length < 4 || [a, b, toks[i][0].toLowerCase(), toks[i + 1][0].toLowerCase()].some(x => BAD_SAFE.has(x))) continue; const n = (a + b).replace(/(.)\1+/g, '$1');   // (82) a word normal on its own never joins the next: 'chuttiyan kitni' (holidays) is not chutiya
     if (badHit(n) || (n.length >= 6 && badFuzzy(n, false))) return { at: toks[i].index, w: t.slice(toks[i].index, toks[i + 1].index + toks[i + 1][0].length) }; }
+  const ht = /(?<!\p{L})h+[ae]?[rtefd]a{1,2}[mn]\s+(?:ka|ki|ke|k|ky|kay|nasal|khandan|zad[aeiy]|khor)(?!\p{L})/iu.exec(t); if (ht) return { at: ht.index, w: ht[0] };   // Xed 7 Dec (82): haram typed with a key beside the r or m: hatam ka, hafam nasal, haran ka
   const kb = /(?<!\p{L})k+u+t+[a-z]*\s+(ka|ki|ke|kay|kay|ky)\s+b+a+c+h+[a-z]*/iu.exec(t); if (kb) return { at: kb.index, w: kb[0] };   // Xed 1 Dec (7): kutte ka bacha, kuttay ki bachi
   // Xed 3 Dec (61): two sayings, in every spelling, and nothing that only looks like them. 'bhaar mein jao' (bhar / bhaad / bhad + me / mein / main / mn
   // + ja / jao / jaye / gaya / daalo / dafa...): 'bhar' alone is a normal word, and after a word like din / raat / pet ('raat bhar main jaa ke...')
@@ -4462,7 +4498,7 @@ function badWord(text) {   // the first bad word in a message and where it is, o
   const mj = /(?<![\p{L}])m+a*r+[\s.\-_*]*j+a+o*(?![\p{L}])/iu.exec(t); if (mj) return { at: mj.index, w: mj[0] };
   const ur = t.replace(/[\s​-‍⁠﻿ً-ٰٟ]+/g, ''); for (const w of BAD_UR) if (ur.includes(w)) return { at: Math.max(0, t.indexOf(w[0])), w };   // written in Urdu letters (also with marks or hidden spaces)
   const sp = /(?<![\p{L}\p{N}])(?:[\p{L}\p{N}@$!]{1,2}[^\p{L}\p{N}@$!\n]{1,3}){2,}[\p{L}\p{N}@$!]{1,3}(?![\p{L}\p{N}])/gu;   // spaced or broken up: k u t t i, ku-t t i, b h e n c h o d
-  while ((m = sp.exec(t))) { const n = badNorm(m[0].replace(/[^\p{L}\p{N}@$!]/gu, '')); if (n.length >= 4 && badFuzzy(n, false)) return { at: m.index, w: m[0] }; }
+  while ((m = sp.exec(t))) { const n = badNorm(m[0].replace(/[^\p{L}\p{N}@$!]/gu, '')); if (n.length >= 3 && badFuzzy(n, false)) return { at: m.index, w: m[0] }; }
   return null;
 }
 function sayWord(text) {   // Xed 4 Dec (68): bhaar / bhar / bhr and dafa / dfa (and 'bhaar mein jao', 'dafa ho') in every spelling: 5 a day, counted with tu / tum
@@ -4591,6 +4627,7 @@ function gotChatHist(m) {
   for (const it of m.items.slice(0, 200)) {
     if (!it || typeof it.id !== 'string' || it.id.length > 24 || typeof it.x !== 'string' || !['me', 'them'].includes(it.w)) continue;
     if (it.w === 'them' && shopLine(it.x)) continue;   // review 29 Nov: a restored line "from me" is never a purchase, sale or cash-out
+    if (+it.at <= killAt()) continue;   // Xed 7 Dec (82): wiped by the kill switch: it stays gone, even after pairing again
     if (cleared.has(it.id) || delAll.has(it.id) || archIds.has(it.id) || chat.some(c => c.id === it.id)) continue;   // review 28 Nov: already kept among the older ones: not "brought back" again every 15 s
     const re = cleanRe(it.re), vn = cleanVn(it.vn), im = !vn && cleanIm(it.im), gif = !vn && !im && cleanGif(it.gif), c = { id: it.id, who: it.w === 'me' ? 'them' : 'me', text: vn ? vnText(vn.d) : im ? imText(im.vo) : gif ? gifText(gif.x) : it.x.slice(0, MSG_LEN), at: okAt(it.at), st: 3, ...(it.ed > 0 && !vn && !im && !gif ? { ed: +it.ed } : {}), ...(!vn && !im && !gif && lpFor(it.x, it.lp) ? { lp: lpFor(it.x, it.lp) } : {}), ...(re ? { re } : {}), ...(vn ? { vn } : {}), ...(im ? { im, ...(im.vo ? { pl: true, tw: 1 } : {}) } : {}), ...(gif ? { gif } : {}) };
     const at = chat.findIndex(o => o.at > c.at); at < 0 ? chat.push(c) : chat.splice(at, 0, c); n++;
@@ -12252,7 +12289,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261207-045147';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261207-075531';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -14094,6 +14131,7 @@ async function gotTwin(txt) {
   const back = !twinLive(); twinSeen = Date.now(); if (Date.now() - twinAt > 60000) store.set('twinAt:' + room, Date.now()); twinAt = Date.now(); if (back && !$('nameSheet').hidden) twinSay();
   if (m.t === 'idk') { cardGot(m, 'twin'); return; }   // lean plan L1 (dark)
   if (m.t === 'gq') { if (groupOn()) glogCheck(); return; }   // lean L2/L3
+  if (m.t === 'kill') { killWipe(); return; }   // Xed 7 Dec (82): the kill switch was held on this person's other phone
   if (m.t === 'pf') { pfTake(m.v); return; }
   if (m.t === 'lg') { lgTake(m.ev); return; }
   if (m.t === 'ga') { gaTake(m.o); return; }
@@ -14188,7 +14226,7 @@ async function twinBoxRead() {
     }
   }));
   let n = 0; const seen = new Set();
-  for (const [d] of got.sort((x, y) => x[1] - y[1])) { if (seen.has(d)) continue; seen.add(d); const m = await unseal(d, twinKey); if (m && m.from !== phoneId) { twinIdSee(m.from); twinDel(m.del); n += twinTake(m.items); if (m.pf) pfTake(m.pf); if (m.lg) lgTake(m.lg); if (m.se) seTake(m.se); } }   // both mailboxes hold the same notes: each is read once
+  for (const [d] of got.sort((x, y) => x[1] - y[1])) { if (seen.has(d)) continue; seen.add(d); const m = await unseal(d, twinKey); if (m && m.from !== phoneId && m.kill) { killWipe(); return; } if (m && m.from !== phoneId) { twinIdSee(m.from); twinDel(m.del); n += twinTake(m.items); if (m.pf) pfTake(m.pf); if (m.lg) lgTake(m.lg); if (m.se) seTake(m.se); } }   // both mailboxes hold the same notes: each is read once
   if (ok) twinBoxOkAt = Date.now();
   if (n) logLink(`${n} message${n > 1 ? 's' : ''} from this side's other phone, kept while this one slept`);
 }
@@ -14815,6 +14853,11 @@ $('joinNo').onclick = () => { tap(); joinNo(); };
 $('rmYes').onclick = () => { tap(); rmGo(); };
 $('rmNo').onclick = () => { tap(); rmFor = null; $('rmSheet').hidden = true; };
 $('forgetNo').onclick = () => { $('forgetSheet').hidden = true; };
+for (const b of document.querySelectorAll('.killBtn')) {   // Xed 7 Dec (82): held 3 s (it fills red); let go sooner and nothing happens
+  let t = 0; const stop = () => { clearTimeout(t); t = 0; b.classList.remove('holding'); };
+  b.addEventListener('pointerdown', () => { stop(); b.classList.add('holding'); tap(); t = setTimeout(() => { t = 0; b.classList.remove('holding'); try { navigator.vibrate && navigator.vibrate([90, 60, 90]); } catch {} killNow(); }, 3000); });
+  for (const e of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(e, stop); b.addEventListener('contextmenu', ev => ev.preventDefault());
+}
 $('forgetSheet').onclick = ev => { if (ev.target === $('forgetSheet')) $('forgetSheet').hidden = true; };
 $('forgetForm').onsubmit = ev => { ev.preventDefault(); $('forgetSheet').hidden = true; forgetPartner(); };
 for (const b of document.querySelectorAll('.copyReport')) b.onclick = async () => { try { await navigator.clipboard.writeText(linkReport()); notify('Connection report copied. Paste it to Claude.'); } catch { notify('Could not copy. Try again with this page on screen.'); } };
@@ -15086,7 +15129,14 @@ const FK_TALKS = isRemote ? [
   [['Welcome party kab hai?', 'Dress code kya hai?', 'Tum kya pehnogi?', 'Mehndi lagwani hai?', 'Kisi ki performance bhi hai?', 'Photos zaroor lena', 'Itna wait nahi ho raha 😄', 'Ok kal plan karte hain'],
    ['Agle Thursday', 'Eastern', 'Abhi socha nahi 😅', 'Haan shayad', 'Haan juniors ka dance', 'Pakka 📸', 'Same 😄', 'Ok']]
 ];
-const FK_EMO = ['👍', '👌', '✅', '🙂', '🙏'], FK_DOC = ['Invoice', 'Quotation', 'Report', 'Statement', 'Receipt', 'Agenda', 'Schedule', 'Proposal'];
+const FK_EMO = isRemote ? ['👍', '👌', '✅', '🙂', '🙏', '📊', '☕', '😅'] : ['🥺', '💕', '✨', '🙈', '😭', '🌸', '🤭', '💖', '😂', '🫶', '🎀', '😍'];   // Xed 7 Dec (82): office emojis on his phone, girly ones on hers
+let FK_SRC = FK_TALKS;   // Xed 7 Dec (82): the long talks (54 topics of 200+ messages a side) come in their own file, kept on the phone; until then the short ones
+fetch(isRemote ? 'talk-o.json' : 'talk-c.json').then(r => r.ok ? r.json() : null).then(d => {
+  const l = Array.isArray(d) ? d.filter(x => x && Array.isArray(x.t) && Array.isArray(x.m) && x.t.length >= 20 && x.t.length === x.m.length).map(x => [x.t, x.m]) : [];
+  if (l.length >= 5) { FK_SRC = l; if (hiding && fk) fkDraw(); }
+}).catch(() => {});
+const fkEmo = (key, text) => { const n = Math.max(1, Math.min(3, [...new Intl.Segmenter().segment(String(text || ''))].filter(g => /\p{Extended_Pictographic}/u.test(g.segment)).length)); return Array.from({ length: n }, (_, i) => FK_EMO[fkHash(key + ':' + i) % FK_EMO.length]).join(''); };
+const FK_DOC = ['Invoice', 'Quotation', 'Report', 'Statement', 'Receipt', 'Agenda', 'Schedule', 'Proposal'];
 const fkHash = id => { let h = 2166136261; for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619); return h >>> 0; };
 let fkLines = new Map();
 // Xed 1 Dec (4): every answer belongs to the question it answers. Before, each side's lines were counted on their own, so two of her
@@ -15099,31 +15149,28 @@ let fkLines = new Map();
 // on the messages before it in its own conversation; the office chat shows only conversations it has from their start (it reads older ones from
 // the phone first). A topic runs all 8 of its questions, each answered by its own answer, then the next topic follows; a second message of the
 // same side in a row is a short line that fits any topic.
-const FK_ACK = isRemote ? ['Ek minute', 'Aur haan', 'Main dekh leta hun', 'Bas thori der', 'Haan', 'Abhi karta hun', 'Batata hun', '👍'] : ['Ek minute', 'Aur haan', 'Main dekh leti hun', 'Bas thori der', 'Haan', 'Abhi karti hun', 'Batati hun', '👍'];   // more of mine in a row
-const FK_GO = [['Bata dena', 'Jab free ho', 'Hello?', 'Jaldi please', '?', 'Acha suno'], ['Aur haan', 'Hmm', 'Haan', 'Sahi', 'Acha', 'Chalo']];   // more of theirs in a row: after their question, after something they said
 let fkSeq = [], fkHead = 0, fkFirst = false;   // what the talk was worked out over, where its first whole conversation starts, and whether that is the very first message
 function fkTalk() {
-  const map = new Map(), seed = (fk && fk.seed) || 0, all = chatAll(), L = FK_TALKS.length;
-  const tops = ((fk && fk.tops) || []).filter(t => t < L), used = new Set(tops), rest = FK_TALKS.map((x, i) => i).filter(i => !used.has(i)), r = fkRand(fkHash(seed + ':rest'));
+  const map = new Map(), seed = (fk && fk.seed) || 0, all = chatAll(), L = FK_SRC.length;
+  const tops = ((fk && fk.tops) || []).filter(t => t < L), used = new Set(tops), rest = FK_SRC.map((x, i) => i).filter(i => !used.has(i)), r = fkRand(fkHash(seed + ':rest'));
   for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
   const order = [...tops, ...rest], known = !all.length || olderDone || (archReady && +all[0].at <= archOld);   // nothing older on this phone: the first one starts a conversation
-  let from = -1, base = 0, k = 0, T = null, p = -1, open = false, side = '', run = 0, said = '', rec = [];
+  let from = -1, base = 0, k = 0, T = null, p = -1, got = [false, false];
   for (let i = 0; i < all.length; i++) {
     const c = all[i], o = all[i - 1];
-    if (i ? +c.at - +o.at > 3 * 3600e3 || Math.floor(+c.at / 864e5) !== Math.floor(+o.at / 864e5) : known) { if (from < 0) from = i; base = fkHash(seed + ':' + c.id) % Math.max(1, tops.length); k = 0; T = FK_TALKS[order[base]]; p = -1; open = false; side = ''; rec = []; }   // a new conversation: its topics start from its own first message, with one not seen lately (Xed 1 Dec (7))
+    if (i ? +c.at - +o.at > 3 * 3600e3 || Math.floor(+c.at / 864e5) !== Math.floor(+o.at / 864e5) : known) { if (from < 0) from = i; base = fkHash(seed + ':' + c.id) % Math.max(1, tops.length); k = 0; T = FK_SRC[order[base]]; p = -1; got = [false, false]; }   // a new conversation: its topics start from its own first message, with one not seen lately (Xed 1 Dec (7))
     if (from < 0 || c.im || c.gif || c.vn) continue;   // before the first whole conversation: not worked out (it would change once older ones are read)
-    if (emojiOnly(c.text || '')) { map.set(c.id, FK_EMO[fkHash(seed + c.id) % FK_EMO.length]); continue; }
-    const step = () => { if (++p >= T[0].length) { p = 0; k++; T = FK_TALKS[order[(base + k) % L]]; } };   // the topic is talked out: the next one
-    let x;
-    run = c.who === side ? run + 1 : 0;   // several of one side in a row: every third one carries the topic on, the others are short lines that fit
-    if (run % 3) { const sl = c.who === 'me' ? FK_ACK : FK_GO[/\?\s*$/.test(said) ? 0 : 1]; x = sl[fkHash(seed + c.id) % sl.length]; while (rec.includes(x)) x = sl[(sl.indexOf(x) + 1) % sl.length]; rec = [...rec, x].slice(-3); }   // audit 5 Dec: never the same short line twice in a row (now: not within three)
-    else if (c.who !== 'me') { step(); x = T[0][p]; open = true; }   // their next question
-    else { if (!open) step(); x = T[1][p]; open = false; }   // my answer to it (or, with nothing asked, the next thing I say on the topic)
-    if (!(run % 3)) said = x; side = c.who; map.set(c.id, x);
+    if (emojiOnly(c.text || '')) { map.set(c.id, fkEmo(seed + c.id, c.text)); continue; }   // Xed 7 Dec (82): an emoji stays an emoji, as many as were sent (up to 3)
+    // Xed 7 Dec (82): a topic is a long run of beats: their line and my answer to it. Each message takes its own side's line of the
+    // current beat when it answers the other side's line there; otherwise the talk moves to the next beat. So a streak of hers walks
+    // her lines in order (each side's lines read on by themselves), and my reply after it answers her latest line.
+    const s = c.who === 'me' ? 1 : 0;
+    if (!(p >= 0 && got[1 - s] && !got[s])) { if (++p >= T[0].length) { p = 0; k++; T = FK_SRC[order[(base + k) % L]]; } got = [false, false]; }   // the topic is talked out: the next one
+    got[s] = true; map.set(c.id, T[s][p]);
   }
   fkLines = map; fkSeq = all; fkHead = from < 0 ? all.length : from; fkFirst = known;
 }
-const fkMask = (id, w, text) => fkLines.get(id) || (emojiOnly(text || '') ? FK_EMO[0] : w === 'me' ? 'Ok 👍' : 'Theek hai');   // an old message beyond the talk: a plain line
+const fkMask = (id, w, text) => fkLines.get(id) || (emojiOnly(text || '') ? fkEmo(id, text) : w === 'me' ? 'Ok 👍' : 'Theek hai');   // an old message beyond the talk: a plain line
 const fkLine = c => {   // a photo is a PDF, a GIF a spreadsheet, a voice message a meeting recording; text gets an office line
   const h = fkHash(((fk && fk.seed) || 0) + String(c.id)), n = 1000 + h % 9000;
   if (c.im) return `📄 ${FK_DOC[h % FK_DOC.length]}_${n}.pdf`;
@@ -15448,7 +15495,8 @@ addEventListener('lockopen', () => {   // Xed 27 Nov: back from the fake passcod
 });   // the real passcode: the tabs work again   // the fake passcode was typed: the office chat (stays if it was already showing)
 addEventListener('lockopen', () => { if (hiding && hideAskAt && Date.now() - hideAskAt < 600000) { hideAskAt = 0; hideSet(false); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden && !hiding && store.get('fkStart', false)) { if (call) { callHidePend = true; return; } store.set('fake', null); hideSet(true, panel !== 'chat' && !chatIsOpen()); } });   // Xed 26 Nov: an accidental switch back never lands on the real chat   // audit 1 Dec: not during a call (hiding mutes it both ways): it hides when the call ends
-if ((store.get('fake') && (isRemote || fkDuress() || fkThisOpen())) || store.get('fkStart', false)) hideSet(true);   // it stays hidden after the app is closed and opened again; with Open in office chat on, every open starts hidden   // Xed 26 Nov: her phone opens in the real chat after the app is closed (she does not know how to unhide yet), unless she turns Open in office chat on herself; a refresh keeps the cover (review: the fake passcode must never refresh its way to the real chat)
+if (killed()) { fkDuress(true); hideSet(true); killSweep(); steady(() => { if (killed() && bondOk()) { try { localStorage.removeItem(KILL); } catch {} if (fkDuress()) { fkDuress(false); if (hiding) hideSet(false); } } }, 3000); }   // Xed 7 Dec (82): after the kill switch, only the sealed office chat, until the two are paired again
+else if ((store.get('fake') && (isRemote || fkDuress() || fkThisOpen())) || store.get('fkStart', false)) hideSet(true);   // it stays hidden after the app is closed and opened again; with Open in office chat on, every open starts hidden   // Xed 26 Nov: her phone opens in the real chat after the app is closed (she does not know how to unhide yet), unless she turns Open in office chat on herself; a refresh keeps the cover (review: the fake passcode must never refresh its way to the real chat)
 new MutationObserver(() => { if (fkMini && !fkOpen && chatIsOpen()) hideSet(true, chatTab ? false : 'open'); }).observe($('dock'), { attributes: true, attributeFilter: ['class'] });   // the real chat opened (Chat tab): the big office chat instead
 // Xed 26 Nov: a tap gesture anywhere on the chat (27 Nov: messages too, small or full) or the call bar, buttons included, brings the office chat at once.
 // On the small chat (Watch, games) it becomes a small office chat in the same place.
