@@ -1399,7 +1399,7 @@
   .drSeg button[aria-pressed="false"] { color: rgba(235, 235, 245, .6); }
   .drThumb { position: absolute; top: 2px; bottom: 2px; left: 2px; width: calc(50% - 2px); border-radius: 8px; background: #636366; box-shadow: 0 3px 8px rgba(0, 0, 0, .25), inset 0 .5px 0 rgba(255, 255, 255, .15); transition: transform .35s cubic-bezier(.2, .9, .25, 1), background .3s; }
   .drSeg.alone .drThumb { transform: translateX(100%); background: linear-gradient(135deg, #ff4f93, #bf5af2); } .drSeg.alone #soloBtn { color: #fff; }
-  .drSeg.locked #soloBtn { opacity: .4; } .drSeg button:active { transform: scale(.96); }
+  .drSeg.locked #soloBtn, #togBtn:disabled { opacity: .4; }   /* Xed 7 Dec (84): ghost mode: Together cannot be picked */ .drSeg button:active { transform: scale(.96); }
   .drT { display: none; } body.hiding .drT { display: inline; } body.hiding .drSeg { display: none !important; }
   .brushes .sellB { background: linear-gradient(135deg, #ff4f93, #bf5af2); } .brushes .sellB[hidden] { display: none; } body.hiding .sellB { display: none !important; }
   @media (prefers-reduced-motion: reduce) { .drThumb { transition: none; } .drPrice { animation: none; } }
@@ -4161,6 +4161,7 @@ async function handle(txt, late) {
 let sendQ = Promise.resolve();
 let hushed = false;   // set once this phone has forgotten its partner: nothing more goes out, or the other phone would think it came back
 function send(obj, viaLink = false, quiet = false) {   // in order: sound setup messages must not overtake each other; resolves true once sent
+  if (isRemote && ghostAt && (obj.t === 'draw' || obj.t === 'stroke' || obj.t === 'solo')) return Promise.resolve(false);   // Xed 7 Dec (84): ghost mode: his drawing stays on his phone
   if (!viaLink && obj.t === 'msg' && isRemote && takenOver && !document.hidden && Date.now() - (+obj.at || 0) < 15000) takeNow();   // Xed 30 Nov (late): a message just written here: this phone sends it itself (the other one may be asleep)
   if (!viaLink && mirror()) { if (obj.t === 'msg') { setTimeout(boxOut, 6600); setTimeout(carry, 6700); } return Promise.resolve(viaThis(obj)); }   // Xed 30 Nov: open beside this person's connected phone: it goes through that one (not there in 6 s: the mailbox)
   if (obj.t === 'msg' && !viaLink) { setTimeout(carry, 400); setTimeout(carry, 6500); setTimeout(boxOut, 700); setTimeout(boxOut, 6600); }   // Xed 14 Nov: a message that cannot reach her app goes inside a phone alert
@@ -7176,7 +7177,7 @@ $('fkStartOn').checked = !!store.get('fkStart', false); $('fkStartOn').onchange 
 $('logsOn').checked = store.get('logsOn', true);   // Xed 15 Nov: each phone can stop sending its technical log; what is kept on the phone for the copy-report is unchanged
 $('logsOn').onchange = ev => store.set('logsOn', ev.target.checked);
 if (!isRemote) $('ghostRow').remove();
-else { $('ghostOn').checked = !!ghostAt; $('ghostOn').onchange = ev => { ghostAt = ev.target.checked ? Date.now() : 0; store.set('ghostAt', ghostAt); sayFront(); publishSeen(); }; }   // her phone hears it at once
+else { $('ghostOn').checked = !!ghostAt; $('ghostOn').onchange = ev => { ghostAt = ev.target.checked ? Date.now() : 0; store.set('ghostAt', ghostAt); sayFront(); publishSeen(); ghostSolo(); }; }   // her phone hears it at once
 $('compose').addEventListener('submit', () => setTimeout(emoHintShow, 0));
 $('dpPick').onclick = $('myDp').onclick = () => { tap(); $('dpFile').click(); };
 $('dpFile').onchange = () => { const f = $('dpFile').files[0]; $('dpFile').value = ''; if (!f) return; if (!/^image\//.test(f.type || 'image/')) { notify('That file is not a photo.'); return; } dpCropOpen(f); };
@@ -8661,6 +8662,12 @@ function entAddLink(u, from) {   // video links from chat (both ways) and from t
 }
 function entScanText(text, from) { for (const m of String(text || '').matchAll(/https?:\/\/[^\s<>"']+/g)) entAddLink(m[0].replace(/[).,!?]+$/, ''), from); }
 const entTogether = () => ENT.mode === 'together' && partnerLive();
+function ghostSolo() {   // Xed 7 Dec (84): while ghost mode is on, everything that can run alone does: Entertainment and Draw
+  if (!isRemote) return;
+  if (ghostAt) { if (ENT.mode !== 'alone') { ENT.mode = 'alone'; try { entOvPaint(true); } catch {} } }
+  else if (soloMe && ghostSolo.was) { soloMe = false; }
+  ghostSolo.was = !!ghostAt; try { soloPaint(); } catch {}
+}
 // Xed 3 Dec (58): each phone uses whichever of the two servers is nearer to it (his: London, hers: Singapore). Before, every phone asked Singapore
 // first, so his videos went half way round the world and back. Measured on an open line (the second ask), again every 10 minutes.
 let socBest = store.get('socBest', 0) ? 1 : 0, socRaceAt = 0;
@@ -9367,7 +9374,7 @@ document.addEventListener('click', e => {
     return;
   }
   entWake();
-  const md = t.closest('.entSync [data-m]'); if (md) { tap(); ENT.mode = md.dataset.m; entOvPaint(true); if (ENT.mode === 'together') entResync(); return; }
+  const md = t.closest('.entSync [data-m]'); if (md) { if (isRemote && ghostAt && md.dataset.m === 'together') { notify('Ghost mode is on: you watch alone.', 2500); return; } tap(); ENT.mode = md.dataset.m; entOvPaint(true); if (ENT.mode === 'together') entResync(); return; }
   if (t.closest('.entLink')) { tap(); if (ENT.ytId) entShare('https://youtu.be/' + ENT.ytId); else notify('Pick a video first.'); return; }
   if (t.closest('.entSecs')) { tap(); barSet(false); return; }
   if (t.closest('.entChat')) { tap(); entAskShut();
@@ -9449,6 +9456,7 @@ function fkFollow() {   // Xed 26 Nov: the other phone moved section: in disguis
 }
 function openPanel(p, fromPartner, quiet) {
   if (!['chat', 'play', 'draw', 'game', 'tower', 'watch', 'ludo', 'ent'].includes(p)) return;
+  ghostSolo();
   const changed = p !== panel, was = panel;
   if (panel === 'watch' && p !== 'watch') leaveWatch();
   if (panel === 'ent' && p !== 'ent') entLeave();
@@ -9626,7 +9634,7 @@ function markBoard(mine) {   // save here soon; a change made on this phone also
   if (mine) boardDirty = true;
   for (const [id, t] of boardGone) if (t <= boardCut) boardGone.delete(id);   // a Clear already covers these
   while (boardGone.size > 400) boardGone.delete(boardGone.keys().next().value);
-  clearTimeout(boardT); boardT = setTimeout(() => { store.set('board:' + room, { cut: boardCut, del: [...boardGone], s: strokes.map(s => ({ ...lineOf(s), st: undefined, t: s.t })) }); if (boardDirty) publishBoard(); }, 1500);
+  clearTimeout(boardT); boardT = setTimeout(() => { store.set('board:' + room, { cut: boardCut, del: [...boardGone], s: strokes.map(s => ({ ...lineOf(s), st: undefined, t: s.t, ...(s.pv ? { pv: 1 } : {}) })) }); if (boardDirty) publishBoard(); }, 1500);
 }
 function dropLines(list) {   // lines taken back by Undo, here or on the other phone
   let hit = false;
@@ -9639,7 +9647,7 @@ function dropLines(list) {   // lines taken back by Undo, here or on the other p
 }
 function copyLine(s, k) {   // a line put back by Undo or Redo: a new line that looks the same, on top
   const n = { id: b64url(rand(6)), c: s.c, w: s.w, e: s.e, b: s.b, m: s.m, x: s.x, t: Math.max(Date.now(), boardCut + 1) + k / 1000, pts: s.pts.slice() };
-  n.hid = hiding; strokes.push(n); seg(n, 0); send({ t: 'stroke', s: lineOf(n) }); resendLine(n);
+  n.hid = hiding; if (s.pv) n.pv = 1; strokes.push(n); seg(n, 0); if (!n.pv) { send({ t: 'stroke', s: lineOf(n) }); resendLine(n); }
   return n;
 }
 const liveLine = s => strokes.some(x => x.id === s.id);
@@ -9648,6 +9656,7 @@ function renderUndo() {
   $('redoBtn').disabled = !redoes.length;
 }
 function clearBoard() {
+  if (isRemote && ghostAt) { strokes = strokes.filter(x => !x.pv); redraw(); markBoard(false); return; }   // ghost mode: her lines stay; only his private ones go
   boardCut = Math.max(Date.now(), boardCut + 1); strokes = []; redraw(); send({ t: 'draw', clear: true, at: boardCut }); markBoard(true);
 }
 function undoStep() {
@@ -9676,9 +9685,9 @@ function redoStep() {
 }
 $('undoBtn').onclick = undoStep; $('redoBtn').onclick = redoStep;
 async function publishBoard() {
-  if (!pairKey || !clients.some(c => c.connected)) return;
+  if (!pairKey || !clients.some(c => c.connected) || (isRemote && ghostAt)) return;   // ghost mode: the relay copy waits
   try {
-    const z = new Uint8Array(await new Response(new Blob([JSON.stringify({ cut: boardCut, del: [...boardGone], s: strokes.map(lineOf) })]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
+    const z = new Uint8Array(await new Response(new Blob([JSON.stringify({ cut: boardCut, del: [...boardGone], s: strokes.filter(x => !x.pv).map(lineOf) })]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
     const iv = rand(12), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, pairKey, z)), out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12);
     let payload = ''; for (let i = 0; i < out.length; i += 8192) payload += String.fromCharCode(...out.subarray(i, i + 8192)); payload = btoa(payload);   // a big drawing is too long for b64() in one go
     let sent = false;
@@ -9701,7 +9710,7 @@ async function gotBoard(text) {   // the copy kept on the relay: add what this p
   for (const x of o.s) if (x && (+x.st || 0) > boardCut) gotWhole(x, true);
   strokes.sort((a, b) => (a.t || 0) - (b.t || 0));
   const theirs = new Map(o.s.map(x => [x && x.id, x && Array.isArray(x.pts) ? x.pts.length : 0])), theirDel = new Set(del.map(g => g[0]));
-  if (boardCut > cut || strokes.some(s => !(theirs.get(s.id) >= s.pts.length)) || [...boardGone.keys()].some(id => !theirDel.has(id))) boardDirty = true;   // this phone has more than the relay copy: put it there
+  if (boardCut > cut || strokes.some(s => !s.pv && !(theirs.get(s.id) >= s.pts.length)) || [...boardGone.keys()].some(id => !theirDel.has(id))) boardDirty = true;   // this phone has more than the relay copy: put it there
   if (JSON.stringify(strokes.map(s => [s.id, s.pts.length])) !== before) { if (panel === 'draw') redraw(); }
   markBoard(false); renderUndo();
 }
@@ -9711,11 +9720,12 @@ board.onpointerdown = e => {
   if (drawing && !e.isPrimary) return;   // audit 5 Dec: a second finger (or the side of the hand) while a line is being drawn: the first finger keeps its line; it used to jump between the two fingers
   board.setPointerCapture(e.pointerId);
   drawing = { id: b64url(rand(6)), c: pen.c, w: pen.w, e: pen.e, b: pen.b, m: pen.m, x: pen.b === 'emoji' ? pen.x : undefined, t: Math.max(Date.now(), boardCut + 1), pts: [point(e)], sent: 0, pid: e.pointerId };
-  drawing.hid = hiding; strokes.push(drawing); seg(drawing, 0);
+  drawing.hid = hiding; if (isRemote && ghostAt) drawing.pv = 1; strokes.push(drawing); seg(drawing, 0);   // pv: drawn in ghost mode, never shown to her
 };
 board.onpointermove = e => { if (!drawing || e.pointerId !== drawing.pid) return; drawing.pts.push(point(e)); seg(drawing, drawing.pts.length - 1); };
 board.onpointerup = board.onpointercancel = e => { if (drawing && e.pointerId !== drawing.pid) return; flushDraw(); if (drawing) { resendLine(drawing); markBoard(true); undoes.push({ k: 'add', s: drawing }); if (undoes.length > 100) undoes.shift(); redoes = []; } drawing = null; renderUndo(); };
 function resendLine(s) {   // the other phone may have dropped out half way through this line
+  if (s.pv) return;
   for (const ms of [3000, 10000, 30000, 60000]) setTimeout(() => { if (strokes.includes(s)) send({ t: 'stroke', s: lineOf(s) }); }, ms);
 }
 function flushDraw() {   // send new points about 20 times a second while drawing
@@ -9728,7 +9738,7 @@ setInterval(flushDraw, 50);
 function resync() {   // the other phone came back: send what is open here so both screens match again
   if (boardCut) send({ t: 'draw', clear: true, at: boardCut });   // an erase made while the other phone was away
   if (boardGone.size) send({ t: 'draw', del: [...boardGone] });   // lines taken back with Undo while it was away
-  for (const x of strokes) send({ t: 'stroke', s: lineOf(x) });
+  for (const x of strokes) if (!x.pv) send({ t: 'stroke', s: lineOf(x) });
 }
 const libSize = () => Object.keys(vidMap).length + gone.size;
 function gotFacts(m) {   // the other phone says how new its copy is: if it missed something, send it again
@@ -9804,6 +9814,8 @@ let soloMe = false, soloThemAt = 0, soloPing = 0;   // Xed 29 Nov: one of you dr
 const soloThem = () => soloThemAt && Date.now() - soloThemAt < 45000;
 function soloPaint() {
   const t = soloThem(); if (t && soloMe) soloMe = false;
+  if (isRemote && ghostAt) { soloMe = true; $('soloBtn').setAttribute('aria-pressed', true); $('togBtn').setAttribute('aria-pressed', false); $('togBtn').disabled = true; $('drSeg').classList.add('alone'); $('sellBtn').hidden = true; $('drPrice').hidden = true; return; }   // Xed 7 Dec (84): ghost mode: Draw is his alone and private
+  $('togBtn').disabled = false;
   $('soloBtn').setAttribute('aria-pressed', soloMe); $('soloBtn').disabled = !!t; $('togBtn').setAttribute('aria-pressed', !soloMe); $('drSeg').classList.toggle('alone', !!soloMe); $('drSeg').classList.toggle('locked', !!t);
   $('sellBtn').hidden = !soloMe; if (!soloMe) $('drPrice').hidden = true;
   const nt = t ? `${who()} is drawing alone ✨` : soloMe ? `${who()} sees every line live` : '';
@@ -12289,7 +12301,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261207-083910';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261207-085937';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -14236,7 +14248,7 @@ async function twinBoxRead() {
 const PF = {
   name: [v => typeof v === 'string', v => { myName = v.slice(0, 24); render(); isRemote ? send({ t: 'name', name: myName }) : publishState(); }],
   dp: [v => v === '' || (typeof v === 'string' && v.length <= 7000 && DP_RE.test(v)), v => { myDp = v; dpPaint(); renderChat(); }],
-  ghostAt: [v => isRemote && Number.isFinite(+v), v => { ghostAt = +v || 0; if ($('ghostOn')) $('ghostOn').checked = !!ghostAt; sayFront(); publishSeen(); render(); }],
+  ghostAt: [v => isRemote && Number.isFinite(+v), v => { ghostAt = +v || 0; if ($('ghostOn')) $('ghostOn').checked = !!ghostAt; sayFront(); publishSeen(); render(); ghostSolo(); }],
   lockMs: [v => [10000, 30000, 60000, 120000, 300000].includes(v), v => { $('lockMs').value = String(v); }],
   playLockMs: [v => [30000, 60000, 120000, 180000, 300000, 600000].includes(v), v => { $('playLockMs').value = String(v); }],
   fkStart: [v => typeof v === 'boolean', v => { $('fkStartOn').checked = v; }],
