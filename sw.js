@@ -52,7 +52,7 @@ const boxPut = rec => new Promise((res, rej) => {   // rec: { t: a sealed messag
 let testUntil = 0;   // her own test alert must show even while Loveline is open
 self.addEventListener('message', e => {
   if (e.data && e.data.t === 'testAlert') testUntil = Date.now() + 30000;
-  if (e.data && e.data.t === 'caps' && e.ports[0]) e.ports[0].postMessage({ box: 3 });   // the app asks whether this helper can keep messages (1) and send "delivered" back (2)
+  if (e.data && e.data.t === 'caps' && e.ports[0]) e.ports[0].postMessage({ box: 3, sync: 1 });   // the app asks whether this helper can keep messages (1) and send "delivered" back (2)
   if (e.data && e.data.t === 'shell' && e.ports[0]) e.waitUntil((async () => { const want = String(e.data.v || ''); e.ports[0].postMessage({ ok: (await keptV()) === want || (await shellPull(want)) === want }); })());   // the open app asks for a version before it reloads into it
 });
 // Xed 26 Nov: a call. One "Incoming call" alert that buzzes again every second: the same alert is shown again in place (same tag, renotify),
@@ -128,6 +128,13 @@ self.addEventListener('push', e => e.waitUntil((async () => {   // Thinking of y
     open.forEach(c => c.postMessage({ t: 'box' }));
     if (open.some(c => c.visibilityState === 'visible') && !/iPhone|iPad/.test(navigator.userAgent)) return;   // on screen: the ticks change there (an iPhone must always be shown something)
     await self.registration.showNotification('1+1=1', { body: '✓✓ Delivered', tag: 'dl', silent: true, icon: 'icon-192.png' });   // Chrome needs something shown for every alert; this one is quiet and replaces itself
+    return;
+  }
+  if (kind[0] === 's' && kind.startsWith('sT.')) {   // Xed 8 Dec (95): a settings note from this person's other phone (a new passcode, notifications on or off), sealed with their own key: kept for the app, which takes it in as it starts
+    await boxPut({ t: kind.slice(1) }).catch(() => {});
+    open.forEach(c => c.postMessage({ t: 'box' }));
+    if (open.some(c => c.visibilityState === 'visible') && !/iPhone|iPad/.test(navigator.userAgent)) return;
+    await self.registration.showNotification('1+1=1', { body: '✓ Up to date', tag: 'set', silent: true, icon: 'icon-192.png' });   // Chrome needs something shown for every alert; this one is quiet and replaces itself
     return;
   }
   if (kind[0] === 'm' && kind.startsWith('mP.')) {   // a whole message, sealed: kept for the app, and a "New message" alert with sound

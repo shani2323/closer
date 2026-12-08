@@ -2558,7 +2558,7 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
     <button type="button" class="stBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg>Settings</button>
     <h2 class="stH">Notifications</h2>
     <div class="stGroup">
-      <label class="row"><span>Notifications on this phone<small id="aoMeNote">Messages and Thinking of you reach this phone when Loveline is closed</small></span><input type="checkbox" class="switch alertsOn" id="aoMe"></label>
+      <label class="row"><span>Notifications<small id="aoMeNote">Messages and Thinking of you reach this phone when Loveline is closed</small></span><input type="checkbox" class="switch alertsOn" id="aoMe"></label>
       <p class="alertHelp" hidden></p>
       <button type="button" class="row action alertTest" hidden>Send me a test alert</button>
       <label class="row" id="aoTwinRow" hidden><span>Notifications on your other phone<small id="aoTwinNote"></small></span><input type="checkbox" class="switch" id="aoTwin"></label>
@@ -2780,7 +2780,7 @@ const room = hp.get('r');
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist().then(ok => logLink(ok ? 'storage kept' : 'storage may be cleared by the phone')); } catch {}   // ask Chrome and Safari never to auto-delete the chat, the pairing and the scores
 let partnerPush = store.get('partnerPush:' + room) || null, myPush = store.get('myPush:' + room) || null;
 let partnerKeys = store.get('partnerKeys:' + room) || null, myKeys = store.get('myKeys:' + room) || null;   // the two public keys of each phone's alert address: with them an alert can say which kind it is
-let boxSaidAt = 0, myBox = 0, partnerBox = Number(store.get('partnerBox:' + room)) || 0;   // this phone's / the other phone's background helper can keep a message that came inside an alert (1), and also send "delivered" back from there (2)
+let boxSaidAt = 0, myBox = 0, mySync = false, partnerBox = Number(store.get('partnerBox:' + room)) || 0;   // this phone's / the other phone's background helper can keep a message that came inside an alert (1), and also send "delivered" back from there (2)
 let twinPush = store.get('twinPush:' + room) || {};
 const pushSay = () => send({ t: 'pushsub', endpoint: myPush, keys: myPush ? myKeys : null, ...(myPush && myBox ? { box: myBox } : {}), ...(twinPush.e && twinPush.e !== myPush ? { more: [twinPush] } : {}) });
 const keysOf = sub => { const k = (sub.toJSON() || {}).keys || {}; return k.p256dh && k.auth ? { p256dh: k.p256dh, auth: k.auth } : null; };
@@ -4235,7 +4235,7 @@ async function handle(txt, late) {
   seenPayloads.set(txt, Date.now());   // kept 6 minutes: anything older is refused by its own time stamp below
   if (seenPayloads.size > 400) { const old = Date.now() - 360000; for (const [k, t] of seenPayloads) { if (t > old) break; seenPayloads.delete(k); } }
   if (m.from === me) return;
-  if (late) { const id = isRemote ? hostPair && hostPair.id : pair && pair.id; if (m.from === id || (alt && m.from === alt)) { if (m.t === 'idk') cardGot(m, 'partner'); if (m.t === 'msg') gotChat(m); else if (m.t === 'del') gotDel(m); else if (m.t === 'edit') gotEdit(m); } return; }   // audit 1 Dec: also a delete or edit left in the mailbox; a message kept from an alert: only chat, and it says nothing about who is online now
+  if (late) { const id = isRemote ? hostPair && hostPair.id : pair && pair.id; if (m.from === id || (alt && m.from === alt)) { if (m.t === 'idk') cardGot(m, 'partner'); if (m.t === 'msg') gotChat(m); else if (m.t === 'del') gotDel(m); else if (m.t === 'edit') gotEdit(m); else if (m.t === 'ack' && typeof m.id === 'string') gotAck({ id: m.id, rcp: 1 }); } return; }   // audit 1 Dec: also a delete or edit left in the mailbox; a message kept from an alert: only chat, and it says nothing about who is online now
   if (Math.abs(Date.now() - m.ts) > 300000) {   // the two clocks disagree: say so instead of waiting for ever
     if (partnerOnline()) return;   // fresh messages are arriving, so the clocks agree: this one is only old
     if (!clockOff) { logLink('clocks disagree'); if (!isRemote) notify('This phone and your partner\'s disagree about the time. Turn on automatic date and time on both.', 9000); }
@@ -4265,7 +4265,8 @@ function send(obj, viaLink = false, quiet = false) {   // in order: sound setup 
   if (ghostAt && obj.t === 'ack' && obj.pl) { ghostHeld.add(obj.id); store.set('ghostHeld:' + room, [...ghostHeld]); obj = { ...obj, pl: false }; }   // ghost mode: played or opened still says only "arrived"
   sendQ = sendQ.then(async () => {
     const key = viaLink ? linkKey : pairKey;
-    if (parked || hushed || (!online && !direct()) || !key) return false;
+    if (parked || hushed || (!online && !direct()) || !key) { if (obj.t === 'ack' && !obj.seen && !viaLink && !parked && !hushed) ackAway(obj.id); return false; }   // Xed 8 Dec (95): no relay: "delivered" still goes, by the alert route
+    if (obj.t === 'ack' && !obj.seen && !viaLink && !partnerOnline()) ackAway(obj.id);   // the other app is not there: a mark on a relay nobody listens to is lost
     obj.from = me; obj.ts = Date.now(); if (ghostAt) obj.gh = ghostAt;
     if (!viaLink && !quiet && MINE.has(obj.t) && twinMirror() && !(obj.t === 'stroke' && Date.now() - (+(obj.s || {}).st || 0) > 120000)) twinSend({ t: 'fw', mine: true, m: obj });   // the other phone of this person, open now, shows it too
     const payload = (viaLink ? 'L.' : 'P.') + await seal(obj, key);
@@ -12414,7 +12415,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261207-220139';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261208-140225';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -13433,6 +13434,21 @@ function gotBuzz() {
 // Never while their app is on their screen. Without the other phone's keys (it has not run this version yet) only q and u go, as the plain loud alert.
 const NUDGE_MS = 90000, NUDGE_GAP_MS = 300000;
 let nudge = store.get('nudge:' + room) || { id: '', at: 0 }, frontSince = Date.now();
+// Xed 8 Dec (95): "she is getting online and not receiving my messages". Her phone, 7 Dec 23:21 to 00:15, reached no relay: his
+// messages still came in by the alert route, but "delivered" went only over a relay, so it was dropped and his message kept one
+// tick for 12 hours. Now a mark that cannot reach the other app live also goes the way a sleeping phone's mark goes: through the
+// alert helper (message ids only, 30 at most, each id once in 10 minutes), or is left in the mailbox when that phone has no alert address.
+const ackSaid = new Map(); let ackWait = [], ackT = 0;
+function ackAway(id) {
+  if (!pairKey || !/^[\w-]{6,40}$/.test(id || '') || Date.now() - (ackSaid.get(id) || 0) < 600000) return;
+  ackSaid.set(id, Date.now()); ackWait.push(id); clearTimeout(ackT);
+  ackT = setTimeout(() => { while (ackWait.length) { const ids = ackWait.splice(0, 30);
+    if (!(partnerPush && partnerKeys && partnerBox >= 2)) { ids.forEach(i => boxNote({ t: 'ack', id: i })); continue; }
+    fetch(BUZZ, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: partnerPush, keys: partnerKeys, kind: 'd', ids }) }).then(r => r.ok ? r.json() : { status: 0 })
+      .then(a => { logEv('ack_alert', { n: ids.length, status: a.status }); if (!(a.status >= 200 && a.status < 300)) ids.forEach(i => { ackSaid.delete(i); boxNote({ t: 'ack', id: i }); }); })
+      .catch(() => { logEv('ack_alert', { n: ids.length, status: -1 }); ids.forEach(i => { ackSaid.delete(i); boxNote({ t: 'ack', id: i }); }); });   // the helper cannot be reached: the mailbox, and the next arrival tries again
+  } }, 1000);
+}
 function wake(kind, next) {
   const was = nudge, push = partnerPush; nudge = next; store.set('nudge:' + room, nudge);
   if (partnerKeys && kind !== 'o') pushOthers(kind);
@@ -13907,16 +13923,16 @@ async function drainBox() {   // messages that came inside alerts while this app
 }
 function askBox() {   // is this phone's background helper new enough to keep messages?
   if (!navigator.serviceWorker) return;
-  navigator.serviceWorker.ready.then(r => new Promise(res => { const ch = new MessageChannel(); ch.port1.onmessage = e => res(e.data && e.data.box >= 2 ? Math.min(3, e.data.box | 0) : e.data && e.data.box ? 1 : 0); r.active.postMessage({ t: 'caps' }, [ch.port2]); setTimeout(() => res(0), 4000); }))
+  navigator.serviceWorker.ready.then(r => new Promise(res => { const ch = new MessageChannel(); ch.port1.onmessage = e => { mySync = !!(e.data && e.data.sync); res(e.data && e.data.box >= 2 ? Math.min(3, e.data.box | 0) : e.data && e.data.box ? 1 : 0); }; r.active.postMessage({ t: 'caps' }, [ch.port2]); setTimeout(() => res(0), 4000); }))
     .then(b => { if (b !== myBox) { myBox = b; logLink(`this phone: alerts ${myPush ? 'on' : 'off'}, helper level ${b}, notifications ${window.Notification ? Notification.permission : 'none'}`, 'push_me', { on: !!myPush, box: b, perm: window.Notification ? Notification.permission : 'none' }); if (myPush) pushSay(); } }).catch(() => {});
 }
 if (navigator.serviceWorker) {
-  let boxT = 0; navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.t === 'box') { clearTimeout(boxT); boxT = setTimeout(drainBox, 700); } });   // a burst of alerts is taken in together, in order
+  let boxT = 0; navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.t === 'box') { clearTimeout(boxT); boxT = setTimeout(() => { drainBox(); twinDrain(); }, 700); } });   // a burst of alerts is taken in together, in order
   navigator.serviceWorker.addEventListener('controllerchange', askBox);
 }
 askBox();
-steady(() => { carry(false); nudgeCheck(false); boxOut(false); }, 15000);
-document.addEventListener('visibilitychange', () => { if (document.hidden) { carry(true); nudgeCheck(true); boxOut(true); } else { frontSince = Date.now(); drainBox(); boxIn(); } });
+steady(() => { carry(false); nudgeCheck(false); boxOut(false); if (pfPush.again) pfPush(); }, 15000);
+document.addEventListener('visibilitychange', () => { if (document.hidden) { carry(true); nudgeCheck(true); boxOut(true); } else { frontSince = Date.now(); drainBox(); twinDrain(); boxIn(); } });
 // ---- the mailbox on Xed's own servers (17 Nov). What has not reached the other phone (a message, a photo, a voice note) waits
 // there, locked on this phone first, for up to a week; the other phone takes it when it next opens, even if this one is off by
 // then. The mailbox address comes from the room and the private link key, so only these two phones know it.
@@ -14174,7 +14190,7 @@ function twinSay() {   // the line in the name screen: linked or not, and when t
     : twinLive() ? 'Linked and open now. Both work together: chat, games, Draw, Watch, hearts, name, picture and settings.' : `Linked. Same chat, photos, hearts, name, picture and settings on both phones${twinAt ? `; last in touch ${ago(twinAt)}` : ''}.`;
   $('twinDot').classList.toggle('on', twinLive());
 }
-function twinHi() { if (twinKey && online && !document.hidden) { twinHiAt = Date.now(); twinSend({ t: 'hi', mid: me, on: pairLive(), mi: mirror(), ps: partnerSeen, fx: twinFxOf(), cs: twinAll(), old: lastClear || !archReady || !chat.length ? 0 : twinOldest(), pv: pfTop(), lg: lgSig(), ga: gaSig(), gl: glSig(), rd: readUpTo, cb: banCount(), se: shopEd.v || 0, pp: ppAdd([]), ...(myPush && myKeys ? { mp: { e: myPush, k: myKeys } } : {}) }); } }
+function twinHi() { if (twinKey && online && !document.hidden) { twinHiAt = Date.now(); twinSend({ t: 'hi', mid: me, on: pairLive(), mi: mirror(), ps: partnerSeen, fx: twinFxOf(), cs: twinAll(), old: lastClear || !archReady || !chat.length ? 0 : twinOldest(), pv: pfTop(), lg: lgSig(), ga: gaSig(), gl: glSig(), rd: readUpTo, cb: banCount(), se: shopEd.v || 0, pp: ppAdd([]), ...(myPush && myKeys ? { mp: { e: myPush, k: myKeys, ...(mySync ? { s: 1 } : {}) } } : {}) }); } }
 setInterval(twinHi, 10000);
 document.addEventListener('visibilitychange', () => { if (document.hidden) { twinBoxOut(true); if (pairLive()) twinSend({ t: 'bye' }); } else { twinHi(); twinBoxIn(); } });   // leaving the connected phone: the other one, if open, takes over
 const twinItem = c => ({ id: c.id, w: c.who, x: c.text, at: c.at, st: c.st || 0, ...(c.ed ? { ed: c.ed } : {}), ...(c.pl && !twinVo(c) ? { pl: 1 } : {}), ...(c.lp ? { lp: c.lp } : {}), ...(c.re ? { re: { ...reOut(c.re), w: c.re.w === 'me' ? 'them' : 'me' } } : {}), ...(c.vn ? { vn: c.vn } : {}), ...(c.im ? { im: c.im } : {}), ...(c.gif ? { gif: c.gif } : {}), ...(c.rx ? { rx: c.rx, rxAt: c.rxAt || {} } : {}) });   // re goes turned round: cleanRe turns it back
@@ -14277,7 +14293,7 @@ async function gotTwin(txt) {
   if (m.t === 'bye') { twinSeen = 0; twinOnAt = 0; twinMirAt = 0; if (isRemote && takenOver && !document.hidden) takeNow(); mirrorTick(); return; }
   if (m.t === 'hi') { twinOnAt = m.on === true ? Date.now() : 0; twinMirAt = m.mi === true ? Date.now() : 0; if (mirror() && +m.ps > partnerSeen) partnerSeen = Math.min(Date.now(), +m.ps); twinFx(m.fx); mirrorTick(); }
   if (m.t === 'hi' && typeof m.mid === 'string' && m.mid.length <= 24 && m.mid !== twinMe) { twinMe = m.mid; store.set('twinMe:' + room, twinMe); }   // audit 5 Dec: the name the other person's phone knows this side's other phone by
-  if (m.t === 'hi') { ppAdd(m.pp); const e = m.mp && m.mp.e; if (typeof e === 'string' && okEndpoint(e) && m.mp.k && e !== twinPush.e) { twinPush = { e, k: m.mp.k }; store.set('twinPush:' + room, twinPush); if (pairLive()) pushSay(); } }   // Xed 30 Nov: the other person learns this person's other phone's alert address too (audit 1 Dec: even when this phone's own alerts are off)
+  if (m.t === 'hi') { ppAdd(m.pp); const e = m.mp && m.mp.e; if (typeof e === 'string' && okEndpoint(e) && m.mp.k && (e !== twinPush.e || (m.mp.s && !twinPush.s))) { twinPush = { e, k: m.mp.k, ...(m.mp.s ? { s: 1 } : {}) }; store.set('twinPush:' + room, twinPush); if (pairLive()) pushSay(); } }   // Xed 30 Nov: the other person learns this person's other phone's alert address too (audit 1 Dec: even when this phone's own alerts are off)
   if (m.t === 'hi' && Number.isFinite(m.se) && m.se < (shopEd.v || 0)) twinSend({ t: 'shopEd', ed: shopEd });
   if (m.t === 'hi') { rdTake(m.rd); if (typeof m.lg === 'string' && m.lg !== lgSig()) lgOut(); if (Number.isInteger(m.cb) && m.cb < banCount()) twinSend({ t: 'cb', all: store.get('cardBan:' + room) || {} }); }
   if (m.t === 'hi' && +m.pv !== pfTop() && pfTop()) twinSend({ t: 'pf', v: pfAll(), all: 1, main: isMain() ? 1 : 0 });   // settings differ: send them all, the newer of each wins there
@@ -14407,7 +14423,36 @@ function pfTake(v, force, only) {   // what the other phone has: anything change
 async function pfBox() {   // for the other phone while it sleeps
   if (!twinKey || !twinAddr || !pfTop()) return;
   const body = 'T.' + await seal({ from: phoneId, pf: pfAll() }, twinKey);
+  pfPush();
   await Promise.all(BOXES.map(b => fetch(`${b}/m/${twinAddr}`, { method: 'POST', body, keepalive: true, signal: AbortSignal.timeout(15000) }).catch(() => {})));
+}
+// Xed 8 Dec (95): "if main device change passcode it should have been delivered to other devices ... without even opening the app
+// on 2nd phone". The mailbox note above is read only once the other phone is open and reaches the mailbox; until then its old
+// passcode still worked. The same note (without the picture and the long lists) now also goes inside a silent alert to this
+// person's other phone: its background helper keeps it, sealed, and the app takes it in as it starts (twinDrain), before a
+// passcode is accepted, with no internet needed then. Sealed with the key only this person's phones hold; a note older than what
+// a phone already has changes nothing (pfTake), so one sent twice or late is harmless.
+async function pfPush() {
+  if (!twinKey || !(twinPush.e && twinPush.k && twinPush.s)) return;
+  const pf = pfAll(); for (const k of ['dp', 'emoRecent', 'sfSeen']) delete pf[k];
+  const sig = twinPush.e + JSON.stringify(pf); pfPush.again = false; if (sig === pfPush.was) return;
+  const box = 'T.' + await seal({ from: phoneId, pf }, twinKey); if (box.length > 3500) { logEv('pf_alert', { status: -2, size: box.length }); return; }
+  pfPush.was = sig;
+  fetch(BUZZ, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: twinPush.e, keys: twinPush.k, kind: 's', box }) }).then(r => r.ok ? r.json() : { status: 0 })
+    .then(a => { logEv('pf_alert', { status: a.status, size: box.length }); if (!(a.status >= 200 && a.status < 300)) pfPush.was = ''; }).catch(() => { pfPush.was = ''; pfPush.again = true; logEv('pf_alert', { status: -1 }); });   // the helper cannot be reached: tried again every 15 s
+}
+async function twinDrain() {   // settings notes that came inside alerts while this app slept, kept by the background helper
+  if (!twinKey || !window.indexedDB) return;
+  try {
+    const db = await new Promise((res, rej) => { const r = indexedDB.open('loveline-inbox', 1); r.onupgradeneeded = () => r.result.createObjectStore('m', { autoIncrement: true }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+    const [keys, list] = await new Promise((res, rej) => { const st = db.transaction('m').objectStore('m'), k = st.getAllKeys(), g = st.getAll(); g.onsuccess = () => res([k.result || [], g.result || []]); g.onerror = () => rej(g.error); });
+    const drop = []; let n = 0;
+    for (let i = 0; i < list.length; i++) { const o = list[i]; if (!o || typeof o.t !== 'string' || !o.t.startsWith('T.')) continue;
+      const m = await unseal(o.t.slice(2), twinKey).catch(() => null);
+      if (m && m.from !== phoneId && m.pf) { pfTake(m.pf); n++; drop.push(keys[i]); } else if (m || Date.now() - (o.at || 0) > 7 * 86400e3) drop.push(keys[i]); }   // one this phone cannot open stays a week for the pairing that can
+    if (drop.length) await new Promise(res => { const x = db.transaction('m', 'readwrite'); for (const k of drop) x.objectStore('m').delete(k); x.oncomplete = x.onerror = x.onabort = res; });
+    db.close(); if (n) logEv('pf_in', { n });
+  } catch {}
 }
 async function pfFirst() {   // his phone, just opened: the notes from his other phone first (at most 4 s)
   const k = store.get(TW_K); if (!k) return;
@@ -14519,7 +14564,7 @@ async function tfGet(c, a) {   // one file the other phone left in the mailbox
 }
 steady(() => { tfOut(); tfIn(); }, 6000);
 document.addEventListener('visibilitychange', () => { if (document.hidden) tfOut(); });
-setTimeout(() => { const k = store.get(TW_K); if (k) twinUse(k).catch(() => {}); }, 0);
+setTimeout(() => { const k = store.get(TW_K); if (k) twinUse(k).then(twinDrain).catch(() => {}); }, 0);   // Xed 8 Dec (95): settings kept from an alert count before the first unlock
 function boxDel(id, mine) { boxAddr().then(a => BOXES.forEach(b => fetch(`${b}/f/${mine ? a.fMe : a.fThem}/${id}`, { method: 'DELETE', signal: AbortSignal.timeout(15000) }).catch(() => {}))).catch(() => {}); }   // mine: a copy left for this phone; else one this phone left for the other
 async function boxIn() {   // messages left in this phone's mailbox while it slept
   if (boxInBusy || !pairKey || Date.now() - boxInAt < 5000) return;
@@ -14790,8 +14835,8 @@ function mainPaint() {
   $('mainBtn').hidden = m;
 }
 steady(mainPaint, 3000);
-function twinIdSee(id) { if (typeof id === 'string' && id && id.length <= 40 && id !== phoneId && id !== twinIdNow()) { store.set('twinId:' + room, id); aoPaint(); } }
-function aoChoose(id, off) { if (!id) return; store.set('alertsOff', { ...aoAll(), [id]: [!!off, Date.now()] }); aoPaint(); }
+function twinIdSee(id) { if (typeof id === 'string' && id && id.length <= 40 && id !== phoneId && id !== twinIdNow()) { store.set('twinId:' + room, id); if (aoOff(phoneId) && !aoAll()[id]) store.set('alertsOff', { ...aoAll(), [id]: [true, +aoAll()[phoneId][1] || 1] }); aoPaint(); } }
+function aoChoose(id, off) { if (!id) return; const t = twinIdNow(), now = Date.now(); store.set('alertsOff', { ...aoAll(), [id]: [!!off, now], ...(t ? { [t]: [!!off, now] } : {}), [phoneId]: [!!off, now] }); aoPaint(); }   // Xed 8 Dec (95): "instead of setting like notification per phone": one choice for all of this person's phones (it was phone by phone since 1 Dec)
 function aoMerge(e) {   // the other phone's list: each phone's newer choice wins
   const inc = e[0], out = { ...aoAll() }; let ch = false;
   for (const [id, x] of Object.entries(inc).slice(0, 8)) if (id.length <= 40 && Array.isArray(x) && typeof x[0] === 'boolean' && +x[1] > 0 && +x[1] <= Date.now() + 600000 && (!out[id] || +x[1] > +out[id][1])) { out[id] = [x[0], +x[1]]; ch = true; }
@@ -14809,8 +14854,8 @@ async function aoApply() {   // this phone does what was chosen for it (here or 
 }
 function aoPaint() {
   const t = twinIdNow(), r = $('aoTwinRow');
-  if (r) { r.hidden = !t; $('aoTwin').checked = !aoOff(t); $('aoTwinNote').textContent = aoOff(t) ? 'Off: that phone stays quiet' : 'On: that phone gets them too'; }
-  const n = $('aoMeNote'); if (n) n.textContent = aoOff(phoneId) ? 'Off: this phone stays quiet when Loveline is closed' : 'Messages and Thinking of you reach this phone when Loveline is closed';
+  if (r) r.hidden = true;   // Xed 8 Dec (95): no switch per phone any more
+  const n = $('aoMeNote'); if (n) n.textContent = aoOff(phoneId) ? (t ? 'Off: your phones stay quiet when Loveline is closed' : 'Off: this phone stays quiet when Loveline is closed') : (t ? 'Messages and Thinking of you reach your phones when Loveline is closed' : 'Messages and Thinking of you reach this phone when Loveline is closed');
   showAlerts();
 }
 document.querySelectorAll('.alertsOn').forEach(i => i.onchange = () => { const on = i.checked; on ? alertsOn() : alertsOff(); aoChoose(phoneId, !on); });
@@ -15286,9 +15331,12 @@ const FK_TALKS = isRemote ? [
    ['Agle Thursday', 'Eastern', 'Abhi socha nahi 😅', 'Haan shayad', 'Haan juniors ka dance', 'Pakka 📸', 'Same 😄', 'Ok']]
 ];
 const FK_EMO = isRemote ? ['👍', '👌', '✅', '🙂', '🙏', '📊', '☕', '😅'] : ['🥺', '💕', '✨', '🙈', '😭', '🌸', '🤭', '💖', '😂', '🫶', '🎀', '😍'];   // Xed 7 Dec (82): office emojis on his phone, girly ones on hers
-let FK_SRC = FK_TALKS;   // Xed 7 Dec (82): the long talks (54 topics of 200+ messages a side) come in their own file, kept on the phone; until then the short ones
+const FK_TINY = isRemote ? ['acha', 'theek h', 'haan yr', 'ok', 'sahi h', 'hmm', 'ji bilkul', 'chalo theek', 'done', 'haan', 'sahi', 'bilkul', 'hmm ok', 'ji', 'acha theek', 'ok yr']
+  : ['acha', 'theek h', 'haan yr', 'okay', 'sahi h', 'hmm', 'bilkul', 'chalo theek', 'done', 'haan', 'sahi', 'hmm ok', 'acha theek', 'ok yr', 'han na', 'acha ji'];   // Xed 8 Dec (95): what a tiny real message shows
+const fkWords = t => t.trim().split(/\s+/).length, fkTiny = t => !!t.trim() && t.trim().length <= 12 && fkWords(t) <= 2 && !t.includes('?');   // tiny: 'ok', 'theek hai', 'love you' (one or two short words; a question is answered, not nodded at)
+let FK_SRC = FK_TALKS;   // Xed 7 Dec (82): the long talks (54 topics of 60+ full-sentence exchanges) come in their own file, kept on the phone; until then the short ones
 fetch(isRemote ? 'talk-o.json' : 'talk-c.json').then(r => r.ok ? r.json() : null).then(d => {
-  const l = Array.isArray(d) ? d.filter(x => x && Array.isArray(x.t) && Array.isArray(x.m) && x.t.length >= 20 && x.t.length === x.m.length).map(x => [x.t, x.m]) : [];
+  const l = Array.isArray(d) ? d.filter(x => x && Array.isArray(x.t) && Array.isArray(x.m) && x.t.length >= 20 && x.t.length === x.m.length).map(x => [x.t, x.m, ...([x.ts, x.ms].every(s => Array.isArray(s) && s.length === x.t.length) ? [x.ts, x.ms] : [])]) : [];   // Xed 8 Dec (95): with each line's short form
   if (l.length >= 5) { FK_SRC = l; if (hiding && fk) fkDraw(); }
 }).catch(() => {});
 const fkEmo = (key, text) => { const n = Math.max(1, Math.min(3, [...new Intl.Segmenter().segment(String(text || ''))].filter(g => /\p{Extended_Pictographic}/u.test(g.segment)).length)); return Array.from({ length: n }, (_, i) => FK_EMO[fkHash(key + ':' + i) % FK_EMO.length]).join(''); };
@@ -15311,20 +15359,26 @@ function fkTalk() {
   const tops = ((fk && fk.tops) || []).filter(t => t < L), used = new Set(tops), rest = FK_SRC.map((x, i) => i).filter(i => !used.has(i)), r = fkRand(fkHash(seed + ':rest'));
   for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
   const order = [...tops, ...rest], known = !all.length || olderDone || (archReady && +all[0].at <= archOld);   // nothing older on this phone: the first one starts a conversation
-  let from = -1, base = 0, k = 0, T = null, p = -1, got = [false, false];
+  let from = -1, base = 0, k = 0, T = null, p = -1, got = [false, false], tiny = 0, last = [], lw = null;   // tiny replies in a row, the last 3 of them, and who wrote the last topic line
   for (let i = 0; i < all.length; i++) {
     const c = all[i], o = all[i - 1];
-    if (i ? +c.at - +o.at > 3 * 3600e3 || Math.floor(+c.at / 864e5) !== Math.floor(+o.at / 864e5) : known) { if (from < 0) from = i; base = fkHash(seed + ':' + c.id) % Math.max(1, tops.length); k = 0; T = FK_SRC[order[base]]; p = -1; got = [false, false]; }   // a new conversation: its topics start from its own first message, with one not seen lately (Xed 1 Dec (7))
+    if (i ? +c.at - +o.at > 3 * 3600e3 || Math.floor(+c.at / 864e5) !== Math.floor(+o.at / 864e5) : known) { if (from < 0) from = i; base = Math.floor(+c.at / (3 * 3600e3)) * ([7, 11, 13].find(n => L % n) || 7) % L;   /* Xed 8 Dec (95): by the 3 hours it began in, 7 topics on each time (it was one of only 6 by chance, so talks days apart opened with the same lines); still its own first message only */ k = 0; T = FK_SRC[order[base]]; p = -1; got = [false, false]; tiny = 0; last = []; lw = null; }   // a new conversation: its topics start from its own first message, with one not seen lately (Xed 1 Dec (7))
     if (from < 0 || c.im || c.gif || c.vn) continue;   // before the first whole conversation: not worked out (it would change once older ones are read)
     if (emojiOnly(c.text || '')) { map.set(c.id, fkEmo(seed + c.id, c.text)); continue; }   // Xed 7 Dec (82): an emoji stays an emoji, as many as were sent (up to 3)
     // Xed 7 Dec (82): a topic is a long run of beats: their line and my answer to it. Each message takes its own side's line of the
     // current beat when it answers the other side's line there; otherwise the talk moves to the next beat. So a streak of hers walks
     // her lines in order (each side's lines read on by themselves), and my reply after it answers her latest line.
-    const s = c.who === 'me' ? 1 : 0;
-    if (!o || o.who !== c.who || from === i) { let n = 0; for (let j = i; j < all.length && n < 400; j++) { const x = all[j]; if (x.im || x.gif || x.vn || emojiOnly(x.text || '')) continue; if (x.who !== c.who) break; n++; }   // Xed 7 Dec (83): a streak starts: it is told as ONE topic, so if this topic has too few lines left for it, the next topic starts fresh
+    // Xed 8 Dec (95): "keep repeating my side and his/her side txt ... feel unnatural". The topics are now only full sentences (no
+    // 'kab?' or 'acha' as the answer to a statement, no line on both sides). A tiny real message ('ok', 'haan') shows a tiny reply of
+    // its own, never one of the last 3 tiny replies, and leaves the question open for the sentence that answers it; after 2 tiny
+    // replies in a row the talk goes on with its next line (Xed 7 Dec (82): a burst is not a streak of fillers).
+    const s = c.who === 'me' ? 1 : 0, small = tiny < 2 && fkTiny(c.text || '');
+    if (small) { let j = fkHash(seed + ':tiny:' + c.id) % FK_TINY.length; while (last.includes(FK_TINY[j])) j = (j + 1) % FK_TINY.length; tiny++; last = [FK_TINY[j], ...last].slice(0, 3); map.set(c.id, FK_TINY[j]); continue; }
+    tiny = 0;
+    if (lw !== c.who) { lw = c.who; let n = 0; for (let j = i; j < all.length && n < 400; j++) { const x = all[j]; if (x.im || x.gif || x.vn || emojiOnly(x.text || '') || fkTiny(x.text || '')) continue; if (x.who !== c.who) break; n++; }   // Xed 7 Dec (83): a streak starts: it is told as ONE topic, so if this topic has too few lines left for it, the next topic starts fresh
       const left = T[0].length - (p >= 0 && got[1 - s] && !got[s] ? p : p + 1); if (left < Math.min(n, T[0].length) && p >= 0) { k++; T = FK_SRC[order[(base + k) % L]]; p = -1; got = [false, false]; } }
     if (!(p >= 0 && got[1 - s] && !got[s])) { if (++p >= T[0].length) { p = 0; k++; T = FK_SRC[order[(base + k) % L]]; } got = [false, false]; }   // the topic is talked out: the next one
-    got[s] = true; map.set(c.id, T[s][p]);
+    got[s] = true; map.set(c.id, (T[s + 2] && fkWords(c.text || '') <= 6 ? T[s + 2] : T[s])[p]);   // Xed 8 Dec (95): a short real message shows the line's short form, a long one its long form
   }
   fkLines = map; fkSeq = all; fkHead = from < 0 ? all.length : from; fkFirst = known;
 }
