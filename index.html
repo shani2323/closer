@@ -4139,11 +4139,11 @@ async function startNet() {
   else { pair = store.get('pair:' + room); if (pair) pairKey = await derive(pair.pub); }
   drainBox(); boxIn();
   await mqttReady;
-  BROKERS.forEach(([url, login, own], i) => {
+  addRelay = ([url, login, own], i) => {
     const c = mqtt.connect(url, { clientId: `closer_${me}_${i}${b64url(rand(3))}`, keepalive: 15, reconnectPeriod: 2000, connectTimeout: 8000, ...login });
-    c.own = !!own; clients.push(c);
+    c.own = own || ''; clients.push(c);   // 'own': his own relay by its direct door, 'front': the same relay by the front door (Xed 8 Dec)
     c.on('connect', () => {
-      c.heardAt = Date.now(); c.pingAt = 0; c.lag = 0; c.fails = 0; c.options.reconnectPeriod = 2000;
+      c.heardAt = Date.now(); c.pingAt = 0; c.lag = 0; c.fails = 0; c.options.reconnectPeriod = 2000; if (c.own === 'front' && !ownDirect()) store.set('frontAt', Date.now()); if (c.own === 'own') { ownDownAt = 0; frontDown(); } setTimeout(boxDoor, 0);
       c.subscribe(echoTopic(i));
       c.subscribe(isRemote ? topicFromHost : topicFromRemote);
       c.subscribe(LOBBY_T);
@@ -4161,6 +4161,7 @@ async function startNet() {
     c.on('close', () => {
       c.fails = (c.fails || 0) + 1;   // Xed 14 Nov: a relay that keeps failing while another works is retried every 30 s, not every 2 s (less phone radio work); with no relay at all, every one is retried fast
       const any = clients.some(x => x.connected); for (const x of clients) x.options.reconnectPeriod = any && !x.connected && x.fails >= 5 ? 30000 : 2000;
+      boxDoor(); if (!ownDirect() && c.own !== 'front') { if (!ownDownAt) ownDownAt = Date.now(); setTimeout(frontNeed, 12000); }   // Xed 8 Dec (95): the own relay's direct door stays shut for longer than one full retry (2 s wait + 8 s try): the front door
       if (!online || clients.some(x => x.connected)) return;
       online = false; logLink('all relays lost', 'relays_none', { fails: clients.map(x => x.fails || 0) }); render();
     });
@@ -4174,7 +4175,28 @@ async function startNet() {
       if (topic === echoTopic(i)) { c.echoes = true; c.heardAt = Date.now(); c.lag = c.heardAt - +payload.toString(); echoGot(+payload.toString()); return; }
       topic === fileIn ? slowIn(payload.toString()) : incoming(payload.toString());
     });
-  });
+  };
+  BROKERS.forEach(addRelay);
+  if (Date.now() - (+store.get('frontAt', 0) || 0) < 86400e3) frontUp();   // needed in the last day: open it at once, not after 6 s of trying
+  setTimeout(frontNeed, 10000);   // a first try may take 8 s on a slow line
+}
+// Xed 8 Dec (95): "on a network that blocks the relay ports, chat still works only through alerts ... Fix this". Every relay sits on a
+// port other than the normal web port, and so does his own mailbox; her phone, 7 Dec 23:21 to 00:15, reached none of them. When the own
+// relay's direct door stays shut for 10 s, this phone opens the FRONT DOOR: the same two relays and mailboxes through the Cloudflare
+// carrier on port 443 (it hands /own/sg and /own/uk through, sealed as always). Both doors lead to the same relay, so a phone on
+// the front door and a phone on the direct door hear each other. It closes again the moment the direct door answers, and it is
+// remembered for a day (opened at once at the next start) only when it really carried this phone while the direct door was shut.
+const FRONT = 'https://loveline-carry.shani2323.workers.dev/own', FRONT_RELAYS = ['sg', 'uk'].map(x => [`${FRONT.replace('https:', 'wss:')}/${x}/mqtt`, {}, 'front']);
+let addRelay = null, frontOn = false, boxDirect = null, ownDownAt = Date.now();   // ownDownAt: since when no own relay answers by its direct door (0: one does)
+const ownDirect = () => clients.some(c => c.own === 'own' && c.connected);
+function frontUp() { if (frontOn || !addRelay) return; frontOn = true; logLink('own relay by the front door', 'front_up', {}); const had = clients.filter(c => c.own === 'front'); had.length ? had.forEach(c => { try { c.reconnect(); } catch {} }) : FRONT_RELAYS.forEach(b => addRelay(b, clients.length)); boxDoor(); }
+function frontDown() { if (!frontOn) return; frontOn = false; logEv('front_down', {}); for (const c of clients) if (c.own === 'front') try { c.end(true); } catch {} }   // the direct door answers again: no second copy of everything
+function frontNeed() { if (!addRelay || ownDirect() || !ownDownAt || Date.now() - ownDownAt < 9500 || navigator.onLine === false || document.hidden) return; frontUp(); }   // shut for the whole 10 s, not just at this moment (a timer left from an earlier hiccup opened it 1 s after a new one)
+function boxDoor() {   // the mailbox goes by the door that works: the direct one whenever the own relay answers there
+  boxDirect = boxDirect || [...BOXES];
+  const use = frontOn && !ownDirect() ? [`${FRONT}/sg/box`, `${FRONT}/uk/box`] : boxDirect;
+  if (BOXES[0] === use[0]) return;
+  BOXES[0] = use[0]; BOXES[1] = use[1]; logEv('box_door', { front: use !== boxDirect }); boxWait.clear(); boxInAt = 0; boxIn(); boxOut(false);   // what failed by the other door is tried again now
 }
 const echoTopic = i => `closer-v2/${room}/e${me}${i}`;
 function checkRelays() {   // each relay sends this phone's own note back: if it stops, the relay has gone quiet even though it looks connected
@@ -12415,7 +12437,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261208-140225';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261208-153210';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -15017,7 +15039,7 @@ $('askForm').onsubmit = ev => { ev.preventDefault(); $('askSheet').hidden = true
 $('askNo').onclick = () => { $('askSheet').hidden = true; $('askYes').textContent = 'Allow'; $('askNo').textContent = 'Refuse'; if (lobbyMode) return lobbyCancel(); if (asking) { refused.add(asking.from); if (!isRemote) send({ t: 'busy', to: asking.from, no: true }, true); logLink('a new phone or page was refused'); } asking = null; };
 for (const b of document.querySelectorAll('.findPartner')) b.onclick = lobbyFind;
 for (const b of document.querySelectorAll('.forgetPartner')) b.onclick = forgetAsk;
-for (const b of document.querySelectorAll('.phonesBtn')) b.onclick = () => { tap(); phonesPaint(); $('phonesSheet').hidden = false; };
+for (const b of document.querySelectorAll('.phonesBtn')) b.onclick = () => { tap(); $('nameSheet').hidden = true; phonesPaint(); $('phonesSheet').hidden = false; };   // Xed 8 Dec (95): since the Settings redesign (v86) the list opened UNDER Settings (same layer, Settings drawn later): nothing seemed to happen
 $('phonesNo').onclick = () => { tap(); $('phonesSheet').hidden = true; };
 $('phonesSheet').onclick = ev => { if (ev.target === $('phonesSheet')) $('phonesSheet').hidden = true; };
 $('nameSheet').onclick = ev => { if (ev.target === $('nameSheet') && myName) $('nameSheet').hidden = true; };   // audit 5 Dec: a tap above the sheet closes it, like the other sheets (Save was the only way out)
