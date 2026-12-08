@@ -1867,10 +1867,10 @@
   .cbI.end { background: var(--red); }
   @media (max-width: 359px) { .callBar { padding-left: 8px; padding-right: 8px; } .callBar > div { gap: 6px; padding: 0 4px; } }   /* Xed 6 Dec: five buttons on the bar (Speaker added): on a small phone a little less space round them, so the name and time keep room */
   .cbI.end svg { width: 20px; height: 20px; }
-  body.callMini { padding-top: calc(max(6px, env(safe-area-inset-top)) + 66px); }
-  body.callMini .topbar { top: calc(max(6px, env(safe-area-inset-top)) + 54px); padding-top: 6px; }
+  body.callMini:not(.hiding) { padding-top: calc(max(6px, env(safe-area-inset-top)) + 66px); }
+  body.callMini:not(.hiding) .topbar { top: calc(max(6px, env(safe-area-inset-top)) + 54px); padding-top: 6px; }
   body.callMini .fake .topbar { top: 0; padding-top: max(6px, env(safe-area-inset-top)); }   /* Xed 2 Dec (47): the office screen covers the call bar, so its top bar stays at the top (it left a big empty band) */
-  body.callMini .toast { top: calc(max(6px, env(safe-area-inset-top)) + 144px); }   /* Xed 1 Dec: with the call banner a notice sat on the section row */
+  body.callMini:not(.hiding) .toast { top: calc(max(6px, env(safe-area-inset-top)) + 144px); }   /* Xed 1 Dec: with the call banner a notice sat on the section row */
   /* audit 5 Dec: the pocket-lock question sat on the Stop button and the tabs for its 12 s; now under the tabs, where a notice sits during a call */
   .callPocket { position: fixed; top: calc(max(6px, env(safe-area-inset-top)) + 144px); left: 12px; right: 12px; z-index: 56; display: flex; align-items: center; gap: 8px; max-width: 456px; margin: 0 auto; padding: 8px 8px 8px 14px; border-radius: 20px;
     background: rgba(44, 44, 46, .86); -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); box-shadow: 0 12px 32px rgba(0, 0, 0, .5); animation: cbIn .42s cubic-bezier(.32, .72, 0, 1) both; }
@@ -1879,6 +1879,32 @@
   .callPocket button.go { background: var(--teal); color: #e9edef; }
   .callPocket button:active { opacity: .7; }
   body:has(#callPocket:not([hidden])) .toast { top: calc(max(6px, env(safe-area-inset-top)) + 210px) !important; }   /* review 5 Dec: the pocket-lock question now sits where a notice sits during a call; a notice in those 12 s goes just under it instead of hiding behind it */
+  /* Xed 8 Dec (97): "During call on office mode ... miss alignments ... use same like features like egg using". In the office chat the call is a small
+     pill in the name row (nothing is pushed down, no band, no bar between repeat calls); over a full-screen video it is a glass pill with no black
+     strip that fades with the video controls and comes back on a tap; the big office chat shows nothing of the call (his choice) */
+  body.hiding:not(.fkMini) .callBar, body.hiding .callBar[data-st=gap] { display: none !important; }
+  body.hiding:not(.entFull) .callBar { top: max(6px, env(safe-area-inset-top)); left: auto; right: 12px; padding: 0; background: none; }
+  body.appFs.hiding:not(.entFull) .callBar { top: max(6px, calc(env(safe-area-inset-top) - 20px)); }
+  body.hiding:not(.entFull) .callBar > div { gap: 4px; height: 32px; max-width: var(--cbMax, 230px); margin: 0; padding: 0 2px; border-radius: 16px; background: rgba(120, 140, 160, .18); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); }
+  body.hiding:not(.entFull) .callBar .cbBody { flex: 0 1 auto; gap: 6px; padding: 0 4px 0 9px; }
+  body.hiding:not(.entFull) .callBar .cbDot { width: 8px; height: 8px; box-shadow: none; }
+  body.hiding:not(.entFull) .callBar :is(.cbTx b, #cbHide, #cbLock) { display: none; }   /* the lock and the rest are one tap away, on the call screen */
+  body.hiding:not(.entFull) .callBar .cbTx small { font-size: 13px; color: #e9edef; }
+  body.hiding:not(.entFull) .callBar .cbI { position: relative; width: 28px; height: 28px; }
+  body.hiding:not(.entFull) .callBar .cbI::before { content: ""; position: absolute; inset: -8px -2px; }
+  body.hiding:not(.entFull) .callBar .cbI svg { width: 15px; height: 15px; }
+  body.hiding:not(.entFull) .callPocket { top: calc(max(6px, env(safe-area-inset-top)) + 84px); }
+  body.hiding:not(.entFull):has(#callPocket:not([hidden])) .toast { top: calc(max(6px, env(safe-area-inset-top)) + 150px) !important; }
+  body.entFull .callBar { background: none; pointer-events: none; transition: opacity .35s; }
+  body.entFull .callPocket { top: calc(max(6px, env(safe-area-inset-top)) + 176px); }   /* under the video's own row of buttons (it sat on Together / Alone) */
+  body.entFull:has(#callPocket:not([hidden])) .toast { top: calc(max(6px, env(safe-area-inset-top)) + 240px) !important; }
+  body.entFull .callBar > div { pointer-events: auto; width: fit-content; max-width: min(456px, 100%); background: rgba(20, 26, 26, .52); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); box-shadow: inset 0 0 0 1px rgba(78, 188, 167, .35), 0 8px 24px rgba(0, 0, 0, .25); }
+  body.entFull .callBar .cbBody { flex: 0 1 auto; padding-right: 10px; }
+  body.entFull .callBar[data-st=gap] > div { background: rgba(255, 159, 10, .15); box-shadow: inset 0 0 0 1px rgba(255, 159, 10, .34); }   /* between repeat calls it keeps its orange */
+  body.entFull:has(#entPanel.calm:not(.paused)) .callBar[data-st=on] { opacity: 0; }
+  body.entFull:has(#entPanel.calm:not(.paused)) .callBar[data-st=on] > div { pointer-events: none; }
+  body.hiding .callView { background: radial-gradient(120% 70% at 50% 0%, rgba(10, 132, 255, .2), transparent 62%), radial-gradient(120% 60% at 50% 100%, rgba(48, 176, 199, .14), transparent 66%), rgba(6, 9, 14, .94); }
+  body.hiding .callDp { background: linear-gradient(135deg, #2c6fb7, #30b0c7); }
   /* Xed 27 Nov: the update card. Two equal halves, one per phone: name, version, Update; a thin bar fills while it downloads */
   .updCard { position: fixed; top: calc(max(6px, env(safe-area-inset-top)) + 62px); left: 12px; right: 12px; z-index: 57; max-width: 456px; margin: 0 auto; padding: 12px 12px 14px; border-radius: 22px;
              background: rgba(38, 38, 40, .96); -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); box-shadow: 0 12px 32px rgba(0, 0, 0, .5); animation: cbIn .42s cubic-bezier(.32, .72, 0, 1) both; }
@@ -12437,7 +12463,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261208-153210';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261208-215556';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -13551,10 +13577,12 @@ function callShow() {
     for (const id of ['callLoud', 'cbLoud']) $(id).setAttribute('aria-pressed', !!c.loud);   // Xed 6 Dec: Speaker on the call bar too, always in step with the big screen
     $('callLock').disabled = !window.lockPocket;
   } else if (gap) $('cbName').textContent = who();
-  bar.dataset.st = c ? c.st : 'gap'; $('cbMute').hidden = $('cbLoud').hidden = !c; $('cbLock').hidden = !c || !window.lockPocket;   // Xed 27 Nov: the pocket lock on the bar too, from the first ring
-  $('callPocket').hidden = !(c && c.st === 'on' && c.askPocket && callMini && window.lockPocket);
+  bar.dataset.st = c ? (c.lost ? 'lost' : c.st) : 'gap'; cbFit(); { const sg = showBar + bar.dataset.st; if (sg !== callShow.sg) { callShow.sg = sg; if (ENT.full) entWake(); } }   /* (97) over a full-screen video the pill shows for a few seconds whenever the call changes (connected, reconnecting, made small) */ $('cbMute').hidden = $('cbLoud').hidden = !c; $('cbLock').hidden = !c || !window.lockPocket;   // Xed 27 Nov: the pocket lock on the bar too, from the first ring
+  $('callPocket').hidden = !(c && c.st === 'on' && c.askPocket && callMini && window.lockPocket && !(hiding && !fkMini));
   callPaintText();
 }
+function cbFit() { if (!hiding || $('callBar').hidden) return; const r = document.createRange(); r.selectNodeContents($('topbar').querySelector('h1')); $('callBar').style.setProperty('--cbMax', Math.max(120, Math.round(innerWidth - r.getBoundingClientRect().right - 20)) + 'px'); }   // Xed 8 Dec (97): the office pill never reaches the office name
+addEventListener('resize', cbFit);
 function callMin(on) { callMini = on; if (call && on) call.askPocket = call.askPocket && call.st === 'on'; callShow(); }
 function callTick() {
   const c = call;
@@ -13867,8 +13895,8 @@ const callEndTap = () => { tap(); if (call) callStop(call.dir === 'in' && call.s
 $('callBtn').onclick = ev => { ev.stopPropagation(); tap(); callStart(); };
 $('callOk').onclick = () => { tap(); callAnswer(); };
 $('callEnd').onclick = callEndTap; $('cbEnd').onclick = ev => { ev.stopPropagation(); callEndTap(); };
-$('callMute').onclick = () => { if (!call) return; tap(); callMuteSet(!call.muted); };
-$('cbMute').onclick = ev => { ev.stopPropagation(); if (!call) return; tap(); callMuteSet(!call.muted); };
+$('callMute').onclick = () => { if (!call) return; tap(); call.hidMute = false; callMuteSet(!call.muted); };   // (97) set by hand: leaving the office chat no longer switches it back on
+$('cbMute').onclick = ev => { ev.stopPropagation(); if (!call) return; tap(); call.hidMute = false; callMuteSet(!call.muted); };
 $('cbLock').onclick = ev => { ev.stopPropagation(); if (!call) return; tap(); callPocket(); };
 $('callLoud').onclick = () => { if (!call) return; tap(); callLoudSet(!call.loud); };
 $('cbLoud').onclick = ev => { ev.stopPropagation(); if (!call) return; tap(); callLoudSet(!call.loud); };
@@ -13876,6 +13904,7 @@ $('callLock').onclick = () => { tap(); callPocket(); };
 $('callMin').onclick = () => { tap(); callMin(true); };
 $('cbOpen').onclick = () => { tap(); if (call) callMin(false); };
 $('cbHide').innerHTML = $('hideBtn').innerHTML;
+$('callBar').addEventListener('pointerdown', () => { if (ENT.full) entWake(); });   // (97) over a full-screen video the pill stays while it is being used
 $('cbHide').onclick = ev => { ev.stopPropagation(); tap(); if (call && !call.muted) { call.hidMute = true; callMuteSet(true); } store.set('fake', null); hideSet(true); };   // someone came: the office chat, and the microphone off
 $('pkYes').onclick = () => { tap(); callPocket(); };
 $('pkNo').onclick = () => { tap(); if (call) call.askPocket = false; callShow(); };
@@ -15648,6 +15677,7 @@ let fkMini = false, fkMiniT = 0;
 function hideSet(on, mini) {
   if (on && call && call.dir === 'in' && call.st === 'ring') callStop('no');   // review 28 Nov: a call ringing under the office chat is declined (its screen stayed on top, dead)
   if (on && call && !call.muted) { call.hidMute = true; callMuteSet(true); }
+  if (on && call) callMini = true;   // Xed 8 Dec (97): the big call screen stayed on top of the office chat, dead
   if (on && call && call.dir === 'out' && call.st === 'ring') { call.quiet = true; callTone(''); }   // Xed 2 Dec (46): a call ringing out keeps ringing there, silently here; answered in office mode, it is dropped   // every way into the office chat turns the microphone off (the call stays on, as before)
   try { on ? sessionStorage.setItem('closer:fkOpen', '1') : sessionStorage.removeItem('closer:fkOpen'); } catch {}   // hidden in this open of the app: a refresh keeps it
   if (on && !$('statSheet').hidden) { closeStats(); mini = false; }   // Xed 1 Dec: Us has no office look: it closes and the big office chat covers everything (it stayed on screen, love meter and all)
@@ -15663,6 +15693,7 @@ function hideSet(on, mini) {
     fk = store.get('fake') || fkNew(); store.set('fake', fk); $('fake').hidden = false; fkOpen = mini === 'open'; fkBuildMini(fkOpen); fkToEnd = true; fkDraw(); $('dock').inert = true;   // shown first, so it opens at the newest message
     fkNames(); return;
   }
+  if (on && ENT.full) entFullOff();   // Xed 8 Dec (97): the hide button on the call pill over a full-screen video left the video and the pill on top of the office chat
   hiding = on; document.body.classList.toggle('hiding', on); $('fake').hidden = !on;
   for (const el of document.body.children) if (!['fake', 'lock'].includes(el.id) && el.tagName !== 'SCRIPT') { el.inert = on; on ? el.setAttribute('aria-hidden', 'true') : el.removeAttribute('aria-hidden'); }   // review 14 Nov: the real app cannot be reached at all while hidden
   if (on) { fk = store.get('fake') || fkNew(); store.set('fake', fk); fkShow = 80; fkBuild(); fkDraw(); try { vnAudio.pause(); } catch {} }
@@ -15974,7 +16005,7 @@ $('lockNote').addEventListener('click', ev => {   // Xed 30 Nov: holding did not
   const b = ev.target.closest('.lnB'); if (!b || !call) return;
   ev.preventDefault(); ev.stopPropagation(); tap(); if (navigator.vibrate) navigator.vibrate(15);
   if (b.dataset.a === 'loud') { callLoudSet(!call.loud); lockNote(); return; }   // Xed 6 Dec: the loudspeaker without unlocking
-  if (b.dataset.a !== 'end') { callMuteSet(!call.muted); lockNote(); return; }
+  if (b.dataset.a !== 'end') { call.hidMute = false; callMuteSet(!call.muted); lockNote(); return; }
   if (Date.now() - lnArm < 3000) { lnArm = 0; callStop('end'); lockNote(); return; }
   lnArm = Date.now(); b.classList.add('holding'); setTimeout(() => { if (Date.now() - lnArm >= 2900) { lnArm = 0; b.classList.remove('holding'); } }, 3000);
 });
