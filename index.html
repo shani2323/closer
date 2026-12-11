@@ -747,7 +747,7 @@
   .statSheet[hidden] { display: none; }
   #shopEdSheet { z-index: 46; }   /* above Us */
   #dlvSheet { z-index: 46; } body.hiding #dlvSheet { display: none !important; }   /* Xed 1 Dec (9): never in the office chat */
-  body.hiding #nameSheet, body.hiding #infoSheet, body.hiding #findSheet, body.hiding #msgMenu, body.hiding #selBar, body.hiding #dpCrop, body.hiding #shopEdSheet, body.hiding #clearSheet, body.hiding #delSheet, body.hiding #forgetSheet, body.hiding #phonesSheet, body.hiding #codeSheet, body.hiding #codeInSheet, body.hiding #joinAsk, body.hiding #rmSheet, body.hiding #rptSheet, body.hiding #imView, body.hiding #imPrev, body.hiding #newSheet[data-real] { display: none !important; }   /* audit 5 Dec: whatever of the real chat was open (settings, Shared, Search, a message's menu, a photo) never stays on screen over the small office chat; it is there again after the passcode */
+  body.hiding #chkSheet, body.hiding #nameSheet, body.hiding #infoSheet, body.hiding #findSheet, body.hiding #msgMenu, body.hiding #selBar, body.hiding #dpCrop, body.hiding #shopEdSheet, body.hiding #clearSheet, body.hiding #delSheet, body.hiding #forgetSheet, body.hiding #phonesSheet, body.hiding #codeSheet, body.hiding #codeInSheet, body.hiding #joinAsk, body.hiding #rmSheet, body.hiding #rptSheet, body.hiding #imView, body.hiding #imPrev, body.hiding #newSheet[data-real] { display: none !important; }   /* audit 5 Dec: whatever of the real chat was open (settings, Shared, Search, a message's menu, a photo) never stays on screen over the small office chat; it is there again after the passcode */
   .gfProof { display: flex; align-items: center; gap: 7px; max-width: 100%; margin-top: 6px; padding: 4px 10px 4px 4px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, .1); color: #fff; font: inherit; font-size: 12px; font-weight: 600; text-align: left; }
   .gfProof img { flex: none; width: 40px; height: 40px; border-radius: 9px; object-fit: cover; } .gfProof span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .gfProof:active { transform: scale(.97); }
   .gfCash .gfBtn.gfNo { opacity: .5; } .gfWhy.on { color: #ff9f0a; font-weight: 600; }
@@ -1090,6 +1090,10 @@
   #nameSheet .stGroup .row.action { color: var(--link); font-weight: 500; }
   .stBack { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; margin: -6px 0 0 -6px; padding: 0 8px 0 0; border: 0; background: none; color: var(--link); font-size: 17px; }
   .stBack svg { width: 24px; height: 24px; }
+  #chkList { margin: 4px 0 6px; } .chkRow { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; align-items: start; padding: 9px 0; border-bottom: .5px solid var(--fill2); text-align: left; font-size: 15px; line-height: 1.35; }
+  .chkRow .mk { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; color: #fff; background: var(--fill2); }
+  .chkRow[data-st="ok"] .mk { background: var(--green); } .chkRow[data-st="bad"] .mk { background: var(--red); } .chkRow b { font-weight: 600; } .chkRow small { display: block; color: var(--label2); font-size: 14px; }
+  #chkNote { font-size: 13px; color: var(--label2); margin: 8px 0 0; }   /* Xed 11 Dec (98c): the phone check card */
   #nameSheet .stH { margin: 0 0 4px !important; font-size: 24px !important; font-weight: 700; letter-spacing: -.015em; }   /* Xed 7 Dec (91): Settings page titles only - Us uses .stH for its section headings */
   #mainRow .pill { flex: none; min-height: 36px; padding: 0 12px; border: 0; border-radius: 18px; background: var(--fill2); color: var(--link); font-size: 14px; font-weight: 600; }
   .stPage.stIn { animation: stIn .26s cubic-bezier(.2, .8, .2, 1); } .stPage.stOut { animation: stOut .26s cubic-bezier(.2, .8, .2, 1); }
@@ -2520,6 +2524,15 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
     <button type="button" class="ghost" id="forgetNo">Cancel</button>
   </form>
 </div>
+<div class="sheet" id="chkSheet" hidden>
+  <form class="glass" onsubmit="return false">
+    <div class="grabber"></div>
+    <h2>Phone check</h2>
+    <div id="chkList"></div>
+    <p id="chkNote">Checking. Keep Loveline open for a few seconds.</p>
+    <button type="button" class="primary chkDone" hidden>Done</button>
+  </form>
+</div>
 <div class="sheet" id="clearSheet" hidden>
   <form id="clearForm" class="glass">
     <div class="grabber"></div>
@@ -2606,6 +2619,7 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
     <button type="button" class="stBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg>Settings</button>
     <h2 class="stH">Help</h2>
     <div class="stGroup">
+      <button type="button" class="row action" id="chkBtn">Check this phone (keyboard, alerts, calls)</button>
       <button type="button" class="row action copyReport">Copy connection report</button>
       <label class="row"><span>Send technical logs to fix problems (times and events only, never messages or names)</span><input type="checkbox" class="switch" id="logsOn"></label>
       <div class="row" id="verRow"><span>App version<small id="verNote"></small></span></div>
@@ -2807,7 +2821,7 @@ const room = hp.get('r');
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist().then(ok => logLink(ok ? 'storage kept' : 'storage may be cleared by the phone')); } catch {}   // ask Chrome and Safari never to auto-delete the chat, the pairing and the scores
 let partnerPush = store.get('partnerPush:' + room) || null, myPush = store.get('myPush:' + room) || null;
 let partnerKeys = store.get('partnerKeys:' + room) || null, myKeys = store.get('myKeys:' + room) || null;   // the two public keys of each phone's alert address: with them an alert can say which kind it is
-let boxSaidAt = 0, myBox = 0, mySync = false, partnerBox = Number(store.get('partnerBox:' + room)) || 0;   // this phone's / the other phone's background helper can keep a message that came inside an alert (1), and also send "delivered" back from there (2)
+let boxSaidAt = 0, myBox = 0, mySync = false, mySwChk = false, partnerBox = Number(store.get('partnerBox:' + room)) || 0;   // this phone's / the other phone's background helper can keep a message that came inside an alert (1), and also send "delivered" back from there (2)
 let twinPush = store.get('twinPush:' + room) || {};
 const pushSay = () => send({ t: 'pushsub', endpoint: myPush, keys: myPush ? myKeys : null, ...(myPush && myBox ? { box: myBox } : {}), ...(twinPush.e && twinPush.e !== myPush ? { more: [twinPush] } : {}) });
 const keysOf = sub => { const k = (sub.toJSON() || {}).keys || {}; return k.p256dh && k.auth ? { p256dh: k.p256dh, auth: k.auth } : null; };
@@ -12465,7 +12479,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261211-235028';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261212-014128';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -13976,7 +13990,7 @@ async function drainBox() {   // messages that came inside alerts while this app
 }
 function askBox() {   // is this phone's background helper new enough to keep messages?
   if (!navigator.serviceWorker) return;
-  navigator.serviceWorker.ready.then(r => new Promise(res => { const ch = new MessageChannel(); ch.port1.onmessage = e => { mySync = !!(e.data && e.data.sync); res(e.data && e.data.box >= 2 ? Math.min(3, e.data.box | 0) : e.data && e.data.box ? 1 : 0); }; r.active.postMessage({ t: 'caps' }, [ch.port2]); setTimeout(() => res(0), 4000); }))
+  navigator.serviceWorker.ready.then(r => new Promise(res => { const ch = new MessageChannel(); ch.port1.onmessage = e => { mySync = !!(e.data && e.data.sync); mySwChk = !!(e.data && e.data.chk); res(e.data && e.data.box >= 2 ? Math.min(3, e.data.box | 0) : e.data && e.data.box ? 1 : 0); }; r.active.postMessage({ t: 'caps' }, [ch.port2]); setTimeout(() => res(0), 4000); }))
     .then(b => { if (b !== myBox) { myBox = b; logLink(`this phone: alerts ${myPush ? 'on' : 'off'}, helper level ${b}, notifications ${window.Notification ? Notification.permission : 'none'}`, 'push_me', { on: !!myPush, box: b, perm: window.Notification ? Notification.permission : 'none' }); if (myPush) pushSay(); } }).catch(() => {});
 }
 if (navigator.serviceWorker) {
@@ -14834,6 +14848,120 @@ async function testAlert() {   // the alert comes back through the same road his
     if (a.status === 404 || a.status === 410) { myPush = null; store.set('myPush:' + room, null); showAlerts(); alertHelp('This phone forgot its alert address. Turn alerts on again.'); return; }
     notify(a.status >= 200 && a.status < 300 ? 'Test sent. An alert should appear in a few seconds. If nothing comes, check that Chrome is allowed to show notifications in your phone settings.' : 'The alert service refused the test. Turn alerts off and on again.', 9000);
   } catch { notify('Could not send the test. Check your internet and try again.'); }
+}
+// Xed 11 Dec (98c), his pick: "one button tests keyboard, call, alerts on the real phone and reports to me", plus a weekly quiet check that only
+// tells about failures, and two fingers held on any screen sending a screen report. Results go to the technical log (marks and times, never words).
+let chkWait = null;   // set while a check waits for its own test alert
+if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.t === 'chkPushed' && chkWait) { const f = chkWait; chkWait = null; f(); } });
+const chkAndroid = /Android/.test(navigator.userAgent), chkBgTip = chkAndroid ? ' Fix: phone Settings › Apps › Chrome › Battery › Unrestricted.' : '';
+function chkNet() {
+  const up = clients.filter(c => c.connected);
+  return !navigator.onLine ? [0, 'This phone is offline.'] : up.length ? [1, `Connected to Loveline (${Math.round(Math.min(...up.map(c => c.lag || 0)))} ms).`]
+    : [0, 'Online, but Loveline cannot reach its relay. Messages wait until it can.'];
+}
+async function chkAlert(quiet) {
+  if (!('Notification' in window) || !navigator.serviceWorker) return [0, 'This browser cannot show alerts. Use Chrome.'];
+  if (Notification.permission === 'denied') return [quiet ? null : 0, blockedText()];   // review (98c) 8: blocked on purpose is not nagged about every week
+  if (!myPush) return [quiet ? null : 0, 'Alerts are off on this phone, so nothing reaches it while Loveline is closed.'];
+  if (quiet && /iPhone|iPad/.test(navigator.userAgent)) return [null, 'Not test-sent in the weekly check: an iPhone shows every test as a note.'];
+  if (!myKeys || !mySwChk) return [null, 'Alerts are on. The test needs the newest Loveline: close it, open it again, then check again.'];   // review (98c) 1: an older background helper would show the test as the partner looking for you
+  const t0 = Date.now(), came = new Promise(res => { chkWait = res; });
+  try {
+    const a = await (await fetch(BUZZ, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: myPush, keys: myKeys, kind: 'k' }), signal: AbortSignal.timeout(10000) })).json();
+    if (!(a.status >= 200 && a.status < 300)) { chkWait = null; return [0, a.status === 404 || a.status === 410 ? 'This phone lost its alert address. Turn alerts off and on again.' : 'The alert service turned the test down. Try again in a minute.']; }
+  } catch { chkWait = null; return [0, 'Could not reach the alert service. Check the internet.']; }
+  const ok = await Promise.race([came.then(() => true), wait(20000).then(() => false)]); chkWait = null;
+  const ms = Date.now() - t0;
+  return ok ? [ms > 10000 ? 0 : 1, `A test alert arrived in ${(ms / 1000).toFixed(1)} s.${ms > 10000 ? ' That is slow.' + chkBgTip : ''}`, ms]
+    : [0, 'A test alert was sent but did not arrive within 20 s.' + (chkBgTip || ' Check that Chrome may show notifications.')];
+}
+async function chkCall() {
+  await getIce().catch(() => {});   // review (98c) 7: the relay pass lasts a day
+  let pc; try { pc = new RTCPeerConnection({ iceServers: ICE }); } catch { return [0, 'This browser cannot make calls.']; }
+  const kinds = new Set(); pc.onicecandidate = e => { const m = e.candidate && / typ (\w+)/.exec(e.candidate.candidate); if (m) kinds.add(m[1]); };
+  try { pc.createDataChannel('chk'); await pc.setLocalDescription(await pc.createOffer()); } catch { pc.close(); return [0, 'Could not start a test call.']; }
+  for (let i = 0; i < 40 && !kinds.has('relay') && pc.iceGatheringState !== 'complete'; i++) await wait(200);
+  pc.close();
+  return kinds.has('relay') ? [1, 'The call relay answers, so calls can connect on any network.']
+    : kinds.has('srflx') ? [null, 'Calls work on most Wi-Fi, but the call relay did not answer, so calls on some mobile data may fail.'] : [0, 'No call route found. Calls may not connect from this network.'];
+}
+async function chkMic() {
+  try { (await navigator.mediaDevices.getUserMedia({ audio: true })).getTracks().forEach(t => t.stop()); return [1, 'The microphone opens, so calls and voice notes can use it.']; }
+  catch (e) { return [0, e && e.name === 'NotAllowedError' ? 'The microphone is blocked. Allow it for Loveline in Chrome site settings.' : 'No microphone found.']; }
+}
+function chkKb() {   // measured while the message box is selected
+  const t = $('text'), v = window.visualViewport, top = v ? v.offsetTop : 0, bot = top + (v ? v.height : innerHeight), up = keyboardUp(), r = t.getBoundingClientRect();
+  const seen = document.activeElement === t && r.top >= top - 2 && r.bottom <= bot + 2, ct = document.querySelector('#dock .chatTop'), cr = ct && ct.offsetParent ? ct.getBoundingClientRect() : null;
+  const rowOk = !cr || (cr.top >= top - 2 && $('msgs').getBoundingClientRect().top >= cr.bottom - 2);
+  t.blur();
+  if (!up && !matchMedia('(pointer: coarse)').matches) return [null, 'No on-screen keyboard here (a computer).'];
+  return !up ? [0, 'The keyboard did not open when the message box was selected.'] : !seen ? [0, 'The keyboard covers the message box.']
+    : !rowOk ? [0, 'With the keyboard up, the name row is covered or pushed away.'] : [1, 'The keyboard opens and the message box stays in view.'];
+}
+const CHK = { kb: 'Keyboard', net: 'Internet', al: 'Alerts', call: 'Calls', mic: 'Microphone' };
+function chkRow(k, st, text) {
+  let r = $('chkList').querySelector(`[data-k="${k}"]`);
+  if (!r) { r = document.createElement('div'); r.className = 'chkRow'; r.dataset.k = k; r.innerHTML = '<span class="mk"></span><span><b></b><small></small></span>'; $('chkList').append(r); }
+  r.dataset.st = st; r.querySelector('.mk').textContent = st === 'ok' ? '✓' : st === 'bad' ? '!' : st === 'skip' ? '–' : '…'; r.querySelector('b').textContent = CHK[k]; r.querySelector('small').textContent = text;
+}
+async function chkRun(quiet, kbAt) {
+  if (chkRun.busy) return; chkRun.busy = true;
+  const res = {}, ms = {}, mark = v => v === 1 ? 'ok' : v === 0 ? 'bad' : 'skip';
+  try {
+    if (!quiet) {
+      $('chkList').textContent = ''; $('chkNote').textContent = 'Checking. Keep Loveline open for a few seconds.'; $('chkSheet').querySelector('.chkDone').hidden = true;
+      await wait(Math.max(0, kbAt + 1600 - Date.now())); res.kb = chkKb(); $('chkSheet').hidden = false;
+      chkRow('kb', mark(res.kb[0]), res.kb[1]); for (const k of ['net', 'al', 'call', 'mic']) chkRow(k, 'wait', 'Checking…');
+    }
+    const jobs = { net: Promise.resolve(chkNet()), al: chkAlert(quiet), call: chkCall(), ...(quiet ? {} : { mic: chkMic() }) };
+    await Promise.all(Object.entries(jobs).map(([k, p]) => p.catch(() => [0, 'The check itself failed.']).then(v => { res[k] = v; if (v[2]) ms[k] = v[2]; if (!quiet) chkRow(k, mark(v[0]), v[1]); })));
+    const r = Object.fromEntries(Object.entries(res).map(([k, v]) => [k, v[0] === 1 ? 1 : v[0] === 0 ? 0 : -1]));
+    if (!quiet || r.net !== 0) store.set('chkAt', Date.now());   // review (98c) 5: offline at that moment: try again at the next open, not next week
+    logEv('selfchk', { q: quiet ? 1 : 0, r, ms, and: chkAndroid ? 1 : 0, perm: window.Notification ? Notification.permission : 'none' }); setTimeout(sendLog, 300);
+    const bad = Object.keys(r).filter(k => r[k] === 0);
+    if (quiet) { if (bad.length && !hiding) notify(`Loveline checked this phone: ${bad.map(k => CHK[k].toLowerCase()).join(', ')} not working. Settings › Help › Check this phone shows how to fix it.`, 12000); return; }
+    $('chkNote').textContent = (bad.length ? `${bad.length} part${bad.length > 1 ? 's need' : ' needs'} a fix. ` : 'Everything works. ')
+      + (store.get('logsOn', true) ? 'This result was sent to Claude with the technical logs (marks and times only).' : 'Technical logs are off on this phone, so this result was not sent.');
+    $('chkSheet').querySelector('.chkDone').hidden = false;
+  } finally { chkRun.busy = false; }
+}
+$('chkBtn').onclick = () => {   // the keyboard can only be opened inside the tap itself
+  if (chkRun.busy) { notify('A check is already running. Try again in a few seconds.'); return; } tap(); const at = Date.now();
+  $('nameSheet').hidden = true; openPanel('chat', true, true); openChat(); typeNow('chk'); chkRun(false, at);   // review (98c) 9: only this phone goes to Chat; the partner's screen stays
+};
+$('chkSheet').querySelector('.chkDone').onclick = () => { tap(); $('chkSheet').hidden = true; };
+if (!store.get('chkAt', 0)) store.set('chkAt', Date.now());   // a new phone: the first quiet check comes a week from now
+let chkSoon = 0; const chkWeekly = () => { clearTimeout(chkSoon); chkSoon = setTimeout(() => { if (!document.hidden && Date.now() - store.get('chkAt', 0) > 7 * 864e5) chkRun(true); }, 15000); };
+chkWeekly(); document.addEventListener('visibilitychange', () => { if (!document.hidden) chkWeekly(); });   // review (98c) 4: an app kept open for days checks when it comes back
+// two fingers held still for 1.5 s on any screen: where every main part sits on screen goes to the technical log (boxes only, never words)
+let chkTwo = null, chkShotAt = 0;
+const chkTwoOff = () => { if (chkTwo) { clearTimeout(chkTwo.t); chkTwo = null; } };
+addEventListener('touchstart', e => {
+  chkTwoOff(); if (e.touches.length !== 2 || e.target.closest && e.target.closest('#pad') || !$('touchSheet').hidden || document.fullscreenElement) return;   // review (98c) 3: two fingers are normal on the touch pad and on a full-screen video
+  chkTwo = { p: [...e.touches].map(t => [t.identifier, t.clientX, t.clientY]), t: setTimeout(() => { chkTwo = null; screenReport(); }, 1500) };
+}, { capture: true, passive: true });
+addEventListener('touchmove', e => {
+  if (!chkTwo) return;
+  if (e.touches.length !== 2 || [...e.touches].some(t => { const a = chkTwo.p.find(q => q[0] === t.identifier); return !a || Math.hypot(t.clientX - a[1], t.clientY - a[2]) > 14; })) chkTwoOff();
+}, { capture: true, passive: true });
+for (const t of ['touchend', 'touchcancel']) addEventListener(t, chkTwoOff, { capture: true, passive: true });
+function screenReport() {
+  if (Date.now() - chkShotAt < 5000) return; chkShotAt = Date.now();
+  if (!store.get('logsOn', true)) { notify('Technical logs are off on this phone, so no screen report was sent.', 5000, true); return; }
+  const v = window.visualViewport, els = [], seen = new Set();
+  const add = (e, n) => {
+    if (seen.has(e) || els.length >= 140 || !e.getClientRects().length) return; const r = e.getBoundingClientRect();
+    if (r.width < 1 || r.height < 1 || r.bottom < 0 || r.top > innerHeight || getComputedStyle(e).visibility === 'hidden') return;
+    seen.add(e); els.push([n.slice(0, 32), Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)]);
+  };
+  for (const e of document.querySelectorAll('body [id], .chatTop, .msgs, .topbar, .bar, .compose, .sheet > form, .stPage')) add(e, (e.id || '') + (typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\s+/).slice(0, 2).join('.') : ''));
+  const ms = [...$('msgs').children].filter(e => e.getClientRects().length); for (const e of [...ms.slice(0, 3), ...ms.slice(-3)]) add(e, 'm');
+  const parts = []; let cur = [];
+  for (const x of els) { cur.push(x); if (JSON.stringify(cur).length > 450) { parts.push(cur); cur = []; } }   // the helper drops any record over 900 letters
+  if (cur.length || !parts.length) parts.push(cur);
+  parts.forEach((el, i) => logEv('layout', i ? { i, el } : { i, k: parts.length, w: innerWidth, h: innerHeight, vv: v ? [Math.round(v.offsetTop), Math.round(v.height)] : null, dpr: devicePixelRatio, sy: Math.round(scrollY), p: panel, chat: chatTab, kb: keyboardUp(), hid: !!hiding, el }));
+  snapshot('screen').finally(() => setTimeout(sendLog, 200));
+  notify(hiding ? '✓ Report sent' : 'Screen report sent, so Claude can see how this screen looked.', 4000, true);
 }
 async function alertsOn(quiet) {
   if (!('Notification' in window) || !('PushManager' in window) || !navigator.serviceWorker) {

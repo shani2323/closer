@@ -52,7 +52,7 @@ const boxPut = rec => new Promise((res, rej) => {   // rec: { t: a sealed messag
 let testUntil = 0;   // her own test alert must show even while Loveline is open
 self.addEventListener('message', e => {
   if (e.data && e.data.t === 'testAlert') testUntil = Date.now() + 30000;
-  if (e.data && e.data.t === 'caps' && e.ports[0]) e.ports[0].postMessage({ box: 3, sync: 1 });   // the app asks whether this helper can keep messages (1) and send "delivered" back (2)
+  if (e.data && e.data.t === 'caps' && e.ports[0]) e.ports[0].postMessage({ box: 3, sync: 1, chk: 1 });   // chk (11 Dec): knows the phone check's own test alert   // the app asks whether this helper can keep messages (1) and send "delivered" back (2)
   if (e.data && e.data.t === 'shell' && e.ports[0]) e.waitUntil((async () => { const want = String(e.data.v || ''); e.ports[0].postMessage({ ok: (await keptV()) === want || (await shellPull(want)) === want }); })());   // the open app asks for a version before it reloads into it
 });
 // Xed 26 Nov: a call. One "Incoming call" alert that buzzes again every second: the same alert is shown again in place (same tag, renotify),
@@ -115,6 +115,11 @@ self.addEventListener('push', e => e.waitUntil(shellCheck().catch(() => {})));  
 self.addEventListener('push', e => e.waitUntil((async () => {   // Thinking of you, with the app closed. The message is fixed here, so no words travel through the helper.
   const open = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
   let kind = ''; try { kind = e.data ? e.data.text() : ''; } catch {}   // q: an unread message, o: the other one is online, u: several unread messages; nothing: Thinking of you
+  if (kind === 'k') {   // Xed 11 Dec (98c): the phone check's own test alert: the app is told it arrived; never shown as the partner looking for you
+    open.forEach(c => c.postMessage({ t: 'chkPushed' }));
+    if (open.some(c => c.visibilityState === 'visible') && !IPHONE) return;
+    await self.registration.showNotification('1+1=1', { body: '✓ Phone check', tag: 'chk', silent: true, icon: 'icon-192.png' }); return;   // Chrome needs something shown when the app is not on screen: quiet, and it replaces itself
+  }
   { const nl = kind.indexOf('\n'), head = nl < 0 ? kind : kind.slice(0, nl);   // c<id>, then (27 Nov) the caller's own alert address on the next line
     if ((head[0] === 'c' || head[0] === 'x') && /^[\w-]{6,40}$/.test(head.slice(1))) { let back = null; try { back = nl < 0 ? null : JSON.parse(kind.slice(nl + 1)); } catch {} await (head[0] === 'c' ? ringCall(head.slice(1), back) : ringEnd(head.slice(1))); return; }
     if (head[0] === 'r' && /^[\w-]{6,40}$/.test(head.slice(1))) {   // her phone shows our call: the app says Ringing
