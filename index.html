@@ -12803,7 +12803,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261212-172926';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261213-223635';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -13897,7 +13897,7 @@ function callText() {
   if (c.st === 'on') return c.lost ? 'Reconnecting…' : callLen(Date.now() - c.onAt);
   if (c.st === 'conn') return 'Connecting…';
   if (c.dir === 'in') return 'Incoming call…';
-  return (rpt ? (rpt.total === Infinity ? `Call ${rpt.n} · ` : `Call ${rpt.n} of ${rpt.total} · `) : '') + (c.heard ? 'Ringing…' : 'Calling…');
+  return (rpt ? (rpt.total === Infinity ? `Call ${rpt.n} · ` : `Call ${rpt.n} of ${rpt.total} · `) : '') + (c.heard && !ghost.at ? 'Ringing…' : 'Calling…');   // Xed 13 Dec (100): his ghost mode: her phone never says Ringing, which would tell her his phone is on
 }
 function callPaintText() { const t = callText(); for (const id of ['callState', 'cbState']) if ($(id).textContent !== t) $(id).textContent = t; }
 function callShow() {
