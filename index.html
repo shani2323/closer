@@ -847,6 +847,53 @@
   .stFoot { margin: 14px 4px 0; text-align: center; font-size: 12px; color: rgba(235, 235, 245, .5); }
   .stEmpty { margin: 40px 20px; text-align: center; color: var(--label2); }
   @media (prefers-reduced-motion: reduce) { .statSheet { animation: none; } }
+  /* Xed 15 Dec (103): Big Ludo and Carrom; 103b: in the small Ludo's night look, growing in when the size changes */
+  .lsize { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: -2px 64px 8px 2px; padding: 2px; border-radius: 10px; background: var(--fill); }
+  .lsize button { min-height: 34px; border: 0; border-radius: 8px; background: transparent; color: var(--label2); font: inherit; font-size: 13px; font-weight: 600; }
+  .lsize button[aria-pressed="true"] { background: rgba(255, 255, 255, .16); color: var(--label); }
+  #blBoard { display: block; width: 100%; aspect-ratio: 1; margin: 4px 0 10px; border-radius: 18px; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+  #blBoard.flip { transform: rotate(180deg); }
+  #blBoard text { text-anchor: middle; dominant-baseline: central; }
+  .blStar { font-size: .46px; }
+  .blIc { font-size: .5px; }
+  .blStart { font-size: .19px; font-weight: 600; fill: #fff; opacity: .9; }
+  .blHeart { font-size: 1.7px; transform-box: fill-box; transform-origin: center; animation: blBeat 1.3s ease-in-out infinite; }
+  @keyframes blBeat { 0%, 60%, 100% { transform: scale(1); } 15% { transform: scale(1.1); } 30% { transform: scale(1.02); } 45% { transform: scale(1.08); } }
+  .blArw { fill: none; stroke: rgba(255, 255, 255, .24); stroke-width: .05; stroke-linecap: round; stroke-linejoin: round; }
+  .blTw { animation: blTw 2.6s ease-in-out infinite alternate; }
+  .blPulse { animation: blTw 1s ease-in-out infinite alternate; }
+  @keyframes blTw { from { opacity: .15; } to { opacity: .6; } }
+  .blHit { fill: transparent; }
+  .blPc { transition: transform .14s ease-out; }
+  .blPc.can { cursor: pointer; }
+  .blRing { fill: none; stroke: #fff; stroke-width: .06; opacity: 0; }
+  .blPc.can .blRing { animation: blRing .6s ease-in-out infinite alternate; }
+  @keyframes blRing { from { opacity: .45; } to { opacity: 1; } }
+  .blBurst { animation: blBurst .7s ease-out forwards; transform-box: fill-box; transform-origin: center; pointer-events: none; }
+  @keyframes blBurst { from { opacity: .9; transform: scale(.4); } to { opacity: 0; transform: scale(2.6); } }
+  #blDieG { transform-box: fill-box; transform-origin: center; cursor: pointer; }
+  #blDieG.mine { animation: blNudge 1.6s ease-in-out infinite; }
+  #blDieG.rolling { animation: blSpin .3s linear infinite; }
+  @keyframes blSpin { to { transform: rotate(360deg); } }
+  @keyframes blNudge { 0%, 100% { transform: none; } 50% { transform: scale(1.1); } }
+  .blHint { margin: 8px 0; font-size: 12px; line-height: 1.4; color: var(--label2); }
+  #crBoard { display: block; width: 100%; aspect-ratio: 1; margin: 4px 0 8px; border-radius: 14px; touch-action: none; }
+  .duoWrap { position: relative; }
+  .duoFloat { position: absolute; bottom: 18%; font-size: 30px; line-height: 1; pointer-events: none; opacity: 0; animation: duoUp 2.2s ease-out forwards; }
+  .duoFloat.ph { padding: 6px 12px; border-radius: 16px; background: rgba(20, 20, 24, .82); color: #fff; font-size: 15px; font-weight: 700; white-space: nowrap; }
+  @keyframes duoUp { 0% { opacity: 0; transform: translate(-50%, 10px) scale(.6); } 12% { opacity: 1; transform: translate(-50%, 0) scale(1.1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -140px) scale(1); } }
+  .lgrow { animation: lGrow .5s cubic-bezier(.2, .9, .25, 1) both; }
+  #blBoard.flip.lgrow { animation-name: lGrowF; }
+  .lshrink { animation: lShrink .5s cubic-bezier(.2, .9, .25, 1) both; }
+  @keyframes lGrow { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+  @keyframes lGrowF { from { opacity: 0; transform: rotate(180deg) scale(.6); } to { opacity: 1; transform: rotate(180deg); } }
+  @keyframes lShrink { from { opacity: 0; transform: scale(1.35); } to { opacity: 1; transform: none; } }
+  @keyframes lFade { from { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .blHeart, .blTw, .blPulse, #blDieG.mine, #blDieG.rolling, .blPc.can .blRing, .blBurst { animation: none; }
+    .blPc.can .blRing { opacity: 1; } .blPc { transition: none; }
+    .lgrow, .lshrink, #blBoard.flip.lgrow { animation: lFade .2s ease both; }
+  }
   /* search every message (Xed 13 Nov) */
   .findBtn { flex: none; display: grid; place-items: center; width: 30px; height: 30px; margin-right: 6px; border: 0; border-radius: 50%; background: var(--fill); color: var(--label); }
   .findTop { gap: 10px; }
@@ -855,6 +902,27 @@
   .findHit { display: block; width: 100%; margin: 0 0 6px; padding: 10px 12px; border: 0; border-radius: 14px; background: rgba(255, 255, 255, .07); color: #fff; text-align: left; font: inherit; }
   .findHit small { display: block; margin-bottom: 3px; color: rgba(255, 255, 255, .55); font-size: 12px; }
   .findHit span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: 15px; line-height: 1.35; }
+  /* Xed 15 Dec (103): the busy-day calendar and the date pill */
+  #findCal { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 10px; background: var(--fill); color: var(--label); }
+  .calBar { display: flex; align-items: center; justify-content: space-between; margin: 6px 2px 10px; }
+  .calBar button { width: 44px; height: 44px; border: 0; border-radius: 12px; background: var(--fill); color: var(--label); font: inherit; font-size: 22px; }
+  .calBar button:disabled { opacity: .3; }
+  .calHead { font-size: 17px; font-weight: 600; }
+  .calGrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  .calWk { text-align: center; color: var(--label2); font-size: 12px; padding-bottom: 2px; }
+  .calDay { aspect-ratio: 1; min-height: 40px; border: 0; border-radius: 10px; background: rgba(255, 255, 255, .05); color: var(--label2); font: inherit; font-size: 15px; }
+  .calDay[data-l='1'] { background: rgba(255, 122, 168, .22); color: #fff; } .calDay[data-l='2'] { background: rgba(255, 122, 168, .42); color: #fff; }
+  .calDay[data-l='3'] { background: rgba(232, 51, 111, .7); color: #fff; } .calDay[data-l='4'] { background: #e8336f; color: #fff; font-weight: 700; }
+  .calDay.today { box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .7); }
+  .calDay:disabled { opacity: .35; }
+  .calKey { display: flex; align-items: center; justify-content: center; gap: 5px; margin: 12px 0 4px; color: var(--label2); font-size: 12px; }
+  .calKey i { width: 14px; height: 14px; border-radius: 4px; }
+  .calBest { margin: 6px 4px 0; text-align: center; color: var(--label2); font-size: 13px; }
+  .dayFloatWrap { position: relative; height: 0; z-index: 3; }
+  .dayFloat { position: absolute; top: 6px; left: 50%; transform: translate(-50%, -4px); padding: 3px 11px; border-radius: 8px; background: rgba(44, 44, 46, .92); color: var(--label); font-size: 12px; font-weight: 500; line-height: 1.35; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; white-space: nowrap; }
+  .dayFloat.on { opacity: 1; transform: translate(-50%, 0); }
+  .dock:not(.open) .dayFloatWrap { display: none; }
+  @media (prefers-reduced-motion: reduce) { .dayFloat { transition: opacity .2s; transform: translate(-50%, 0); } }
   .findHit mark { background: rgba(255, 214, 10, .35); color: #fff; border-radius: 3px; }
   /* GIFs (Xed 13 Nov) */
   .gifBtn span { display: grid; place-items: center; width: 30px; height: 22px; border: 1.7px solid currentColor; border-radius: 6px; font-size: 10.5px; font-weight: 800; letter-spacing: .02em; }
@@ -1831,6 +1899,7 @@
   .imT.flash { box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .9); }   /* the replied photo inside an album */
   @keyframes bflash { 0%, 35% { filter: brightness(1.7); } }
   .pinMark { width: 11px; height: 11px; margin-right: 3px; vertical-align: -1px; opacity: .65; }
+.lockMark { width: 11px; height: 11px; margin-right: 3px; vertical-align: -1px; opacity: .75; }
   .pinBar { display: none; align-items: center; gap: 10px; margin: 0 2px 4px; padding: 4px 10px 4px 8px; border-radius: 12px; background: var(--fill); cursor: pointer; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
   .dock.open .pinBar:not([hidden]) { display: flex; }
   .pinBar:active { background: var(--fill2); }
@@ -2319,12 +2388,35 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
   </section>
   <section class="panelBox glass" id="ludoPanel" hidden>
     <div class="panelHead"><b>Ludo</b><button class="done" data-close>Done</button></div>
+    <div class="lsize" role="group" aria-label="Ludo size"><button type="button" data-size="ludo" aria-pressed="true">2 pieces</button><button type="button" data-size="bludo" aria-pressed="false">4 pieces · bombs</button></div>
     <p class="turn" id="ludoTurn" aria-live="polite"></p>
     <p class="ludoWins" id="ludoWins"></p>
     <canvas id="ludoBoard" aria-label="Ludo board"></canvas>
     <div class="ludoDock"><button class="primary" id="ludoRoll">Roll</button><div class="lreact" id="lreact" aria-label="Reactions"><button type="button" data-e="😈" aria-label="Send 😈">😈</button><button type="button" data-e="😂" aria-label="Send 😂">😂</button><button type="button" data-e="😘" aria-label="Send 😘">😘</button><button type="button" data-e="🙈" aria-label="Send 🙈">🙈</button><button type="button" data-e="🔥" aria-label="Send 🔥">🔥</button></div></div>
     <div class="lphr" id="lphr" aria-label="Fun phrases"><button type="button" data-e="Reti 😏">Reti 😏</button><button type="button" data-e="Main nahi khelna 😤">Main nahi khelna 😤</button><button type="button" data-e="Wah wah 👏">Wah wah 👏</button><button type="button" data-e="Cheating! 🫵">Cheating! 🫵</button><button type="button" data-e="Bas karo 🙏">Bas karo 🙏</button><button type="button" data-e="Lucky! 🍀">Lucky! 🍀</button><button type="button" data-e="Ab dekho 😎">Ab dekho 😎</button><button type="button" data-e="Hahaha 🤣">Hahaha 🤣</button><button type="button" data-e="Bachao 😱">Bachao 😱</button><button type="button" data-e="Ye lo 💅">Ye lo 💅</button></div>
     <button class="gameEnd" id="ludoNew" hidden>New game</button>
+  </section>
+
+  <section class="panelBox glass" id="bludoPanel" hidden>
+    <div class="panelHead"><b>Ludo</b><button class="done" data-close>Done</button></div>
+    <div class="lsize" role="group" aria-label="Ludo size"><button type="button" data-size="ludo" aria-pressed="false">2 pieces</button><button type="button" data-size="bludo" aria-pressed="true">4 pieces · bombs</button></div>
+    <p class="turn" id="blTurn" aria-live="polite"></p>
+    <p class="ludoWins" id="blWins"></p>
+    <div class="duoWrap" id="blWrap"><svg id="blBoard" viewBox="0 0 15 15" role="img" aria-label="Big Ludo board"></svg></div>
+    <div class="ludoDock"><button class="primary" id="blDie">Roll</button><div class="lreact" id="blReact" aria-label="Reactions"></div></div>
+    <div class="lphr" id="blPhr" aria-label="Fun phrases"></div>
+    <p class="blHint" id="blHint"></p>
+    <button class="gameEnd" id="blNew">New game</button>
+  </section>
+  <section class="panelBox glass" id="carromPanel" hidden>
+    <div class="panelHead"><b>Carrom</b><button class="done" data-close>Done</button></div>
+    <p class="turn" id="crTurn" aria-live="polite"></p>
+    <p class="ludoWins" id="crScore"></p>
+    <div class="duoWrap" id="crWrap"><canvas id="crBoard" aria-label="Carrom board"></canvas></div>
+    <div class="ludoDock"><div class="lreact" id="crReact" aria-label="Reactions"></div></div>
+    <div class="lphr" id="crPhr" aria-label="Fun phrases"></div>
+    <p class="blHint">Drag the blue striker along your line. Then pull back anywhere on the board and let go: it shoots the other way, harder the further you pull.</p>
+    <button class="gameEnd" id="crNew">New game</button>
   </section>
 
   <section class="panelBox glass" id="watchPanel" hidden>
@@ -2409,6 +2501,7 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
   <button type="button" class="grab" id="chatGrab" aria-label="Open or close the chat" hidden></button>
   <div class="peek" id="chatPeek"></div>
   <div class="pinBar" id="pinBar" role="button" tabindex="0" hidden><span class="pinTicks" id="pinTicks"></span><div><b id="pinHead">Pinned message</b><span id="pinText"></span></div><svg class="pinMark" viewBox="0 0 24 24" fill="currentColor" aria-label="Pinned"><path d="M15 3l6 6-2.5 1.2-3.9 3.9.7 4.4-1.6 1.6-3.8-3.8L5 21.2 3.8 20l4.9-4.9-3.8-3.8 1.6-1.6 4.4.7 3.9-3.9z"/></svg></div>
+  <div class="dayFloatWrap"><div class="dayFloat" id="dayFloat" aria-hidden="true"></div></div>
   <div class="msgs" id="msgs" aria-live="polite" title="Tap a message to answer it. Hold it to react. Swipe it to answer."></div>
   <div class="toEndWrap"><button type="button" class="toEnd" id="toEnd" aria-label="Go to the newest messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><b id="toEndN" hidden></b></button></div>
   <div class="typing" id="typing" hidden></div>
@@ -2457,7 +2550,7 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
 </form></div>
 <div class="fake" id="fake" hidden></div>
 <input type="file" id="imFile" accept="image/*,video/*" multiple hidden><input type="file" id="camFile" accept="image/*" capture="environment" hidden>
-<div class="statSheet" id="findSheet" hidden role="dialog" aria-label="Search messages"><div class="stTop findTop"><input id="findQ" type="search" placeholder="Search all messages" autocomplete="off" enterkeyhint="search" aria-label="Search all messages"><button type="button" id="findX" aria-label="Close search">✕</button></div><div class="statBody" id="findBody"></div></div>
+<div class="statSheet" id="findSheet" hidden role="dialog" aria-label="Search messages"><div class="stTop findTop"><input id="findQ" type="search" placeholder="Search all messages" autocomplete="off" enterkeyhint="search" aria-label="Search all messages"><button type="button" id="findCal" aria-label="Pick a day"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button><button type="button" id="findX" aria-label="Close search">✕</button></div><div class="statBody" id="findBody"></div></div>
 <div class="statSheet" id="statSheet" hidden role="dialog" aria-label="Our stats"><div class="stTop"><b>Us, in numbers</b><button type="button" id="statX" aria-label="Close the stats">✕</button></div><div class="panelBox glass stCard"><div class="stSeg" id="stSeg"><i class="stThumb" aria-hidden="true"></i><button type="button" data-j="Together" class="on">Together</button><button type="button" data-j="Today">Goals</button><button type="button" data-j="Shop">Shop</button></div><div class="statBody" id="statBody"></div></div></div>
 <div class="infoSheet" id="infoSheet" hidden role="dialog" aria-modal="true" aria-label="Shared photos, GIFs and links"><div class="infoScrim" id="infoScrim"></div><div class="infoCard" id="infoCard">
   <div class="infoNav" id="infoNav"><span class="infoGrab"></span><b id="infoNavName"></b><button type="button" id="infoX">Done</button></div>
@@ -2927,12 +3020,12 @@ let call = null, callT = 0; const callDone = new Set(); let callLog = store.get(
 // and her phone shows him away and "last seen" frozen at that time. Her messages arrive (two grey ticks) but never turn blue while it is on.
 let ghostAt = isRemote ? +store.get('ghostAt', 0) || 0 : 0;   // his phone: when ghost mode was turned on (0 = off)
 let ghostUl = isRemote && ghostAt ? +store.get('ghostUl', 0) || 0 : 0;   // Xed 13 Dec (100): his phone: when ultra ghost was turned on (0 = off); her messages keep one tick and her calls say Calling
-const GHOST_ALONE = new Set(['panel', 'game', 'tower', 'ludo', 'ldrag', 'pdare', 'combo', 'mix', 'cardBan', 'ludoReact', 'towerReact', 'newAsk', 'newAns', 'wplay', 'wbeat', 'wask', 'vlib', 'vcount', 'cantplay', 'vidcarry']);   // Xed 14 Dec (101): ghost mode, both kinds: alone mode, his sections, games and Watch never reach her
-const ULTRA_HOLD = new Set(['pin', 'pins', 'dp', 'name', 'edit', 'del']);   // Xed 14 Dec (101b): Ultra ghost: these wait on his phone until it is off
+const GHOST_ALONE = new Set(['panel', 'game', 'tower', 'ludo', 'ldrag', 'pdare', 'combo', 'mix', 'cardBan', 'ludoReact', 'towerReact', 'duo', 'newAsk', 'newAns', 'wplay', 'wbeat', 'wask', 'vlib', 'vcount', 'cantplay', 'vidcarry']);   // Xed 14 Dec (101): ghost mode, both kinds: alone mode, his sections, games and Watch never reach her
+const ULTRA_HOLD = new Set(['pin', 'pins', 'dp', 'name', 'edit', 'del', 'lock', 'locks']);   // Xed 14 Dec (101b): Ultra ghost: these wait on his phone until it is off
 const ultraHeld = what => { if (isRemote && ghostUl) notify(hiding ? '✓ Saved. It goes out when quiet hours end.' : `👻 Ultra ghost is on: ${who()} gets this ${what} when you turn Ultra off.`, 5000, hiding); };
 function ultraFlush() {   // Ultra ghost turned off: what waited goes now (pins, photo, edits and deletes also keep going out by themselves)
   if (!isRemote || ghostUl) return;
-  send({ t: 'name', name: myName }); if (Object.keys(pins).length) send({ t: 'pins', all: pins });
+  send({ t: 'name', name: myName }); if (Object.keys(pins).length) send({ t: 'pins', all: pins }); if (Object.keys(locks).length) send({ t: 'locks', all: locks });
   if (!(partnerOnline() && !partnerBgAt)) { if (delOut.length) boxNote({ t: 'del', ids: delOut }); for (const [id, e] of Object.entries(editOut)) boxNote({ t: 'edit', id, text: e.text, ed: e.ed }); }   // her app is away: they wait in the mailbox
 }
 const ghostTag = () => ghostAt ? { gh: ghostAt, ...(ghostUl ? { gu: ghostUl } : {}) } : {};   // what every message of his says about ghost mode
@@ -3214,7 +3307,7 @@ async function gotLastOn(text) {
   else if (o && o.gh && +o.gh === ghost.g && (+o.gu || 0) !== (ghost.u || 0)) { ghost = { ...ghost, u: +o.gu || 0 }; store.set('ghost:' + room, ghost); render(); renderChat(); }   // or turned ultra ghost on or off
   if (o && (+o.rd || Array.isArray(o.ri))) {
     let ch = false;
-    for (const c of chat) if (c.who === 'me' && c.st >= 1 && c.st < 3 && !c.vn && !c.im && !c.vd && ((c.st >= 2 && c.at <= +o.rd) || Array.isArray(o.ri) && o.ri.includes(c.id))) {   /* Xed 30 Nov: 'read up to' never covers a message that never arrived (it was then never sent again) */ c.st = 3; ch = true; logEv('msg_st', { id: c.id, st: 3, ageMs: Date.now() - c.at, via: 'note' }); }
+    for (const c of chat) if (c.who === 'me' && c.st >= 1 && c.st < 3 && !c.vn && !c.im && !c.vd && ((c.st >= 2 && c.at <= +o.rd) || Array.isArray(o.ri) && o.ri.includes(c.id))) {   /* Xed 30 Nov: 'read up to' never covers a message that never arrived (it was then never sent again) */ c.st = 3; stTimes(c); ch = true; logEv('msg_st', { id: c.id, st: 3, ageMs: Date.now() - c.at, via: 'note' }); }
     if (ch) { saveChat(); renderChat(); }
   }
   if (!at || partnerOnline() || at <= seenAt()) return;   // live: the usual signs say it better
@@ -4166,7 +4259,7 @@ async function gotLobby(txt) {
     logLink('joined her room without a link');
     if (isRemote) {   // an old pairing kept for her room would stop this phone from answering her passcode check
       store.set('lastRemote', location.origin + location.pathname + '#' + part); store.set('hostPair:' + b.r, null);
-      for (const k of ['chat', 'chatCleared', 'delOut', 'delAll', 'stats', 'statIds', 'toyst', 'pins', 'gameScore', 'ludo', 'ludoWins', 'tower', 'calls', 'resetAt', 'cardBan', 'lastClear', 'partnerName', 'seenAt', 'heard', 'vidGone']) {   // what this phone holds moves with it into her room
+      for (const k of ['chat', 'chatCleared', 'delOut', 'delAll', 'stats', 'statIds', 'toyst', 'pins', 'locks', 'duo:bludo', 'duo:carrom', 'gameScore', 'ludo', 'ludoWins', 'tower', 'calls', 'resetAt', 'cardBan', 'lastClear', 'partnerName', 'seenAt', 'heard', 'vidGone']) {   // what this phone holds moves with it into her room
         const was = store.get(k + ':' + room), there = store.get(k + ':' + b.r);
         if (was == null) continue;
         if (k === 'chat' && Array.isArray(there) && there.length) { const all = new Map(); for (const c of [...there, ...was]) if (c && c.id) all.set(c.id, c); store.set('chat:' + b.r, [...all.values()].sort((a, c) => a.at - c.at).slice(-200)); }
@@ -4511,10 +4604,10 @@ let lastClear = store.get('lastClear:' + room, null);
 function forgetIds(ids) { for (const i of ids) cleared.add(i); store.set('chatCleared:' + room, [...cleared].slice(-600)); }
 function clearChat() {
   emoLearn = {}; store.set('emoLearn:' + room, {}); store.set('emoLearnHist2:' + room, 1);
-  const ids = chat.map(c => c.id);
+  const ids = chat.filter(c => !lockOf(c.id)).map(c => c.id), kept = chat.filter(c => lockOf(c.id));   // Xed 15 Dec (103): locked messages stay
   callLog = []; store.set('calls:' + room, []);   // the calls in the chat go too
-  forgetIds(ids); chat = []; older = []; olderDone = false; chatShow = 80; viewTop = null; findAll = null; archSeen.clear(); archMedia.clear(); archIds.clear();
-  archTx('readwrite', st => { st.clear(); }).catch(() => {});
+  forgetIds(ids); chat = kept; older = []; olderDone = false; chatShow = 80; viewTop = null; findAll = null; archSeen.clear(); archMedia.clear(); archIds.clear();
+  archTx('readwrite', st => { if (!Object.values(locks).some(l => l.on)) { st.clear(); return; } const q = st.openCursor(); q.onsuccess = () => { const cur = q.result; if (!cur) return; if (!lockOf(cur.value.id)) cur.delete(); cur.continue(); }; }).catch(() => {});
   saveChat(); vnGc();
   lastClear = { id: b64url(rand(6)), ids, at: Date.now() }; store.set('lastClear:' + room, lastClear);
   forgetIds(['clear:' + lastClear.id]);
@@ -4845,7 +4938,7 @@ function gotChat(m) {
   if (!chat.some(c => c.id === m.id && c.who === 'them')) {
     const re = cleanRe(m.re);
     const vn = cleanVn(m.vn), im = !vn && cleanIm(m.im), gif = !vn && !im && cleanGif(m.gif), vd = !vn && !im && !gif && cleanVd(m.vd);
-    const nc = { id: m.id, who: 'them', text: vn ? vnText(vn.d) : im ? imText(im.vo) : gif ? gifText(gif.x) : vd ? vdText(vd) : m.text.slice(0, MSG_LEN), at: okAt(m.at), st: 2, ...(re ? { re } : {}), ...(!vn && !im && !gif && !vd && lpFor(m.text, m.lp) ? { lp: lpFor(m.text, m.lp) } : {}), ...(vn ? { vn } : {}), ...(im ? { im } : {}), ...(gif ? { gif } : {}), ...(vd ? { vd } : {}) }, last = chat[chat.length - 1], late = last && last.at - nc.at > 120000 ? chat.findIndex(o => o.at > nc.at) : -1;
+    const nc = { ra: Date.now(), id: m.id, who: 'them', text: vn ? vnText(vn.d) : im ? imText(im.vo) : gif ? gifText(gif.x) : vd ? vdText(vd) : m.text.slice(0, MSG_LEN), at: okAt(m.at), st: 2, ...(re ? { re } : {}), ...(!vn && !im && !gif && !vd && lpFor(m.text, m.lp) ? { lp: lpFor(m.text, m.lp) } : {}), ...(vn ? { vn } : {}), ...(im ? { im } : {}), ...(gif ? { gif } : {}), ...(vd ? { vd } : {}) }, last = chat[chat.length - 1], late = last && last.at - nc.at > 120000 ? chat.findIndex(o => o.at > nc.at) : -1;
     const own = chat.findIndex(o => o.who === 'them' && o.at > nc.at), put = own < 0 ? late : late < 0 ? own : Math.min(own, late);   // audit 1 Dec: written before one of theirs already here (a resend after a drop, mailbox uploads that raced): goes before it; only their own times are compared
     put < 0 ? chat.push(nc) : chat.splice(put, 0, nc);   // written long before it arrived (the phone was offline): in its place in time, so scrolling back never skips messages
     saveChat(); renderChat(); tap(); if (window.lockPoke) lockPoke();   // a new message to read: the 30 s start again
@@ -4890,7 +4983,7 @@ function gotChatHist(m) {
 function gotAck(m) {
   const c = chat.find(c => c.id === m.id && c.who === 'me');
   const st = c && (c.vn || c.im || c.vd) ? (m.pl ? 3 : 2) : m.seen ? 3 : 2;   // a voice note turns blue only when it was played, not when the chat was looked at
-  if (c && (c.st || 0) < st) { logEv('msg_st', { id: c.id, st, ageMs: Date.now() - c.at, via: m.rcp ? 'receipt' : 'live' }); c.st = st; if (ghost.u) c.gu = ghost.u; else delete c.gu; saveChat(); renderChat(); }
+  if (c && (c.st || 0) < st) { logEv('msg_st', { id: c.id, st, ageMs: Date.now() - c.at, via: m.rcp ? 'receipt' : 'live' }); c.st = st; stTimes(c); if (ghost.u) c.gu = ghost.u; else delete c.gu; saveChat(); renderChat(); }
   if (c && c.im && c.im.vo && m.pl && vnHave.has(c.id)) imSpent(c.id);   // she opened his view-once photo: it goes from his phone too
   if (c && (c.vn || c.im || c.vd) && m.vn) {   // the file itself is there: the mailbox copy for that phone goes
     const cur = isRemote ? hostPair : pair, tgt = c.bfo || (cur && cur.id);   // Xed 7 Dec: the shared copy is for the connected phone; the other phone has its own
@@ -4904,9 +4997,12 @@ function gotAck(m) {
     if (o.im && o.im.vo && m.pl) { archMedia.delete(o.id); if (vnHave.has(o.id)) imSpent(o.id); }
   }; }).catch(() => {});
 }
+function stTimes(c) {   // Xed 15 Dec (102): when his message reached her phone (dt) and when she saw it (rt), for Info
+  const t = Date.now(); if (c.st >= 2 && !c.dt) c.dt = t; if (c.st >= 3 && !c.rt) c.rt = t;
+}
 function gotSeen(m) {   // rd: read up to that time (16 Nov); without it, an older app: everything delivered
   let changed = false;
-  for (const c of chat) if (c.who === 'me' && c.st >= 2 && c.st < 3 && !c.vn && !c.im && !c.vd && (m && +m.rd ? c.at <= +m.rd : true)) { c.st = 3; changed = true; }   // Xed 30 Nov: only what arrived; one that did not is sent again
+  for (const c of chat) if (c.who === 'me' && c.st >= 2 && c.st < 3 && !c.vn && !c.im && !c.vd && (m && +m.rd ? c.at <= +m.rd : true)) { c.st = 3; stTimes(c); changed = true; }   // Xed 30 Nov: only what arrived; one that did not is sent again
   if (changed) { saveChat(); renderChat(); }
 }
 const msgOf = c => ({ t: 'msg', id: c.id, text: c.text, at: c.at, re: c.re, ...(c.lp ? { lp: c.lp } : {}), ...(c.vn ? { vn: c.vn } : {}), ...(c.im ? { im: c.im } : {}), ...(c.gif ? { gif: c.gif } : {}), ...(c.vd ? { vd: c.vd } : {}) });
@@ -7455,10 +7551,35 @@ let findAll = null, findT = 0;
 const findNote = t => { $('findBody').innerHTML = `<p class="findNote">${esc(t)}</p>`; };
 function findOpen() { $('findSheet').hidden = false; $('findQ').value = ''; findAll = null; findNote('Type a word to search every message kept on this phone.'); tap(); $('findQ').focus(); }
 const closeFind = () => { if ($('findSheet').hidden) return false; $('findSheet').hidden = true; $('findQ').blur(); return true; };
+async function findLoad() {   // every message kept on this phone, newest first (the search and the calendar)
+  if (!findAll) { const m = new Map(); for (const c of [...(await archTx('readonly', st => st.getAll()).catch(() => []) || []), ...chat]) if (c && c.id && typeof c.text === 'string' && !cleared.has(c.id)) m.set(c.id, c); findAll = [...m.values()].sort((a, b) => b.at - a.at); }
+}
+let calBack = 0;   // Xed 15 Dec (103): months back from this one
+async function calShow() {   // a month, each day coloured by how many messages it had; tap a day to go to it
+  await findLoad(); if ($('findSheet').hidden) return;
+  const day = 864e5, n = new Map(), first = new Map();
+  for (const c of findAll) { const d = pkDayNo(c.at); n.set(d, (n.get(d) || 0) + 1); if (!first.has(d) || c.at < first.get(d).at) first.set(d, c); }
+  const now = new Date(Date.now() + 5 * 3600e3), m1 = Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - calBack, 1), d1 = new Date(m1);
+  const len = new Date(Date.UTC(d1.getUTCFullYear(), d1.getUTCMonth() + 1, 0)).getUTCDate(), day1 = Math.floor(m1 / day), today = pkDayNo(Date.now());
+  const days = [...Array(len).keys()].map(i => day1 + i), top = Math.max(0, ...days.map(d => n.get(d) || 0));
+  const oldest = findAll.length ? pkDayNo(findAll[findAll.length - 1].at) : today;
+  const lvl = c => !c ? 0 : Math.max(1, Math.ceil(4 * c / top));
+  const name = d1.toLocaleString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const cells = days.map(d => { const c = n.get(d) || 0, dt = new Date(d * day);
+    return `<button type="button" class="calDay${d === today ? ' today' : ''}" data-d="${d}" data-l="${lvl(c)}"${c ? '' : ' disabled'} aria-label="${dt.getUTCDate()} ${esc(name)}, ${c === 1 ? '1 message' : c + ' messages'}">${dt.getUTCDate()}</button>`; });
+  const lead = (d1.getUTCDay() + 6) % 7, best = days.filter(d => top && n.get(d) === top)[0];
+  $('findBody').innerHTML = `<div class="calBar"><button type="button" id="calPrev" aria-label="Month before"${day1 <= oldest ? ' disabled' : ''}>&lsaquo;</button><b class="calHead">${esc(name)}</b>`
+    + `<button type="button" id="calNext" aria-label="Month after"${calBack ? '' : ' disabled'}>&rsaquo;</button></div>`
+    + `<div class="calGrid">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(w => `<span class="calWk">${w}</span>`).join('')}${'<span></span>'.repeat(lead)}${cells.join('')}</div>`
+    + `<div class="calKey">Fewer <i style="background:rgba(255,255,255,.05)"></i><i style="background:rgba(255,122,168,.22)"></i><i style="background:rgba(255,122,168,.42)"></i><i style="background:rgba(232,51,111,.7)"></i><i style="background:#e8336f"></i> More</div>`
+    + (best ? `<p class="calBest">Busiest day this month: ${dayName(best * day + 7 * 3600e3)}, ${top} messages</p>` : '<p class="calBest">No messages this month.</p>');
+  $('calPrev').onclick = () => { tap(); calBack++; calShow(); }; $('calNext').onclick = () => { tap(); calBack = Math.max(0, calBack - 1); calShow(); };
+  $('findBody').querySelectorAll('.calDay:not(:disabled)').forEach(b => { b.onclick = () => { const c = first.get(+b.dataset.d); if (!c) return; tap(); closeFind(); chatJump(c.id); }; });
+}
 async function findRun() {
   const q = $('findQ').value.trim().toLowerCase();
   if (q.length < 2) { findNote('Type a word to search every message kept on this phone.'); return; }
-  if (!findAll) { const m = new Map(); for (const c of [...(await archTx('readonly', st => st.getAll()).catch(() => []) || []), ...chat]) if (c && c.id && typeof c.text === 'string' && !cleared.has(c.id)) m.set(c.id, c); findAll = [...m.values()].sort((a, b) => b.at - a.at); }
+  await findLoad();
   if ($('findQ').value.trim().toLowerCase() !== q) return;
   const words = c => c.im && c.im.c ? c.text + ' ' + c.im.c : c.text;   // Xed 28 Nov: captions are found too
   const hits = findAll.filter(c => words(c).toLowerCase().includes(q));
@@ -7474,6 +7595,12 @@ async function chatJump(id) {   // load older messages from the database until i
 }
 $('findBtn').onclick = ev => { ev.stopPropagation(); findOpen(); };
 $('findX').onclick = () => { tap(); closeFind(); };
+$('findCal').onclick = () => { tap(); calBack = 0; $('findQ').value = ''; calShow(); };
+{ let dfT = 0, dfF = 0;   // Xed 15 Dec (103): like WhatsApp, the day of the top message floats while the chat scrolls
+  $('msgs').addEventListener('scroll', () => { if (dfF) return; dfF = requestAnimationFrame(() => { dfF = 0;
+    const m = $('msgs'), top = m.getBoundingClientRect().top + 4, b = [...m.querySelectorAll('.bubble[data-id]')].find(x => x.getBoundingClientRect().bottom > top), c = b && msgById(b.dataset.id);
+    const f = $('dayFloat'); if (!c || m.scrollHeight - m.clientHeight - m.scrollTop < 40) { f.classList.remove('on'); return; }
+    f.textContent = dayName(c.at).replace(/&amp;/g, '&'); f.classList.add('on'); clearTimeout(dfT); dfT = setTimeout(() => f.classList.remove('on'), 1500); }); }, { passive: true }); }
 $('findQ').oninput = () => { clearTimeout(findT); findT = setTimeout(findRun, 180); };
 $('findBody').onclick = ev => { const b = ev.target.closest('.findHit'); if (!b) return; tap(); closeFind(); chatJump(b.dataset.id); };
 
@@ -8059,7 +8186,7 @@ function renderChat() {
   for (const c of view) lpWant(c);
   const tpEl = $('typing'); tpEl.remove();   // the typing bubble lives right under the last message
   imAlb = imAlbums(view);   // Xed 26 Nov: photo albums
-  box.innerHTML = '<button type="button" class="e2e" id="e2eNote">🔒 Messages are end-to-end encrypted. Only you two can read them. Tap to see your security code.</button>' + callMix(view, c => { if (imAlb.skip.has(c.id)) return ''; const r = imAlb.first.has(c.id) ? '' : rxs(c); return `<div class="bubble ${c.who === 'me' ? 'mine' : ''} ${!c.vn && !c.im && !c.vd && !c.gif && emojiOnly(c.text) ? (c.re ? 'bigR' : 'big') : ''} ${c.vn ? 'voice' : c.im || c.vd ? 'photo' : c.gif ? 'gifb' : ''} ${r ? 'rxd' : ''} ${faces.has(c.id) ? 'dpd' : ''} ${c.id === seenId ? 'seenOn' : ''} ${shopCard(c) ? 'shopb' : ''}" data-id="${esc(c.id)}">${face(c)}${quote(c.re)}${c.vn || c.im || c.vd || c.gif ? (c.vn ? vnHtml : c.im ? imHtml : c.vd ? vdHtml : gifHtml)(c, `<span class="meta">${pins[c.id] && pins[c.id].on ? PIN_SVG : ''}${time(c.at)}${c.who === 'me' ? ticks(stShown(c)) : ''}</span>`) : `${shopCard(c) || lpHtml(c) + linky(dwShow(c.text))}<span class="meta">${pins[c.id] && pins[c.id].on ? PIN_SVG : ''}${c.ed ? '<i class="ed">Edited</i>' : ''}${time(c.at)}${c.who === 'me' ? ticks(stShown(c)) : ''}</span>`}${r}${c.id === seenId ? seenEl() : ''}</div>`; });
+  box.innerHTML = '<button type="button" class="e2e" id="e2eNote">🔒 Messages are end-to-end encrypted. Only you two can read them. Tap to see your security code.</button>' + callMix(view, c => { if (imAlb.skip.has(c.id)) return ''; const r = imAlb.first.has(c.id) ? '' : rxs(c); return `<div class="bubble ${c.who === 'me' ? 'mine' : ''} ${!c.vn && !c.im && !c.vd && !c.gif && emojiOnly(c.text) ? (c.re ? 'bigR' : 'big') : ''} ${c.vn ? 'voice' : c.im || c.vd ? 'photo' : c.gif ? 'gifb' : ''} ${r ? 'rxd' : ''} ${faces.has(c.id) ? 'dpd' : ''} ${c.id === seenId ? 'seenOn' : ''} ${shopCard(c) ? 'shopb' : ''}" data-id="${esc(c.id)}">${face(c)}${quote(c.re)}${c.vn || c.im || c.vd || c.gif ? (c.vn ? vnHtml : c.im ? imHtml : c.vd ? vdHtml : gifHtml)(c, `<span class="meta">${pins[c.id] && pins[c.id].on ? PIN_SVG : ''}${lockOf(c.id) ? LOCK_SVG : ''}${time(c.at)}${c.who === 'me' ? ticks(stShown(c)) : ''}</span>`) : `${shopCard(c) || lpHtml(c) + linky(dwShow(c.text))}<span class="meta">${pins[c.id] && pins[c.id].on ? PIN_SVG : ''}${lockOf(c.id) ? LOCK_SVG : ''}${c.ed ? '<i class="ed">Edited</i>' : ''}${time(c.at)}${c.who === 'me' ? ticks(stShown(c)) : ''}</span>`}${r}${c.id === seenId ? seenEl() : ''}</div>`; });
   box.appendChild(tpEl);
   box.scrollTop = toEnd ? box.scrollHeight : keep;
   seenWas = seenId;
@@ -8594,6 +8721,55 @@ function todoList() {   // Xed 29 Nov: a gift, a cash-out or a drawing offer sta
   for (const d of B.draws) if (!d.sold && d.seller === 'me' && d.offers.length) out.push({ id: d.id, todo: 1, at: d.offers[d.offers.length - 1].at, w: 'them', h: '🎨 Offer for your drawing', x: `${U} offered ${d.offers[d.offers.length - 1].p} 💗` });
   return out.sort((a, b) => b.at - a.at);
 }
+// ---- Xed 15 Dec (103): lock a message. Nobody can delete it (not for both, not for one phone); only the one who locked it
+// unlocks it, or it goes when both are online and one asks and the other agrees. Either person can lock any message.
+let locks = store.get('locks:' + room, null) || {};   // id -> { r: the side that locked it ('host' her, 'remote' him), on, at }
+const lockOf = id => { const l = locks[id]; return l && l.on ? l : null; };
+const lockLast = () => Math.max(0, ...Object.values(locks).map(l => +l.at || 0));
+const LOCK_SVG = '<svg class="lockMark" viewBox="0 0 24 24" fill="currentColor" aria-label="Locked"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z"/></svg>';
+function saveLocks() {
+  const all = Object.entries(locks); if (all.length > 3000) locks = Object.fromEntries(all.sort((a, b) => b[1].at - a[1].at).slice(0, 3000));
+  store.set('locks:' + room, locks); keepShow = true; renderChat();
+}
+function setLock(id, on) {
+  const l = lockOf(id); if (l && l.r !== myRole) { notify(`${who()} locked this. Only ${who()} can unlock it.`); return; }
+  locks[id] = { r: myRole, on, at: Math.max(Date.now(), ((locks[id] || {}).at || 0) + 1) }; saveLocks(); tap();
+  send({ t: 'lock', id, ...locks[id] });
+  notify(on ? 'Locked for both of you. Nobody can delete it now.' : 'Unlocked. It can be deleted again.'); ultraHeld(on ? 'lock' : 'unlock');
+}
+function gotLock(p, mine) {   // mine: from this person's own other phone; a lock is changed only by the side that locked it
+  if (!p || typeof p.id !== 'string' || !/^[\w-]{1,24}$/.test(p.id) || !['host', 'remote'].includes(p.r) || !Number.isFinite(p.at)) return false;
+  const was = locks[p.id], by = mine ? myRole : myRole === 'host' ? 'remote' : 'host';
+  if ((was && was.at >= p.at) || p.r !== by || (was && was.on && was.r !== by)) return false;
+  locks[p.id] = { r: p.r, on: p.on === true, at: p.at }; return true;
+}
+function gotLocks(all, mine) { let got = false; if (all && typeof all === 'object') for (const [id, p] of Object.entries(all).slice(0, 3000)) got = gotLock({ ...p, id }, mine) || got; if (got) saveLocks(); }
+function lockSkip() {   // the delete sheet: locked ones are left out; false when nothing is left to delete
+  const n = delFor.filter(id => lockOf(id)).length; if (!n) return true;
+  delFor = delFor.filter(id => !lockOf(id));
+  notify(n === 1 ? 'That message is locked: nobody can delete it.' : `${n} locked messages are kept: nobody can delete them.`);
+  if (!delFor.length) { delFor = null; return false; } return true;
+}
+const lkAsked = {};   // id -> when this phone asked to delete it
+function msgLockAsk(c) {
+  if (isRemote && ghostUl) { notify(hiding ? 'Not now. Try again later.' : 'Turn Ultra ghost off first: asking shows you are online.'); return; }
+  if (!(partnerOnline() && !partnerBgAt)) { notify(`Both of you need the app open. Ask again when ${who()} is online.`); return; }
+  lkAsked[c.id] = Date.now(); send({ t: 'lkAsk', id: c.id }); notify(`Asked ${who()}. It is deleted for both once ${who()} agrees.`);
+}
+function lockOff(id) { const l = locks[id]; if (l) { locks[id] = { r: l.r, on: false, at: Date.now() }; store.set('locks:' + room, locks); } }
+function gotLkAsk(m) {
+  const c = typeof m.id === 'string' && msgById(m.id); if (!c || !lockOf(c.id)) return;
+  if (!$('newSheet').hidden) { send({ t: 'lkAns', id: c.id, ok: false, busy: true }); return; }
+  newShow('Delete a locked message?', `${who()} wants to delete this locked message for both of you:\n"${(c.text || '').slice(0, 80)}"`, 'Delete for both', 'Keep it',
+    () => { newClose(); lockOff(c.id); dropMsgs([c.id]); delGone([c.id]); send({ t: 'lkAns', id: c.id, ok: true }); },
+    () => { newClose(); send({ t: 'lkAns', id: c.id, ok: false }); });
+  $('newText').style.whiteSpace = 'pre-line';
+}
+function gotLkAns(m) {
+  if (typeof m.id !== 'string' || !lkAsked[m.id] || Date.now() - lkAsked[m.id] > 300000) return; delete lkAsked[m.id];
+  if (!m.ok) { notify(m.busy ? `${who()} is busy right now. Ask again in a moment.` : `${who()} wants to keep it. It stays locked.`); return; }
+  lockOff(m.id); deleteMsgs([m.id]); notify(`${who()} agreed. Deleted for both of you.`);
+}
 const pinLast = () => Math.max(0, ...Object.values(pins).map(p => p.at));
 function savePins() { pinTrim(); store.set('pins:' + room, pins); renderPins(); renderChat(); }
 function setPin(c, on) {   // c: { id, x, w }; the newest change to each message wins on both phones
@@ -8638,6 +8814,10 @@ async function jumpTo(id, gone = 'That message is no longer in the chat, but it 
 }
 let jumpUntil = 0;
 const MENU_IC = {   // the small picture at the right of each menu row
+  Lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>', 'Locked by': '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',   // Xed 15 Dec (103)
+  Unlock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 7.6-1.7"/>',
+  Info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/>',
+  'Ask to delete': '<path d="M4 7h16M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M10.3 12.2a1.8 1.8 0 1 1 2.5 1.6c-.5.2-.8.6-.8 1.1M12 17.6v.1"/>',
   Reply: '<path d="M10 6l-6 6 6 6"/><path d="M4 12h10a6 6 0 0 1 6 6v1"/>', Pin: '<path d="M15 3l6 6-2.500 1.200-3.900 3.900.700 4.400-1.600 1.600-3.800-3.800L5 21.200"/><path d="M9.900 16.300 3.800 20"/>', Unpin: '<path d="M15 3l6 6-2.500 1.200-3.900 3.900.700 4.400-1.600 1.600-3.800-3.800L5 21.200"/><path d="M4 4l16 16"/>',
   Select: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/>',
   'Send again': '<path d="M14 5l6 6-6 6"/><path d="M20 11H10a6 6 0 0 0-6 6v2"/>', Copy: '<rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
@@ -8646,7 +8826,7 @@ const MENU_IC = {   // the small picture at the right of each menu row
 function openMsgMenu(target, items, head) {   // a small menu next to what was held, growing out of it; head: an optional row above the items
   const m = $('msgMenu'); m.innerHTML = '';
   if (head) m.appendChild(head);
-  for (const [label, fn] of items) { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.textContent = label; if (MENU_IC[label]) b.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MENU_IC[label]}</svg>`); if (label === 'Delete') b.className = 'danger'; b.onclick = e => { e.stopPropagation(); closeMsgMenu(); fn(); }; m.appendChild(b); }
+  for (const [label, fn] of items) { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.textContent = label; const ic = MENU_IC[label] || (/^Locked by /.test(label) && MENU_IC['Locked by']); if (ic) b.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg>`); if (label === 'Delete') b.className = 'danger'; b.onclick = e => { e.stopPropagation(); closeMsgMenu(); fn(); }; m.appendChild(b); }
   m.hidden = false;
   const r = target.getBoundingClientRect(), mw = m.offsetWidth, mh = m.offsetHeight, below = r.bottom + 8 + mh < innerHeight - 8;
   const top = below ? r.bottom + 8 : Math.max(8, r.top - 8 - mh), left = Math.min(innerWidth - mw - 12, Math.max(12, target.classList.contains('mine') ? r.right - mw : r.left));
@@ -8659,7 +8839,7 @@ function openMsgMenu(target, items, head) {   // a small menu next to what was h
 function closeMsgMenu() { const m = $('msgMenu'); if (!m.hidden) { m.classList.add('mOut'); setTimeout(() => m.classList.remove('mOut'), 140); } m.hidden = true; if (menuFor) menuFor.classList.remove('held'); menuFor = null; }
 function bubbleMenu(b, over) {   // over: held on a photo in the viewer or the album list (Xed 28 Nov)
   const c = msgById(b.dataset.id); if (!c) return;
-  const on = !!(pins[c.id] && pins[c.id].on), row = document.createElement('div');
+  const on = !!(pins[c.id] && pins[c.id].on), lk = lockOf(c.id), row = document.createElement('div');
   row.className = 'rxRow'; row.setAttribute('aria-label', 'React');
   for (const e of REACTS) { const x = document.createElement('button'); x.type = 'button'; x.innerHTML = ownHtml(esc(e)); x.setAttribute('aria-label', 'React ' + e); if (c.rx && c.rx.me === e) x.className = 'on'; x.onclick = ev => { ev.stopPropagation(); closeMsgMenu(); selEnd(); react(c, e); }; row.appendChild(x); }
   const items = [
@@ -8668,10 +8848,21 @@ function bubbleMenu(b, over) {   // over: held on a photo in the viewer or the a
     ...(c.im && (c.im.vo || isDw(c)) ? [] : [['Send again', () => resendMsg(c)]]),   // a drawing for sale is never sent on again
     ...(c.vn || c.im || c.vd || c.gif ? [] : [['Copy', () => { if (navigator.clipboard) navigator.clipboard.writeText(c.text).then(() => notify('Copied.')).catch(() => {}); }]]),
     ...(canEdit(c) ? [['Edit', () => { openChat(); setEdit(c); typeNow('edit'); }]] : []),
-    ['Delete', () => { delFor = [c.id]; showDel(); }],
+    ...(c.im && c.im.vo ? [] : [[lk ? (lk.r === myRole ? 'Unlock' : `Locked by ${who()}`) : 'Lock', () => { if (lk && lk.r !== myRole) notify(`${who()} locked this. Only ${who()} can unlock it.`); else setLock(c.id, !lk); }]]),   // Xed 15 Dec (103)
+    ['Info', () => msgInfo(c)],
+    lk ? ['Ask to delete', () => msgLockAsk(c)] : ['Delete', () => { delFor = [c.id]; showDel(); }],
   ].map(([l, f]) => [l, () => { selEnd(); if (over && l !== (on ? 'Unpin' : 'Pin') && l !== 'Copy') { imCloseView(); closeInfo(true); } f(); }]);   // any action on the one message ends select mode; over a photo, Reply, Edit, Delete and Send again go back to the chat (audit 5 Dec: also when the photo was opened from Shared)
   if (!over && !b.classList.contains('imT')) items.splice(-1, 0, ['Select', () => { if (!sel) selStart(c.id); }]);   // one photo of an album: no Select (the album is ticked as one)   // Select keeps it, ticked, for more
   openMsgMenu(b, items, row); $('msgMenu').classList.toggle('over', !!over);
+}
+function msgInfo(c) {   // Xed 15 Dec (102): like WhatsApp: the real times of one message
+  const at = t => t ? `${dayName(t).replace(/&amp;/g, '&')}, ${pkTime(t)}` : '', mine = c.who === 'me', st = c.st || 0;
+  const row = (l, t, done) => `${l}: ${t ? at(t) : done ? 'yes (time not kept)' : 'not yet'}`;
+  const lines = mine ? [row('Sent', c.at, true), row('Delivered', c.dt, st >= 2), row('Seen', c.rt, st >= 3)]
+    : [row('Sent', c.at, true), row('Arrived', c.ra, true)];
+  if (!$('newSheet').hidden) return;   // a game question is open: it keeps the sheet
+  newShow('Message info', lines.join('\n'), '', 'Close', () => {}, () => newClose());
+  $('newText').style.whiteSpace = 'pre-line';
 }
 function holdMenu(id, x, y) {   // the menu at the finger, for a photo held in the viewer or the album list
   const pt = $('holdPt'); pt.style.left = Math.round(x) + 'px'; pt.style.top = Math.round(y) + 'px'; pt.dataset.id = id; bubbleMenu(pt, true);
@@ -9132,20 +9323,21 @@ const myTie = Math.random();   // two changes in the same moment still have one 
 const nextV = v => Math.max(Date.now(), Math.floor(v) + 1) + myTie;
 // Xed 2 Dec (26): Draw, Truth or Dare, Tower and Ludo live under one Games tab; Watch became Entertainment with YouTube, Shorts, Reels and
 // TikTok beside it. A slim row under the tabs switches between them (same size buttons, one line style, a grey thumb that slides).
-const GAME_P = ['draw', 'game', 'tower', 'ludo'];
+const GAME_P = ['draw', 'game', 'tower', 'ludo', 'bludo', 'carrom'];
 const SEG_S = p => `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const SEG_IC = {
   draw: SEG_S('<path d="M4.25 19.75l1-4.25L16 4.75a2.1 2.1 0 0 1 3 3L8.5 18.75z"/><path d="M14 6.75l3.25 3.25"/>'),
   game: SEG_S('<path d="M12 3.75c4.7 0 8.25 3.05 8.25 6.9s-3.55 6.9-8.25 6.9c-.95 0-1.85-.12-2.7-.36L4.75 19.5l1.1-3.6C4.5 14.7 3.75 12.75 3.75 10.65 3.75 6.8 7.3 3.75 12 3.75z"/><path d="M10.2 8.9a1.85 1.85 0 1 1 2.6 1.7c-.5.22-.8.62-.8 1.12v.3"/><circle cx="12" cy="14.1" r=".55" fill="currentColor" stroke="none"/>'),
   tower: SEG_S('<rect x="7.75" y="3.25" width="8.5" height="5" rx="1.25"/><rect x="5.25" y="9.5" width="13.5" height="5" rx="1.25"/><rect x="2.75" y="15.75" width="18.5" height="5" rx="1.25"/>'),
   ludo: SEG_S('<rect x="3.75" y="3.75" width="16.5" height="16.5" rx="4.25"/><circle cx="8.6" cy="8.6" r="1.15" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.15" fill="currentColor" stroke="none"/><circle cx="15.4" cy="15.4" r="1.15" fill="currentColor" stroke="none"/>'),
+  carrom: SEG_S('<rect x="3.25" y="3.25" width="17.5" height="17.5" rx="2.5"/><circle cx="6.2" cy="6.2" r="1.1" fill="currentColor" stroke="none"/><circle cx="17.8" cy="6.2" r="1.1" fill="currentColor" stroke="none"/><circle cx="6.2" cy="17.8" r="1.1" fill="currentColor" stroke="none"/><circle cx="17.8" cy="17.8" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="2.6"/>'),
   watch: SEG_S('<rect x="2.75" y="6.25" width="18.5" height="13" rx="3.5"/><path d="M8.5 2.75 12 6.25l3.5-3.5"/><path d="M12 16.4s-3-1.8-3-3.75c0-1 .75-1.75 1.65-1.75.6 0 1.05.3 1.35.75.3-.45.75-.75 1.35-.75.9 0 1.65.75 1.65 1.75 0 1.95-3 3.75-3 3.75z" fill="currentColor" stroke-width="1.1"/>'),
   yt: SEG_S('<rect x="2.75" y="5.75" width="18.5" height="12.5" rx="3.75"/><path d="M10.25 9.4v5.2l4.4-2.6z" fill="currentColor" stroke-width="1.2"/>'),
   shorts: SEG_S('<rect x="4.75" y="5.75" width="10.5" height="15.5" rx="2.75"/><path d="M8.75 5.75V5.5a2.75 2.75 0 0 1 2.75-2.75h5a2.75 2.75 0 0 1 2.75 2.75v10a2.75 2.75 0 0 1-2.75 2.75h-1.25"/><path d="M8.4 11.2v4.6l3.8-2.3z" fill="currentColor" stroke-width="1.2"/>'),
   reels: SEG_S('<rect x="3.25" y="3.25" width="17.5" height="17.5" rx="4.5"/><path d="M3.25 8.25h17.5M8.5 3.25l2.6 5M14.3 3.25l2.6 5"/><path d="M10.4 11.6v5l4.2-2.5z" fill="currentColor" stroke-width="1.2"/>'),
   tiktok: SEG_S('<path d="M13.25 3.25v11.5a3.75 3.75 0 1 1-3.75-3.75"/><path d="M13.25 3.25c.55 2.45 2.45 4.1 5 4.3"/>'),
 };
-const SEG_G = [['draw', 'Draw'], ['game', 'Truth/Dare'], ['tower', 'Tower'], ['ludo', 'Ludo']];
+const SEG_G = [['draw', 'Draw'], ['game', 'Truth/Dare'], ['tower', 'Tower'], ['ludo', 'Ludo'], ['carrom', 'Carrom']];
 const SEG_E = [['watch', 'Watch'], ['yt', 'YouTube'], ['shorts', 'Shorts'], ['reels', 'Reels'], ['tiktok', 'TikTok']];
 const ENT_K = ['yt', 'shorts', 'reels', 'tiktok'];
 let entKind = ENT_K.includes(store.get('entKind', 'yt')) ? store.get('entKind', 'yt') : 'yt', wLabel = 'Watch';
@@ -9164,7 +9356,7 @@ function segPaint() {
   const g = GAME_P.includes(panel), e = panel === 'watch' || panel === 'ent', on = $('statSheet').hidden && (g || e);
   if (s.hidden === on) s.hidden = !on;
   if (!on) return;
-  const items = (g ? SEG_G : SEG_E).filter(([k]) => !(hiding && k === 'game') && entOn(k)), cur = g ? panel : panel === 'watch' ? 'watch' : entKind;
+  const items = (g ? SEG_G : SEG_E).filter(([k]) => !(hiding && k === 'game') && entOn(k)), cur = g ? (panel === 'bludo' ? 'ludo' : panel) : panel === 'watch' ? 'watch' : entKind;
   const set = items.map(x => x[0]).join();
   if (s.dataset.set !== set) { s.dataset.set = set; s.style.gridTemplateColumns = `repeat(${items.length},1fr)`;
     s.innerHTML = '<span class="thumb"></span>' + items.map(([k, t]) => `<button type="button" data-s="${k}">${SEG_IC[k]}<span>${t}</span></button>`).join(''); }
@@ -9174,6 +9366,7 @@ function segPaint() {
   const wl = s.querySelector('[data-s=watch] span'); if (wl && wl.textContent !== wLabel) wl.textContent = wLabel;   // a video still arriving shows how far it got
 }
 function segGo(k) {
+  if (k === 'ludo' && store.get('ludoSize') === 'bludo') k = 'bludo';   // Xed 15 Dec (103): Ludo opens the size played last
   if (GAME_P.includes(k)) { if (k !== panel && okToLeave(k)) { tap(); openPanel(k); } return; }
   if (k === 'watch') { if (panel !== 'watch') { tap(); openPanel('watch'); } return; }
   if (!okToLeave('ent')) return;
@@ -10032,7 +10225,7 @@ function fkFollow() {   // Xed 26 Nov: the other phone moved section: in disguis
   else if (panel !== 'chat' && !fkMini) hideSet(true, true);
 }
 function openPanel(p, fromPartner, quiet) {
-  if (!['chat', 'play', 'draw', 'game', 'tower', 'watch', 'ludo', 'ent'].includes(p)) return;
+  if (!['chat', 'play', 'draw', 'game', 'tower', 'watch', 'ludo', 'ent', 'bludo', 'carrom'].includes(p)) return;
   ghostSolo();
   const changed = p !== panel, was = panel;
   if (panel === 'watch' && p !== 'watch') leaveWatch();
@@ -10046,12 +10239,17 @@ function openPanel(p, fromPartner, quiet) {
   if (changed) scrollTo({ top: 0 });   // a section always opens at its top, never half hidden under the title bar
   document.body.classList.toggle('panel', p !== 'play');
   document.body.classList.toggle('watching', p === 'watch');
-  $('drawPanel').hidden = p !== 'draw'; $('gamePanel').hidden = p !== 'game'; $('towerPanel').hidden = p !== 'tower'; $('watchPanel').hidden = p !== 'watch'; $('ludoPanel').hidden = p !== 'ludo'; $('entPanel').hidden = p !== 'ent'; document.body.classList.toggle('entOn', p === 'ent');
+  $('drawPanel').hidden = p !== 'draw'; $('gamePanel').hidden = p !== 'game'; $('towerPanel').hidden = p !== 'tower'; $('watchPanel').hidden = p !== 'watch'; $('ludoPanel').hidden = p !== 'ludo'; $('bludoPanel').hidden = p !== 'bludo'; $('carromPanel').hidden = p !== 'carrom'; $('entPanel').hidden = p !== 'ent'; document.body.classList.toggle('entOn', p === 'ent');
   document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', $('statSheet').hidden ? tabOn(b, p) : b.dataset.p === 'us'));
   segPaint();
   if (p === 'draw') sizeBoard();
   if (p === 'tower') towerOpen();
   if (p === 'ludo') ludoOpen();
+  if (p === 'bludo') blRender();
+  if (p === 'carrom') crOpen();
+  if (changed && p === 'bludo') lGrowIn($('blBoard'), 'lgrow');   // Xed 15 Dec (103b)
+  if (changed && p === 'ludo' && was === 'bludo') lGrowIn($('ludoBoard'), 'lshrink');
+  if (changed && p === 'carrom') lGrowIn($('crBoard'), 'lgrow');
   if (p === 'watch') { renderVids(); renderPlayer(); }
   if (p === 'ent' && changed && !fromPartner && !ghostAt) ENT.userOpen = true;   // audit 5 Dec: opened here (the Entertainment tab): this phone's video is told to the other one, as when a section of the row is tapped. Before, both opened Entertainment on Together and each played a different video
   if (p === 'ent') setTimeout(entShow, 0);
@@ -10067,7 +10265,7 @@ function openPanel(p, fromPartner, quiet) {
     else if (game(was)) { tap(); notify(`${who()} left ${PANELS[was]}.${was === 'watch' ? ' The video paused.' : ''}`); }
   }
 }
-const PANELS = { __proto__: null, chat: 'Chat', play: 'Play', draw: 'Draw', game: 'Truth or Dare', tower: 'Tower', watch: 'Watch', ludo: 'Ludo', ent: 'Entertainment' };
+const PANELS = { __proto__: null, chat: 'Chat', play: 'Play', draw: 'Draw', game: 'Truth or Dare', tower: 'Tower', watch: 'Watch', ludo: 'Ludo', ent: 'Entertainment', bludo: 'Big Ludo', carrom: 'Carrom' };
 const okToLeave = p => panel !== 'watch' || p === 'watch' || !wstate.playing || confirm('Leave Watch? The video pauses on both phones.');
 var chatTab = false;   // the Chat section is open
 function setChatTab() { openPanel('chat'); }
@@ -10328,7 +10526,10 @@ function gotFacts(m) {   // the other phone says how new its copy is: if it miss
   const pu = m.pu || '', mine = (myPush || '').slice(-16) + (myPush && myKeys ? '+' : '');
   if (mine !== pu.replace(/\+b2?$/, '+')) pushSay();
   else if ((/\+b2$/.test(pu) ? 2 : /\+b$/.test(pu) ? 1 : 0) !== (myPush && myKeys ? myBox : 0) && Date.now() - boxSaidAt > 60000) { boxSaidAt = Date.now(); pushSay(); }   // only the "can keep messages" part differs (an older version): once a minute is plenty
-  if (Number.isFinite(m.pk) && m.pk < pinLast()) send({ t: 'pins', all: pins });   // pins changed while the other phone was away
+  if (Number.isFinite(m.pk) && m.pk < pinLast()) send({ t: 'pins', all: pins });
+  if (Number.isFinite(m.dv) && m.dv < DUO.bludo.v) duoResend('bludo');
+  if (Number.isFinite(m.dc) && m.dc < DUO.carrom.v) duoResend('carrom');
+  if (Number.isFinite(m.lk) && m.lk < lockLast()) send({ t: 'locks', all: locks });   // Xed 15 Dec (103): locks changed while the other phone was away   // pins changed while the other phone was away
   if (Number.isInteger(m.cb) && m.cb < banCount()) send({ t: 'cardBans', all: store.get('cardBan:' + room) || {} });
   if (isRemote && Number.isFinite(m.se) && m.se < (shopEd.v || 0)) send({ t: 'shopEd', ed: shopEd });   // her phone missed one of his shop changes   // Xed 30 Nov: a ban sent while the other phone was closed
   if (typeof m.ga === 'string' && m.ga !== gaSig() && Date.now() - gaSentAt > 5000) { gaSentAt = Date.now(); send({ t: 'ga', o: gaOf() }); }   // Xed 1 Dec (21): the day's goal targets differ
@@ -11129,6 +11330,388 @@ function applyTower(t, v, drop) {
   renderTower();
   return was;
 }
+// ---- Xed 15 Dec (103): two more games for two, kept and synced the same way. Big Ludo: a real 15 x 15 board, 4 pieces each, bombs that send
+// a piece home and reverse squares that push the other one's front piece 6 back; both jump to new places every 3 turns. Carrom: 9 white for her,
+// 9 black for him, the red queen; pocket all yours first. The phone whose turn it is works out each move and sends the whole board.
+const DUO = { bludo: { s: null, v: 0 }, carrom: { s: null, v: 0 } };
+function duoCommit(g, s, act) { const v = nextV(DUO[g].v); duoApply(g, s, v, act || null); send({ t: 'duo', g, s, v, act: act || null }); }
+function gotDuo(m) {
+  if (!m || !(m.g in DUO) || !(m.v > DUO[m.g].v)) return;
+  const s = (m.g === 'bludo' ? blClean : crClean)(m.s); if (!s) return;
+  duoApply(m.g, s, m.v, m.act && typeof m.act === 'object' ? m.act : null);
+}
+function duoApply(g, s, v, act) {
+  const was = DUO[g].s; DUO[g] = { s, v }; store.set('duo:' + g + ':' + room, DUO[g]);
+  if (act && act.k !== 'new') played(g);
+  if (g === 'bludo') blShow(was, act); else crShow(was, act);
+}
+const duoResend = g => send({ t: 'duo', g, s: DUO[g].s, v: DUO[g].v, act: null });
+const ROLES = ['host', 'remote'], opp = r => r === 'host' ? 'remote' : 'host';
+const winsOk = w => ({ host: w && Number.isInteger(w.host) && w.host >= 0 && w.host < 1e6 ? w.host : 0, remote: w && Number.isInteger(w.remote) && w.remote >= 0 && w.remote < 1e6 ? w.remote : 0 });
+
+// ---- Big Ludo
+const BL_RING = (() => {   // 52 squares clockwise, from the square right of the top-left yard
+  const r = [], seg = (x, y, dx, dy, n) => { for (let k = 0; k < n; k++) r.push([x + dx * k, y + dy * k]); };
+  seg(1, 6, 1, 0, 5); seg(6, 5, 0, -1, 6); seg(7, 0, 1, 0, 2); seg(8, 1, 0, 1, 5); seg(9, 6, 1, 0, 6); seg(14, 7, 0, 1, 2);
+  seg(13, 8, -1, 0, 5); seg(8, 9, 0, 1, 6); seg(7, 14, -1, 0, 2); seg(6, 13, 0, -1, 5); seg(5, 8, -1, 0, 6); seg(0, 7, 0, -1, 2);
+  return r;
+})();
+const BL_START = { host: 39, remote: 13 }, BL_END = 56, BL_SAFE = new Set([0, 13, 26, 39, 8, 21, 34, 47]);   // her yard bottom left, his top right; starts and stars are safe
+const BL_LANE = { host: [[7, 13], [7, 12], [7, 11], [7, 10], [7, 9]], remote: [[7, 1], [7, 2], [7, 3], [7, 4], [7, 5]] };
+const BL_YARD = { host: [[2.1, 11.1], [3.9, 11.1], [2.1, 12.9], [3.9, 12.9]], remote: [[11.1, 2.1], [12.9, 2.1], [11.1, 3.9], [12.9, 3.9]] };
+const BL_DONE = { host: [[6.95, 8.15], [8.05, 8.15], [7.5, 8.55], [7.5, 7.95]], remote: [[6.95, 6.85], [8.05, 6.85], [7.5, 6.45], [7.5, 7.05]] };
+const blAbs = (r, p) => (BL_START[r] + p) % 52;
+function blXY(r, p, i) {   // the centre of where a piece stands, in board squares
+  if (p < 0) return BL_YARD[r][i];
+  if (p <= 50) { const [x, y] = BL_RING[blAbs(r, p)]; return [x + .5, y + .5]; }
+  if (p < BL_END) { const [x, y] = BL_LANE[r][p - 51]; return [x + .5, y + .5]; }
+  return BL_DONE[r][i];
+}
+function blSpot(s) {   // a random empty ring square for a bomb or a reverse square: never a start, a star, a piece or right beside another special
+  const busy = new Set();
+  for (const a of [...s.bomb, ...s.rev]) if (a >= 0) for (const d of [-2, -1, 0, 1, 2]) busy.add((a + d + 52) % 52);
+  for (const r of ROLES) { s.pc[r].forEach(p => { if (p >= 0 && p <= 50) busy.add(blAbs(r, p)); }); for (const d of [1, 2]) busy.add((BL_START[r] + d) % 52); }
+  const free = [...Array(52).keys()].filter(a => !BL_SAFE.has(a) && !busy.has(a));
+  return free.length ? free[Math.floor(Math.random() * free.length)] : [...Array(52).keys()].find(a => !BL_SAFE.has(a) && !s.bomb.includes(a) && !s.rev.includes(a));
+}
+function blSpotNot(s, a) { let n = blSpot(s); for (let t = 0; t < 12 && n === a; t++) n = blSpot(s); return n; }   // a used special always jumps somewhere else
+function blBlank(turn, wins) {
+  const s = { turn: ROLES.includes(turn) ? turn : 'host', die: 0, rolled: false, six: 0, tn: 0, pc: { host: [-1, -1, -1, -1], remote: [-1, -1, -1, -1] }, bomb: [-1, -1, -1], rev: [-1, -1], win: null, wins: winsOk(wins) };
+  for (let k = 0; k < 3; k++) s.bomb[k] = blSpot(s);
+  for (let k = 0; k < 2; k++) s.rev[k] = blSpot(s);
+  return s;
+}
+function blClean(s) {
+  if (!s || typeof s !== 'object' || !ROLES.includes(s.turn) || !s.pc) return null;
+  const pcs = r => Array.isArray(s.pc[r]) && s.pc[r].length === 4 && s.pc[r].every(p => Number.isInteger(p) && p >= -1 && p <= BL_END) ? s.pc[r].slice() : null;
+  const sq = a => Number.isInteger(a) && a >= 0 && a < 52 && !BL_SAFE.has(a);
+  const h = pcs('host'), m = pcs('remote');
+  if (!h || !m || !Array.isArray(s.bomb) || s.bomb.length !== 3 || !s.bomb.every(sq) || !Array.isArray(s.rev) || s.rev.length !== 2 || !s.rev.every(sq)) return null;
+  return { turn: s.turn, die: Number.isInteger(s.die) && s.die >= 0 && s.die <= 6 ? s.die : 0, rolled: s.rolled === true, six: Number.isInteger(s.six) && s.six >= 0 && s.six < 3 ? s.six : 0,
+    tn: Number.isInteger(s.tn) && s.tn >= 0 ? s.tn : 0, pc: { host: h, remote: m }, bomb: s.bomb.slice(), rev: s.rev.slice(), win: ROLES.includes(s.win) ? s.win : null, wins: winsOk(s.wins) };
+}
+const blMoves = (s, r) => !s.rolled || s.win || s.turn !== r ? [] : [0, 1, 2, 3].filter(i => s.pc[r][i] < 0 ? s.die === 6 : s.pc[r][i] + s.die <= BL_END);
+function blPass(s) {   // the turn goes over; every 3 turns the bombs and reverse squares jump to new places
+  s.turn = opp(s.turn); s.rolled = false; s.six = 0; s.tn++;
+  if (s.tn % 3) return false;
+  s.bomb = [-1, -1, -1]; s.rev = [-1, -1];
+  for (let k = 0; k < 3; k++) s.bomb[k] = blSpot(s);
+  for (let k = 0; k < 2; k++) s.rev[k] = blSpot(s);
+  return true;
+}
+function blRollOn(s0, r, d) {   // the board after r rolls d
+  const s = JSON.parse(JSON.stringify(s0)); s.die = d; s.rolled = true; s.six = d === 6 ? s.six + 1 : 0;
+  let three = false, sh = false;
+  if (s.six >= 3) { three = true; sh = blPass(s); }   // a third 6 in a row: the turn is lost
+  else if (!blMoves(s, r).length) sh = blPass(s);
+  return { s, act: { k: 'roll', r, d, three, sh } };
+}
+function blMoveOn(s0, r, i) {   // the board after r moves piece i with the die on the table
+  const s = JSON.parse(JSON.stringify(s0)), o = opp(r), from = s.pc[r][i], to = from < 0 ? 0 : from + s.die;
+  const act = { k: 'move', r, i, from, to, cap: [], boom: -1, rv: null, home: to === BL_END, sh: false };
+  s.pc[r][i] = to;
+  if (to <= 50) {
+    const a = blAbs(r, to), bi = s.bomb.indexOf(a), ri = s.rev.indexOf(a);
+    if (bi >= 0) { s.pc[r][i] = -1; act.boom = a; s.bomb[bi] = -1; s.bomb[bi] = blSpotNot(s, a); }   // a bomb: this piece goes home
+    else if (ri >= 0) {   // a reverse square: the other one's front piece on the ring goes 6 back
+      let j = -1; s.pc[o].forEach((p, k) => { if (p >= 0 && p <= 50 && (j < 0 || p > s.pc[o][j])) j = k; });
+      if (j >= 0) { act.rv = { j, from: s.pc[o][j], to: Math.max(0, s.pc[o][j] - 6), at: a }; s.pc[o][j] = act.rv.to; } else act.rv = { j: -1, at: a };
+      s.rev[ri] = -1; s.rev[ri] = blSpotNot(s, a);
+    } else if (!BL_SAFE.has(a)) s.pc[o].forEach((p, k) => { if (p >= 0 && p <= 50 && blAbs(o, p) === a) { s.pc[o][k] = -1; act.cap.push(k); } });   // caught: back to their yard
+  }
+  if (s.pc[r].every(p => p === BL_END)) { s.win = r; s.wins = { ...s.wins, [r]: s.wins[r] + 1 }; }
+  s.rolled = false;
+  const again = s.die === 6 || act.cap.length > 0 || act.home;   // a 6, a catch or a piece home: roll again
+  if (s.die !== 6) s.six = 0;
+  if (!s.win && !again) act.sh = blPass(s);
+  return { s, act };
+}
+let blAnim = null, blAuto = 0, blRolling = 0;
+const blS = () => DUO.bludo.s;
+function blRoll() {
+  const s = blS(); if (panel !== 'bludo' || s.turn !== myRole || s.rolled || s.win || blAnim || blRolling) return;
+  let d; do d = rand(1)[0]; while (d >= 252); d = d % 6 + 1;   // every number 1 in 6
+  const { s: n, act } = blRollOn(s, myRole, d); duoCommit('bludo', n, act);
+  const ms = blMoves(n, myRole), tick = ++blAuto;
+  const same = ms.length > 1 && ms.every(i => n.pc[myRole][i] === n.pc[myRole][ms[0]]);
+  if (ms.length === 1 || same) setTimeout(() => { if (tick === blAuto) blMove(ms[0]); }, 900);   // one real choice: it moves by itself
+  else if (ms.length) setTimeout(() => { if (tick !== blAuto || blS().turn !== myRole || !blS().rolled) return; blMove(blBest(blS(), myRole)); }, 10000);   // no tap for 10 s: the best move plays itself
+}
+function blBest(s, r) {   // a catch first, then home, then out of the yard, then the piece furthest along
+  const score = i => { const t = blMoveOn(s, r, i).act; return t.cap.length * 1000 + (t.home ? 500 : 0) + (t.boom >= 0 ? -800 : 0) + (t.rv && t.rv.j >= 0 ? 300 : 0) + (t.from < 0 ? 200 : 0) + t.to; };
+  return blMoves(s, r).reduce((a, b) => score(b) > score(a) ? b : a);
+}
+function blMove(i) {
+  const s = blS(); if (s.turn !== myRole || !blMoves(s, myRole).includes(i) || blAnim) return;
+  blAuto++; tap();
+  const { s: n, act } = blMoveOn(s, myRole, i); duoCommit('bludo', n, act);
+  if (n.win) setTimeout(() => { if (blS().win) { duoCommit('bludo', blBlank(opp(n.win), n.wins), { k: 'new' }); loserDare(opp(n.win)); } }, 3200);   // only the winner's phone deals the dare
+}
+function blShow(was, act) {
+  if (act && act.k === 'roll') { blRolling = Date.now(); setTimeout(() => { blRolling = 0; blRender(); }, 650); if (act.three) setTimeout(() => notify(act.r === myRole ? 'Three 6s in a row: your turn is lost.' : `Three 6s in a row: ${who()} loses the turn.`), 700); }
+  if (act && act.k === 'move' && was && panel === 'bludo' && !document.hidden) {   // the piece hops square by square, then the catch, bomb or reverse plays out
+    const path = []; if (act.from < 0) path.push(0); else for (let p = act.from + 1; p <= act.to; p++) path.push(p);
+    blAnim = { act, path, k: 0, pre: was };
+    const step = () => { if (!blAnim || blAnim.act !== act) return; blAnim.k++; blRender(); if (blAnim.k < path.length) return setTimeout(step, 150); setTimeout(() => { blFx(act); blAnim = null; blRender(); }, 180); };
+    blRender(); setTimeout(step, 60); return;
+  }
+  if (act && act.sh) setTimeout(() => notify('The bombs and reverse squares moved!'), 300);
+  blRender();
+}
+function blFx(act) {
+  const name = act.r === myRole ? 'You' : who();
+  if (act.boom >= 0) { blBurst(act.boom, '#ffb02e'); if (navigator.vibrate) navigator.vibrate([60, 30, 120]); notify(`💣 Boom! ${name === 'You' ? 'Your' : name + "'s"} piece went back home.`); }
+  else if (act.rv) { blBurst(act.rv.at, '#9b7bff'); notify(act.rv.j < 0 ? 'Reverse! Nothing to push back this time.' : act.r === myRole ? `⏪ Reverse! ${who()}'s front piece went 6 back.` : `⏪ Reverse! ${who()} pushed your front piece 6 back.`); }
+  else if (act.cap.length) { blBurst(blAbs(act.r, act.to), '#ffe08a'); if (navigator.vibrate) navigator.vibrate(act.r === myRole ? 25 : [80, 40, 120]); }
+  if (act.sh) setTimeout(() => notify('The bombs and reverse squares moved!'), 900);
+}
+function blBurst(a, col) {
+  const [x, y] = BL_RING[a], g = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+  g.setAttribute('cx', x + .5); g.setAttribute('cy', y + .5); g.setAttribute('r', '.5'); g.setAttribute('fill', col); g.setAttribute('class', 'blBurst');
+  $('blFx').appendChild(g); setTimeout(() => g.remove(), 700);
+}
+let blBuilt = false;
+const blUp = (x, y) => myRole === 'remote' ? ` transform="rotate(180 ${x} ${y})"` : '';   // his board is turned so his yard is at the bottom: words and icons turned back
+function blBuild() {   // the board itself, drawn once; Xed 15 Dec (103b): in the small Ludo's night look
+  const sv = $('blBoard'), q = [], C = LCOL;
+  const tile = (x, y, f) => q.push(`<rect x="${x + .07}" y="${y + .07}" width=".86" height=".86" rx=".24" fill="${f}" stroke="rgba(255,255,255,.1)" stroke-width=".03"/>`);
+  const glow = (id, col, a) => `<radialGradient id="${id}"><stop offset="0" stop-color="${col}" stop-opacity="${a}"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient>`;
+  q.push('<defs><linearGradient id="blSky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2d1458"/><stop offset="1" stop-color="#120d2c"/></linearGradient>'
+    + ROLES.map(r => `<linearGradient id="blSt-${r}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C[r][0]}"/><stop offset="1" stop-color="${C[r][1]}"/></linearGradient>`).join('')
+    + glow('blGlow', '#ff5e9a', .3) + glow('blBad', '#ff2846', .7) + glow('blBack', '#7fb0ff', .6) + '</defs>');
+  q.push('<rect width="15" height="15" rx=".9" fill="url(#blSky)"/><circle cx="7.5" cy="7.5" r="7" fill="url(#blGlow)"/>');   // night sky, a soft glow behind the heart
+  for (let k = 0; k < 26; k++) q.push(`<rect x="${(k * 97 % 100) * .15}" y="${(k * 61 % 100) * .15}" width=".07" height=".07" fill="#fff" class="blTw" style="animation-delay:-${(k % 7) * .45}s"/>`);
+  for (const [x, y, r] of [[0, 9, 'host'], [9, 0, 'remote'], [0, 0, ''], [9, 9, '']]) q.push(`<rect x="${x + .3}" y="${y + .3}" width="5.4" height="5.4" rx=".9" fill="${r ? C[r][1] + '24' : 'rgba(255,255,255,.035)'}" stroke="${r ? C[r][0] + '66' : 'rgba(255,255,255,.07)'}" stroke-width=".05"/>`);
+  for (const r of ROLES) for (const [x, y] of BL_YARD[r]) q.push(`<circle cx="${x}" cy="${y}" r=".62" fill="${C[r][1]}33" stroke="${C[r][0]}99" stroke-width=".05" stroke-dasharray=".14 .18"/>`);   // the bases: round pads
+  BL_RING.forEach(([x, y], a) => {   // the path: her colour fades into his around the ring
+    const d = (a - BL_START.host + 52) % 52, t = (d <= 26 ? d : 52 - d) / 26, st = a === BL_START.host ? 'host' : a === BL_START.remote ? 'remote' : '';
+    tile(x, y, st ? `url(#blSt-${st})` : `rgba(${Math.round(255 - 128 * t)},${Math.round(122 + 54 * t)},${Math.round(168 + 87 * t)},.2)`);
+    if (st) q.push(`<text x="${x + .5}" y="${y + .5}" class="blStart"${blUp(x + .5, y + .5)}>START</text>`);
+    else if (BL_SAFE.has(a)) q.push(`<text x="${x + .5}" y="${y + .52}" class="blStar"${blUp(x + .5, y + .5)}>⭐</text>`);
+    else { const [nx, ny] = BL_RING[(a + 1) % 52]; q.push(`<path d="M-.07 -.12L.07 0L-.07 .12" class="blArw" transform="translate(${x + .5} ${y + .5}) rotate(${Math.round(Math.atan2(ny - y, nx - x) * 180 / Math.PI)})"/>`); }   // which way to go
+  });
+  for (const r of ROLES) BL_LANE[r].forEach(([x, y], k) => tile(x, y, C[r][0] + (k ? '66' : '44')));
+  q.push('<rect x="6.1" y="6.1" width="2.8" height="2.8" rx=".7" fill="rgba(255,94,154,.14)" stroke="rgba(255,255,255,.12)" stroke-width=".04"/><text x="7.5" y="7.55" class="blHeart">💗</text>');
+  q.push('<g id="blSpec"></g><g id="blDieG"></g><g id="blPcs"></g><g id="blFx"></g>');
+  sv.innerHTML = q.join(''); blBuilt = true;
+}
+const BL_FACE = { 1: [[1, 1]], 2: [[0, 0], [2, 2]], 3: [[0, 0], [1, 1], [2, 2]], 4: [[0, 0], [2, 0], [0, 2], [2, 2]], 5: [[0, 0], [2, 0], [1, 1], [0, 2], [2, 2]], 6: [[0, 0], [2, 0], [0, 1], [2, 1], [0, 2], [2, 2]] };
+const blDieSvg = d => { const c = myRole === 'remote' ? 3 : 12; return `<g transform="translate(${c - .9} ${c - .9})"><rect width="1.8" height="1.8" rx=".42" fill="#fff"/>${(BL_FACE[d] || []).map(([x, y]) => `<circle cx="${.45 + x * .45}" cy="${.45 + y * .45}" r=".16" fill="#1c1c1e"/>`).join('')}</g>`; };   // the die sits in the empty corner at your bottom right
+const blSpecSvg = (a, glow, ic) => { const [x, y] = BL_RING[a]; return `<g${blUp(x + .5, y + .5)}><rect x="${x + .07}" y="${y + .07}" width=".86" height=".86" rx=".24" fill="#1b1036"/><circle cx="${x + .5}" cy="${y + .5}" r=".72" fill="url(#${glow})" class="blPulse"/><text x="${x + .5}" y="${y + .52}" class="blIc">${ic}</text></g>`; };
+const blPic = {};
+function blPiece(r) {   // the small Ludo's own chess piece, painted once per colour
+  if (!blPic[r]) { const c = document.createElement('canvas'); c.width = 72; c.height = 96; const g = c.getContext('2d'); g.translate(36, 92); drawPiece(g, 82, 'rook', LCOL[r]); blPic[r] = c.toDataURL(); }
+  return blPic[r];
+}
+function lGrowIn(el, cls) {   // Xed 15 Dec (103b): a board grows in (or settles in from bigger) when the game or its size changes
+  el.classList.remove('lgrow', 'lshrink'); void el.getBoundingClientRect(); el.classList.add(cls);
+  const end = ev => { if (ev.target !== el) return; el.classList.remove(cls); el.removeEventListener('animationend', end); };
+  el.addEventListener('animationend', end);
+}
+function duoReact(e, mine) {   // Xed 15 Dec (103b): the small Ludo's reactions float up over Big Ludo and Carrom too
+  if (!LREACT.includes(e)) return;
+  const box = $(panel === 'carrom' ? 'crWrap' : 'blWrap'), ph = e.includes(' ');
+  for (let k = 0; k < (ph ? 1 : 3); k++) {
+    const d = document.createElement('div'); d.className = 'duoFloat' + (ph ? ' ph' : ''); d.innerHTML = ownHtml(e);
+    d.style.left = ((mine ? .68 : .32) + (ph ? 0 : (Math.random() - .5) * .25)) * 100 + '%'; d.style.animationDelay = k * .12 + 's';
+    box.appendChild(d); setTimeout(() => d.remove(), 2400 + k * 120);
+  }
+  if (!mine && navigator.vibrate) navigator.vibrate(20);
+}
+function blRender() {
+  if (panel !== 'bludo') return;
+  if (!blBuilt) blBuild();
+  const s = blS(), mine = s.turn === myRole, name = who(), up = blUp;
+  $('blBoard').classList.toggle('flip', myRole === 'remote');
+  $('blSpec').innerHTML = s.bomb.map(a => blSpecSvg(a, 'blBad', '💣')).join('') + s.rev.map(a => blSpecSvg(a, 'blBack', '⏪')).join('');
+  const pos = { host: s.pc.host.slice(), remote: s.pc.remote.slice() };
+  if (blAnim) { const a = blAnim.act; pos.host = blAnim.pre.pc.host.slice(); pos.remote = blAnim.pre.pc.remote.slice(); if (blAnim.k > 0) pos[a.r][a.i] = blAnim.path[blAnim.k - 1]; }
+  const ms = blAnim || blRolling ? [] : blMoves(s, myRole), seen = {};
+  const box = $('blPcs');
+  if (box.children.length !== 8) box.innerHTML = ROLES.map(r => [0, 1, 2, 3].map(i => `<g class="blPc" data-r="${r}" data-i="${i}"><circle r=".62" class="blHit"/><ellipse cy=".24" rx=".42" ry=".15" fill="${LCOL[r][1]}59"/><ellipse class="blRing" cy=".24" rx=".52" ry=".2"/><image href="${blPiece(r)}" x="-.39" y="-.78" width=".78" height="1.04"/></g>`).join('')).join('');
+  for (const el of box.children) {
+    const r = el.dataset.r, i = +el.dataset.i, p = pos[r][i]; let [x, y] = blXY(r, p, i);
+    const key = p >= 0 && p < BL_END ? `${Math.round(x * 2)},${Math.round(y * 2)}` : null;
+    if (key) { const n = seen[key] = (seen[key] || 0) + 1; if (n > 1) { x += (n % 2 ? -.17 : .17); y -= .1 * n; } }   // two on one square sit side by side
+    const can = r === myRole && ms.includes(i);
+    el.style.transform = `translate(${x}px, ${y}px)${myRole === 'remote' ? ' rotate(180deg)' : ''}`; el.classList.toggle('can', can);   // his board is turned: his pieces stand upright
+    if (can) { el.setAttribute('role', 'button'); el.setAttribute('aria-label', `Move piece ${i + 1}`); } else { el.removeAttribute('role'); el.removeAttribute('aria-label'); }
+  }
+  const turnTxt = s.win ? (s.win === myRole ? `You won! ${name} gets a dare.` : `${name} won. You get a dare.`) : blRolling ? (mine ? 'Rolling…' : `${name} is rolling…`)
+    : mine ? (s.rolled ? `You rolled ${s.die}. Tap a glowing piece.` : 'Your turn. Tap Roll.') : s.rolled ? `${name} rolled ${s.die}…` : `${name}'s turn.`;
+  if ($('blTurn').textContent !== turnTxt) $('blTurn').textContent = turnTxt;
+  $('blWins').textContent = `🏆 Wins: You ${s.wins[myRole]} · ${name} ${s.wins[opp(myRole)]}`;
+  const die = $('blDie'), face = blRolling ? 1 + Math.floor(Math.random() * 6) : s.die || 6;
+  const dg = $('blDieG'); dg.innerHTML = blDieSvg(face); die.disabled = !mine || s.rolled || !!s.win || !!blRolling || !!blAnim;
+  dg.classList.toggle('rolling', !!blRolling); dg.classList.toggle('mine', mine && !s.rolled && !s.win);
+  $('blHint').textContent = s.win ? '' : '💣 sends a piece home · ⏪ pushes the other\'s front piece 6 back · ⭐ is safe';
+  if (blRolling) requestAnimationFrame(() => { if (blRolling) blRender(); });
+}
+$('blDie').onclick = () => { tap(); blRoll(); };
+$('blBoard').onclick = ev => { const g = ev.target.closest('.blPc.can'); if (g) blMove(+g.dataset.i); else if (ev.target.closest('#blDieG') && !$('blDie').disabled) { tap(); blRoll(); } };   // the die on the board rolls too
+$('blNew').onclick = () => { tap(); askNew('bludo'); };
+for (const b of document.querySelectorAll('.lsize button')) b.onclick = () => { if (panel === b.dataset.size || !okToLeave(b.dataset.size)) return; tap(); store.set('ludoSize', b.dataset.size); openPanel(b.dataset.size); };
+
+// ---- Carrom
+const CR_R = .032, CR_SR = .042, CR_PK = .052, CR_POCK = [[.045, .045], [.955, .045], [.045, .955], [.955, .955]], CR_BASE = { host: .835, remote: .165 };
+const crKind = i => i === 0 ? 'q' : i <= 9 ? 'host' : 'remote';   // coin 0 the queen, 1-9 hers (pink), 10-18 his (blue)
+function crLayout() {   // the queen in the middle, 6 round it, 12 round those; white and black taking turns
+  const d = 2 * CR_R * 1.03, at = [[.5, .5]], w = [], b = [];
+  for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; (k % 2 ? b : w).push([.5 + d * Math.cos(a), .5 + d * Math.sin(a)]); }
+  for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6, r = k % 2 ? d * Math.sqrt(3) : 2 * d; (k % 2 ? w : b).push([.5 + r * Math.cos(a), .5 + r * Math.sin(a)]); }
+  const r6 = v => Math.round(v * 1e6) / 1e6;
+  return [...at, ...w, ...b].map(([x, y]) => [r6(x), r6(y)]);
+}
+function crBlank(turn, wins) { return { turn: ROLES.includes(turn) ? turn : 'host', co: crLayout(), q: null, win: null, wins: winsOk(wins), fouls: 0 }; }
+function crClean(s) {
+  if (!s || typeof s !== 'object' || !ROLES.includes(s.turn) || !Array.isArray(s.co) || s.co.length !== 19) return null;
+  const co = s.co.map(c => c === null ? null : Array.isArray(c) && c.length === 2 && c.every(v => Number.isFinite(v) && v >= 0 && v <= 1) ? c.slice() : undefined);
+  if (co.includes(undefined)) return null;
+  return { turn: s.turn, co, q: ROLES.includes(s.q) ? s.q : null, win: ROLES.includes(s.win) ? s.win : null, wins: winsOk(s.wins), fouls: Number.isInteger(s.fouls) && s.fouls >= 0 ? s.fouls : 0 };
+}
+const crLeft = (s, r) => s.co.filter((c, i) => c && crKind(i) === r).length;
+function crSim(co0, st0, v0) {   // the shot, played out step by step; the same numbers give the same result on both phones
+  const B = co0.map((c, i) => c && { i, x: c[0], y: c[1], vx: 0, vy: 0, r: CR_R, m: 1 }).filter(Boolean);
+  const S = { i: -1, x: st0[0], y: st0[1], vx: v0[0], vy: v0[1], r: CR_SR, m: 1.5 }; B.push(S);
+  const dt = 1 / 240, pk = [], frames = [];
+  for (let n = 0; n < 2400; n++) {
+    let moving = false;
+    for (const b of B) {
+      const sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy); if (sp === 0) continue;
+      const ns = Math.max(0, sp - (.55 + .9 * sp) * dt); if (ns < .004) { b.vx = 0; b.vy = 0; continue; }   // the board's friction
+      b.vx *= ns / sp; b.vy *= ns / sp; b.x += b.vx * dt; b.y += b.vy * dt; moving = true;
+      if (b.x < b.r) { b.x = b.r; b.vx = -b.vx * .8; } else if (b.x > 1 - b.r) { b.x = 1 - b.r; b.vx = -b.vx * .8; }
+      if (b.y < b.r) { b.y = b.r; b.vy = -b.vy * .8; } else if (b.y > 1 - b.r) { b.y = 1 - b.r; b.vy = -b.vy * .8; }
+    }
+    for (let a = 0; a < B.length; a++) for (let c = a + 1; c < B.length; c++) {
+      const p = B[a], o = B[c], dx = o.x - p.x, dy = o.y - p.y, dd = dx * dx + dy * dy, rr = p.r + o.r;
+      if (dd >= rr * rr || dd === 0) continue;
+      const d = Math.sqrt(dd), nx = dx / d, ny = dy / d, over = rr - d, tm = p.m + o.m;
+      p.x -= nx * over * o.m / tm; p.y -= ny * over * o.m / tm; o.x += nx * over * p.m / tm; o.y += ny * over * p.m / tm;
+      const rel = (o.vx - p.vx) * nx + (o.vy - p.vy) * ny; if (rel > 0) continue;
+      const j = -(1 + .92) * rel / (1 / p.m + 1 / o.m);
+      p.vx -= j * nx / p.m; p.vy -= j * ny / p.m; o.vx += j * nx / o.m; o.vy += j * ny / o.m; moving = true;
+    }
+    for (let k = B.length - 1; k >= 0; k--) { const b = B[k]; if (CR_POCK.some(([px, py]) => (b.x - px) * (b.x - px) + (b.y - py) * (b.y - py) < CR_PK * CR_PK)) { pk.push(b.i); B.splice(k, 1); } }
+    if (n % 4 === 0) frames.push(B.map(b => [b.i, b.x, b.y]));
+    if (!moving) break;
+  }
+  frames.push(B.map(b => [b.i, b.x, b.y]));
+  const co = co0.map(() => null); for (const b of B) if (b.i >= 0) co[b.i] = [Math.min(1, Math.max(0, b.x)), Math.min(1, Math.max(0, b.y))];
+  return { co, pk, frames, stIn: pk.includes(-1) };
+}
+function crFree(co, x, y, r) { return co.every(c => !c || (c[0] - x) * (c[0] - x) + (c[1] - y) * (c[1] - y) >= (r + CR_R) * (r + CR_R)); }
+function crShotOn(s0, r, x, vx, vy) {   // the board after r shoots from x on their line
+  const s = JSON.parse(JSON.stringify(s0)), sim = crSim(s.co, [x, CR_BASE[r]], [vx, vy]), o = opp(r);
+  s.co = sim.co.map(c => c && [Math.round(c[0] * 1e6) / 1e6, Math.round(c[1] * 1e6) / 1e6]);
+  const own = sim.pk.filter(i => i >= 0 && crKind(i) === r).length, qIn = sim.pk.includes(0);
+  if (qIn) s.q = r;
+  let back = -1;
+  if (sim.stIn) {   // the striker went in: one of your pocketed coins comes back to the middle
+    s.fouls++;
+    back = [...Array(19).keys()].find(i => crKind(i) === r && !s.co[i]);
+    if (back !== undefined) { let p = [.5, .5]; for (let t = 0; t < 40 && !crFree(s.co, p[0], p[1], CR_R); t++) p = [.5 + Math.cos(t) * (.02 + t * .004), .5 + Math.sin(t) * (.02 + t * .004)]; s.co[back] = [Math.round(p[0] * 1e6) / 1e6, Math.round(p[1] * 1e6) / 1e6]; } else back = -1;
+  }
+  if (!crLeft(s, r)) s.win = r; else if (!crLeft(s, o)) s.win = o;   // all nine in: that side wins
+  if (s.win) s.wins = { ...s.wins, [s.win]: s.wins[s.win] + 1 };
+  const again = !s.win && !sim.stIn && (own > 0 || qIn);   // pocketed one of yours (or the queen): shoot again
+  if (!s.win && !again) s.turn = o;
+  return { s, sim, act: { k: 'shot', r, x: Math.round(x * 1e6) / 1e6, vx, vy, pk: sim.pk, back, again } };
+}
+let crAnim = null, crAim = null, crX = .5, crRun = 0;
+const crS = () => DUO.carrom.s;
+function crShoot(x, vx, vy) {
+  const s = crS(); if (s.turn !== myRole || s.win || crAnim) return;
+  const r6 = v => Math.round(v * 1e6) / 1e6, { s: n, sim, act } = crShotOn(s, myRole, x, r6(vx), r6(vy));
+  crAnim = { frames: sim.frames, t0: performance.now(), act, pre: s };
+  duoCommit('carrom', n, act);
+  if (n.win) setTimeout(() => { if (crS().win) { duoCommit('carrom', crBlank(opp(n.win), n.wins), { k: 'new' }); loserDare(opp(n.win)); } }, 3600);
+}
+function crShow(was, act) {
+  if (act && act.k === 'shot' && was && !crAnim && panel === 'carrom' && !document.hidden) { const sim = crSim(was.co, [act.x, CR_BASE[act.r]], [act.vx, act.vy]); crAnim = { frames: sim.frames, t0: performance.now(), act, pre: was }; }
+  if (act && act.k === 'shot') setTimeout(() => crSay(act), crAnim ? crAnim.frames.length * 1000 / 60 + 100 : 0);
+  if (act && act.k === 'new') crX = .5;
+  crOpen();
+}
+function crSay(act) {
+  const me = act.r === myRole, name = me ? 'You' : who(), s = crS();
+  if (act.pk.includes(-1)) notify(me ? 'The striker went in: one of your coins comes back.' : `${who()}'s striker went in: one of ${who()}'s coins comes back.`);
+  else if (act.pk.includes(0)) notify(`👑 ${name} pocketed the queen!`);
+  else if (act.again && !s.win) notify(me ? 'In! Shoot again.' : `${who()} pocketed one and shoots again.`);
+  if (navigator.vibrate && act.pk.length) navigator.vibrate(20);
+}
+function crOpen() { if (panel !== 'carrom') return; crSize(); if (!crRun) crRun = requestAnimationFrame(crLoop); }
+function crSize() { const c = $('crBoard'), w = c.clientWidth || 300, d = Math.min(2, devicePixelRatio || 1); if (c.width !== Math.round(w * d)) { c.width = Math.round(w * d); c.height = Math.round(w * d); } }
+const crFlip = () => myRole === 'remote';
+function crLoop() {
+  crRun = 0; if (panel !== 'carrom' || document.hidden) return;
+  crDraw(); crRun = requestAnimationFrame(crLoop);
+}
+function crDraw() {
+  const c = $('crBoard'), g = c.getContext('2d'), W = c.width, s = crS(), mine = s.turn === myRole, name = who();
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, W);
+  if (crFlip()) g.setTransform(-W, 0, 0, -W, W, W); else g.setTransform(W, 0, 0, W, 0, 0);
+  const sky = g.createLinearGradient(0, 0, 1, 1); sky.addColorStop(0, '#2d1458'); sky.addColorStop(1, '#120d2c');   // Xed 15 Dec (103b): the small Ludo's night look
+  const box = (p, r) => { g.beginPath(); g.roundRect ? g.roundRect(p, p, 1 - 2 * p, 1 - 2 * p, r) : g.rect(p, p, 1 - 2 * p, 1 - 2 * p); };
+  g.fillStyle = sky; box(0, .045); g.fill();
+  const glow = g.createRadialGradient(.5, .5, 0, .5, .5, .45); glow.addColorStop(0, 'rgba(255,94,154,.22)'); glow.addColorStop(1, 'rgba(255,94,154,0)'); g.fillStyle = glow; g.fillRect(0, 0, 1, 1);
+  g.strokeStyle = 'rgba(255,255,255,.14)'; g.lineWidth = .006; box(.018, .03); g.stroke();   // the rim
+  for (let k = 0; k < 18; k++) { g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect((k * 97 % 100) / 100, (k * 61 % 100) / 100, .004, .004); }
+  for (const [x, y] of CR_POCK) { const pg = g.createRadialGradient(x, y, 0, x, y, CR_PK); pg.addColorStop(0, '#05030c'); pg.addColorStop(.78, '#0b0718'); pg.addColorStop(1, 'rgba(255,94,154,.6)'); g.beginPath(); g.arc(x, y, CR_PK, 0, 7); g.fillStyle = pg; g.fill(); }
+  g.lineWidth = .004;
+  for (const r of ROLES) { const y = CR_BASE[r]; g.strokeStyle = LCOL[r][0] + 'aa'; for (const dy of [-.024, .024]) { g.beginPath(); g.moveTo(.2, y + dy); g.lineTo(.8, y + dy); g.stroke(); } for (const x of [.2, .8]) { g.beginPath(); g.arc(x, y, .024, 0, 7); g.fillStyle = LCOL[r][1]; g.fill(); } }   // each baseline in its player's colour
+  g.strokeStyle = 'rgba(255,255,255,.22)'; g.beginPath(); g.arc(.5, .5, .13, 0, 7); g.stroke(); g.beginPath(); g.arc(.5, .5, .035, 0, 7); g.stroke();
+  for (const [x, y] of CR_POCK) { g.beginPath(); g.moveTo(.5 + (x - .5) * .55, .5 + (y - .5) * .55); g.lineTo(.5 + (x - .5) * .8, .5 + (y - .5) * .8); g.stroke(); }
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.font = `${W * .07}px system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.globalAlpha = .55; g.fillText('💗', W / 2, W / 2); g.restore();   // the heart under the queen
+  const coin = (x, y, k) => {   // her coins in her pink, his in his blue, the queen gold, the striker white
+    const r = k === 's' ? CR_SR : CR_R, col = k === 'q' ? ['#ffe08a', '#e0a21a'] : k === 's' ? ['#ffffff', '#cfc6ea'] : LCOL[k];
+    g.beginPath(); g.arc(x + .003, y + .004, r, 0, 7); g.fillStyle = 'rgba(0,0,0,.35)'; g.fill();
+    const cg = g.createRadialGradient(x - r * .35, y - r * .35, r * .1, x, y, r); cg.addColorStop(0, col[0]); cg.addColorStop(1, col[1]);
+    g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = cg; g.fill();
+    g.lineWidth = .004; g.strokeStyle = k === 's' ? '#b58cff' : 'rgba(255,255,255,.35)'; g.stroke();
+    g.beginPath(); g.arc(x, y, r * .55, 0, 7); g.strokeStyle = 'rgba(255,255,255,.3)'; g.stroke();
+    g.beginPath(); g.arc(x - r * .42, y - r * .42, r * .16, 0, 7); g.fillStyle = 'rgba(255,255,255,.55)'; g.fill();   // a spot of light
+  };
+  let shown = null, done = false;
+  if (crAnim) { const k = Math.floor((performance.now() - crAnim.t0) / (1000 / 60)); if (k >= crAnim.frames.length) { done = true; } else shown = crAnim.frames[k]; }
+  if (done) crAnim = null;
+  if (shown) for (const [i, x, y] of shown) coin(x, y, i < 0 ? 's' : crKind(i));
+  else {
+    s.co.forEach((p, i) => { if (p) coin(p[0], p[1], crKind(i)); });
+    if (!s.win) { const x = s.turn === myRole ? crX : .5; coin(x, CR_BASE[s.turn], 's');
+      if (crAim && mine) { const [dx, dy] = crAim.pull, len = Math.hypot(dx, dy), pw = Math.min(1, len / .35); if (len > .02) {
+        g.setLineDash([.012, .01]); g.strokeStyle = `rgba(232,51,111,${.5 + pw * .5})`; g.lineWidth = .006; g.beginPath(); g.moveTo(x, CR_BASE[myRole]); g.lineTo(x - dx / len * (.15 + .45 * pw), CR_BASE[myRole] - dy / len * (.15 + .45 * pw)); g.stroke(); g.setLineDash([]); } } }
+  }
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  const left = r => crLeft(s, r), txt = s.win ? (s.win === myRole ? `You won! ${name} gets a dare.` : `${name} won. You get a dare.`) : crAnim ? (crAnim.act.r === myRole ? 'Your shot…' : `${name}'s shot…`) : mine ? 'Your turn: slide the striker, pull back and let go.' : `${name}'s turn.`;
+  if ($('crTurn').textContent !== txt) $('crTurn').textContent = txt;
+  const sc = `Your coins left ${left(myRole)} · ${name} ${left(opp(myRole))}${s.q ? ` · 👑 ${s.q === myRole ? 'you' : name}` : ''} · 🏆 ${s.wins[myRole]}–${s.wins[opp(myRole)]}`;
+  if ($('crScore').textContent !== sc) $('crScore').textContent = sc;
+}
+function crPt(ev) { const c = $('crBoard').getBoundingClientRect(); let x = (ev.clientX - c.left) / c.width, y = (ev.clientY - c.top) / c.height; if (crFlip()) { x = 1 - x; y = 1 - y; } return [x, y]; }
+$('crBoard').addEventListener('pointerdown', ev => {
+  const s = crS(); if (s.turn !== myRole || s.win || crAnim) return;
+  const [x, y] = crPt(ev); $('crBoard').setPointerCapture(ev.pointerId);
+  crAim = Math.abs(y - CR_BASE[myRole]) < .05 && Math.abs(x - crX) < .09 ? { slide: true, at: [x, y], pull: [0, 0] } : { slide: false, at: [x, y], pull: [0, 0] };
+});
+$('crBoard').addEventListener('pointermove', ev => {
+  if (!crAim) return; const [x, y] = crPt(ev);
+  if (crAim.slide) { const nx = Math.max(.2, Math.min(.8, x)); if (crFree(crS().co, nx, CR_BASE[myRole], CR_SR)) crX = nx; }
+  else crAim.pull = [x - crAim.at[0], y - crAim.at[1]];
+});
+$('crBoard').addEventListener('pointerup', () => {
+  const a = crAim; crAim = null; if (!a || a.slide) return;
+  const [dx, dy] = a.pull, len = Math.hypot(dx, dy); if (len < .03) return;
+  const pw = Math.min(1, len / .35), sp = .7 + 3.1 * pw; tap();
+  crShoot(crX, -dx / len * sp, -dy / len * sp);
+});
+$('crBoard').addEventListener('pointercancel', () => { crAim = null; });
+$('crNew').onclick = () => { tap(); askNew('carrom'); };
+
+for (const g of ['bludo', 'carrom']) {   // what this phone kept from before
+  const k = store.get('duo:' + g + ':' + room) || {}, s = (g === 'bludo' ? blClean : crClean)(k.s);
+  DUO[g] = s ? { s, v: Number.isFinite(k.v) ? k.v : 0 } : { s: g === 'bludo' ? blBlank('host') : crBlank('host'), v: 0 };
+}
 // ---- Ludo for two
 const LG = 9, LN = 32, LRING = (() => {   // a 9 x 9 board: 32 squares round the edge, starting at her square, bottom middle
   const r = [], e = LG - 1, m = e / 2;
@@ -11647,6 +12230,8 @@ function ludoReact(e, mine) {
 $('treact').innerHTML = LREACT.filter(e => !e.includes(' ')).map(e => `<button type="button" data-e="${e}" aria-label="Send ${e}">${ownHtml(e)}</button>`).join('');
 $('tphr').innerHTML = $('lphr').innerHTML = LREACT.filter(e => e.includes(' ')).map(e => `<button type="button" data-e="${e}">${ownHtml(e)}</button>`).join('');
 $('lreact').querySelectorAll('button[data-e]').forEach(b => { b.innerHTML = ownHtml(b.dataset.e); });   // Xed 29 Nov: our own faces in the games too   // Ludo's row from the same list (17 Nov)
+for (const id of ['blReact', 'crReact']) $(id).innerHTML = $('lreact').innerHTML;   // Xed 15 Dec (103b): Big Ludo and Carrom get the same rows
+for (const id of ['blPhr', 'crPhr']) $(id).innerHTML = $('lphr').innerHTML;
 function towerReact(e, mine) {
   if (!LREACT.includes(e)) return;
   const box = $('tfloat'), ph = e.includes(' '), em = ph ? e.slice(e.lastIndexOf(' ') + 1) : e;
@@ -11656,6 +12241,7 @@ function towerReact(e, mine) {
   if (!mine && navigator.vibrate) navigator.vibrate(20);
 }
 document.querySelectorAll('#treact button, #tphr button').forEach(b => b.onclick = () => { if (Date.now() - lreactAt < 500) return; lreactAt = Date.now(); tap(); towerReact(b.dataset.e, true); send({ t: 'towerReact', e: b.dataset.e }); });
+document.querySelectorAll('#blReact button, #blPhr button, #crReact button, #crPhr button').forEach(b => b.onclick = () => { if (Date.now() - lreactAt < 500) return; lreactAt = Date.now(); tap(); duoReact(b.dataset.e, true); send({ t: 'ludoReact', e: b.dataset.e }); });
 document.querySelectorAll('#lreact button, #lphr button').forEach(b => b.onclick = () => { if (Date.now() - lreactAt < 500) return; lreactAt = Date.now(); tap(); ludoReact(b.dataset.e, true); send({ t: 'ludoReact', e: b.dataset.e }); });
 // the die lives on the board, in the open space inside the ring; pick it up anywhere there and throw it
 let lfar = null, lfarAt = 0;   // Xed 12 Nov: the other phone's die while they hold and shake it, seen live here
@@ -12022,6 +12608,8 @@ $('towerView').onclick = () => {   // one tap shows it all, the next tap goes ba
 $('towerNew').onclick = () => { tap(); askNew('tower'); };
 // A new game in the middle of one needs both of you: one asks, the other has 10 seconds to agree, otherwise the game goes on.
 const NEWG = {
+  bludo: { what: 'This Big Ludo game ends on both phones.', done: () => !!DUO.bludo.s.win, reset: () => duoCommit('bludo', blBlank(opp(DUO.bludo.s.win || myRole), DUO.bludo.s.wins), { k: 'new' }) },
+  carrom: { what: 'This Carrom game ends on both phones.', done: () => !!DUO.carrom.s.win, reset: () => duoCommit('carrom', crBlank(opp(DUO.carrom.s.win || myRole), DUO.carrom.s.wins), { k: 'new' }) },
   ludo: { what: 'This Ludo game ends on both phones.', done: () => !!ludo.win, reset: () => ludoCommit(blankLudo(other(ludo.win || myRole), true), null) },   // the loser, or the other one, starts
   tower: { what: 'This tower comes down on both phones. Your best height stays.', done: () => !tower.f, reset: () => { const t = blankTower(tower.best), v = nextV(towerV); t.turn = tower.turn; applyTower(t, v, null); send({ t: 'tower', tower: t, v }); } }
 };
@@ -12823,7 +13411,7 @@ window.lockHold = () => {
   const toy = Object.values(state).some(e => e.connected);
   if (!isRemote) { if (Object.values(state).some(e => e.connected && e.level)) toyRanAt = Date.now(); if (toy && Date.now() - toyRanAt < 60000) return true; }
   if (playP && playP !== panel) { playP = null; playN = 0; }   // left the game: its turns no longer count
-  if (!(hiding && !fkMini) && (['play', 'draw', 'ent'].includes(panel) || (['game', 'tower', 'ludo'].includes(panel) && inPlay()))) return [30000, 60000, 120000, 180000, 300000, 600000].includes(store.get('playLockMs')) ? store.get('playLockMs') : 180000;   // Xed 12 Nov: only the section on screen counts: Play, Draw, or a game really in play (2+ turns) wait 3 minutes; Chat and Watch 15 s even with a toy connected. Xed 3 Dec (65): Entertainment (watching videos) waits as long as a game
+  if (!(hiding && !fkMini) && (['play', 'draw', 'ent'].includes(panel) || (['game', 'tower', 'ludo', 'bludo', 'carrom'].includes(panel) && inPlay()))) return [30000, 60000, 120000, 180000, 300000, 600000].includes(store.get('playLockMs')) ? store.get('playLockMs') : 180000;   // Xed 12 Nov: only the section on screen counts: Play, Draw, or a game really in play (2+ turns) wait 3 minutes; Chat and Watch 15 s even with a toy connected. Xed 3 Dec (65): Entertainment (watching videos) waits as long as a game
   return false;
 };
 let loadedId = null, vidUrl = null, applyQ = Promise.resolve(), beatAt = 0, scrubbing = false;
@@ -12880,7 +13468,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261215-004524';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261215-041329';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -13425,15 +14013,21 @@ function common(m) {   // messages both phones handle the same way
   if (m.t === 'lockOk' && window.lockReset) window.lockReset(who());
   if (m.t === 'tower') gotTower(m);
   if (m.t === 'ludo') gotLudo(m);
+  if (m.t === 'duo') gotDuo(m);
   if (m.t === 'newAsk') gotNewAsk(m);
   if (m.t === 'newAns') gotNewAns(m);
   if (m.t === 'ludoReact' && panel === 'ludo') ludoReact(m.e, false);
+  if (m.t === 'ludoReact' && (panel === 'bludo' || panel === 'carrom')) duoReact(m.e, false);
   if (m.t === 'towerReact' && panel === 'tower') towerReact(m.e, false);
   if (m.t === 'ldrag') gotLdrag(m);
   if (m.t === 'buzz') gotBuzz();
   if (m.t === 'call') gotCall(m);
   if (m.t === 'buzzgot') notify(hiding ? `✓ ${who()} saw your reminder` : `${who()} got your 💗`, 4000, hiding);
   if (m.t === 'pushsub') gotPushSub(m);
+  if (m.t === 'lock' && gotLock(m, false)) { saveLocks(); notify(m.on ? `${who()} locked a message.` : `${who()} unlocked a message.`); }
+  if (m.t === 'locks') gotLocks(m.all, false);
+  if (m.t === 'lkAsk') gotLkAsk(m);
+  if (m.t === 'lkAns') gotLkAns(m);
   if (m.t === 'pin' && gotPin(m)) { pinAt = 0; savePins(); notify(m.on ? `${who()} pinned a message.` : `${who()} unpinned a message.`); }
   if (m.t === 'pins' && m.all && typeof m.all === 'object') { let got = false; for (const [id, p] of Object.entries(m.all).slice(0, 2000)) got = gotPin({ ...p, id }) || got; if (got) savePins(); }
   if (m.t === 'forgot') { if (isRemote) { hostPair = null; store.set('hostPair:' + room, null); } else { pair = null; store.set('pair:' + room, null); } partnerSeen = 0; notify(`${who()} forgot this phone. The phones look for each other again by your passcode.`, 9000); render(); }
@@ -14600,9 +15194,9 @@ const bondOk = () => isRemote ? !!hostPair : pairOk;
 const pairLive = () => isRemote ? !takenOver && !!hostPair && !!pairKey : Date.now() - pairHeard < 15000;   // this phone is the connected one (his: until his other phone takes over, even while her phone sleeps; hers: while his phone talks to it)
 const mirror = () => twinLive() && Date.now() - twinOnAt < 25000 && !pairLive() && (!isRemote || takenOver);   // this phone works through the other one
 const twinMirror = () => twinLive() && Date.now() - twinMirAt < 25000 && pairLive();   // the other phone works through this one
-const MINE = new Set(['game', 'tower', 'ludo', 'panel', 'wplay', 'wbeat', 'draw', 'stroke', 'pin', 'pins', 'pdare', 'cardBan', 'seen']);
-const VIA = new Set(['game', 'tower', 'ludo', 'panel', 'wplay', 'draw', 'stroke', 'pin', 'pins', 'pdare', 'cardBan', 'seen', 'typing', 'combo', 'ldrag', 'towerReact', 'ludoReact', 'react', 'edit', 'del', 'buzz', 'stop', 'solo', 'listening', 'mix', 'rename']);   // audit 1 Dec: Mix and a new toy name from his other phone reach her too
-const FW = new Set(['front', 'typing', 'state', 'game', 'tower', 'ludo', 'panel', 'draw', 'stroke', 'wplay', 'wbeat', 'vlib', 'pin', 'pins', 'pdare', 'combo', 'ldrag', 'towerReact', 'ludoReact', 'cardBan', 'cardBans', 'buzz', 'listening', 'solo', 'toyst', 'mix', 'vcount', 'cantplay']);
+const MINE = new Set(['game', 'tower', 'ludo', 'duo', 'panel', 'wplay', 'wbeat', 'draw', 'stroke', 'pin', 'pins', 'pdare', 'cardBan', 'seen']);
+const VIA = new Set(['game', 'tower', 'ludo', 'duo', 'panel', 'wplay', 'draw', 'stroke', 'pin', 'pins', 'pdare', 'cardBan', 'seen', 'typing', 'combo', 'ldrag', 'towerReact', 'ludoReact', 'react', 'edit', 'del', 'buzz', 'stop', 'solo', 'listening', 'mix', 'rename']);   // audit 1 Dec: Mix and a new toy name from his other phone reach her too
+const FW = new Set(['front', 'typing', 'state', 'game', 'tower', 'ludo', 'duo', 'panel', 'draw', 'stroke', 'wplay', 'wbeat', 'vlib', 'pin', 'pins', 'pdare', 'combo', 'ldrag', 'towerReact', 'ludoReact', 'cardBan', 'cardBans', 'buzz', 'listening', 'solo', 'toyst', 'mix', 'vcount', 'cantplay']);
 const TAKE = new Set(['set', 'lead', 'mix', 'rename', 'stop', 'call', 'rtc']);
 const fwLast = new Map(), viaSent = new Map(), viaLate = new Map();
 function fwNew(m) {   // her phone repeats its state and "on screen" notes every second or so: only a change goes across (typing and moves always go)
@@ -14637,11 +15231,12 @@ function mineIn(m) {   // this person's own move from the other phone: the same 
 }
 function mineDo(m) {
   const t = m.t, sw = p => ({ ...p, w: p.w === 'me' ? 'them' : 'me' });   // gotPin turns "me" into "them": a move of this person stays "me"
-  if (t === 'game') gotGame(m); else if (t === 'tower') gotTower(m); else if (t === 'ludo') gotLudo(m);
+  if (t === 'game') gotGame(m); else if (t === 'tower') gotTower(m); else if (t === 'ludo') gotLudo(m); else if (t === 'duo') gotDuo(m);
   else if (t === 'panel') { if (m.v > panelV && typeof m.p === 'string' && m.p in PANELS) { panelV = m.v; keep('panelV', panelV); openPanel(m.p, true, true); if (hiding && !fkDuress()) fkFollow(); } }
   else if (t === 'wplay') gotWplay({ ...m, from: typeof m.from === 'string' ? m.from : me }); else if (t === 'wbeat') gotBeat(m);
   else if (t === 'draw') gotDraw(m); else if (t === 'stroke' && m.s) gotWhole(m.s);
   else if (t === 'pin') { if (gotPin(sw(m))) { pinAt = 0; savePins(); } }
+  else if (t === 'lock') { if (gotLock(m, true)) saveLocks(); } else if (t === 'locks') gotLocks(m.all, true);
   else if (t === 'pins' && m.all && typeof m.all === 'object') { let got = false; for (const [id, p] of Object.entries(m.all).slice(0, 2000)) got = gotPin(sw({ ...p, id })) || got; if (got) savePins(); }
   else if (t === 'pdare') { if (Number.isInteger(m.i) && m.i >= 0 && m.i < PAD_DARES.length) { usedDares.add(m.i); showDare(m.i); } }
   else if (t === 'cardBan') banCard(m.s, m.k, m.i);
@@ -14651,7 +15246,7 @@ function partnerIn(m) {   // what the partner's phone said to this person's conn
   const id = isRemote ? hostPair && hostPair.id : pair && pair.id;
   if (id && Number.isFinite(+m.ts)) (isRemote ? fromHost : fromRemote)({ ...m, from: id }, false).catch(() => {});
 }
-const twinFxOf = () => ({ p: panelV, g: gameV, t: towerV, l: ludoV, w: wstate.v, k: pinLast() });
+const twinFxOf = () => ({ p: panelV, g: gameV, t: towerV, l: ludoV, w: wstate.v, k: pinLast(), lk: lockLast(), dv: DUO.bludo.v, dc: DUO.carrom.v });
 function twinFx(f) {   // the two phones of one person compare: whichever has the newer game, section, video or pins gives it to the other
   if (!f || typeof f !== 'object') return;
   const out = m => twinSend({ t: 'fw', mine: true, m: { ...m, from: me, ts: Date.now() } });
@@ -14661,6 +15256,8 @@ function twinFx(f) {   // the two phones of one person compare: whichever has th
   if (+f.l < ludoV) out({ t: 'ludo', l: ludo, v: ludoV });
   if (+f.w < wstate.v) out({ t: 'wplay', id: wstate.id, playing: wstate.playing, pos: curPos(), v: wstate.v, hold: !!wstate.hold, re: true });
   if (+f.k < pinLast()) out({ t: 'pins', all: pins });
+  for (const [g, f2] of [['bludo', 'dv'], ['carrom', 'dc']]) if (+f[f2] < DUO[g].v) out({ t: 'duo', g, s: DUO[g].s, v: DUO[g].v, act: null });
+  if (+f.lk < lockLast()) out({ t: 'locks', all: locks });
 }
 function mirrorTick() {   // the phone's part changed (connected, beside the connected one, or neither): tell the other phone at once
   const mi = mirror(), on = pairLive();
@@ -15742,6 +16339,7 @@ let delOut = store.get('delOut:' + room, []), delFor = null;   // ids still to b
 const delAll = new Set(store.get('delAll:' + room, []));   // Xed 22 Nov: deleted for both, by either phone: told again to a phone that brings one back (a wipe, an old mailbox copy)
 const delGone = ids => { for (const i of ids) delAll.add(i); store.set('delAll:' + room, [...delAll].slice(-600)); };
 function dropMsgs(ids) {
+  ids = ids.filter(id => !lockOf(id)); if (!ids.length) return;   // Xed 15 Dec (103): a locked message is never deleted
   const set = new Set(ids);
   if (unseen) { const n = chat.filter(c => c.who === 'them').slice(-unseen).filter(c => set.has(c.id)).length; if (n) { unseen -= n; store.set('unseen:' + room, unseen); } }   // unseen ones deleted: the lock screen count goes down too
   if (sel) { for (const id of ids) sel.delete(id); if (!sel.size) selEnd(); }
@@ -15766,6 +16364,7 @@ function dropMsgs(ids) {
   findAll = null; saveChat(); vnGc(); renderChat();
 }
 function deleteMsgs(ids) {   // for both phones
+  ids = ids.filter(id => !lockOf(id)); if (!ids.length) return;
   const boxIt = !(partnerOnline() && !partnerBgAt) || chatAll().some(c => ids.includes(c.id) && c.bx);   // audit 1 Dec: her app is away (or the message waits in the mailbox): the delete waits there too
   for (const c of chatAll()) if (ids.includes(c.id) && c.who === 'me' && (c.vn || c.im || c.vd) && (c.bf || c.bo)) { boxDel(c.id, false); if (c.bo) for (const x of ppAdd([])) boxDelAlt(c.id, x.id); }   // a photo or voice note still waiting in the mailbox goes from there too (each phone's copy, Xed 7 Dec)
   dropMsgs(ids); delGone(ids); logEv('del_both', { n: ids.length });   // Xed 7 Dec (84): which phone deleted how many for both (a count, never words)
@@ -15778,9 +16377,9 @@ function gotDel(m) {
   if (!Array.isArray(m.ids)) return;
   const ids = m.ids.filter(x => typeof x === 'string' && /^[\w-]{1,24}$/.test(x)).slice(0, 300);
   if (!ids.length) return;
-  dropMsgs(ids); delGone(ids); send({ t: 'delok', ids }); logEv('del_in', { n: ids.length });
+  const go = ids.filter(id => !lockOf(id)); dropMsgs(go); delGone(go); send({ t: 'delok', ids }); logEv('del_in', { n: ids.length });
 }
-function showDel() { const n = delFor.length, calls = delFor.filter(id => callLog.some(r => r.id === id)).length, what = calls === n ? 'call record' : calls ? 'item' : 'message'; $('delTitle').textContent = n > 1 ? `Delete ${n} ${what}s?` : `Delete ${what}?`; $('delSheet').hidden = false; }
+function showDel() { if (!lockSkip()) return; const n = delFor.length, calls = delFor.filter(id => callLog.some(r => r.id === id)).length, what = calls === n ? 'call record' : calls ? 'item' : 'message'; $('delTitle').textContent = n > 1 ? `Delete ${n} ${what}s?` : `Delete ${what}?`; $('delSheet').hidden = false; }
 function gotDelOk(m) {
   if (!Array.isArray(m.ids)) return;
   const done = new Set(m.ids); delOut = delOut.filter(x => !done.has(x)); store.set('delOut:' + room, delOut);
@@ -16686,7 +17285,7 @@ function chatRoom() {   // how tall the chat may grow in Watch when no video is 
 new ResizeObserver(chatRoom).observe($('watchPanel')); addEventListener('resize', chatRoom); addEventListener('scroll', chatRoom, { passive: true });   // how much of the screen the pinned video takes
 
 render(); renderChat(); renderPins();
-{ const was = kept('panel'), at = kept('panelV') || 0, inGame = ['draw', 'game', 'tower', 'ludo', 'watch'].includes(was) && Date.now() - at < 10 * 60e3;   // Loveline opens on the chat; a refresh in the middle of a game goes back into it
+{ const was = kept('panel'), at = kept('panelV') || 0, inGame = ['draw', 'game', 'tower', 'ludo', 'bludo', 'carrom', 'watch'].includes(was) && Date.now() - at < 10 * 60e3;   // Loveline opens on the chat; a refresh in the middle of a game goes back into it
   openPanel(inGame ? was : window.__homePlay || longGone ? 'play' : 'chat', true, true); }
 let parked = false;
 const bc = 'BroadcastChannel' in window ? new BroadcastChannel('closer') : null;
@@ -16780,7 +17379,7 @@ steady(() => {   // once a second: presence, safety check, status ask
   lastBeat = Date.now();
   checkRelays();
   if (lanes) paceVideo();
-  if (partnerOnline() && Date.now() - factsAt >= 2000) { factsAt = Date.now(); send({ t: 'facts', av: APP_V, nm: isRemote && ghostUl ? store.get('ultraNm', myName) : myName, pv: panelV, gv: gameV, tv: towerV, lv: ludoV, pu: (partnerPush || '').slice(-16) + (partnerPush && partnerKeys ? '+' : '') + (partnerPush && partnerKeys && partnerBox ? partnerBox === 2 ? 'b2' : 'b' : ''), pk: pinLast(), cs: chatSig(), wv: wstate.v, lc: libSize(), cb: banCount(), se: shopEd.v || 0, ga: gaSig(), gn: store.get(GONE_K(), []) }); }
+  if (partnerOnline() && Date.now() - factsAt >= 2000) { factsAt = Date.now(); send({ t: 'facts', av: APP_V, nm: isRemote && ghostUl ? store.get('ultraNm', myName) : myName, pv: panelV, gv: gameV, tv: towerV, lv: ludoV, pu: (partnerPush || '').slice(-16) + (partnerPush && partnerKeys ? '+' : '') + (partnerPush && partnerKeys && partnerBox ? partnerBox === 2 ? 'b2' : 'b' : ''), pk: pinLast(), lk: lockLast(), dv: DUO.bludo.v, dc: DUO.carrom.v, cs: chatSig(), wv: wstate.v, lc: libSize(), cb: banCount(), se: shopEd.v || 0, ga: gaSig(), gn: store.get(GONE_K(), []) }); }
   if (isRemote) {
     if (!partnerOnline() && !takenOver && Date.now() - helloAt > 3000) hello();
     else send({ t: 'ping' });
