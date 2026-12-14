@@ -3202,6 +3202,7 @@ function noteRead() {
   let t = readUpTo;
   for (const c of them) { if (!readIds.has(c.id)) break; t = +c.at; }   // read up to the first one not yet seen
   const each = fresh.filter(id => them.some(c => c.id === id));
+  if (fresh.length && !+store.get('waitSeen:' + room, 0)) { const w = waitRun(Date.now() + 1); if (w && fresh.some(id => { const c = msgById(id); return c && +c.at >= w; })) store.set('waitSeen:' + room, Date.now()); }   // Xed 15 Dec (102): seen while waiting
   for (const id of each) send({ t: 'ack', id, seen: true });   // each one that showed turns blue at once, even with an older one still unseen above it
   if (t > readUpTo) { readUpTo = t; store.set('readTo:' + room, t); send({ t: 'seen', rd: t });
     const n = chat.filter(c => c.who === 'them' && +c.at > t).length; if (unseen > n) { unseen = n; store.set('unseen:' + room, n); lockNote(); } }   // audit 5 Dec: read in the small chat under a section (the other phone already shows it seen): no longer counted as unread on the lock screen
@@ -4823,6 +4824,7 @@ function sendChat(text) {
   if (!$('quick').hidden) { $('quick').hidden = true; fitDock(); }   // the emoji panel closes once something is sent
   toEndNext = true;
   chat.push(c); saveChat(); renderChat(); chatFx(text);
+  if (!isAwayNote(c)) waitCharge(c.at);
   send({ t: 'msg', id: c.id, text, at: c.at, re: c.re }).then(ok => { logEv('msg_out', { id: c.id, sent: !!ok, ms: Date.now() - c.at }); if (ok && c.st < 1) { c.st = 1; saveChat(); renderChat(); } });
 }
 function cleanRe(r) {
@@ -6301,7 +6303,7 @@ function giftBook(L) {   // what was bought, what both said was done, what was s
   return { gifts, cash, ev, draws, bal, rec };
 }
 const gfOver = g => (g.done.me && g.done.them) || (g.dlv && Date.now() - g.dlv.at > 864e5);   // Xed 1 Dec (9): enjoyed: both said done (old way), or delivered and 24 h passed
-const AWAY_MAX = 1e6, AWAY_RATE = 20;   // Xed 6 Dec (72): 20 hearts for every full hour away, no limit (was 1-3 an hour, at most 30)
+const AWAY_MAX = 1e6;   // Xed 6 Dec (72): no limit
 const GN_RE = /(^|[^a-z])(good ?nite|good ?night|gud ?ni(gh)?te?|gn+|gn8|g9|(good|gud) ?nyt|nighty|night night|sweet dreams|sleep (well|tight)|shab+a? ?ba?khair|so ?ja+o?|so ?jao na|so jain|soja)([^a-z]|$)/i,
   GM_RE = /(^|[^a-z])(good ?morning|gud ?morning|gm+|morning|subah? ?ba?khair|sabah ?al ?khair|rise and shine|uth ga(ye|yi|i|e))([^a-z]|$)/i;   // Xed 6 Dec (72): from a goodnight to a good morning nothing is taken
 function awaySleep(from, to) {   // the goodnight-to-good-morning stretches (either of you said it) that touch from..to; with no good morning, 12 h after the goodnight
@@ -6310,29 +6312,36 @@ function awaySleep(from, to) {   // the goodnight-to-good-morning stretches (eit
     if (GN_RE.test(c.text)) { if (!open) open = at; } else if (open && GM_RE.test(c.text)) { out.push([open, Math.min(at, open + 432e5)]); open = 0; } }
   if (open) out.push([open, open + 432e5]); return out;
 }
-function awayCost(from, to) {   // Xed 3 Dec (66), 6 Dec (72): 20 hearts a full hour; 2-8 am Pakistan time and goodnight-to-good-morning are never counted
-  const nights = awaySleep(from, to); let ms = 0; for (let t = from; t < to; t += 60000) { const h = new Date(t + 5 * 3600000).getUTCHours(); if ((h < 2 || h >= 8) && !nights.some(w => t >= w[0] && t < w[1])) ms += Math.min(60000, to - t); }
-  const hrs = Math.floor(ms / 3600000);
-  return { h: hrs, q: Math.min(AWAY_MAX, hrs * AWAY_RATE) };
+// Xed 15 Dec (102): the smart heart clock. Hearts drop only while the other one waits for an answer: from their first real message,
+// photo, voice note or missed call after this person's last answer, to this person's next message or call. The first 30 min are free;
+// then 10 for the first full hour, 20 for the second, 30 for every one after; an hour that starts after this person saw the message
+// counts double; 2-8 am Pakistan time and goodnight-to-good-morning stay free; no daily limit. (Was: 20 for every hour the app was closed.)
+const WAIT_FROM = Date.UTC(2026, 11, 14, 19, 0), WAIT_GRACE = 30, WAIT_RATES = [10, 20, 30];
+function waitCost(from, to, seen) {
+  const nights = awaySleep(from, to); let n = 0, q = 0, dbl = false;
+  for (let t = from; t < to; t += 60000) { const h = new Date(t + 5 * 3600000).getUTCHours(); if (h >= 2 && h < 8 || nights.some(w => t >= w[0] && t < w[1])) continue;
+    const m = n++ - WAIT_GRACE; if (m < 0) continue;
+    if (m % 60 === 0) dbl = seen > 0 && t >= seen;
+    if (m % 60 === 59) q += WAIT_RATES[Math.min(2, Math.floor(m / 60))] * (dbl ? 2 : 1); }
+  return { h: Math.floor(n / 60), q: Math.min(AWAY_MAX, q) };
 }
-let awayFront = Date.now(), awayHere = 0, awayTick = 0;   // when the app last came to the front; review 5 Dec: awayHere = time on screen while the check waited
-function awayCheck() {   // runs while the app is open and unlocked (every 30 s, and at once when the app comes back)
-  if (document.hidden || !$('lock').hidden || !room || !pairKey) { awayTick = 0; return; }
-  // audit 5 Dec: his second phone, opened after hours in a drawer, took hearts for being away while he had been writing on his first phone all along
-  // (it judged before it had heard from the other phone: 3 s after opening, or with no internet). With two phones it now waits until it has read
-  // what the other phone left, and 20 s for a phone open right now to answer; until then nothing is judged and nothing is forgotten.
-  if (twinKey && (twinBoxOkAt < awayFront || Date.now() - awayFront < 20000)) { const t = Date.now(); if (awayTick) awayHere += t - awayTick; awayTick = t; twinBoxIn(); return; }
-  const now = Date.now(), k = 'actAt:' + room; let last = +store.get(k, 0) || 0;
-  if (awayTick) awayHere += now - awayTick; const here = awayHere; awayHere = awayTick = 0;   // review 5 Dec: the time this phone was open while it waited is not time away (3 h open with the mailboxes unreachable cost 2 hearts)
-  if (!last) { store.set(k, now); return; }   // the first time on this phone: the clock only starts
-  for (let i = chat.length - 1; i >= 0 && i > chat.length - 400; i--) { const c = chat[i]; if (c && c.who === 'me') { last = Math.max(last, +c.at || 0); break; } }   // a message from this person's other phone counts as being here too
-  store.set(k, now);
-  if (!last || now - here - last < 3600000 || last < FRESH_AT) return;
-  const a = awayCost(last, now - here); if (a.q < 1) return;
+const isAwayNote = c => typeof c.text === 'string' && AWAY_RE.test(c.text);
+function waitRun(end) {   // when the other one started waiting on this person, or 0
+  let mine = 0, start = 0;
+  for (const c of chat) if (c && c.who === 'me' && +c.at < end && !isAwayNote(c)) mine = Math.max(mine, +c.at);
+  for (const r of callLog) if (r.at < end && (r.d === 'out' || r.r === 'ok')) mine = Math.max(mine, r.at);
+  const take = t => { if (t > mine && t < end && (!start || t < start)) start = t; };
+  for (const c of chat) if (c && c.who === 'them' && !isAwayNote(c)) take(+c.at);
+  for (const r of callLog) if (r.d === 'in' && r.r === 'miss') take(r.at);
+  return start;
+}
+function waitCharge(end) {   // this person just answered (a message or a call)
+  const w = waitRun(end), seen = +store.get('waitSeen:' + room, 0) || 0; store.set('waitSeen:' + room, 0);
+  if (!w) return;
+  const a = waitCost(Math.max(w, WAIT_FROM), end, seen); if (a.q < 1) return;
   sendChat(`💔 Away ${a.h} h: −${a.q} 💗`);
-  if (!hiding) notify(`You were away ${a.h} hours: −${a.q} 💗`, 6000);
+  if (!hiding) notify(`${who()} waited ${a.h} h for your answer: −${a.q} 💗`, 6000);
 }
-steady(() => awayCheck(), 30000); addEventListener('visibilitychange', () => { if (!document.hidden) { awayFront = Date.now(); awayTick = 0; setTimeout(awayCheck, 3000); } });
 const cashable = B => Math.max(0, Math.min(coins().me, (B = B || giftBook()).bal.me - B.rec.me));   // Xed 1 Dec (9): only hearts you earned yourself
 function giftsHtml() {   // Xed 1 Dec (9): orders: the buyer can undo until it is delivered; the other one delivers with a photo or voice note; the buyer has 24 h to say not received
   const B = giftBook(), U = esc(who()), b = coins(), f = n => n.toLocaleString('en-US'), cm = cashable(B), live = B.gifts.filter(g => !g.sold && !gfOver(g)), done = B.gifts.filter(gfOver).length, grp = [];
@@ -12871,7 +12880,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261214-111237';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261215-004524';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -14264,6 +14273,7 @@ function callRec(c, r, s) {   // every call goes into the chat on this phone: wh
   if (callLog.some(x => x.id === c.id)) return;
   callLog.push({ id: c.id, at: c.at || Date.now(), d: c.dir, r, s: s || 0 }); if (callLog.length > 300) callLog.splice(0, callLog.length - 300);
   store.set('calls:' + room, callLog); renderChat();
+  if (c.dir === 'out' || r === 'ok') waitCharge(c.at || Date.now());
 }
 function callStop(why, quiet) {   // why: end (this phone hung up), no (declined), none (no answer), over/no/busy (the other phone said so), gone, fail, drop
   const c = call; if (!c) return;
@@ -14870,7 +14880,7 @@ async function gotTwin(txt) {
   if (m.t === 'vget') { gotVget(m, twinSend); return; }
   if (m.t === 'vpart') { gotVpart(m); return; }
 }
-let twinBoxQ = 0, twinBoxBusy = false, twinBoxInAt = 0, twinBoxOkAt = 0;   // audit 5 Dec: twinBoxOkAt: when the other phone's notes were last really read (a mailbox answered)
+let twinBoxQ = 0, twinBoxBusy = false, twinBoxInAt = 0;
 function twinBoxSoon() { if (!twinBoxQ) twinBoxQ = setTimeout(() => { twinBoxQ = 0; twinBoxOut(); }, 30000); }
 async function twinBoxOut(leaving) {   // what the other phone has not confirmed waits for it in the mailbox
   await twinWait();   // lean L3
@@ -14916,7 +14926,6 @@ async function twinBoxRead() {
   }));
   let n = 0; const seen = new Set();
   for (const [d] of got.sort((x, y) => x[1] - y[1])) { if (seen.has(d)) continue; seen.add(d); const m = await unseal(d, twinKey); if (m && m.from !== phoneId && m.kill) { killWipe(); return; } if (m && m.from !== phoneId) { twinIdSee(m.from); twinDel(m.del); n += twinTake(m.items); if (m.pf) pfTake(m.pf); if (m.lg) lgTake(m.lg); if (m.se) seTake(m.se); } }   // both mailboxes hold the same notes: each is read once
-  if (ok) twinBoxOkAt = Date.now();
   if (n) logLink(`${n} message${n > 1 ? 's' : ''} from this side's other phone, kept while this one slept`);
 }
 // Xed 30 Nov: one person, two phones: their own name, picture, ghost mode and settings are the same on both. The newest change wins.
