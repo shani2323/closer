@@ -1658,7 +1658,8 @@
   .towerChips span { max-width: 130px; overflow: hidden; padding: 2px 8px; border-radius: 10px; font-size: 13px; font-weight: 700; line-height: 18px; text-overflow: ellipsis; white-space: nowrap; text-shadow: none; font-variant-numeric: tabular-nums; }
   .towerChips .her { background: #c2185b; }
   .towerChips .him { background: #3b3fc4; }
-  .gameEnd[hidden] { display: none; }
+  .crRp { position: absolute; right: 6px; top: 50%; width: 34px; height: 34px; margin-top: -17px; padding: 0; border: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, .07); color: rgba(255, 255, 255, .55); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }   /* Xed 15 Dec (107c): a quiet replay icon on the board */
+  .crRp[hidden] { display: none; } .crRp svg { width: 18px; height: 18px; } .crRp:active { transform: scale(.88); color: #fff; transition: transform 90ms ease-out; }
   .gameEnd { display: block; margin: 10px auto 0; height: 36px; padding: 0 16px; border: 0; border-radius: 18px; background: var(--fill); font-size: 14px; font-weight: 600; }
   .turnFx { position: fixed; left: 24px; right: 24px; top: 58%; z-index: 8; pointer-events: none; text-align: center; font-size: 30px; line-height: 1.15; font-weight: 700; letter-spacing: -.02em; color: #fff;
     padding: 16px 18px; border-radius: 20px; background: rgba(20, 8, 30, .84); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); animation: turnFx 3.6s cubic-bezier(.2, .8, .2, 1) both; }
@@ -2425,11 +2426,10 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
     <div class="panelHead"><b>Carrom</b><button class="done" data-close>Done</button></div>
     <p class="turn" id="crTurn" aria-live="polite"></p>
     <p class="ludoWins" id="crScore"></p>
-    <div class="duoWrap" id="crWrap"><canvas id="crBoard" aria-label="Carrom board"></canvas><p class="crPow" id="crPow" aria-live="polite" hidden></p></div>
+    <div class="duoWrap" id="crWrap"><canvas id="crBoard" aria-label="Carrom board"></canvas><button type="button" class="crRp" id="crReplay" aria-label="Replay the last shot slowly" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M10.5 9.5v5l4-2.5z" fill="currentColor" stroke="none"/></svg></button><p class="crPow" id="crPow" aria-live="polite" hidden></p></div>
     <div class="ludoDock"><div class="lreact" id="crReact" aria-label="Reactions"></div></div>
     <div class="lphr" id="crPhr" aria-label="Fun phrases"></div>
     <p class="blHint">Drag the blue striker along your line. Then pull back anywhere on the board and let go: it shoots the other way, harder the further you pull.</p>
-    <button class="gameEnd" id="crReplay" hidden>🎬 Replay last shot</button>
     <button class="gameEnd" id="crNew">New game</button>
   </section>
 
@@ -13625,7 +13625,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261215-212644';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261215-213029';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
