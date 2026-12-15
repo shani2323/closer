@@ -882,6 +882,8 @@
   #crBoard { display: block; width: 100%; aspect-ratio: 1; margin: 4px 0 8px; border-radius: 14px; touch-action: none; }
   .duoWrap { position: relative; }
   .duoFloat { position: absolute; bottom: 18%; font-size: 30px; line-height: 1; pointer-events: none; opacity: 0; animation: duoUp 2.2s ease-out forwards; }
+  .duoFloat.crCall { left: 50% !important; bottom: 42%; margin-left: -70px; width: 140px; text-align: center; font-size: 22px; background: linear-gradient(135deg, #ff5e9a, #b58cff); }   /* Xed 15 Dec (107) */
+  .crRules { margin: 4px 0 10px; font-size: 12px; color: var(--label2); } .crRules summary { min-height: 44px; display: flex; align-items: center; font-weight: 700; color: var(--label); cursor: pointer; } .crRules ul { margin: 0; padding-left: 18px; line-height: 1.45; }
   .duoFloat.ph { padding: 6px 12px; border-radius: 16px; background: rgba(20, 20, 24, .82); color: #fff; font-size: 15px; font-weight: 700; white-space: nowrap; }
   @keyframes duoUp { 0% { opacity: 0; transform: translate(-50%, 10px) scale(.6); } 12% { opacity: 1; transform: translate(-50%, 0) scale(1.1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -140px) scale(1); } }
   .lgrow { animation: lGrow .5s cubic-bezier(.2, .9, .25, 1) both; }
@@ -2427,6 +2429,7 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
     <div class="ludoDock"><div class="lreact" id="crReact" aria-label="Reactions"></div></div>
     <div class="lphr" id="crPhr" aria-label="Fun phrases"></div>
     <p class="blHint">Drag the blue striker along your line. Then pull back anywhere on the board and let go: it shoots the other way, harder the further you pull.</p>
+    <details class="crRules"><summary>Club rules</summary><ul><li>Pocket all 9 of your coins to win the board.</li><li>The queen counts only after one of your own coins, and you must cover her: pocket one of yours in the same or the next shot, or she goes back.</li><li>You cannot pocket your last coin while the queen is on the board: it comes back, plus one more.</li><li>Striker in = foul: that shot's coins come back, plus one more (owed if you have none).</li><li>Pocketing their last coin gives them the board. Board points = their coins left, +3 for the queen (until 22). First to 25 wins the match and a dare.</li></ul></details>
     <button class="gameEnd" id="crNew">New game</button>
   </section>
 
@@ -11597,12 +11600,13 @@ function crLayout() {   // the queen in the middle, 6 round it, 12 round those; 
   const r6 = v => Math.round(v * 1e6) / 1e6;
   return [...at, ...w, ...b].map(([x, y]) => [r6(x), r6(y)]);
 }
-function crBlank(turn, wins) { return { turn: ROLES.includes(turn) ? turn : 'host', co: crLayout(), q: null, win: null, wins: winsOk(wins), fouls: 0 }; }
+const crPair = (v, max) => ({ host: v && Number.isInteger(v.host) && v.host >= 0 && v.host <= max ? v.host : 0, remote: v && Number.isInteger(v.remote) && v.remote >= 0 && v.remote <= max ? v.remote : 0 });
+function crBlank(turn, wins, pts) { return { turn: ROLES.includes(turn) ? turn : 'host', co: crLayout(), q: null, qp: null, win: null, mw: null, wins: winsOk(wins), pts: crPair(pts, 99), due: crPair(null, 9), run: 0, fouls: 0 }; }   // Xed 15 Dec (107): qp the queen waiting to be covered, pts the match to 25, due coins owed
 function crClean(s) {
   if (!s || typeof s !== 'object' || !ROLES.includes(s.turn) || !Array.isArray(s.co) || s.co.length !== 19) return null;
   const co = s.co.map(c => c === null ? null : Array.isArray(c) && c.length === 2 && c.every(v => Number.isFinite(v) && v >= 0 && v <= 1) ? c.slice() : undefined);
   if (co.includes(undefined)) return null;
-  return { turn: s.turn, co, q: ROLES.includes(s.q) ? s.q : null, win: ROLES.includes(s.win) ? s.win : null, wins: winsOk(s.wins), fouls: Number.isInteger(s.fouls) && s.fouls >= 0 ? s.fouls : 0 };
+  return { turn: s.turn, co, q: ROLES.includes(s.q) ? s.q : null, qp: ROLES.includes(s.qp) ? s.qp : null, win: ROLES.includes(s.win) ? s.win : null, mw: ROLES.includes(s.mw) ? s.mw : null, wins: winsOk(s.wins), pts: crPair(s.pts, 99), due: crPair(s.due, 9), run: Number.isInteger(s.run) && s.run >= 0 && s.run < 99 ? s.run : 0, fouls: Number.isInteger(s.fouls) && s.fouls >= 0 ? s.fouls : 0 };
 }
 const crLeft = (s, r) => s.co.filter((c, i) => c && crKind(i) === r).length;
 function crSim(co0, st0, v0, eng) {   // Xed 15 Dec (105): the shot on the Ludo physics library when it is loaded; eng: replay a shot on the engine it was played on
@@ -11675,22 +11679,44 @@ function crHand() {   // a finger behind the striker: pulled back while you aim,
   return { x: crX - ux * (CR_SR + .012 + pw * .09), y: CR_BASE[myRole] - uy * (CR_SR + .012 + pw * .09), ux, uy, fade: 1 };
 }
 function crFree(co, x, y, r) { return co.every(c => !c || (c[0] - x) * (c[0] - x) + (c[1] - y) * (c[1] - y) >= (r + CR_R) * (r + CR_R)); }
-function crShotOn(s0, r, x, vx, vy) {   // the board after r shoots from x on their line
+function crBack(s, i) {   // a coin back on the board, on the free spot nearest the middle
+  let p = [.5, .5]; for (let t = 0; t < 40 && !crFree(s.co, p[0], p[1], CR_R); t++) p = [.5 + Math.cos(t) * (.02 + t * .004), .5 + Math.sin(t) * (.02 + t * .004)];
+  s.co[i] = [Math.round(p[0] * 1e6) / 1e6, Math.round(p[1] * 1e6) / 1e6];
+}
+function crShotOn(s0, r, x, vx, vy) {   // the board after r shoots from x on their line; Xed 15 Dec (107): the strict club rules
   const s = JSON.parse(JSON.stringify(s0)), sim = crSim(s.co, [x, CR_BASE[r]], [vx, vy]), o = opp(r);
   s.co = sim.co.map(c => c && [Math.round(c[0] * 1e6) / 1e6, Math.round(c[1] * 1e6) / 1e6]);
-  const own = sim.pk.filter(i => i >= 0 && crKind(i) === r).length, qIn = sim.pk.includes(0);
-  if (qIn) s.q = r;
-  let back = -1;
-  if (sim.stIn) {   // the striker went in: one of your pocketed coins comes back to the middle
-    s.fouls++;
-    back = [...Array(19).keys()].find(i => crKind(i) === r && !s.co[i]);
-    if (back !== undefined) { let p = [.5, .5]; for (let t = 0; t < 40 && !crFree(s.co, p[0], p[1], CR_R); t++) p = [.5 + Math.cos(t) * (.02 + t * .004), .5 + Math.sin(t) * (.02 + t * .004)]; s.co[back] = [Math.round(p[0] * 1e6) / 1e6, Math.round(p[1] * 1e6) / 1e6]; } else back = -1;
+  s.qp = ROLES.includes(s.qp) ? s.qp : null; s.due = crPair(s.due, 9); s.pts = crPair(s.pts, 99);
+  const mine = i => i > 0 && crKind(i) === r, ownIn = sim.pk.filter(mine), qIn = sim.pk.includes(0), had = 9 - crLeft(s0, r);
+  const rule = [], gone = () => [...Array(19).keys()].filter(i => mine(i) && !s.co[i]);
+  let foul = sim.stIn, back = -1;
+  const penalty = () => { const g = gone(); if (g.length) { crBack(s, g[0]); back = g[0]; } else s.due[r]++; };
+  if (foul) {   // the striker went in: her coins from this shot come back, the queen too, and one more as the fine (owed if she has none)
+    ownIn.forEach(i => crBack(s, i)); if (qIn || s.qp === r) { crBack(s, 0); rule.push('queenBack'); }
+    s.qp = null; penalty(); rule.push('foul');
+  } else {
+    if (qIn) {
+      if (!had && !ownIn.length) { crBack(s, 0); rule.push('queenEarly'); }   // the queen only after one of your own
+      else if (ownIn.length) { s.q = r; s.qp = null; rule.push('queenCovered'); }
+      else { s.qp = r; rule.push('queenCover'); }   // now pocket one of yours on the next shot to keep her
+    } else if (s.qp === r) {
+      s.qp = null; if (ownIn.length) { s.q = r; rule.push('queenCovered'); } else { crBack(s, 0); rule.push('queenLost'); }
+    }
+    while (s.due[r] > 0 && gone().length) { crBack(s, gone()[0]); s.due[r]--; if (!rule.includes('due')) rule.push('due'); }   // a coin she owed goes back
+    if (!crLeft(s, r) && s.co[0]) { ownIn.forEach(i => crBack(s, i)); penalty(); foul = true; rule.push('lastEarly'); }   // no finishing while the queen is still on the board
   }
-  if (!crLeft(s, r)) s.win = r; else if (!crLeft(s, o)) s.win = o;   // all nine in: that side wins
-  if (s.win) s.wins = { ...s.wins, [s.win]: s.wins[s.win] + 1 };
-  const again = !s.win && !sim.stIn && (own > 0 || qIn);   // pocketed one of yours (or the queen): shoot again
+  if (foul) s.fouls++;
+  if (!crLeft(s, r) && !s.co[0] && !s.qp) s.win = r; else if (!crLeft(s, o)) s.win = o;   // all nine in: that side takes the board
+  let pts = 0;
+  if (s.win) {   // board points: the loser's coins left, +3 for the queen while the winner is under 22; the match is 25
+    const w = s.win; pts = Math.max(1, crLeft(s, opp(w)) + ((s.q ? s.q === w : true) && s.pts[w] < 22 ? 3 : 0));
+    s.pts = { ...s.pts, [w]: s.pts[w] + pts }; if (s.pts[w] >= 25) { s.mw = w; s.wins = { ...s.wins, [w]: s.wins[w] + 1 }; }
+  }
+  const again = !s.win && !foul && (ownIn.length > 0 || s.qp === r);
+  s.run = again ? (s0.turn === r ? s0.run || 0 : 0) + 1 : 0;
   if (!s.win && !again) s.turn = o;
-  return { s, sim, act: { k: 'shot', r, x: Math.round(x * 1e6) / 1e6, vx, vy, pk: sim.pk, back, again, eng: sim.eng } };
+  const great = !foul && (rule.includes('queenCovered') || ownIn.length >= 2 || s.win === r);
+  return { s, sim, act: { k: 'shot', r, x: Math.round(x * 1e6) / 1e6, vx, vy, pk: sim.pk, back, again, eng: sim.eng, rule, n: ownIn.length, run: s.run, pts, great } };
 }
 let crAnim = null, crAim = null, crX = .5, crRun = 0;
 const crS = () => DUO.carrom.s;
@@ -11702,7 +11728,7 @@ function crShoot(x, vx, vy) {
   const r6 = v => Math.round(v * 1e6) / 1e6, { s: n, sim, act } = crShotOn(s, myRole, x, r6(vx), r6(vy));
   crAnim = { frames: sim.frames, drops: sim.drops, flick: 140, t0: performance.now(), act, pre: s };
   duoCommit('carrom', n, act);
-  if (n.win) setTimeout(() => { if (crS().win) { duoCommit('carrom', crBlank(opp(n.win), n.wins), { k: 'new' }); loserDare(opp(n.win)); } }, 3600);
+  if (n.win) setTimeout(() => { const c = crS(); if (c.win) { duoCommit('carrom', crBlank(opp(c.win), c.wins, c.mw ? null : c.pts), { k: 'new' }); if (c.mw) loserDare(opp(c.mw)); } }, 3600 + (act.great ? sim.frames.length * 1000 / 60 / .35 : 0));
 }
 function crShow(was, act) {
   if (act && act.k === 'shot' && was && !crAnim && panel === 'carrom' && !document.hidden) { const sim = crSim(was.co, [act.x, CR_BASE[act.r]], [act.vx, act.vy], act.eng === 'own' ? 'own' : 'rap'); crAnim = { frames: sim.frames, drops: sim.drops, flick: 140, t0: performance.now(), act, pre: was }; }
@@ -11710,11 +11736,26 @@ function crShow(was, act) {
   if (act && act.k === 'new') crX = .5;
   crOpen();
 }
+function crCall(t) {   // Xed 15 Dec (107): a big word floats up over the board
+  const d = document.createElement('div'); d.className = 'duoFloat ph crCall'; d.textContent = t; $('crWrap').appendChild(d); setTimeout(() => d.remove(), 2400);
+}
 function crSay(act) {
-  const me = act.r === myRole, name = me ? 'You' : who(), s = crS();
-  if (act.pk.includes(-1)) notify(me ? 'The striker went in: one of your coins comes back.' : `${who()}'s striker went in: one of ${who()}'s coins comes back.`);
-  else if (act.pk.includes(0)) notify(`👑 ${name} pocketed the queen!`);
-  else if (act.again && !s.win) notify(me ? 'In! Shoot again.' : `${who()} pocketed one and shoots again.`);
+  const me = act.r === myRole, your = me ? 'your' : `${who()}'s`, s = crS(), R = act.rule || [];
+  const m = [];
+  if (R.includes('foul')) m.push(`Foul: ${your} striker went in. ${act.back >= 0 ? `One of ${your} coins comes back.` : `${me ? 'You owe' : `${who()} owes`} one coin.`}`);
+  if (R.includes('lastEarly')) m.push(`Foul: no finishing while the queen is on the board. ${me ? 'Your' : `${who()}'s`} last coin comes back, plus one more.`);
+  if (R.includes('queenEarly')) m.push(`The queen goes back: pocket one of ${your} own coins first.`);
+  if (R.includes('queenCover')) m.push(me ? '👑 Queen in! Now pocket one of yours to keep her.' : `👑 ${who()} got the queen and must cover it now.`);
+  if (R.includes('queenCovered')) m.push(`👑 Queen covered! She is ${me ? 'yours' : `${who()}'s`}.`);
+  if (R.includes('queenLost') || R.includes('queenBack')) m.push('The queen goes back to the middle.');
+  if (R.includes('due')) m.push(`A coin ${me ? 'you' : who()} owed goes back.`);
+  if (s.win || act.pts) {
+    const w = (s.mw || s.win || act.r) === myRole, p = s.pts || { host: 0, remote: 0 };
+    m.push(s.mw ? (w ? `You won the match ${p[myRole]}–${p[opp(myRole)]}! ${who()} gets a dare.` : `${who()} won the match. You get a dare.`) : `${w ? 'You' : who()} won the board: +${act.pts}. Points ${p[myRole]}–${p[opp(myRole)]} (to 25).`);
+  } else if (!m.length && act.again) m.push(me ? 'In! Shoot again.' : `${who()} pocketed one and shoots again.`);
+  if (m.length) notify(m.join(' '), 5000);
+  const call = R.includes('queenCovered') ? '👑 Queen!' : act.n >= 3 ? 'Triple! 🔥' : act.n === 2 ? 'Double! ✨' : act.run >= 3 ? `Streak ×${act.run} 🔥` : '';
+  if (call) crCall(call);
   if (navigator.vibrate && act.pk.length) navigator.vibrate(20);
 }
 function crOpen() { if (panel !== 'carrom') return; loadRapier(); crSize(); if (!crRun) crRun = requestAnimationFrame(crLoop); }
@@ -11750,8 +11791,8 @@ function crDraw() {
     g.beginPath(); g.arc(x - r * .42, y - r * .42, r * .16, 0, 7); g.fillStyle = 'rgba(255,255,255,.55)'; g.fill();   // a spot of light
   };
   let shown = null, done = false;
-  if (crAnim) { const kf = Math.max(0, (performance.now() - crAnim.t0 - (crAnim.flick || 0)) / (1000 / 60)); crAnim.k = Math.floor(kf); /* the finger flicks first, then the coins move */ if (kf >= crAnim.frames.length - 1) { done = true; } else shown = crFrameAt(crAnim, kf); }
-  if (done) crAnim = null;
+  if (crAnim) { const kf = Math.max(0, (performance.now() - crAnim.t0 - (crAnim.flick || 0)) / (1000 / 60) * (crAnim.slow || 1)); crAnim.k = Math.floor(kf); /* the finger flicks first, then the coins move */ if (kf >= crAnim.frames.length - 1) { done = true; } else shown = crFrameAt(crAnim, kf); }
+  if (done) { crAnim = crAnim.act.great && !crAnim.slow ? { ...crAnim, slow: .35, flick: 0, t0: performance.now(), k: 0 } : null; if (crAnim) shown = crFrameAt(crAnim, 0); }   // Xed 15 Dec (107): a great shot again, in slow motion
   if (shown) for (const [i, x, y] of shown) coin(x, y, i < 0 ? 's' : crKind(i));
   if (shown && crAnim && crAnim.drops) for (const [i, x, y, f0] of crAnim.drops) {   // a pocketed coin slides into the hole and sinks
     const t = (crAnim.k - f0) / 12; if (t < 0 || t >= 1) continue;
@@ -11777,10 +11818,11 @@ function crDraw() {
     g.font = `${fs}px system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('👆', 0, fs * .45); g.restore();
   }
   g.setTransform(1, 0, 0, 1, 0, 0);
-  const left = r => crLeft(s, r), txt = s.win ? (s.win === myRole ? `You won! ${name} gets a dare.` : `${name} won. You get a dare.`) : crAnim ? (crAnim.act.r === myRole ? 'Your shot…' : `${name}'s shot…`) : mine ? (s.turn === myRole ? 'Your turn: slide the striker, pull back and let go.' : 'New board: either of you can start. Slide, pull back, let go.') : `${name}'s turn.`;
+  const left = r => crLeft(s, r), txt = crAnim && crAnim.slow ? '🎬 Slow-motion replay · tap the board to skip' : s.win ? (s.mw ? (s.mw === myRole ? `You won the match! ${name} gets a dare.` : `${name} won the match. You get a dare.`) : s.win === myRole ? 'You won the board! Next board coming…' : `${name} won the board. Next board coming…`) : crAnim ? (crAnim.act.r === myRole ? 'Your shot…' : `${name}'s shot…`) : mine ? (s.qp === myRole ? '👑 Cover the queen: pocket one of yours now.' : s.turn === myRole ? 'Your turn: slide the striker, pull back and let go.' : 'New board: either of you can start. Slide, pull back, let go.') : s.qp ? `${name} must cover the queen.` : `${name}'s turn.`;
   if ($('crTurn').textContent !== txt) $('crTurn').textContent = txt;
   { const ar = crArrow(), p = $('crPow'), t = ar ? `Power ${Math.round(ar.pw * 100)}%` : ''; if (p.hidden !== !ar) p.hidden = !ar; if (p.textContent !== t) p.textContent = t; }
-  const sc = `Your coins left ${left(myRole)} · ${name} ${left(opp(myRole))}${s.q ? ` · 👑 ${s.q === myRole ? 'you' : name}` : ''} · 🏆 ${s.wins[myRole]}–${s.wins[opp(myRole)]}`;
+  const pt = s.pts || { host: 0, remote: 0 }, du = s.due && s.due[myRole] ? ` · you owe ${s.due[myRole]}` : '';
+  const sc = `Coins: you ${left(myRole)}, ${name} ${left(opp(myRole))}${s.q ? ` · 👑 ${s.q === myRole ? 'you' : name}` : ''}${du} · Points ${pt[myRole]}–${pt[opp(myRole)]} (to 25) · 🏆 ${s.wins[myRole]}–${s.wins[opp(myRole)]}`;
   if ($('crScore').textContent !== sc) $('crScore').textContent = sc;
 }
 function crFrameAt(a, kf) {   // Xed 15 Dec (106): the coins at a moment between two recorded steps
@@ -11797,6 +11839,7 @@ function crArrow() {   // the aim while you pull back: from the striker, the opp
 }
 function crPt(ev) { const c = $('crBoard').getBoundingClientRect(); let x = (ev.clientX - c.left) / c.width, y = (ev.clientY - c.top) / c.height; if (crFlip()) { x = 1 - x; y = 1 - y; } return [x, y]; }
 $('crBoard').addEventListener('pointerdown', ev => {
+  if (crAnim && crAnim.slow) { crAnim = null; return; }   // a tap skips the replay
   const s = crS(); if (!crMine(s) || crAnim) return;
   const [x, y] = crPt(ev); $('crBoard').setPointerCapture(ev.pointerId);
   crAim = Math.abs(y - CR_BASE[myRole]) < .05 && Math.abs(x - crX) < .09 ? { slide: true, at: [x, y], pull: [0, 0] } : { slide: false, at: [x, y], pull: [0, 0] };
@@ -12322,7 +12365,7 @@ function drawLudo() {
   lreacts = lreacts.filter(o => { const age = now - o.t0; if (age > 2.2) return false; if (o.ph) { if (age < 0) return true; c.save(); c.globalAlpha = Math.min(1, (2.2 - age) * 1.5); const fs = cs * .48 * (1 + Math.max(0, .25 - age) * 1.2); c.font = `700 ${fs}px system-ui`; const im = stkPic(o.e.slice(o.e.lastIndexOf(' ') + 1)), tx = im ? o.e.slice(0, o.e.lastIndexOf(' ')) : o.e, tw = c.measureText(tx).width + (im ? fs * 1.25 : 0), px = Math.max(tw / 2 + cs * .3, Math.min(W - tw / 2 - cs * .3, o.x * W + Math.sin(age * 3) * cs * .12)), py = W * (.8 - age * .25); c.fillStyle = 'rgba(20,20,24,.82)'; c.beginPath(); c.roundRect(px - tw / 2 - cs * .25, py - fs * .85, tw + cs * .5, fs * 1.5, fs * .75); c.fill(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(tx, px - (im ? fs * .625 : 0), py - fs * .1); if (im) c.drawImage(im, px + tw / 2 - fs * 1.15, py - fs * .65, fs * 1.1, fs * 1.1); c.restore(); return true; } c.save(); c.globalAlpha = Math.min(1, (2.2 - age) * 1.5); const sz = cs * (.7 + Math.min(.3, age)), ex = o.x * W + Math.sin(age * 4 + o.x * 9) * cs * .2, ey = W * (.85 - age * .3), im = stkPic(o.e); if (im) c.drawImage(im, ex - sz * .6, ey - sz, sz * 1.2, sz * 1.2); else { c.font = `${sz}px system-ui`; c.textAlign = 'center'; c.fillText(o.e, ex, ey); } c.restore(); return true; });
 }
 let lreacts = [], lreactAt = 0;
-const LREACT = ['😈', '😂', '😘', '🙈', '🔥', 'Reti 😏', 'Main nahi khelna 😤', 'Wah wah 👏', 'Cheating! 🫵', 'Bas karo 🙏', 'Lucky! 🍀', 'Ab dekho 😎', 'Hahaha 🤣', 'Bachao 😱', 'Ye lo 💅',
+const LREACT = ['😈', '😂', '😘', '🙈', '🔥', '❤️', '😍', 'Reti 😏', 'Main nahi khelna 😤', 'Wah wah 👏', 'Cheating! 🫵', 'Bas karo 🙏', 'Lucky! 🍀', 'Ab dekho 😎', 'Hahaha 🤣', 'Bachao 😱', 'Ye lo 💅',
   // Xed 17 Nov: more fun phrases (the row swipes)
   'Meri baari! 🙋', 'Chhakka do 🎲', 'Gayi goti 😈', 'Dil toot gaya 💔', 'Rehem karo 🥺', 'Kya baat hai 😍', 'Jeet meri 🏆', 'Ghar jao 🏠', 'Itna bura? 🙄',
   'Pehle kiss 😘', 'Haar maan lo 🏳️', 'Mazaa aa gaya 🤩', 'Dekhte hain 👀', 'Oye hoye 😜', 'Sorry jaan 😇', 'Teri toh 😠', 'Pyaar se 🥰'];
@@ -12337,7 +12380,8 @@ function ludoReact(e, mine) {
 $('treact').innerHTML = LREACT.filter(e => !e.includes(' ')).map(e => `<button type="button" data-e="${e}" aria-label="Send ${e}">${ownHtml(e)}</button>`).join('');
 $('tphr').innerHTML = $('lphr').innerHTML = LREACT.filter(e => e.includes(' ')).map(e => `<button type="button" data-e="${e}">${ownHtml(e)}</button>`).join('');
 $('lreact').querySelectorAll('button[data-e]').forEach(b => { b.innerHTML = ownHtml(b.dataset.e); });   // Xed 29 Nov: our own faces in the games too   // Ludo's row from the same list (17 Nov)
-for (const id of ['blReact', 'crReact']) $(id).innerHTML = $('lreact').innerHTML;   // Xed 15 Dec (103b): Big Ludo and Carrom get the same rows
+for (const id of ['blReact', 'crReact']) $(id).innerHTML = $('lreact').innerHTML;
+$('crReact').insertAdjacentHTML('afterbegin', ['❤️', '😍'].map(e => `<button type="button" data-e="${e}" aria-label="Send ${e}">${e}</button>`).join(''));   // Xed 15 Dec (107): love reactions   // Xed 15 Dec (103b): Big Ludo and Carrom get the same rows
 for (const id of ['blPhr', 'crPhr']) $(id).innerHTML = $('lphr').innerHTML;
 function towerReact(e, mine) {
   if (!LREACT.includes(e)) return;
@@ -13575,7 +13619,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261215-203414';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261215-210520';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
