@@ -3034,7 +3034,7 @@ let call = null, callT = 0; const callDone = new Set(); let callLog = store.get(
 // and her phone shows him away and "last seen" frozen at that time. Her messages arrive (two grey ticks) but never turn blue while it is on.
 let ghostAt = isRemote ? +store.get('ghostAt', 0) || 0 : 0;   // his phone: when ghost mode was turned on (0 = off)
 let ghostUl = isRemote && ghostAt ? +store.get('ghostUl', 0) || 0 : 0;   // Xed 13 Dec (100): his phone: when ultra ghost was turned on (0 = off); her messages keep one tick and her calls say Calling
-const GHOST_ALONE = new Set(['panel', 'game', 'tower', 'ludo', 'ldrag', 'pdare', 'combo', 'mix', 'cardBan', 'ludoReact', 'towerReact', 'duo', 'newAsk', 'newAns', 'wplay', 'wbeat', 'wask', 'vlib', 'vcount', 'cantplay', 'vidcarry']);   // Xed 14 Dec (101): ghost mode, both kinds: alone mode, his sections, games and Watch never reach her
+const GHOST_ALONE = new Set(['panel', 'game', 'tower', 'ludo', 'ldrag', 'craim', 'pdare', 'combo', 'mix', 'cardBan', 'ludoReact', 'towerReact', 'duo', 'newAsk', 'newAns', 'wplay', 'wbeat', 'wask', 'vlib', 'vcount', 'cantplay', 'vidcarry']);   // Xed 14 Dec (101): ghost mode, both kinds: alone mode, his sections, games and Watch never reach her
 const ULTRA_HOLD = new Set(['pin', 'pins', 'dp', 'name', 'edit', 'del', 'lock', 'locks']);   // Xed 14 Dec (101b): Ultra ghost: these wait on his phone until it is off
 const ultraHeld = what => { if (isRemote && ghostUl) notify(hiding ? '✓ Saved. It goes out when quiet hours end.' : `👻 Ultra ghost is on: ${who()} gets this ${what} when you turn Ultra off.`, 5000, hiding); };
 function ultraFlush() {   // Ultra ghost turned off: what waited goes now (pins, photo, edits and deletes also keep going out by themselves)
@@ -11590,8 +11590,8 @@ $('blNew').onclick = () => { tap(); askNew('bludo'); };
 for (const b of document.querySelectorAll('.lsize button')) b.onclick = () => { if (panel === b.dataset.size || !okToLeave(b.dataset.size)) return; tap(); store.set('ludoSize', b.dataset.size); openPanel(b.dataset.size); };
 
 // ---- Carrom
-const CR_FR = 1.0, CR_SM = 2.7, CR_VMAX = 6.5;   // Xed 15 Dec (106): board friction (boards/s each second), striker weight (coins), hardest shot (boards/s)
-const CR_R = .032, CR_SR = .042, CR_PK = .052, CR_POCK = [[.045, .045], [.955, .045], [.045, .955], [.955, .955]], CR_BASE = { host: .835, remote: .165 };
+const CR_FR = 1.0, CR_SM = 2.7, CR_VMAX = 6.5, CR_SLOW = .2, CR_EASY = 'host', CR_PKE = .054;   /* Xed 15 Dec (108b): her shots get bigger pockets */   /* Xed 15 Dec (108): replay at a fifth of the speed */   // Xed 15 Dec (106): board friction (boards/s each second), striker weight (coins), hardest shot (boards/s)
+const CR_R = .032, CR_SR = .042, CR_PK = .044, CR_POCK = [[.045, .045], [.955, .045], [.045, .955], [.955, .955]], CR_BASE = { host: .835, remote: .165 };
 const crKind = i => i === 0 ? 'q' : i <= 9 ? 'host' : 'remote';   // coin 0 the queen, 1-9 hers (pink), 10-18 his (blue)
 function crLayout() {   // the queen in the middle, 6 round it, 12 round those; white and black taking turns
   const d = 2 * CR_R * 1.1,   /* a hair apart: a pack pressed fully together soaked up 75% of the break */ at = [[.5, .5]], w = [], b = [];
@@ -11609,7 +11609,10 @@ function crClean(s) {
   return { turn: s.turn, co, q: ROLES.includes(s.q) ? s.q : null, qp: ROLES.includes(s.qp) ? s.qp : null, win: ROLES.includes(s.win) ? s.win : null, mw: ROLES.includes(s.mw) ? s.mw : null, wins: winsOk(s.wins), pts: crPair(s.pts, 99), due: crPair(s.due, 9), run: Number.isInteger(s.run) && s.run >= 0 && s.run < 99 ? s.run : 0, fouls: Number.isInteger(s.fouls) && s.fouls >= 0 ? s.fouls : 0 };
 }
 const crLeft = (s, r) => s.co.filter((c, i) => c && crKind(i) === r).length;
-function crSim(co0, st0, v0, eng) {   // Xed 15 Dec (105): the shot on the Ludo physics library when it is loaded; eng: replay a shot on the engine it was played on
+const crPk = r => r === CR_EASY ? CR_PKE : CR_PK, crHelp = () => myRole === CR_EASY;   // her pocket size, and her long aiming guide
+let crPkNow = CR_PK;
+function crSim(co0, st0, v0, eng, r) {   // r: who shoots, for their pocket size
+  crPkNow = crPk(r);   // Xed 15 Dec (105): the shot on the Ludo physics library when it is loaded; eng: replay a shot on the engine it was played on
   return (eng ? eng === 'rap' : true) && RAP ? crSimRap(co0, st0, v0) : { ...crSimOwn(co0, st0, v0), eng: 'own' };
 }
 function crSimRap(co0, st0, v0) {   // Rapier does the hits and the cushions; the board's friction is the same sum as before
@@ -11624,7 +11627,7 @@ function crSimRap(co0, st0, v0) {   // Rapier does the hits and the cushions; th
     for (const o of B) { const v = o.b.linvel(), sp = Math.sqrt(v.x * v.x + v.y * v.y) / SC; if (sp === 0) continue;
       const ns = Math.max(0, sp - CR_FR * dt); o.b.setLinvel(ns < .004 ? { x: 0, y: 0 } : { x: v.x * ns / sp, y: v.y * ns / sp }, true); }
     w.step();
-    for (let k = B.length - 1; k >= 0; k--) { const [i, x, y] = at(B[k]); if (CR_POCK.some(([px, py]) => (x - px) * (x - px) + (y - py) * (y - py) < CR_PK * CR_PK)) { pk.push(i); drops.push([i, x, y, frames.length]); w.removeRigidBody(B[k].b); B.splice(k, 1); } }
+    for (let k = B.length - 1; k >= 0; k--) { const [i, x, y] = at(B[k]); if (CR_POCK.some(([px, py]) => (x - px) * (x - px) + (y - py) * (y - py) < crPkNow * crPkNow)) { pk.push(i); drops.push([i, x, y, frames.length]); w.removeRigidBody(B[k].b); B.splice(k, 1); } }
     if (n % 4 === 0) frames.push(B.map(at));
     if (!B.some(o => { const v = o.b.linvel(); return Math.sqrt(v.x * v.x + v.y * v.y) / SC >= .004; })) break;
   }
@@ -11655,7 +11658,7 @@ function crSimOwn(co0, st0, v0) {   // the shot, played out step by step; the sa
       const j = -(1 + .9) * rel / (1 / p.m + 1 / o.m);
       p.vx -= j * nx / p.m; p.vy -= j * ny / p.m; o.vx += j * nx / o.m; o.vy += j * ny / o.m; moving = true;
     }
-    for (let k = B.length - 1; k >= 0; k--) { const b = B[k]; if (CR_POCK.some(([px, py]) => (b.x - px) * (b.x - px) + (b.y - py) * (b.y - py) < CR_PK * CR_PK)) { pk.push(b.i); drops.push([b.i, b.x, b.y, frames.length]); B.splice(k, 1); } }
+    for (let k = B.length - 1; k >= 0; k--) { const b = B[k]; if (CR_POCK.some(([px, py]) => (b.x - px) * (b.x - px) + (b.y - py) * (b.y - py) < crPkNow * crPkNow)) { pk.push(b.i); drops.push([b.i, b.x, b.y, frames.length]); B.splice(k, 1); } }
     if (n % 4 === 0) frames.push(B.map(b => [b.i, b.x, b.y]));
     if (!moving) break;
   }
@@ -11684,7 +11687,7 @@ function crBack(s, i) {   // a coin back on the board, on the free spot nearest 
   s.co[i] = [Math.round(p[0] * 1e6) / 1e6, Math.round(p[1] * 1e6) / 1e6];
 }
 function crShotOn(s0, r, x, vx, vy) {   // the board after r shoots from x on their line; Xed 15 Dec (107): the strict club rules
-  const s = JSON.parse(JSON.stringify(s0)), sim = crSim(s.co, [x, CR_BASE[r]], [vx, vy]), o = opp(r);
+  const s = JSON.parse(JSON.stringify(s0)), sim = crSim(s.co, [x, CR_BASE[r]], [vx, vy], undefined, r), o = opp(r);
   s.co = sim.co.map(c => c && [Math.round(c[0] * 1e6) / 1e6, Math.round(c[1] * 1e6) / 1e6]);
   s.qp = ROLES.includes(s.qp) ? s.qp : null; s.due = crPair(s.due, 9); s.pts = crPair(s.pts, 99);
   const mine = i => i > 0 && crKind(i) === r, ownIn = sim.pk.filter(mine), qIn = sim.pk.includes(0), had = 9 - crLeft(s0, r);
@@ -11718,7 +11721,7 @@ function crShotOn(s0, r, x, vx, vy) {   // the board after r shoots from x on th
   const great = !foul && (rule.includes('queenCovered') || ownIn.length >= 2 || s.win === r);
   return { s, sim, act: { k: 'shot', r, x: Math.round(x * 1e6) / 1e6, vx, vy, pk: sim.pk, back, again, eng: sim.eng, rule, n: ownIn.length, run: s.run, pts, great } };
 }
-let crAnim = null, crAim = null, crX = .5, crRun = 0, crLast = null;   // crLast: the board before the last shot, and the shot, for Replay
+let crAnim = null, crAim = null, crX = .5, crRun = 0, crLast = null, crPeer = null, crTellAt = 0;   // crLast: the board before the last shot, and the shot, for Replay
 const crS = () => DUO.carrom.s;
 const crFresh = s => !s.fouls && !s.win && crLayout().every((p, i) => s.co[i] && s.co[i][0] === p[0] && s.co[i][1] === p[1]);   // Xed 15 Dec (105): nobody has shot yet
 const crMine = s => !s.win && (s.turn === myRole || crFresh(s));   // on a fresh board either of you can start
@@ -11728,11 +11731,12 @@ function crShoot(x, vx, vy) {
   const r6 = v => Math.round(v * 1e6) / 1e6, { s: n, sim, act } = crShotOn(s, myRole, x, r6(vx), r6(vy));
   crAnim = { frames: sim.frames, drops: sim.drops, flick: 140, t0: performance.now(), act, pre: s }; crLast = { pre: s, act };
   duoCommit('carrom', n, act);
-  if (n.win) setTimeout(() => { const c = crS(); if (c.win) { duoCommit('carrom', crBlank(opp(c.win), c.wins, c.mw ? null : c.pts), { k: 'new' }); if (c.mw) loserDare(opp(c.mw)); } }, 3600 + (act.great ? sim.frames.length * 1000 / 60 / .35 : 0));
+  if (n.win) setTimeout(() => { const c = crS(); if (c.win) { duoCommit('carrom', crBlank(opp(c.win), c.wins, c.mw ? null : c.pts), { k: 'new' }); if (c.mw) loserDare(opp(c.mw)); } }, 3600 + (act.great ? sim.frames.length * 1000 / 60 / CR_SLOW : 0));
 }
 function crShow(was, act) {
-  if (act && act.k === 'shot' && was && !crAnim && panel === 'carrom' && !document.hidden) { const sim = crSim(was.co, [act.x, CR_BASE[act.r]], [act.vx, act.vy], act.eng === 'own' ? 'own' : 'rap'); crAnim = { frames: sim.frames, drops: sim.drops, flick: 140, t0: performance.now(), act, pre: was }; }
+  if (act && act.k === 'shot' && was && !crAnim && panel === 'carrom' && !document.hidden) { const sim = crSim(was.co, [act.x, CR_BASE[act.r]], [act.vx, act.vy], act.eng === 'own' ? 'own' : 'rap', act.r); crAnim = { frames: sim.frames, drops: sim.drops, flick: 140, t0: performance.now(), act, pre: was }; }
   if (act && act.k === 'shot') setTimeout(() => crSay(act), crAnim ? crAnim.frames.length * 1000 / 60 + 240 : 0);
+  if (act && act.k === 'shot') crPeer = null;
   if (act && act.k === 'shot' && was) crLast = { pre: was, act };
   if (act && act.k === 'new') { crX = .5; crLast = null; }
   crOpen();
@@ -11776,7 +11780,7 @@ function crDraw() {
   const glow = g.createRadialGradient(.5, .5, 0, .5, .5, .45); glow.addColorStop(0, 'rgba(255,94,154,.22)'); glow.addColorStop(1, 'rgba(255,94,154,0)'); g.fillStyle = glow; g.fillRect(0, 0, 1, 1);
   g.strokeStyle = 'rgba(255,255,255,.14)'; g.lineWidth = .006; box(.018, .03); g.stroke();   // the rim
   for (let k = 0; k < 18; k++) { g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect((k * 97 % 100) / 100, (k * 61 % 100) / 100, .004, .004); }
-  for (const [x, y] of CR_POCK) { const pg = g.createRadialGradient(x, y, 0, x, y, CR_PK); pg.addColorStop(0, '#05030c'); pg.addColorStop(.78, '#0b0718'); pg.addColorStop(1, 'rgba(255,94,154,.6)'); g.beginPath(); g.arc(x, y, CR_PK, 0, 7); g.fillStyle = pg; g.fill(); }
+  for (const [x, y] of CR_POCK) { const pk = crPk(myRole), pg = g.createRadialGradient(x, y, 0, x, y, pk); pg.addColorStop(0, '#05030c'); pg.addColorStop(.78, '#0b0718'); pg.addColorStop(1, 'rgba(255,94,154,.6)'); g.beginPath(); g.arc(x, y, pk, 0, 7); g.fillStyle = pg; g.fill(); }
   g.lineWidth = .004;
   for (const r of ROLES) { const y = CR_BASE[r]; g.strokeStyle = LCOL[r][0] + 'aa'; for (const dy of [-.024, .024]) { g.beginPath(); g.moveTo(.2, y + dy); g.lineTo(.8, y + dy); g.stroke(); } for (const x of [.2, .8]) { g.beginPath(); g.arc(x, y, .024, 0, 7); g.fillStyle = LCOL[r][1]; g.fill(); } }   // each baseline in its player's colour
   g.strokeStyle = 'rgba(255,255,255,.22)'; g.beginPath(); g.arc(.5, .5, .13, 0, 7); g.stroke(); g.beginPath(); g.arc(.5, .5, .035, 0, 7); g.stroke();
@@ -11793,7 +11797,7 @@ function crDraw() {
   };
   let shown = null, done = false;
   if (crAnim) { const kf = Math.max(0, (performance.now() - crAnim.t0 - (crAnim.flick || 0)) / (1000 / 60) * (crAnim.slow || 1)); crAnim.k = Math.floor(kf); /* the finger flicks first, then the coins move */ if (kf >= crAnim.frames.length - 1) { done = true; } else shown = crFrameAt(crAnim, kf); }
-  if (done) { crAnim = crAnim.act.great && !crAnim.slow ? { ...crAnim, slow: .35, flick: 0, t0: performance.now(), k: 0 } : null; if (crAnim) shown = crFrameAt(crAnim, 0); }   // Xed 15 Dec (107): a great shot again, in slow motion
+  if (done) { crAnim = crAnim.act.great && !crAnim.slow ? { ...crAnim, slow: CR_SLOW, flick: 0, t0: performance.now(), k: 0 } : null; if (crAnim) shown = crFrameAt(crAnim, 0); }   // Xed 15 Dec (107): a great shot again, in slow motion
   if (shown) for (const [i, x, y] of shown) coin(x, y, i < 0 ? 's' : crKind(i));
   if (shown && crAnim && crAnim.drops) for (const [i, x, y, f0] of crAnim.drops) {   // a pocketed coin slides into the hole and sinks
     const t = (crAnim.k - f0) / 12; if (t < 0 || t >= 1) continue;
@@ -11802,10 +11806,10 @@ function crDraw() {
   }
   else {
     s.co.forEach((p, i) => { if (p) coin(p[0], p[1], crKind(i)); });
-    if (!s.win) { const x = mine ? (crAim ? crX : (crX = crFreeX(s.co, CR_BASE[myRole], crX))) : crFreeX(s.co, CR_BASE[s.turn], .5); coin(x, CR_BASE[mine ? myRole : s.turn], 's');
-      const ar = crArrow(); if (ar) {   // Xed 15 Dec (105): where it goes and how hard, green for soft to red for full
+    if (!s.win) { const x = mine ? (crAim ? crX : (crX = crFreeX(s.co, CR_BASE[myRole], crX))) : crFreeX(s.co, CR_BASE[s.turn], crPeerOn() ? crPeer.x : .5); coin(x, CR_BASE[mine ? myRole : s.turn], 's'); if (mine && crPeerOn()) coin(crPeer.x, CR_BASE[opp(myRole)], 's');
+      for (const ar of [crArrow(), crPeerArrow()]) if (ar) {
+        if (ar === crArrowNow && crHelp()) { g.setLineDash([.012, .012]); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = .004; g.beginPath(); g.moveTo(ar.ex, ar.ey); g.lineTo(ar.x + ar.ux * .9, ar.y + ar.uy * .9); g.stroke(); g.setLineDash([]); }   // her long aiming guide   // Xed 15 Dec (105): where it goes and how hard, green for soft to red for full
         const col = `hsl(${Math.round(130 - 130 * ar.pw)},90%,58%)`;
-        g.setLineDash([.012, .012]); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = .004; g.beginPath(); g.moveTo(ar.ex, ar.ey); g.lineTo(ar.x + ar.ux * .9, ar.y + ar.uy * .9); g.stroke(); g.setLineDash([]);
         g.strokeStyle = col; g.lineWidth = .012; g.lineCap = 'round'; g.beginPath(); g.moveTo(ar.x + ar.ux * CR_SR, ar.y + ar.uy * CR_SR); g.lineTo(ar.ex - ar.ux * .02, ar.ey - ar.uy * .02); g.stroke();
         g.fillStyle = col; g.beginPath(); g.moveTo(ar.ex + ar.ux * .012, ar.ey + ar.uy * .012); g.lineTo(ar.ex - ar.ux * .03 - ar.uy * .022, ar.ey - ar.uy * .03 + ar.ux * .022); g.lineTo(ar.ex - ar.ux * .03 + ar.uy * .022, ar.ey - ar.uy * .03 - ar.ux * .022); g.closePath(); g.fill();
         g.lineWidth = .007; g.strokeStyle = 'rgba(255,255,255,.18)'; g.beginPath(); g.arc(ar.x, ar.y, CR_SR + .014, 0, 7); g.stroke();
@@ -11821,7 +11825,7 @@ function crDraw() {
   g.setTransform(1, 0, 0, 1, 0, 0);
   const left = r => crLeft(s, r), txt = crAnim && crAnim.slow ? '🎬 Slow-motion replay · tap the board to skip' : s.win ? (s.mw ? (s.mw === myRole ? `You won the match! ${name} gets a dare.` : `${name} won the match. You get a dare.`) : s.win === myRole ? 'You won the board! Next board coming…' : `${name} won the board. Next board coming…`) : crAnim ? (crAnim.act.r === myRole ? 'Your shot…' : `${name}'s shot…`) : mine ? (s.qp === myRole ? '👑 Cover the queen: pocket one of yours now.' : s.turn === myRole ? 'Your turn: slide the striker, pull back and let go.' : 'New board: either of you can start. Slide, pull back, let go.') : s.qp ? `${name} must cover the queen.` : `${name}'s turn.`;
   if ($('crTurn').textContent !== txt) $('crTurn').textContent = txt;
-  { const ar = crArrow(), p = $('crPow'), t = ar ? `Power ${Math.round(ar.pw * 100)}%` : ''; if (p.hidden !== !ar) p.hidden = !ar; if (p.textContent !== t) p.textContent = t; }
+  { const ar = crArrow() || crPeerArrow(), p = $('crPow'), t = ar ? `${crArrow() ? 'Power' : `${who()}'s power`} ${Math.round(ar.pw * 100)}%` : ''; if (p.hidden !== !ar) p.hidden = !ar; if (p.textContent !== t) p.textContent = t; }
   const pt = s.pts || { host: 0, remote: 0 }, du = s.due && s.due[myRole] ? ` · you owe ${s.due[myRole]}` : '';
   const sc = `Coins: you ${left(myRole)}, ${name} ${left(opp(myRole))}${s.q ? ` · 👑 ${s.q === myRole ? 'you' : name}` : ''}${du} · Points ${pt[myRole]}–${pt[opp(myRole)]} (to 25) · 🏆 ${s.wins[myRole]}–${s.wins[opp(myRole)]}`;
   if ($('crScore').textContent !== sc) $('crScore').textContent = sc;
@@ -11833,35 +11837,55 @@ function crFrameAt(a, kf) {   // Xed 15 Dec (106): the coins at a moment between
   const m = new Map(B.map(b => [b[0], b]));
   return A.map(b => { const n = m.get(b[0]); return n ? [b[0], b[1] + (n[1] - b[1]) * t, b[2] + (n[2] - b[2]) * t] : b; });
 }
-function crArrow() {   // the aim while you pull back: from the striker, the opposite way to your pull, longer the harder
+let crArrowNow = null;
+function crArrow() { return (crArrowNow = crArrowOf()); }
+function crArrowOf() {   // the aim while you pull back: from the striker, the opposite way to your pull, longer the harder
   const s = crS(); if (!crAim || crAim.slide || !crMine(s) || crAnim) return null;
   const [dx, dy] = crAim.pull, len = Math.hypot(dx, dy); if (len <= .02) return null;
   const pw = Math.min(1, len / .35), ux = -dx / len, uy = -dy / len, x = crX, y = CR_BASE[myRole], l = CR_SR + .05 + .2 * pw;
   return { x, y, ux, uy, pw, ex: x + ux * l, ey: y + uy * l };
+}
+function crPeerOn() { return !!crPeer && !crAnim && !crS().win && performance.now() - crPeer.at < 2000; }   // Xed 15 Dec (108): her aim, live
+function crPeerArrow() {   // the arrow and power she is pulling right now, drawn on her line on this phone
+  if (!crPeerOn() || crPeer.sl) return null;
+  const [dx, dy] = crPeer.pull, len = Math.hypot(dx, dy); if (len <= .02) return null;
+  const pw = Math.min(1, len / .35), ux = -dx / len, uy = -dy / len, x = crPeer.x, y = CR_BASE[opp(myRole)], l = CR_SR + .05 + .2 * pw;
+  return { x, y, ux, uy, pw, ex: x + ux * l, ey: y + uy * l };
+}
+function crTell(end) {   // send my striker and pull to the other phone, about 16 times a second, like the Ludo dice in your hand
+  if (end) { send({ t: 'craim', end: true }); return; }
+  if (!crAim || performance.now() - crTellAt < 60) return; crTellAt = performance.now();
+  const r3 = v => Math.round(v * 1000) / 1000; send({ t: 'craim', x: r3(crX), dx: r3(crAim.pull[0]), dy: r3(crAim.pull[1]), sl: crAim.slide ? 1 : 0 });
+}
+function gotCrAim(m) {
+  if (m.end) { crPeer = null; return; }
+  if (![m.x, m.dx, m.dy].every(v => Number.isFinite(v) && Math.abs(v) <= 2)) return;
+  crPeer = { x: Math.max(.2, Math.min(.8, m.x)), pull: [m.dx, m.dy], sl: !!m.sl, at: performance.now() }; if (panel === 'carrom') crOpen();
 }
 function crPt(ev) { const c = $('crBoard').getBoundingClientRect(); let x = (ev.clientX - c.left) / c.width, y = (ev.clientY - c.top) / c.height; if (crFlip()) { x = 1 - x; y = 1 - y; } return [x, y]; }
 $('crBoard').addEventListener('pointerdown', ev => {
   if (crAnim && crAnim.slow) { crAnim = null; return; }   // a tap skips the replay
   const s = crS(); if (!crMine(s) || crAnim) return;
   const [x, y] = crPt(ev); $('crBoard').setPointerCapture(ev.pointerId);
-  crAim = Math.abs(y - CR_BASE[myRole]) < .05 && Math.abs(x - crX) < .09 ? { slide: true, at: [x, y], pull: [0, 0] } : { slide: false, at: [x, y], pull: [0, 0] };
+  crAim = Math.abs(y - CR_BASE[myRole]) < .05 && Math.abs(x - crX) < .09 ? { slide: true, at: [x, y], pull: [0, 0] } : { slide: false, at: [x, y], pull: [0, 0] }; crTell();
 });
 $('crBoard').addEventListener('pointermove', ev => {
   if (!crAim) return; const [x, y] = crPt(ev);
   if (crAim.slide) { const nx = Math.max(.2, Math.min(.8, x)); if (crFree(crS().co, nx, CR_BASE[myRole], CR_SR)) crX = nx; }
   else crAim.pull = [x - crAim.at[0], y - crAim.at[1]];
+  crTell();
 });
 $('crBoard').addEventListener('pointerup', () => {
-  const a = crAim; crAim = null; if (!a || a.slide) return;
+  const a = crAim; crAim = null; if (a) crTell(true); if (!a || a.slide) return;
   const [dx, dy] = a.pull, len = Math.hypot(dx, dy); if (len < .03) return;
   const pw = Math.min(1, len / .35), sp = .8 + (CR_VMAX - .8) * pw; tap();
   crShoot(crX, -dx / len * sp, -dy / len * sp);
 });
-$('crBoard').addEventListener('pointercancel', () => { crAim = null; });
+$('crBoard').addEventListener('pointercancel', () => { if (crAim) crTell(true); crAim = null; });
 $('crNew').onclick = () => { tap(); askNew('carrom'); };
 $('crReplay').onclick = () => {   // Xed 15 Dec (107b): the last shot again, slowly, on this phone only
-  if (!crLast || crAnim) return; tap(); const a = crLast.act, sim = crSim(crLast.pre.co, [a.x, CR_BASE[a.r]], [a.vx, a.vy], a.eng === 'own' ? 'own' : 'rap');
-  crAnim = { frames: sim.frames, drops: sim.drops, flick: 0, t0: performance.now(), act: a, pre: crLast.pre, slow: .35, k: 0 }; crOpen();
+  if (!crLast || crAnim) return; tap(); const a = crLast.act, sim = crSim(crLast.pre.co, [a.x, CR_BASE[a.r]], [a.vx, a.vy], a.eng === 'own' ? 'own' : 'rap', a.r);
+  crAnim = { frames: sim.frames, drops: sim.drops, flick: 0, t0: performance.now(), act: a, pre: crLast.pre, slow: CR_SLOW, k: 0 }; crOpen();
 };
 
 for (const g of ['bludo', 'carrom']) {   // what this phone kept from before
@@ -13625,7 +13649,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261215-213029';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261215-231334';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -14177,6 +14201,7 @@ function common(m) {   // messages both phones handle the same way
   if (m.t === 'ludoReact' && (panel === 'bludo' || panel === 'carrom')) duoReact(m.e, false);
   if (m.t === 'towerReact' && panel === 'tower') towerReact(m.e, false);
   if (m.t === 'ldrag') gotLdrag(m);
+  if (m.t === 'craim') gotCrAim(m);
   if (m.t === 'buzz') gotBuzz();
   if (m.t === 'call') gotCall(m);
   if (m.t === 'buzzgot') notify(hiding ? `✓ ${who()} saw your reminder` : `${who()} got your 💗`, 4000, hiding);
@@ -15352,8 +15377,8 @@ const pairLive = () => isRemote ? !takenOver && !!hostPair && !!pairKey : Date.n
 const mirror = () => twinLive() && Date.now() - twinOnAt < 25000 && !pairLive() && (!isRemote || takenOver);   // this phone works through the other one
 const twinMirror = () => twinLive() && Date.now() - twinMirAt < 25000 && pairLive();   // the other phone works through this one
 const MINE = new Set(['game', 'tower', 'ludo', 'duo', 'panel', 'wplay', 'wbeat', 'draw', 'stroke', 'pin', 'pins', 'pdare', 'cardBan', 'seen']);
-const VIA = new Set(['game', 'tower', 'ludo', 'duo', 'panel', 'wplay', 'draw', 'stroke', 'pin', 'pins', 'pdare', 'cardBan', 'seen', 'typing', 'combo', 'ldrag', 'towerReact', 'ludoReact', 'react', 'edit', 'del', 'buzz', 'stop', 'solo', 'listening', 'mix', 'rename']);   // audit 1 Dec: Mix and a new toy name from his other phone reach her too
-const FW = new Set(['front', 'typing', 'state', 'game', 'tower', 'ludo', 'duo', 'panel', 'draw', 'stroke', 'wplay', 'wbeat', 'vlib', 'pin', 'pins', 'pdare', 'combo', 'ldrag', 'towerReact', 'ludoReact', 'cardBan', 'cardBans', 'buzz', 'listening', 'solo', 'toyst', 'mix', 'vcount', 'cantplay']);
+const VIA = new Set(['game', 'tower', 'ludo', 'duo', 'panel', 'wplay', 'draw', 'stroke', 'pin', 'pins', 'pdare', 'cardBan', 'seen', 'typing', 'combo', 'ldrag', 'craim', 'towerReact', 'ludoReact', 'react', 'edit', 'del', 'buzz', 'stop', 'solo', 'listening', 'mix', 'rename']);   // audit 1 Dec: Mix and a new toy name from his other phone reach her too
+const FW = new Set(['front', 'typing', 'state', 'game', 'tower', 'ludo', 'duo', 'panel', 'draw', 'stroke', 'wplay', 'wbeat', 'vlib', 'pin', 'pins', 'pdare', 'combo', 'ldrag', 'craim', 'towerReact', 'ludoReact', 'cardBan', 'cardBans', 'buzz', 'listening', 'solo', 'toyst', 'mix', 'vcount', 'cantplay']);
 const TAKE = new Set(['set', 'lead', 'mix', 'rename', 'stop', 'call', 'rtc']);
 const fwLast = new Map(), viaSent = new Map(), viaLate = new Map();
 function fwNew(m) {   // her phone repeats its state and "on screen" notes every second or so: only a change goes across (typing and moves always go)
@@ -15370,7 +15395,7 @@ function viaThis(o) {   // on the phone open beside the connected one: its move 
     setTimeout(() => { if (viaLate.get(k) === o && !mirror() && (o.t !== 'mix' || !!mixTimer === !!o.on && sn === sawHerStops)) { viaLate.delete(k); send({ ...o }); } }, 3000);   // a Mix he has since switched off, or one she stopped, is never sent again
   }
   if (!(VIA.has(o.t) || callTwin(o.t)) || ghostAt && o.t === 'typing') return false;   // audit 1 Dec: her calls go through her connected phone too
-  if (!['typing', 'ldrag', 'combo', 'towerReact', 'ludoReact', 'buzz', 'call', 'mix', 'rename'].includes(o.t)) {   // a repeat of the same thing (a reaction sent again every few seconds) goes once a minute at most (audit 1 Dec: never a call's rings)
+  if (!['typing', 'ldrag', 'craim', 'combo', 'towerReact', 'ludoReact', 'buzz', 'call', 'mix', 'rename'].includes(o.t)) {   // a repeat of the same thing (a reaction sent again every few seconds) goes once a minute at most (audit 1 Dec: never a call's rings)
     const k = JSON.stringify(o), now = Date.now(); if (now - (viaSent.get(k) || 0) < 60000) return true;
     viaSent.set(k, now); if (viaSent.size > 300) viaSent.delete(viaSent.keys().next().value);
   }
