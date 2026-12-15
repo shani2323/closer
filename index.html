@@ -2623,7 +2623,7 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
     <button type="button" class="ghost" id="askNo">Refuse</button>
   </form>
 </div>
-<div class="selBar" id="selBar" role="toolbar" aria-label="Selected messages"><button type="button" id="selX" aria-label="Stop selecting">✕</button><b id="selN" aria-live="polite"></b><button type="button" id="selFwd" aria-label="Send the selected messages again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5l6 6-6 6"/><path d="M20 11H10a6 6 0 0 0-6 6v2"/></svg></button><button type="button" id="selDel" aria-label="Delete the selected messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button></div>
+<div class="selBar" id="selBar" role="toolbar" aria-label="Selected messages"><button type="button" id="selX" aria-label="Stop selecting">✕</button><b id="selN" aria-live="polite"></b><button type="button" id="selFwd" aria-label="Send the selected messages again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5l6 6-6 6"/><path d="M20 11H10a6 6 0 0 0-6 6v2"/></svg></button><button type="button" id="selLock" aria-label="Lock the selected messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></button><button type="button" id="selDel" aria-label="Delete the selected messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button></div>
 <div class="sheet" id="delSheet" hidden>
   <form id="delForm" class="glass">
     <div class="grabber"></div>
@@ -8748,10 +8748,10 @@ function saveLocks() {
   const all = Object.entries(locks); if (all.length > 3000) locks = Object.fromEntries(all.sort((a, b) => b[1].at - a[1].at).slice(0, 3000));
   store.set('locks:' + room, locks); keepShow = true; renderChat();
 }
-function setLock(id, on) {
-  const l = lockOf(id); if (l && l.r !== myRole) { notify(`${who()} locked this. Only ${who()} can unlock it.`); return; }
-  locks[id] = { r: myRole, on, at: Math.max(Date.now(), ((locks[id] || {}).at || 0) + 1) }; saveLocks(); tap();
-  send({ t: 'lock', id, ...locks[id] });
+function setLock(id, on, quiet) {   // quiet: one of many ticked messages; the select bar says it once for all
+  const l = lockOf(id); if (l && l.r !== myRole) { if (!quiet) notify(`${who()} locked this. Only ${who()} can unlock it.`); return; }
+  locks[id] = { r: myRole, on, at: Math.max(Date.now(), ((locks[id] || {}).at || 0) + 1) }; saveLocks();
+  send({ t: 'lock', id, ...locks[id] }); if (quiet) return; tap();
   notify(on ? 'Locked for both of you. Nobody can delete it now.' : 'Unlocked. It can be deleted again.'); ultraHeld(on ? 'lock' : 'unlock');
 }
 function gotLock(p, mine) {   // mine: from this person's own other phone; a lock is changed only by the side that locked it
@@ -8893,6 +8893,7 @@ function holdMenu(id, x, y) {   // the menu at the finger, for a photo held in t
 function selPaint() {   // the ticks, the count and the bar
   document.body.classList.toggle('selecting', !!sel);
   if (sel) $('selN').textContent = sel.size;
+  if (sel) { const un = selUnlocks(), b = $('selLock'), l = un ? 'Unlock the selected messages' : 'Lock the selected messages'; if (b.getAttribute('aria-label') !== l) { b.setAttribute('aria-label', l); b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${un ? '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 7.6-1.7"/>' : '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>'}</svg>`; } }
   for (const el of $('msgs').querySelectorAll('.bubble[data-id]')) el.classList.toggle('sel', !!sel && sel.has(el.dataset.id));
   for (const el of $('msgs').querySelectorAll('.callRow[data-ids]')) el.classList.toggle('sel', !!sel && el.dataset.ids.split(' ').every(x => sel.has(x)));
 }
@@ -8901,6 +8902,16 @@ function selStart(id) { sel = new Set(selGroup(id)); selPaint(); }
 function selToggle(id) { if (!sel) return; const on = !sel.has(id); for (const x of selGroup(id)) on ? sel.add(x) : sel.delete(x); if (!sel.size) sel = null; selPaint(); }   // the last tick taken off: select mode ends
 function selEnd() { if (!sel) return; sel = null; selPaint(); }
 $('selX').onclick = () => { tap(); selEnd(); };
+const selLockIds = () => [...sel].filter(id => { const c = msgById(id); return c && !(c.im && c.im.vo); });   // Xed 15 Dec (106): a view-once photo is never locked
+const selUnlocks = () => { const ids = selLockIds(); return ids.length > 0 && ids.every(id => lockOf(id) && lockOf(id).r === myRole); };   // all ticked are already yours: the button unlocks
+$('selLock').onclick = () => {   // Xed 15 Dec (106): lock (or unlock) every ticked message in one tap
+  if (!sel) return; tap(); const ids = selLockIds(), un = selUnlocks();
+  const theirs = ids.filter(id => lockOf(id) && lockOf(id).r !== myRole).length, todo = un ? ids : ids.filter(id => !lockOf(id));
+  for (const id of todo) setLock(id, !un, true);
+  const n = todo.length, m = n === 1 ? 'message' : 'messages';
+  notify(un ? `Unlocked ${n} ${m}. They can be deleted again.` : n ? `Locked ${n} ${m} for both of you.${theirs ? ` ${theirs} already had ${who()}'s lock.` : ''}` : `These are already locked.`);
+  if (n) ultraHeld(un ? 'unlock' : 'lock'); selEnd(); renderChat();
+};
 $('selDel').onclick = () => { if (!sel) return; tap(); delFor = [...sel]; showDel(); };
 $('selFwd').onclick = async () => {   // Xed 14 Dec (101): every ticked message goes again, oldest first, like Send again on one
   if (!sel) return; tap();
@@ -13564,7 +13575,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261215-121528';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261215-203414';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
