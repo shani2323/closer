@@ -877,6 +877,8 @@
   @keyframes blSpin { to { transform: rotate(360deg); } }
   @keyframes blNudge { 0%, 100% { transform: none; } 50% { transform: scale(1.1); } }
   .blHint { margin: 8px 0; font-size: 12px; line-height: 1.4; color: var(--label2); }
+  .crPow { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); margin: 0; padding: 4px 12px; border-radius: 999px; background: rgba(18, 13, 44, .82); color: #fff; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; pointer-events: none; }   /* Xed 15 Dec (105) */
+  .crPow[hidden] { display: none; }
   #crBoard { display: block; width: 100%; aspect-ratio: 1; margin: 4px 0 8px; border-radius: 14px; touch-action: none; }
   .duoWrap { position: relative; }
   .duoFloat { position: absolute; bottom: 18%; font-size: 30px; line-height: 1; pointer-events: none; opacity: 0; animation: duoUp 2.2s ease-out forwards; }
@@ -920,7 +922,9 @@
   .calBest { margin: 6px 4px 0; text-align: center; color: var(--label2); font-size: 13px; }
   .dayFloatWrap { position: relative; height: 0; z-index: 3; }
   .dayFloat { position: absolute; top: 6px; left: 50%; transform: translate(-50%, -4px); padding: 3px 11px; border-radius: 8px; background: rgba(44, 44, 46, .92); color: var(--label); font-size: 12px; font-weight: 500; line-height: 1.35; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; white-space: nowrap; }
-  .dayFloat.on { opacity: 1; transform: translate(-50%, 0); }
+  .dayFloat.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; cursor: pointer; }
+  .dayFloat::before { content: ''; position: absolute; inset: -10px -14px; }   /* Xed 15 Dec (104): tap it for the calendar: a bigger touch area */
+  .dayDiv[data-t] { cursor: pointer; }
   .dock:not(.open) .dayFloatWrap { display: none; }
   @media (prefers-reduced-motion: reduce) { .dayFloat { transition: opacity .2s; transform: translate(-50%, 0); } }
   .findHit mark { background: rgba(255, 214, 10, .35); color: #fff; border-radius: 3px; }
@@ -1918,6 +1922,13 @@
   .msgMenu > button:active { background: #48484a; }
   .msgMenu > button svg { flex: none; width: 20px; height: 20px; }
   @media (prefers-reduced-motion: reduce) { .msgMenu { animation: none; } }
+  .msgMenu.grid { width: 300px; }   /* Xed 15 Dec (104): the hold menu as a grid of icon buttons */
+  .mmGrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 6px; border-radius: 18px; background: rgba(44, 44, 46, .97); }
+  .msgMenu .mmGrid > button { display: flex; flex-direction: column-reverse; align-items: center; justify-content: center; gap: 5px; min-width: 0; min-height: 60px; padding: 8px 2px 7px; border: 0; border-radius: 12px; background: transparent; color: var(--label); font: inherit; font-size: 11.5px; font-weight: 500; line-height: 1.15; text-align: center; }
+  .msgMenu .mmGrid > button svg { flex: none; width: 22px; height: 22px; }
+  .msgMenu .mmGrid > button:active, .msgMenu .mmGrid > button.prs { background: rgba(255, 255, 255, .1); }
+  .msgMenu .mmGrid > button.danger { color: #ff453a; }
+  .mmGrid.five { grid-template-columns: repeat(5, 1fr); } .msgMenu.grid:has(.five) { width: 330px; }   /* 9 or 10 buttons: two rows, never one alone */
   /* reactions: a row of faces on top of the hold menu, and a small badge hanging off the bubble */
   .msgMenu .rxRow { display: flex; gap: 2px; overflow-x: auto; margin-bottom: 8px; padding: 4px 6px; border-radius: 24px; background: rgba(44, 44, 46, .97); scrollbar-width: none; }
   .msgMenu .rxRow::-webkit-scrollbar { display: none; }
@@ -2412,7 +2423,7 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
     <div class="panelHead"><b>Carrom</b><button class="done" data-close>Done</button></div>
     <p class="turn" id="crTurn" aria-live="polite"></p>
     <p class="ludoWins" id="crScore"></p>
-    <div class="duoWrap" id="crWrap"><canvas id="crBoard" aria-label="Carrom board"></canvas></div>
+    <div class="duoWrap" id="crWrap"><canvas id="crBoard" aria-label="Carrom board"></canvas><p class="crPow" id="crPow" aria-live="polite" hidden></p></div>
     <div class="ludoDock"><div class="lreact" id="crReact" aria-label="Reactions"></div></div>
     <div class="lphr" id="crPhr" aria-label="Fun phrases"></div>
     <p class="blHint">Drag the blue striker along your line. Then pull back anywhere on the board and let go: it shoots the other way, harder the further you pull.</p>
@@ -2501,7 +2512,7 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
   <button type="button" class="grab" id="chatGrab" aria-label="Open or close the chat" hidden></button>
   <div class="peek" id="chatPeek"></div>
   <div class="pinBar" id="pinBar" role="button" tabindex="0" hidden><span class="pinTicks" id="pinTicks"></span><div><b id="pinHead">Pinned message</b><span id="pinText"></span></div><svg class="pinMark" viewBox="0 0 24 24" fill="currentColor" aria-label="Pinned"><path d="M15 3l6 6-2.5 1.2-3.9 3.9.7 4.4-1.6 1.6-3.8-3.8L5 21.2 3.8 20l4.9-4.9-3.8-3.8 1.6-1.6 4.4.7 3.9-3.9z"/></svg></div>
-  <div class="dayFloatWrap"><div class="dayFloat" id="dayFloat" aria-hidden="true"></div></div>
+  <div class="dayFloatWrap"><div class="dayFloat" id="dayFloat" role="button" aria-label="Open the calendar"></div></div>
   <div class="msgs" id="msgs" aria-live="polite" title="Tap a message to answer it. Hold it to react. Swipe it to answer."></div>
   <div class="toEndWrap"><button type="button" class="toEnd" id="toEnd" aria-label="Go to the newest messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><b id="toEndN" hidden></b></button></div>
   <div class="typing" id="typing" hidden></div>
@@ -7596,11 +7607,17 @@ async function chatJump(id) {   // load older messages from the database until i
 $('findBtn').onclick = ev => { ev.stopPropagation(); findOpen(); };
 $('findX').onclick = () => { tap(); closeFind(); };
 $('findCal').onclick = () => { tap(); calBack = 0; $('findQ').value = ''; calShow(); };
+function calAt(t) {   // Xed 15 Dec (104): the calendar, open on the month of that day
+  const n = new Date(Date.now() + 5 * 3600e3), d = new Date(t + 5 * 3600e3);
+  findOpen(); $('findQ').blur(); calBack = Math.max(0, (n.getUTCFullYear() - d.getUTCFullYear()) * 12 + n.getUTCMonth() - d.getUTCMonth()); calShow();
+}
+$('dayFloat').onclick = ev => { ev.stopPropagation(); const t = +$('dayFloat').dataset.t; if (t) { tap(); calAt(t); } };
+$('msgs').addEventListener('click', ev => { const d = ev.target.closest('.dayDiv[data-t]'); if (d) { tap(); calAt(+d.dataset.t); } });
 { let dfT = 0, dfF = 0;   // Xed 15 Dec (103): like WhatsApp, the day of the top message floats while the chat scrolls
   $('msgs').addEventListener('scroll', () => { if (dfF) return; dfF = requestAnimationFrame(() => { dfF = 0;
     const m = $('msgs'), top = m.getBoundingClientRect().top + 4, b = [...m.querySelectorAll('.bubble[data-id]')].find(x => x.getBoundingClientRect().bottom > top), c = b && msgById(b.dataset.id);
     const f = $('dayFloat'); if (!c || m.scrollHeight - m.clientHeight - m.scrollTop < 40) { f.classList.remove('on'); return; }
-    f.textContent = dayName(c.at).replace(/&amp;/g, '&'); f.classList.add('on'); clearTimeout(dfT); dfT = setTimeout(() => f.classList.remove('on'), 1500); }); }, { passive: true }); }
+    f.textContent = dayName(c.at).replace(/&amp;/g, '&'); f.dataset.t = c.at; f.classList.add('on'); clearTimeout(dfT); dfT = setTimeout(() => f.classList.remove('on'), 1500); }); }, { passive: true }); }
 $('findQ').oninput = () => { clearTimeout(findT); findT = setTimeout(findRun, 180); };
 $('findBody').onclick = ev => { const b = ev.target.closest('.findHit'); if (!b) return; tap(); closeFind(); chatJump(b.dataset.id); };
 
@@ -8823,10 +8840,11 @@ const MENU_IC = {   // the small picture at the right of each menu row
   'Send again': '<path d="M14 5l6 6-6 6"/><path d="M20 11H10a6 6 0 0 0-6 6v2"/>', Copy: '<rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
   Delete: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
   Edit: '<path d="M4 20h4L19.500 8.500l-4-4L4 16z"/><path d="M13.500 6.500l4 4"/>', 'Go to message': '<path d="M20 12a8 8 0 0 1-11.600 7.100L4 20l1-4.200A8 8 0 1 1 20 12z"/>' };   // audit 5 Dec: these two rows were the only ones without a picture
-function openMsgMenu(target, items, head) {   // a small menu next to what was held, growing out of it; head: an optional row above the items
+function openMsgMenu(target, items, head, grid) {   // a small menu next to what was held, growing out of it; head: an optional row above the items
   const m = $('msgMenu'); m.innerHTML = '';
   if (head) m.appendChild(head);
-  for (const [label, fn] of items) { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.textContent = label; const ic = MENU_IC[label] || (/^Locked by /.test(label) && MENU_IC['Locked by']); if (ic) b.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg>`); if (label === 'Delete') b.className = 'danger'; b.onclick = e => { e.stopPropagation(); closeMsgMenu(); fn(); }; m.appendChild(b); }
+  m.classList.toggle('grid', !!grid); const box = grid ? m.appendChild(Object.assign(document.createElement('div'), { className: 'mmGrid' + (items.length > 8 ? ' five' : '') })) : m;   // Xed 15 Dec (104): "so long": a grid, 4 across
+  for (const [label, fn] of items) { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.textContent = label; const ic = MENU_IC[label] || (/^Locked by /.test(label) && MENU_IC['Locked by']); if (ic) b.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg>`); if (label === 'Delete') b.className = 'danger'; b.onclick = e => { e.stopPropagation(); closeMsgMenu(); fn(); }; box.appendChild(b); }
   m.hidden = false;
   const r = target.getBoundingClientRect(), mw = m.offsetWidth, mh = m.offsetHeight, below = r.bottom + 8 + mh < innerHeight - 8;
   const top = below ? r.bottom + 8 : Math.max(8, r.top - 8 - mh), left = Math.min(innerWidth - mw - 12, Math.max(12, target.classList.contains('mine') ? r.right - mw : r.left));
@@ -8853,11 +8871,16 @@ function bubbleMenu(b, over) {   // over: held on a photo in the viewer or the a
     lk ? ['Ask to delete', () => msgLockAsk(c)] : ['Delete', () => { delFor = [c.id]; showDel(); }],
   ].map(([l, f]) => [l, () => { selEnd(); if (over && l !== (on ? 'Unpin' : 'Pin') && l !== 'Copy') { imCloseView(); closeInfo(true); } f(); }]);   // any action on the one message ends select mode; over a photo, Reply, Edit, Delete and Send again go back to the chat (audit 5 Dec: also when the photo was opened from Shared)
   if (!over && !b.classList.contains('imT')) items.splice(-1, 0, ['Select', () => { if (!sel) selStart(c.id); }]);   // one photo of an album: no Select (the album is ticked as one)   // Select keeps it, ticked, for more
-  openMsgMenu(b, items, row); $('msgMenu').classList.toggle('over', !!over);
+  openMsgMenu(b, items, row, true); $('msgMenu').classList.toggle('over', !!over);
+}
+const INFO_SINCE = Date.UTC(2026, 11, 14, 23, 0);   // Xed 15 Dec (104): times are saved from the 15 Dec update on
+function infoRow(l, t, done, sent) {   // one line of Info: the time, or why there is none
+  const at = x => `${dayName(x).replace(/&amp;/g, '&')}, ${pkTime(x)}`;
+  return `${l}: ${t ? at(t) : !done ? 'not yet' : sent < INFO_SINCE ? 'yes (before the 15 Dec update, so the time was not saved)' : 'yes (this phone missed the exact time)'}`;
 }
 function msgInfo(c) {   // Xed 15 Dec (102): like WhatsApp: the real times of one message
   const at = t => t ? `${dayName(t).replace(/&amp;/g, '&')}, ${pkTime(t)}` : '', mine = c.who === 'me', st = c.st || 0;
-  const row = (l, t, done) => `${l}: ${t ? at(t) : done ? 'yes (time not kept)' : 'not yet'}`;
+  const row = (l, t, done) => infoRow(l, t, done, c.at);
   const lines = mine ? [row('Sent', c.at, true), row('Delivered', c.dt, st >= 2), row('Seen', c.rt, st >= 3)]
     : [row('Sent', c.at, true), row('Arrived', c.ra, true)];
   if (!$('newSheet').hidden) return;   // a game question is open: it keeps the sheet
@@ -11570,10 +11593,34 @@ function crClean(s) {
   return { turn: s.turn, co, q: ROLES.includes(s.q) ? s.q : null, win: ROLES.includes(s.win) ? s.win : null, wins: winsOk(s.wins), fouls: Number.isInteger(s.fouls) && s.fouls >= 0 ? s.fouls : 0 };
 }
 const crLeft = (s, r) => s.co.filter((c, i) => c && crKind(i) === r).length;
-function crSim(co0, st0, v0) {   // the shot, played out step by step; the same numbers give the same result on both phones
+function crSim(co0, st0, v0, eng) {   // Xed 15 Dec (105): the shot on the Ludo physics library when it is loaded; eng: replay a shot on the engine it was played on
+  return (eng ? eng === 'rap' : true) && RAP ? crSimRap(co0, st0, v0) : { ...crSimOwn(co0, st0, v0), eng: 'own' };
+}
+function crSimRap(co0, st0, v0) {   // Rapier does the hits and the cushions; the board's friction is the same sum as before
+  const SC = 10, w = new RAP.World({ x: 0, y: 0 }), dt = 1 / 240, pk = [], frames = [], drops = [], B = [];
+  w.timestep = dt;
+  for (const [x, y, hx, hy] of [[.5, -.5, 1, .5], [.5, 1.5, 1, .5], [-.5, .5, .5, 1], [1.5, .5, .5, 1]]) w.createCollider(RAP.ColliderDesc.cuboid(hx * SC, hy * SC).setTranslation(x * SC, y * SC).setRestitution(.8).setFriction(0));
+  const add = (i, x, y, r, m) => { const b = w.createRigidBody(RAP.RigidBodyDesc.dynamic().setTranslation(x * SC, y * SC).setCcdEnabled(true).setCanSleep(false)); w.createCollider(RAP.ColliderDesc.ball(r * SC).setMass(m).setRestitution(.92).setFriction(0), b); B.push({ i, b }); return b; };
+  co0.forEach((c, i) => { if (c) add(i, c[0], c[1], CR_R, 1); });
+  add(-1, st0[0], st0[1], CR_SR, 1.5).setLinvel({ x: v0[0] * SC, y: v0[1] * SC }, true);
+  const at = o => { const p = o.b.translation(); return [o.i, p.x / SC, p.y / SC]; };
+  for (let n = 0; n < 2400; n++) {
+    for (const o of B) { const v = o.b.linvel(), sp = Math.sqrt(v.x * v.x + v.y * v.y) / SC; if (sp === 0) continue;
+      const ns = Math.max(0, sp - (.55 + .9 * sp) * dt); o.b.setLinvel(ns < .004 ? { x: 0, y: 0 } : { x: v.x * ns / sp, y: v.y * ns / sp }, true); }
+    w.step();
+    for (let k = B.length - 1; k >= 0; k--) { const [i, x, y] = at(B[k]); if (CR_POCK.some(([px, py]) => (x - px) * (x - px) + (y - py) * (y - py) < CR_PK * CR_PK)) { pk.push(i); drops.push([i, x, y, frames.length]); w.removeRigidBody(B[k].b); B.splice(k, 1); } }
+    if (n % 4 === 0) frames.push(B.map(at));
+    if (!B.some(o => { const v = o.b.linvel(); return Math.sqrt(v.x * v.x + v.y * v.y) / SC >= .004; })) break;
+  }
+  frames.push(B.map(at));
+  const co = co0.map(() => null); for (const o of B) if (o.i >= 0) { const [, x, y] = at(o); co[o.i] = [Math.min(1, Math.max(0, x)), Math.min(1, Math.max(0, y))]; }
+  w.free();
+  return { co, pk, frames, drops, stIn: pk.includes(-1), eng: 'rap' };
+}
+function crSimOwn(co0, st0, v0) {   // the shot, played out step by step; the same numbers give the same result on both phones
   const B = co0.map((c, i) => c && { i, x: c[0], y: c[1], vx: 0, vy: 0, r: CR_R, m: 1 }).filter(Boolean);
   const S = { i: -1, x: st0[0], y: st0[1], vx: v0[0], vy: v0[1], r: CR_SR, m: 1.5 }; B.push(S);
-  const dt = 1 / 240, pk = [], frames = [];
+  const dt = 1 / 240, pk = [], frames = [], drops = [];
   for (let n = 0; n < 2400; n++) {
     let moving = false;
     for (const b of B) {
@@ -11588,17 +11635,32 @@ function crSim(co0, st0, v0) {   // the shot, played out step by step; the same 
       if (dd >= rr * rr || dd === 0) continue;
       const d = Math.sqrt(dd), nx = dx / d, ny = dy / d, over = rr - d, tm = p.m + o.m;
       p.x -= nx * over * o.m / tm; p.y -= ny * over * o.m / tm; o.x += nx * over * p.m / tm; o.y += ny * over * p.m / tm;
-      const rel = (o.vx - p.vx) * nx + (o.vy - p.vy) * ny; if (rel > 0) continue;
+      const rel = (o.vx - p.vx) * nx + (o.vy - p.vy) * ny; if (rel >= 0) continue;   // Xed 15 Dec (104): two coins merely touching no longer keep the shot "moving" for 10 s
       const j = -(1 + .92) * rel / (1 / p.m + 1 / o.m);
       p.vx -= j * nx / p.m; p.vy -= j * ny / p.m; o.vx += j * nx / o.m; o.vy += j * ny / o.m; moving = true;
     }
-    for (let k = B.length - 1; k >= 0; k--) { const b = B[k]; if (CR_POCK.some(([px, py]) => (b.x - px) * (b.x - px) + (b.y - py) * (b.y - py) < CR_PK * CR_PK)) { pk.push(b.i); B.splice(k, 1); } }
+    for (let k = B.length - 1; k >= 0; k--) { const b = B[k]; if (CR_POCK.some(([px, py]) => (b.x - px) * (b.x - px) + (b.y - py) * (b.y - py) < CR_PK * CR_PK)) { pk.push(b.i); drops.push([b.i, b.x, b.y, frames.length]); B.splice(k, 1); } }
     if (n % 4 === 0) frames.push(B.map(b => [b.i, b.x, b.y]));
     if (!moving) break;
   }
   frames.push(B.map(b => [b.i, b.x, b.y]));
   const co = co0.map(() => null); for (const b of B) if (b.i >= 0) co[b.i] = [Math.min(1, Math.max(0, b.x)), Math.min(1, Math.max(0, b.y))];
-  return { co, pk, frames, stIn: pk.includes(-1) };
+  return { co, pk, frames, drops, stIn: pk.includes(-1) };
+}
+function crFreeX(co, y, x) {   // Xed 15 Dec (104): the nearest spot on the line where the striker does not sit on a coin
+  for (let d = 0; d <= .6; d += .005) for (const v of [x - d, x + d]) { const nx = Math.round(v * 1e4) / 1e4; if (nx >= .2 && nx <= .8 && crFree(co, nx, y, CR_SR)) return nx; }
+  return x;
+}
+function crHand() {   // a finger behind the striker: pulled back while you aim, snapping forward on the shot
+  if (crAnim && crAnim.flick) {
+    const t = (performance.now() - crAnim.t0) / crAnim.flick; if (t >= 1.5) return null;
+    const a = crAnim.act, sp = Math.hypot(a.vx, a.vy) || 1, ux = a.vx / sp, uy = a.vy / sp, back = t < 1 ? (1 - t * t) * .09 * Math.max(0, Math.min(1, (sp - .7) / 3.1)) : 0;
+    return { x: a.x - ux * (CR_SR + .012 + back), y: CR_BASE[a.r] - uy * (CR_SR + .012 + back), ux, uy, fade: t < 1 ? 1 : 1 - (t - 1) * 2 };
+  }
+  if (!crAim || crAim.slide || !crMine(crS())) return null;
+  const [dx, dy] = crAim.pull, len = Math.hypot(dx, dy); if (len < .02) return null;
+  const pw = Math.min(1, len / .35), ux = -dx / len, uy = -dy / len;
+  return { x: crX - ux * (CR_SR + .012 + pw * .09), y: CR_BASE[myRole] - uy * (CR_SR + .012 + pw * .09), ux, uy, fade: 1 };
 }
 function crFree(co, x, y, r) { return co.every(c => !c || (c[0] - x) * (c[0] - x) + (c[1] - y) * (c[1] - y) >= (r + CR_R) * (r + CR_R)); }
 function crShotOn(s0, r, x, vx, vy) {   // the board after r shoots from x on their line
@@ -11616,20 +11678,23 @@ function crShotOn(s0, r, x, vx, vy) {   // the board after r shoots from x on th
   if (s.win) s.wins = { ...s.wins, [s.win]: s.wins[s.win] + 1 };
   const again = !s.win && !sim.stIn && (own > 0 || qIn);   // pocketed one of yours (or the queen): shoot again
   if (!s.win && !again) s.turn = o;
-  return { s, sim, act: { k: 'shot', r, x: Math.round(x * 1e6) / 1e6, vx, vy, pk: sim.pk, back, again } };
+  return { s, sim, act: { k: 'shot', r, x: Math.round(x * 1e6) / 1e6, vx, vy, pk: sim.pk, back, again, eng: sim.eng } };
 }
 let crAnim = null, crAim = null, crX = .5, crRun = 0;
 const crS = () => DUO.carrom.s;
+const crFresh = s => !s.fouls && !s.win && crLayout().every((p, i) => s.co[i] && s.co[i][0] === p[0] && s.co[i][1] === p[1]);   // Xed 15 Dec (105): nobody has shot yet
+const crMine = s => !s.win && (s.turn === myRole || crFresh(s));   // on a fresh board either of you can start
 function crShoot(x, vx, vy) {
-  const s = crS(); if (s.turn !== myRole || s.win || crAnim) return;
+  let s = crS(); if (!crMine(s) || crAnim) return; if (s.turn !== myRole) s = { ...s, turn: myRole };
+  x = crFreeX(s.co, CR_BASE[myRole], x);
   const r6 = v => Math.round(v * 1e6) / 1e6, { s: n, sim, act } = crShotOn(s, myRole, x, r6(vx), r6(vy));
-  crAnim = { frames: sim.frames, t0: performance.now(), act, pre: s };
+  crAnim = { frames: sim.frames, drops: sim.drops, flick: 140, t0: performance.now(), act, pre: s };
   duoCommit('carrom', n, act);
   if (n.win) setTimeout(() => { if (crS().win) { duoCommit('carrom', crBlank(opp(n.win), n.wins), { k: 'new' }); loserDare(opp(n.win)); } }, 3600);
 }
 function crShow(was, act) {
-  if (act && act.k === 'shot' && was && !crAnim && panel === 'carrom' && !document.hidden) { const sim = crSim(was.co, [act.x, CR_BASE[act.r]], [act.vx, act.vy]); crAnim = { frames: sim.frames, t0: performance.now(), act, pre: was }; }
-  if (act && act.k === 'shot') setTimeout(() => crSay(act), crAnim ? crAnim.frames.length * 1000 / 60 + 100 : 0);
+  if (act && act.k === 'shot' && was && !crAnim && panel === 'carrom' && !document.hidden) { const sim = crSim(was.co, [act.x, CR_BASE[act.r]], [act.vx, act.vy], act.eng === 'own' ? 'own' : 'rap'); crAnim = { frames: sim.frames, drops: sim.drops, flick: 140, t0: performance.now(), act, pre: was }; }
+  if (act && act.k === 'shot') setTimeout(() => crSay(act), crAnim ? crAnim.frames.length * 1000 / 60 + 240 : 0);
   if (act && act.k === 'new') crX = .5;
   crOpen();
 }
@@ -11640,7 +11705,7 @@ function crSay(act) {
   else if (act.again && !s.win) notify(me ? 'In! Shoot again.' : `${who()} pocketed one and shoots again.`);
   if (navigator.vibrate && act.pk.length) navigator.vibrate(20);
 }
-function crOpen() { if (panel !== 'carrom') return; crSize(); if (!crRun) crRun = requestAnimationFrame(crLoop); }
+function crOpen() { if (panel !== 'carrom') return; loadRapier(); crSize(); if (!crRun) crRun = requestAnimationFrame(crLoop); }
 function crSize() { const c = $('crBoard'), w = c.clientWidth || 300, d = Math.min(2, devicePixelRatio || 1); if (c.width !== Math.round(w * d)) { c.width = Math.round(w * d); c.height = Math.round(w * d); } }
 const crFlip = () => myRole === 'remote';
 function crLoop() {
@@ -11648,7 +11713,7 @@ function crLoop() {
   crDraw(); crRun = requestAnimationFrame(crLoop);
 }
 function crDraw() {
-  const c = $('crBoard'), g = c.getContext('2d'), W = c.width, s = crS(), mine = s.turn === myRole, name = who();
+  const c = $('crBoard'), g = c.getContext('2d'), W = c.width, s = crS(), mine = crMine(s), name = who();
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, W);
   if (crFlip()) g.setTransform(-W, 0, 0, -W, W, W); else g.setTransform(W, 0, 0, W, 0, 0);
   const sky = g.createLinearGradient(0, 0, 1, 1); sky.addColorStop(0, '#2d1458'); sky.addColorStop(1, '#120d2c');   // Xed 15 Dec (103b): the small Ludo's night look
@@ -11673,24 +11738,48 @@ function crDraw() {
     g.beginPath(); g.arc(x - r * .42, y - r * .42, r * .16, 0, 7); g.fillStyle = 'rgba(255,255,255,.55)'; g.fill();   // a spot of light
   };
   let shown = null, done = false;
-  if (crAnim) { const k = Math.floor((performance.now() - crAnim.t0) / (1000 / 60)); if (k >= crAnim.frames.length) { done = true; } else shown = crAnim.frames[k]; }
+  if (crAnim) { const k = Math.max(0, Math.floor((performance.now() - crAnim.t0 - (crAnim.flick || 0)) / (1000 / 60))); crAnim.k = k; /* the finger flicks first, then the coins move */ if (k >= crAnim.frames.length) { done = true; } else shown = crAnim.frames[k]; }
   if (done) crAnim = null;
   if (shown) for (const [i, x, y] of shown) coin(x, y, i < 0 ? 's' : crKind(i));
+  if (shown && crAnim && crAnim.drops) for (const [i, x, y, f0] of crAnim.drops) {   // a pocketed coin slides into the hole and sinks
+    const t = (crAnim.k - f0) / 12; if (t < 0 || t >= 1) continue;
+    const [px, py] = CR_POCK.reduce((a, p) => Math.hypot(p[0] - x, p[1] - y) < Math.hypot(a[0] - x, a[1] - y) ? p : a), e = t * (2 - t);
+    g.save(); g.globalAlpha = 1 - t * .7; g.translate(x + (px - x) * e, y + (py - y) * e); g.scale(1 - t * .5, 1 - t * .5); coin(0, 0, i < 0 ? 's' : crKind(i)); g.restore();
+  }
   else {
     s.co.forEach((p, i) => { if (p) coin(p[0], p[1], crKind(i)); });
-    if (!s.win) { const x = s.turn === myRole ? crX : .5; coin(x, CR_BASE[s.turn], 's');
-      if (crAim && mine) { const [dx, dy] = crAim.pull, len = Math.hypot(dx, dy), pw = Math.min(1, len / .35); if (len > .02) {
-        g.setLineDash([.012, .01]); g.strokeStyle = `rgba(232,51,111,${.5 + pw * .5})`; g.lineWidth = .006; g.beginPath(); g.moveTo(x, CR_BASE[myRole]); g.lineTo(x - dx / len * (.15 + .45 * pw), CR_BASE[myRole] - dy / len * (.15 + .45 * pw)); g.stroke(); g.setLineDash([]); } } }
+    if (!s.win) { const x = mine ? (crAim ? crX : (crX = crFreeX(s.co, CR_BASE[myRole], crX))) : crFreeX(s.co, CR_BASE[s.turn], .5); coin(x, CR_BASE[mine ? myRole : s.turn], 's');
+      const ar = crArrow(); if (ar) {   // Xed 15 Dec (105): where it goes and how hard, green for soft to red for full
+        const col = `hsl(${Math.round(130 - 130 * ar.pw)},90%,58%)`;
+        g.setLineDash([.012, .012]); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = .004; g.beginPath(); g.moveTo(ar.ex, ar.ey); g.lineTo(ar.x + ar.ux * .9, ar.y + ar.uy * .9); g.stroke(); g.setLineDash([]);
+        g.strokeStyle = col; g.lineWidth = .012; g.lineCap = 'round'; g.beginPath(); g.moveTo(ar.x + ar.ux * CR_SR, ar.y + ar.uy * CR_SR); g.lineTo(ar.ex - ar.ux * .02, ar.ey - ar.uy * .02); g.stroke();
+        g.fillStyle = col; g.beginPath(); g.moveTo(ar.ex + ar.ux * .012, ar.ey + ar.uy * .012); g.lineTo(ar.ex - ar.ux * .03 - ar.uy * .022, ar.ey - ar.uy * .03 + ar.ux * .022); g.lineTo(ar.ex - ar.ux * .03 + ar.uy * .022, ar.ey - ar.uy * .03 - ar.ux * .022); g.closePath(); g.fill();
+        g.lineWidth = .007; g.strokeStyle = 'rgba(255,255,255,.18)'; g.beginPath(); g.arc(ar.x, ar.y, CR_SR + .014, 0, 7); g.stroke();
+        g.strokeStyle = col; g.beginPath(); g.arc(ar.x, ar.y, CR_SR + .014, -Math.PI / 2, -Math.PI / 2 + ar.pw * Math.PI * 2); g.stroke(); g.lineCap = 'butt';
+      } }
+  }
+  const hd = crHand();
+  if (hd) {   // the finger, drawn the right way up on his turned board too
+    const f = crFlip(), px = (f ? 1 - hd.x : hd.x) * W, py = (f ? 1 - hd.y : hd.y) * W, ang = Math.atan2(hd.uy, hd.ux) + (f ? Math.PI : 0), fs = W * .1;
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.translate(px, py); g.rotate(ang + Math.PI / 2); g.globalAlpha = Math.max(0, hd.fade);
+    g.font = `${fs}px system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('👆', 0, fs * .45); g.restore();
   }
   g.setTransform(1, 0, 0, 1, 0, 0);
-  const left = r => crLeft(s, r), txt = s.win ? (s.win === myRole ? `You won! ${name} gets a dare.` : `${name} won. You get a dare.`) : crAnim ? (crAnim.act.r === myRole ? 'Your shot…' : `${name}'s shot…`) : mine ? 'Your turn: slide the striker, pull back and let go.' : `${name}'s turn.`;
+  const left = r => crLeft(s, r), txt = s.win ? (s.win === myRole ? `You won! ${name} gets a dare.` : `${name} won. You get a dare.`) : crAnim ? (crAnim.act.r === myRole ? 'Your shot…' : `${name}'s shot…`) : mine ? (s.turn === myRole ? 'Your turn: slide the striker, pull back and let go.' : 'New board: either of you can start. Slide, pull back, let go.') : `${name}'s turn.`;
   if ($('crTurn').textContent !== txt) $('crTurn').textContent = txt;
+  { const ar = crArrow(), p = $('crPow'), t = ar ? `Power ${Math.round(ar.pw * 100)}%` : ''; if (p.hidden !== !ar) p.hidden = !ar; if (p.textContent !== t) p.textContent = t; }
   const sc = `Your coins left ${left(myRole)} · ${name} ${left(opp(myRole))}${s.q ? ` · 👑 ${s.q === myRole ? 'you' : name}` : ''} · 🏆 ${s.wins[myRole]}–${s.wins[opp(myRole)]}`;
   if ($('crScore').textContent !== sc) $('crScore').textContent = sc;
 }
+function crArrow() {   // the aim while you pull back: from the striker, the opposite way to your pull, longer the harder
+  const s = crS(); if (!crAim || crAim.slide || !crMine(s) || crAnim) return null;
+  const [dx, dy] = crAim.pull, len = Math.hypot(dx, dy); if (len <= .02) return null;
+  const pw = Math.min(1, len / .35), ux = -dx / len, uy = -dy / len, x = crX, y = CR_BASE[myRole], l = CR_SR + .05 + .2 * pw;
+  return { x, y, ux, uy, pw, ex: x + ux * l, ey: y + uy * l };
+}
 function crPt(ev) { const c = $('crBoard').getBoundingClientRect(); let x = (ev.clientX - c.left) / c.width, y = (ev.clientY - c.top) / c.height; if (crFlip()) { x = 1 - x; y = 1 - y; } return [x, y]; }
 $('crBoard').addEventListener('pointerdown', ev => {
-  const s = crS(); if (s.turn !== myRole || s.win || crAnim) return;
+  const s = crS(); if (!crMine(s) || crAnim) return;
   const [x, y] = crPt(ev); $('crBoard').setPointerCapture(ev.pointerId);
   crAim = Math.abs(y - CR_BASE[myRole]) < .05 && Math.abs(x - crX) < .09 ? { slide: true, at: [x, y], pull: [0, 0] } : { slide: false, at: [x, y], pull: [0, 0] };
 });
@@ -13468,7 +13557,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261215-041329';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261215-111440';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -14941,7 +15030,7 @@ function callMix(view, f) {
   const first = view[0], from = !first || (first === chatAll()[0] && olderDone) ? -Infinity : first.at;   // reading from the very first message: every older call shows too   // Xed 7 Dec (84): "only call records on previous dates": a message from the older ones read back counted as the very first, so every older day's calls piled up above it
   const recs = callLog.filter(r => r.at >= from).sort((a, b) => a.at - b.at);
   let out = '', i = 0, day = null; dayDrawn = pkDayNo(Date.now());
-  const dayRow = at => { const d = pkDayNo(at); if (d === day) return ''; day = d; return `<div class="dayDiv">${dayName(at)}</div>`; };   // audit 5 Dec: a small line where a new day starts (Today, Yesterday, Mon, 30 Nov): scrolling back showed only clock times, never which day
+  const dayRow = at => { const d = pkDayNo(at); if (d === day) return ''; day = d; return `<div class="dayDiv" data-t="${at}">${dayName(at)}</div>`; };   // audit 5 Dec: a small line where a new day starts (Today, Yesterday, Mon, 30 Nov): scrolling back showed only clock times, never which day
   const flush = upto => {
     let g = null;
     while (i < recs.length && recs[i].at <= upto) {
@@ -15348,7 +15437,7 @@ function twinSay() {   // the line in the name screen: linked or not, and when t
 function twinHi() { if (twinKey && online && !document.hidden) { twinHiAt = Date.now(); twinSend({ t: 'hi', mid: me, on: pairLive(), mi: mirror(), ps: partnerSeen, fx: twinFxOf(), cs: twinAll(), old: lastClear || !archReady || !chat.length ? 0 : twinOldest(), pv: pfTop(), lg: lgSig(), ga: gaSig(), gl: glSig(), rd: readUpTo, cb: banCount(), se: shopEd.v || 0, pp: ppAdd([]), ...(myPush && myKeys ? { mp: { e: myPush, k: myKeys, ...(mySync ? { s: 1 } : {}) } } : {}) }); } }
 setInterval(twinHi, 10000);
 document.addEventListener('visibilitychange', () => { if (document.hidden) { twinBoxOut(true); if (pairLive()) twinSend({ t: 'bye' }); } else { twinHi(); twinBoxIn(); } });   // leaving the connected phone: the other one, if open, takes over
-const twinItem = c => ({ id: c.id, w: c.who, x: c.text, at: c.at, st: c.st || 0, ...(c.ed ? { ed: c.ed } : {}), ...(c.pl && !twinVo(c) ? { pl: 1 } : {}), ...(c.lp ? { lp: c.lp } : {}), ...(c.re ? { re: { ...reOut(c.re), w: c.re.w === 'me' ? 'them' : 'me' } } : {}), ...(c.vn ? { vn: c.vn } : {}), ...(c.im ? { im: c.im } : {}), ...(c.gif ? { gif: c.gif } : {}), ...(c.vd ? { vd: c.vd } : {}), ...(c.rx ? { rx: c.rx, rxAt: c.rxAt || {} } : {}) });   // re goes turned round: cleanRe turns it back
+const twinItem = c => ({ id: c.id, w: c.who, x: c.text, at: c.at, st: c.st || 0, ...(c.dt ? { dt: c.dt } : {}), ...(c.rt ? { rt: c.rt } : {}), ...(c.ra ? { ra: c.ra } : {}), ...(c.ed ? { ed: c.ed } : {}), ...(c.pl && !twinVo(c) ? { pl: 1 } : {}), ...(c.lp ? { lp: c.lp } : {}), ...(c.re ? { re: { ...reOut(c.re), w: c.re.w === 'me' ? 'them' : 'me' } } : {}), ...(c.vn ? { vn: c.vn } : {}), ...(c.im ? { im: c.im } : {}), ...(c.gif ? { gif: c.gif } : {}), ...(c.vd ? { vd: c.vd } : {}), ...(c.rx ? { rx: c.rx, rxAt: c.rxAt || {} } : {}) });   // re goes turned round: cleanRe turns it back
 const twinIds = () => [...chat.map(c => c.id + ':' + twinMark(c)), ...[...cleared].filter(x => !x.startsWith('clear:')).slice(-400).map(x => x + ':-')].slice(-1200);   // each message with a short mark of its state; cleared ones only as had
 function twinChanged() {   // after every save of the chat: the changes go across at once while the other phone is open
   if (!twinKey || twinPushQ) return;
@@ -15361,6 +15450,9 @@ function twinChanged() {   // after every save of the chat: the changes go acros
   }, 400);
 }
 const twinRx = r => { const o = {}; if (r && typeof r === 'object') for (const k of ['me', 'them']) if (typeof r[k] === 'string' && REACTS.includes(r[k])) o[k] = r[k]; return o; };
+function twinTimes(c, it) {   // Xed 15 Dec (104): the delivered, seen and arrived times come along from his other phone
+  let ch = false; for (const k of ['dt', 'rt', 'ra']) { const v = +it[k]; if (v > 0 && v <= Date.now() + 6e4 && !c[k]) { c[k] = v; ch = true; } } return ch;
+}
 function twinTake(items) {   // what the other phone has: new messages slot in by time; known ones take the newer ticks, edits and reactions
   let n = 0, ch = false;
   const clearAt = (lastClear && +lastClear.at) || 0;
@@ -15370,6 +15462,7 @@ function twinTake(items) {   // what the other phone has: new messages slot in b
     if (c) {
       let cc = false;
       if (c.who === 'me' && st > (c.st || 0)) { c.st = st; cc = true; }
+      if (twinTimes(c, it)) cc = true;
       if (it.pl && !c.pl && !twinVo(c)) { c.pl = true; cc = true; }
       if (+it.ed > (c.ed || 0) && !c.vn && !c.im && !c.vd && !c.gif) { c.text = it.x.slice(0, MSG_LEN); c.ed = +it.ed; cc = true; }
       const rx = twinRx(it.rx);
@@ -15378,7 +15471,7 @@ function twinTake(items) {   // what the other phone has: new messages slot in b
       continue;
     }
     if (archIds.has(it.id) || (+it.at || 0) <= clearAt) continue;   // already kept among the older ones, or from before Clear chat on this phone
-    const nc = twinNc(it);
+    const nc = twinNc(it); twinTimes(nc, it);
     const at = chat.findIndex(o => o.at > nc.at); at < 0 ? chat.push(nc) : chat.splice(at, 0, nc);
     twinSigs.set(nc.id, twinSig(nc)); twinGive(nc, twinMark(nc)); n++; ch = true;
     if (nc.who === 'me' && (nc.st || 0) < 2 && pairLive() && Date.now() - nc.at < 864e5) send(msgOf(nc));   // Xed 30 Nov: written on the other phone, open beside this one: it goes now
