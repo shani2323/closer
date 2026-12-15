@@ -1641,10 +1641,10 @@
   .lphr::-webkit-scrollbar { display: none; }
   .lphr button { flex: none; height: 34px; padding: 0 13px; border: 0; border-radius: 17px; background: var(--fill); color: var(--label); font-size: 14px; font-weight: 600; white-space: nowrap; }
   .lphr button:active { transform: scale(.92); transition: transform 90ms ease-out; }
-  #ludoRoll { flex: 0 0 auto; width: auto; min-width: 96px; height: 40px; padding: 0 14px; margin: 0; border-radius: 20px; font-size: 14px; }
-  #ludoRoll:active:not(:disabled) { transform: scale(.97); transition: transform 100ms ease-out; }
+  #ludoRoll, #blDie { flex: 0 0 auto; width: auto; min-width: 96px; height: 40px; padding: 0 14px; margin: 0; border-radius: 20px; font-size: 14px; }
+  #ludoRoll:active:not(:disabled), #blDie:active:not(:disabled) { transform: scale(.97); transition: transform 100ms ease-out; }
   .towerDrop:active:not(:disabled) { transform: scale(.97); transition: transform 100ms ease-out; }
-  .towerDrop:disabled, #ludoRoll:disabled { opacity: 1; background: var(--fill); color: var(--label2); }
+  .towerDrop:disabled, #ludoRoll:disabled, #blDie:disabled { opacity: 1; background: var(--fill); color: var(--label2); }
   .hleft { display: flex; align-items: center; gap: 8px; min-width: 0; }
   #buzzBtn { flex: none; padding: 0; font-size: 19px; line-height: 1; }
   #buzzBtn:active { transform: scale(.92); transition: transform 100ms ease-out; }
@@ -11731,10 +11731,13 @@ function crShoot(x, vx, vy) {
   const r6 = v => Math.round(v * 1e6) / 1e6, { s: n, sim, act } = crShotOn(s, myRole, x, r6(vx), r6(vy));
   crAnim = { frames: sim.frames, drops: sim.drops, flick: 140, t0: performance.now(), act, pre: s }; crLast = { pre: s, act };
   duoCommit('carrom', n, act);
-  if (n.win) setTimeout(() => { const c = crS(); if (c.win) { duoCommit('carrom', crBlank(opp(c.win), c.wins, c.mw ? null : c.pts), { k: 'new' }); if (c.mw) loserDare(opp(c.mw)); } }, 3600 + (act.great ? sim.frames.length * 1000 / 60 / CR_SLOW : 0));
+  if (n.win) setTimeout(() => { const c = crS(); if (c.win) { duoCommit('carrom', crBlank(opp(c.win), c.wins, c.mw ? null : c.pts), { k: 'new' }); loserDare(opp(c.win)); } }, crShotMs(sim.frames.length, act.great) + TRESULT_MS + 400);   // Xed 15 Dec (109): every board's loser gets a dare
 }
+function crShotMs(n, great) { return n * 1000 / 60 * (great ? 1 + 1 / CR_SLOW : 1) + 240; }   // the shot, and its slow replay after a great one
 function crShow(was, act) {
   if (act && act.k === 'shot' && was && !crAnim && panel === 'carrom' && !document.hidden) { const sim = crSim(was.co, [act.x, CR_BASE[act.r]], [act.vx, act.vy], act.eng === 'own' ? 'own' : 'rap', act.r); crAnim = { frames: sim.frames, drops: sim.drops, flick: 140, t0: performance.now(), act, pre: was }; }
+  const won = act && act.k === 'shot' && crS().win, mw = won && crS().mw;   // Xed 15 Dec (109): the win card, on both phones, once the shot has played
+  if (won) setTimeout(() => showResult(opp(won), mw ? 'the match' : 'the board'), crShotMs(crAnim ? crAnim.frames.length : 0, act.great));
   if (act && act.k === 'shot') setTimeout(() => crSay(act), crAnim ? crAnim.frames.length * 1000 / 60 + 240 : 0);
   if (act && act.k === 'shot') crPeer = null;
   if (act && act.k === 'shot' && was) crLast = { pre: was, act };
@@ -11823,7 +11826,7 @@ function crDraw() {
     g.font = `${fs}px system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('👆', 0, fs * .45); g.restore();
   }
   g.setTransform(1, 0, 0, 1, 0, 0);
-  const left = r => crLeft(s, r), txt = crAnim && crAnim.slow ? '🎬 Slow-motion replay · tap the board to skip' : s.win ? (s.mw ? (s.mw === myRole ? `You won the match! ${name} gets a dare.` : `${name} won the match. You get a dare.`) : s.win === myRole ? 'You won the board! Next board coming…' : `${name} won the board. Next board coming…`) : crAnim ? (crAnim.act.r === myRole ? 'Your shot…' : `${name}'s shot…`) : mine ? (s.qp === myRole ? '👑 Cover the queen: pocket one of yours now.' : s.turn === myRole ? 'Your turn: slide the striker, pull back and let go.' : 'New board: either of you can start. Slide, pull back, let go.') : s.qp ? `${name} must cover the queen.` : `${name}'s turn.`;
+  const left = r => crLeft(s, r), txt = crAnim && crAnim.slow ? '🎬 Slow-motion replay · tap the board to skip' : s.win ? (s.mw ? (s.mw === myRole ? `You won the match! ${name} gets a dare.` : `${name} won the match. You get a dare.`) : s.win === myRole ? `You won the board! ${name} gets a dare.` : `${name} won the board. You get a dare.`) : crAnim ? (crAnim.act.r === myRole ? 'Your shot…' : `${name}'s shot…`) : mine ? (s.qp === myRole ? '👑 Cover the queen: pocket one of yours now.' : s.turn === myRole ? 'Your turn: slide the striker, pull back and let go.' : 'New board: either of you can start. Slide, pull back, let go.') : s.qp ? `${name} must cover the queen.` : `${name}'s turn.`;
   if ($('crTurn').textContent !== txt) $('crTurn').textContent = txt;
   { const ar = crArrow() || crPeerArrow(), p = $('crPow'), t = ar ? `${crArrow() ? 'Power' : `${who()}'s power`} ${Math.round(ar.pw * 100)}%` : ''; if (p.hidden !== !ar) p.hidden = !ar; if (p.textContent !== t) p.textContent = t; }
   const pt = s.pts || { host: 0, remote: 0 }, du = s.due && s.due[myRole] ? ` · you owe ${s.due[myRole]}` : '';
@@ -13649,7 +13652,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261215-231958';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261215-233205';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
