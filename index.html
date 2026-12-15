@@ -11576,10 +11576,11 @@ $('blNew').onclick = () => { tap(); askNew('bludo'); };
 for (const b of document.querySelectorAll('.lsize button')) b.onclick = () => { if (panel === b.dataset.size || !okToLeave(b.dataset.size)) return; tap(); store.set('ludoSize', b.dataset.size); openPanel(b.dataset.size); };
 
 // ---- Carrom
+const CR_FR = 1.0, CR_SM = 2.7, CR_VMAX = 6.5;   // Xed 15 Dec (106): board friction (boards/s each second), striker weight (coins), hardest shot (boards/s)
 const CR_R = .032, CR_SR = .042, CR_PK = .052, CR_POCK = [[.045, .045], [.955, .045], [.045, .955], [.955, .955]], CR_BASE = { host: .835, remote: .165 };
 const crKind = i => i === 0 ? 'q' : i <= 9 ? 'host' : 'remote';   // coin 0 the queen, 1-9 hers (pink), 10-18 his (blue)
 function crLayout() {   // the queen in the middle, 6 round it, 12 round those; white and black taking turns
-  const d = 2 * CR_R * 1.03, at = [[.5, .5]], w = [], b = [];
+  const d = 2 * CR_R * 1.1,   /* a hair apart: a pack pressed fully together soaked up 75% of the break */ at = [[.5, .5]], w = [], b = [];
   for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; (k % 2 ? b : w).push([.5 + d * Math.cos(a), .5 + d * Math.sin(a)]); }
   for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6, r = k % 2 ? d * Math.sqrt(3) : 2 * d; (k % 2 ? w : b).push([.5 + r * Math.cos(a), .5 + r * Math.sin(a)]); }
   const r6 = v => Math.round(v * 1e6) / 1e6;
@@ -11599,14 +11600,14 @@ function crSim(co0, st0, v0, eng) {   // Xed 15 Dec (105): the shot on the Ludo 
 function crSimRap(co0, st0, v0) {   // Rapier does the hits and the cushions; the board's friction is the same sum as before
   const SC = 10, w = new RAP.World({ x: 0, y: 0 }), dt = 1 / 240, pk = [], frames = [], drops = [], B = [];
   w.timestep = dt;
-  for (const [x, y, hx, hy] of [[.5, -.5, 1, .5], [.5, 1.5, 1, .5], [-.5, .5, .5, 1], [1.5, .5, .5, 1]]) w.createCollider(RAP.ColliderDesc.cuboid(hx * SC, hy * SC).setTranslation(x * SC, y * SC).setRestitution(.8).setFriction(0));
-  const add = (i, x, y, r, m) => { const b = w.createRigidBody(RAP.RigidBodyDesc.dynamic().setTranslation(x * SC, y * SC).setCcdEnabled(true).setCanSleep(false)); w.createCollider(RAP.ColliderDesc.ball(r * SC).setMass(m).setRestitution(.92).setFriction(0), b); B.push({ i, b }); return b; };
+  for (const [x, y, hx, hy] of [[.5, -.5, 1, .5], [.5, 1.5, 1, .5], [-.5, .5, .5, 1], [1.5, .5, .5, 1]]) w.createCollider(RAP.ColliderDesc.cuboid(hx * SC, hy * SC).setTranslation(x * SC, y * SC).setRestitution(.7).setFriction(0));
+  const add = (i, x, y, r, m) => { const b = w.createRigidBody(RAP.RigidBodyDesc.dynamic().setTranslation(x * SC, y * SC).setCcdEnabled(true).setCanSleep(false)); w.createCollider(RAP.ColliderDesc.ball(r * SC).setMass(m).setRestitution(.9).setFriction(0), b); B.push({ i, b }); return b; };
   co0.forEach((c, i) => { if (c) add(i, c[0], c[1], CR_R, 1); });
-  add(-1, st0[0], st0[1], CR_SR, 1.5).setLinvel({ x: v0[0] * SC, y: v0[1] * SC }, true);
+  add(-1, st0[0], st0[1], CR_SR, CR_SM).setLinvel({ x: v0[0] * SC, y: v0[1] * SC }, true);
   const at = o => { const p = o.b.translation(); return [o.i, p.x / SC, p.y / SC]; };
   for (let n = 0; n < 2400; n++) {
     for (const o of B) { const v = o.b.linvel(), sp = Math.sqrt(v.x * v.x + v.y * v.y) / SC; if (sp === 0) continue;
-      const ns = Math.max(0, sp - (.55 + .9 * sp) * dt); o.b.setLinvel(ns < .004 ? { x: 0, y: 0 } : { x: v.x * ns / sp, y: v.y * ns / sp }, true); }
+      const ns = Math.max(0, sp - CR_FR * dt); o.b.setLinvel(ns < .004 ? { x: 0, y: 0 } : { x: v.x * ns / sp, y: v.y * ns / sp }, true); }
     w.step();
     for (let k = B.length - 1; k >= 0; k--) { const [i, x, y] = at(B[k]); if (CR_POCK.some(([px, py]) => (x - px) * (x - px) + (y - py) * (y - py) < CR_PK * CR_PK)) { pk.push(i); drops.push([i, x, y, frames.length]); w.removeRigidBody(B[k].b); B.splice(k, 1); } }
     if (n % 4 === 0) frames.push(B.map(at));
@@ -11619,16 +11620,16 @@ function crSimRap(co0, st0, v0) {   // Rapier does the hits and the cushions; th
 }
 function crSimOwn(co0, st0, v0) {   // the shot, played out step by step; the same numbers give the same result on both phones
   const B = co0.map((c, i) => c && { i, x: c[0], y: c[1], vx: 0, vy: 0, r: CR_R, m: 1 }).filter(Boolean);
-  const S = { i: -1, x: st0[0], y: st0[1], vx: v0[0], vy: v0[1], r: CR_SR, m: 1.5 }; B.push(S);
+  const S = { i: -1, x: st0[0], y: st0[1], vx: v0[0], vy: v0[1], r: CR_SR, m: CR_SM }; B.push(S);
   const dt = 1 / 240, pk = [], frames = [], drops = [];
   for (let n = 0; n < 2400; n++) {
     let moving = false;
     for (const b of B) {
       const sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy); if (sp === 0) continue;
-      const ns = Math.max(0, sp - (.55 + .9 * sp) * dt); if (ns < .004) { b.vx = 0; b.vy = 0; continue; }   // the board's friction
+      const ns = Math.max(0, sp - CR_FR * dt); if (ns < .004) { b.vx = 0; b.vy = 0; continue; }   // the board's friction
       b.vx *= ns / sp; b.vy *= ns / sp; b.x += b.vx * dt; b.y += b.vy * dt; moving = true;
-      if (b.x < b.r) { b.x = b.r; b.vx = -b.vx * .8; } else if (b.x > 1 - b.r) { b.x = 1 - b.r; b.vx = -b.vx * .8; }
-      if (b.y < b.r) { b.y = b.r; b.vy = -b.vy * .8; } else if (b.y > 1 - b.r) { b.y = 1 - b.r; b.vy = -b.vy * .8; }
+      if (b.x < b.r) { b.x = b.r; b.vx = -b.vx * .7; } else if (b.x > 1 - b.r) { b.x = 1 - b.r; b.vx = -b.vx * .7; }
+      if (b.y < b.r) { b.y = b.r; b.vy = -b.vy * .7; } else if (b.y > 1 - b.r) { b.y = 1 - b.r; b.vy = -b.vy * .7; }
     }
     for (let a = 0; a < B.length; a++) for (let c = a + 1; c < B.length; c++) {
       const p = B[a], o = B[c], dx = o.x - p.x, dy = o.y - p.y, dd = dx * dx + dy * dy, rr = p.r + o.r;
@@ -11636,7 +11637,7 @@ function crSimOwn(co0, st0, v0) {   // the shot, played out step by step; the sa
       const d = Math.sqrt(dd), nx = dx / d, ny = dy / d, over = rr - d, tm = p.m + o.m;
       p.x -= nx * over * o.m / tm; p.y -= ny * over * o.m / tm; o.x += nx * over * p.m / tm; o.y += ny * over * p.m / tm;
       const rel = (o.vx - p.vx) * nx + (o.vy - p.vy) * ny; if (rel >= 0) continue;   // Xed 15 Dec (104): two coins merely touching no longer keep the shot "moving" for 10 s
-      const j = -(1 + .92) * rel / (1 / p.m + 1 / o.m);
+      const j = -(1 + .9) * rel / (1 / p.m + 1 / o.m);
       p.vx -= j * nx / p.m; p.vy -= j * ny / p.m; o.vx += j * nx / o.m; o.vy += j * ny / o.m; moving = true;
     }
     for (let k = B.length - 1; k >= 0; k--) { const b = B[k]; if (CR_POCK.some(([px, py]) => (b.x - px) * (b.x - px) + (b.y - py) * (b.y - py) < CR_PK * CR_PK)) { pk.push(b.i); drops.push([b.i, b.x, b.y, frames.length]); B.splice(k, 1); } }
@@ -11654,7 +11655,7 @@ function crFreeX(co, y, x) {   // Xed 15 Dec (104): the nearest spot on the line
 function crHand() {   // a finger behind the striker: pulled back while you aim, snapping forward on the shot
   if (crAnim && crAnim.flick) {
     const t = (performance.now() - crAnim.t0) / crAnim.flick; if (t >= 1.5) return null;
-    const a = crAnim.act, sp = Math.hypot(a.vx, a.vy) || 1, ux = a.vx / sp, uy = a.vy / sp, back = t < 1 ? (1 - t * t) * .09 * Math.max(0, Math.min(1, (sp - .7) / 3.1)) : 0;
+    const a = crAnim.act, sp = Math.hypot(a.vx, a.vy) || 1, ux = a.vx / sp, uy = a.vy / sp, back = t < 1 ? (1 - t * t) * .09 * Math.max(0, Math.min(1, (sp - .8) / (CR_VMAX - .8))) : 0;
     return { x: a.x - ux * (CR_SR + .012 + back), y: CR_BASE[a.r] - uy * (CR_SR + .012 + back), ux, uy, fade: t < 1 ? 1 : 1 - (t - 1) * 2 };
   }
   if (!crAim || crAim.slide || !crMine(crS())) return null;
@@ -11738,7 +11739,7 @@ function crDraw() {
     g.beginPath(); g.arc(x - r * .42, y - r * .42, r * .16, 0, 7); g.fillStyle = 'rgba(255,255,255,.55)'; g.fill();   // a spot of light
   };
   let shown = null, done = false;
-  if (crAnim) { const k = Math.max(0, Math.floor((performance.now() - crAnim.t0 - (crAnim.flick || 0)) / (1000 / 60))); crAnim.k = k; /* the finger flicks first, then the coins move */ if (k >= crAnim.frames.length) { done = true; } else shown = crAnim.frames[k]; }
+  if (crAnim) { const kf = Math.max(0, (performance.now() - crAnim.t0 - (crAnim.flick || 0)) / (1000 / 60)); crAnim.k = Math.floor(kf); /* the finger flicks first, then the coins move */ if (kf >= crAnim.frames.length - 1) { done = true; } else shown = crFrameAt(crAnim, kf); }
   if (done) crAnim = null;
   if (shown) for (const [i, x, y] of shown) coin(x, y, i < 0 ? 's' : crKind(i));
   if (shown && crAnim && crAnim.drops) for (const [i, x, y, f0] of crAnim.drops) {   // a pocketed coin slides into the hole and sinks
@@ -11771,6 +11772,12 @@ function crDraw() {
   const sc = `Your coins left ${left(myRole)} · ${name} ${left(opp(myRole))}${s.q ? ` · 👑 ${s.q === myRole ? 'you' : name}` : ''} · 🏆 ${s.wins[myRole]}–${s.wins[opp(myRole)]}`;
   if ($('crScore').textContent !== sc) $('crScore').textContent = sc;
 }
+function crFrameAt(a, kf) {   // Xed 15 Dec (106): the coins at a moment between two recorded steps
+  const i = Math.floor(kf), t = kf - i, A = a.frames[i], B = a.frames[Math.min(i + 1, a.frames.length - 1)];
+  if (!A || !t || A === B) return A || null;
+  const m = new Map(B.map(b => [b[0], b]));
+  return A.map(b => { const n = m.get(b[0]); return n ? [b[0], b[1] + (n[1] - b[1]) * t, b[2] + (n[2] - b[2]) * t] : b; });
+}
 function crArrow() {   // the aim while you pull back: from the striker, the opposite way to your pull, longer the harder
   const s = crS(); if (!crAim || crAim.slide || !crMine(s) || crAnim) return null;
   const [dx, dy] = crAim.pull, len = Math.hypot(dx, dy); if (len <= .02) return null;
@@ -11791,7 +11798,7 @@ $('crBoard').addEventListener('pointermove', ev => {
 $('crBoard').addEventListener('pointerup', () => {
   const a = crAim; crAim = null; if (!a || a.slide) return;
   const [dx, dy] = a.pull, len = Math.hypot(dx, dy); if (len < .03) return;
-  const pw = Math.min(1, len / .35), sp = .7 + 3.1 * pw; tap();
+  const pw = Math.min(1, len / .35), sp = .8 + (CR_VMAX - .8) * pw; tap();
   crShoot(crX, -dx / len * sp, -dy / len * sp);
 });
 $('crBoard').addEventListener('pointercancel', () => { crAim = null; });
@@ -13557,7 +13564,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261215-111440';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261215-121528';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
