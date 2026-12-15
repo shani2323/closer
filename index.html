@@ -11397,17 +11397,19 @@ const ROLES = ['host', 'remote'], opp = r => r === 'host' ? 'remote' : 'host';
 const winsOk = w => ({ host: w && Number.isInteger(w.host) && w.host >= 0 && w.host < 1e6 ? w.host : 0, remote: w && Number.isInteger(w.remote) && w.remote >= 0 && w.remote < 1e6 ? w.remote : 0 });
 
 // ---- Big Ludo
-const BL_N = 13, BL_L = 4 * (BL_N - 1), BL_RL = BL_L - 1, BL_M = BL_N / 2, BL_E = BL_N - 1;   // Xed 15 Dec (109b): the path round the edge (48 squares), homes and middle inside
-const BL_RING = (() => {   // BL_L squares round the edge, from her square at the bottom middle, the 2x2 board's way round
+const BL_N = 13, BL_M = BL_N / 2, BL_E = BL_N - 1;   // Xed 15 Dec (109b): the path round the edge, homes and middle inside
+const BL_RING = (() => {   // the squares round the edge, from her square at the bottom middle, the 2x2 board's way round
   const r = [], e = BL_E, m = e / 2;
+  const trip = (x0, y0, dx, dy) => { for (let k = 1; k <= 4; k++) r.push([x0 + dx * k, y0]); for (let k = 4; k >= 1; k--) r.push([x0 + dx * k, y0 + dy]); };   // Xed 16 Dec (109f): in beside the side star toward the heart, one step to the middle row, back out to the star
   for (let x = m; x >= 0; x--) r.push([x, e]);
-  for (let y = e - 1; y >= 0; y--) r.push([0, y]);
+  for (let y = e - 1; y >= 0; y--) { r.push([0, y]); if (y === m + 1) trip(0, y, 1, -1); }
   for (let x = 1; x <= e; x++) r.push([x, 0]);
-  for (let y = 1; y <= e; y++) r.push([e, y]);
+  for (let y = 1; y <= e; y++) { r.push([e, y]); if (y === m - 1) trip(e, y, -1, 1); }
   for (let x = e - 1; x > m; x--) r.push([x, e]);
   return r;
 })();
-const BL_START = { host: 0, remote: BL_L / 2 }, BL_END = BL_RL + 1 + (BL_E / 2 - 2), BL_SAFE = new Set([...Array(8).keys()].map(k => k * BL_L / 8));   // her start bottom middle, his top middle; starts, corners and side middles are safe
+const BL_L = BL_RING.length, BL_RL = BL_L - 1;   // 64 squares a lap
+const BL_START = { host: 0, remote: BL_L / 2 }, BL_END = BL_RL + 1 + (BL_E / 2 - 2), BL_SAFE = new Set(BL_RING.flatMap(([x, y], a) => x % (BL_E / 2) || y % (BL_E / 2) ? [] : [a]));   // her start bottom middle, his top middle; starts, corners and side middles are safe
 const BL_LANE = { host: [...Array(BL_E / 2 - 2).keys()].map(k => [BL_E / 2, BL_E - 1 - k]), remote: [...Array(BL_E / 2 - 2).keys()].map(k => [BL_E / 2, 1 + k]) };
 const BL_YARD = (() => { const a = BL_E / 4, b = BL_N - a, pads = (x, y) => [[x - .9, y - .9], [x + .9, y - .9], [x - .9, y + .9], [x + .9, y + .9]]; return { host: pads(a, b), remote: pads(b, a) }; })();
 const BL_DONE = { host: [[-.55, .65], [.55, .65], [0, 1.05], [0, .45]].map(([x, y]) => [BL_M + x, BL_M + y]), remote: [[-.55, -.65], [.55, -.65], [0, -1.05], [0, -.45]].map(([x, y]) => [BL_M + x, BL_M + y]) };
@@ -11427,18 +11429,18 @@ function blSpot(s) {   // a random empty ring square for a bomb or a reverse squ
 }
 function blSpotNot(s, a) { let n = blSpot(s); for (let t = 0; t < 12 && n === a; t++) n = blSpot(s); return n; }   // a used special always jumps somewhere else
 function blBlank(turn, wins) {
-  const s = { turn: ROLES.includes(turn) ? turn : 'host', die: 0, rolled: false, six: 0, tn: 0, pc: { host: [-1, -1, -1, -1], remote: [-1, -1, -1, -1] }, bomb: [-1, -1, -1], rev: [-1, -1], win: null, wins: winsOk(wins) };
+  const s = { L: BL_L, turn: ROLES.includes(turn) ? turn : 'host', die: 0, rolled: false, six: 0, tn: 0, pc: { host: [-1, -1, -1, -1], remote: [-1, -1, -1, -1] }, bomb: [-1, -1, -1], rev: [-1, -1], win: null, wins: winsOk(wins) };
   for (let k = 0; k < 3; k++) s.bomb[k] = blSpot(s);
   for (let k = 0; k < 2; k++) s.rev[k] = blSpot(s);
   return s;
 }
 function blClean(s) {
-  if (!s || typeof s !== 'object' || !ROLES.includes(s.turn) || !s.pc) return null;
+  if (!s || typeof s !== 'object' || s.L !== BL_L || !ROLES.includes(s.turn) || !s.pc) return null;   /* 109f: a game from a path of another length starts fresh */
   const pcs = r => Array.isArray(s.pc[r]) && s.pc[r].length === 4 && s.pc[r].every(p => Number.isInteger(p) && p >= -1 && p <= BL_END) ? s.pc[r].slice() : null;
   const sq = a => Number.isInteger(a) && a >= 0 && a < BL_L && !BL_SAFE.has(a);
   const h = pcs('host'), m = pcs('remote');
   if (!h || !m || !Array.isArray(s.bomb) || s.bomb.length !== 3 || !s.bomb.every(sq) || !Array.isArray(s.rev) || s.rev.length !== 2 || !s.rev.every(sq)) return null;
-  return { turn: s.turn, die: Number.isInteger(s.die) && s.die >= 0 && s.die <= 6 ? s.die : 0, rolled: s.rolled === true, six: Number.isInteger(s.six) && s.six >= 0 && s.six < 3 ? s.six : 0,
+  return { L: BL_L, turn: s.turn, die: Number.isInteger(s.die) && s.die >= 0 && s.die <= 6 ? s.die : 0, rolled: s.rolled === true, six: Number.isInteger(s.six) && s.six >= 0 && s.six < 3 ? s.six : 0,
     tn: Number.isInteger(s.tn) && s.tn >= 0 ? s.tn : 0, pc: { host: h, remote: m }, bomb: s.bomb.slice(), rev: s.rev.slice(), win: ROLES.includes(s.win) ? s.win : null, wins: winsOk(s.wins) };
 }
 const blMoves = (s, r) => !s.rolled || s.win || s.turn !== r ? [] : [0, 1, 2, 3].filter(i => s.pc[r][i] < 0 ? s.die === 6 : s.pc[r][i] + s.die <= BL_END);
@@ -12005,7 +12007,7 @@ $('crReplay').onclick = () => {   // Xed 15 Dec (107b): the last shot again, slo
 
 for (const g of ['bludo', 'carrom']) {   // what this phone kept from before
   const k = store.get('duo:' + g + ':' + room) || {}, s = (g === 'bludo' ? blClean : crClean)(k.s);
-  DUO[g] = s ? { s, v: Number.isFinite(k.v) ? k.v : 0 } : { s: g === 'bludo' ? blBlank('host') : crBlank('host'), v: 0 };
+  DUO[g] = s ? { s, v: Number.isFinite(k.v) ? k.v : 0 } : { s: g === 'bludo' ? blBlank('host', k.s && k.s.wins) : crBlank('host'), v: 0 };   /* 109f: an old 4x4 game starts fresh, its win count stays */
 }
 // ---- Ludo for two
 const LG = 9, LN = 32, LRING = (() => {   // a 9 x 9 board: 32 squares round the edge, starting at her square, bottom middle
@@ -13764,7 +13766,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261216-003801';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261216-011906';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
