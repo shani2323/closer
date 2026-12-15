@@ -851,8 +851,9 @@
   .lsize { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: -2px 64px 8px 2px; padding: 2px; border-radius: 10px; background: var(--fill); }
   .lsize button { min-height: 34px; border: 0; border-radius: 8px; background: transparent; color: var(--label2); font: inherit; font-size: 13px; font-weight: 600; }
   .lsize button[aria-pressed="true"] { background: rgba(255, 255, 255, .16); color: var(--label); }
-  #blBoard { display: block; width: 100%; aspect-ratio: 1; margin: 4px 0 10px; border-radius: 18px; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+  #blBoard { display: block; width: 100%; aspect-ratio: 1; margin: 4px 0 10px; border-radius: 18px; touch-action: none; -webkit-user-select: none; user-select: none; }
   #blBoard.flip { transform: rotate(180deg); }
+  #blDieC { position: absolute; pointer-events: none; }   /* Xed 15 Dec (109c): the 3D die */
   #blBoard text { text-anchor: middle; dominant-baseline: central; }
   .blStar { font-size: .46px; }
   .blIc { font-size: .5px; }
@@ -2063,7 +2064,7 @@
   .callTop button svg { width: 22px; height: 22px; }
   .callTop span { display: flex; justify-content: center; align-items: center; gap: 5px; font-size: 12.5px; color: rgba(255, 255, 255, .6); letter-spacing: 0; }
   .callTop span svg { width: 12px; height: 12px; }
-  .callView[data-mode=in] .callTop button { visibility: hidden; }
+  /* Xed 15 Dec (109d): a ringing call can be made small too */
   @media (max-height: 480px) { .callView { overflow-y: auto; } }   /* audit 5 Dec: phone turned sideways (iPhone, or a browser tab): End was cut off below the screen; now the call screen scrolls */
   .callWho { align-self: center; display: grid; justify-items: center; gap: 8px; margin-top: -40px; text-align: center; }
   .callDp { position: relative; display: grid; place-items: center; width: 120px; height: 120px; margin-bottom: 12px; border-radius: 50%; background: linear-gradient(135deg, #ff375f, #bf5af2); font-size: 48px; font-weight: 600; }
@@ -2093,7 +2094,16 @@
   .callView.vid .cb[aria-pressed=true] i { background: #fff; }
   .callView.vid .cb.end i { background: var(--red); }
   .callSelf { position: absolute; top: calc(max(12px, env(safe-area-inset-top)) + 56px); right: 14px; z-index: 2; width: 92px; height: 124px; object-fit: cover; border-radius: 14px; background: #000; box-shadow: 0 6px 20px rgba(0, 0, 0, .4); }
-  .callSelf.me, #callPipV.me { transform: scaleX(-1); }
+  .callSelf.me, #callPipV.me, #callPipV2.me { transform: scaleX(-1); }
+  /* Xed 15 Dec (109d): both cameras on: them in the top half, you in the bottom half, the line between can be dragged */
+  .callView.split .callVid { inset: 0 0 auto; height: var(--split, 50%); }
+  .callView.split .callSelf { top: var(--split, 50%); right: auto; left: 0; z-index: 0; width: 100%; max-width: none; height: calc(100% - var(--split, 50%)); border-radius: 0; box-shadow: none; }   /* its height is set (a video does not stretch); max-width: the name-tag class .me also caps it at 96px */
+  .callSplit { display: none; }
+  .callView.split #callSplit { position: absolute; left: 0; right: 0; top: var(--split, 50%); z-index: 3; display: grid; place-items: center; height: 34px; transform: translateY(-50%); touch-action: none; cursor: row-resize; }
+  .callSplit i { width: 54px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, .85); box-shadow: 0 0 0 1px rgba(0, 0, 0, .25), 0 2px 8px rgba(0, 0, 0, .4); }
+  #callPipV2 { display: block; width: 50%; height: 100%; object-fit: cover; } #callPipV, #callPipV2 { max-width: none; } #callPipV2[hidden], #pipSwap[hidden], #cbOk[hidden] { display: none; }
+  .callPip.two:not([hidden]) { display: flex; } .callPip.two #callPipV { width: 50%; }
+  .cbI.ok { background: #30d158; }
   .callPip { position: fixed; z-index: 66; width: 104px; height: 140px; object-fit: cover; border-radius: 16px; background: #000; box-shadow: 0 8px 26px rgba(0, 0, 0, .45), 0 0 0 1px rgba(255, 255, 255, .14); touch-action: none; transition: left .38s cubic-bezier(.32, .72, 0, 1), top .38s cubic-bezier(.32, .72, 0, 1); }
   .callPip.drag { transition: none; }
   .callPip { overflow: hidden; }
@@ -2416,7 +2426,7 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
     <div class="lsize" role="group" aria-label="Ludo size"><button type="button" data-size="ludo" aria-pressed="false">2 pieces</button><button type="button" data-size="bludo" aria-pressed="true">4 pieces · bombs</button></div>
     <p class="turn" id="blTurn" aria-live="polite"></p>
     <p class="ludoWins" id="blWins"></p>
-    <div class="duoWrap" id="blWrap"><svg id="blBoard" viewBox="0 0 15 15" role="img" aria-label="Big Ludo board"></svg></div>
+    <div class="duoWrap" id="blWrap"><svg id="blBoard" viewBox="0 0 13 13" role="img" aria-label="Big Ludo board"></svg><canvas id="blDieC" aria-hidden="true"></canvas></div>
     <div class="ludoDock"><button class="primary" id="blDie">Roll</button><div class="lreact" id="blReact" aria-label="Reactions"></div></div>
     <div class="lphr" id="blPhr" aria-label="Fun phrases"></div>
     <p class="blHint" id="blHint"></p>
@@ -2511,7 +2521,7 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
 
 <div class="msgMenu" id="msgMenu" role="menu" hidden></div><div id="holdPt"></div>
 <div class="dock" id="dock"><div class="dock-in">
-  <div class="chatTop"><button type="button" class="chatWho" id="chatWho" aria-label="Photos, GIFs and links you shared"><span class="dp" id="chatDp"></span><span class="chatWhoT"><span class="nmRow"><b id="chatName"></b><span class="nmChip" id="nmChip" hidden></span></span><small id="chatSeen"></small></span></button><button type="button" class="callBtn" id="callBtn" aria-label="Voice call"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></button><button type="button" class="callBtn rpt" id="rptBtn" aria-label="Repeat call"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M20.5 3.5V8H16"/><g transform="translate(7.6 7.6) scale(.37)" fill="currentColor" stroke="none"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></g></svg></button><button class="findBtn" id="findBtn" aria-label="Search messages"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button><button class="statBtn" id="statBtn" aria-label="Our stats">💞 Stats</button><button class="closeChat" id="closeChat">Close</button></div>
+  <div class="chatTop"><button type="button" class="chatWho" id="chatWho" aria-label="Photos, GIFs and links you shared"><span class="dp" id="chatDp"></span><span class="chatWhoT"><span class="nmRow"><b id="chatName"></b><span class="nmChip" id="nmChip" hidden></span></span><small id="chatSeen"></small></span></button><button type="button" class="callBtn" id="vcallBtn" aria-label="Video call"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h8A2.5 2.5 0 0 1 16 7.5v1.7l4.1-2.6a.6.6 0 0 1 .9.5v9.8a.6.6 0 0 1-.9.5L16 14.8v1.7a2.5 2.5 0 0 1-2.5 2.5h-8A2.5 2.5 0 0 1 3 16.5z"/></svg></button><button type="button" class="callBtn" id="callBtn" aria-label="Voice call"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></button><button type="button" class="callBtn rpt" id="rptBtn" aria-label="Repeat call"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M20.5 3.5V8H16"/><g transform="translate(7.6 7.6) scale(.37)" fill="currentColor" stroke="none"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></g></svg></button><button class="findBtn" id="findBtn" aria-label="Search messages"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button><button class="statBtn" id="statBtn" aria-label="Our stats">💞 Stats</button><button class="closeChat" id="closeChat">Close</button></div>
   <button type="button" class="grab" id="chatGrab" aria-label="Open or close the chat" hidden></button>
   <div class="peek" id="chatPeek"></div>
   <div class="pinBar" id="pinBar" role="button" tabindex="0" hidden><span class="pinTicks" id="pinTicks"></span><div><b id="pinHead">Pinned message</b><span id="pinText"></span></div><svg class="pinMark" viewBox="0 0 24 24" fill="currentColor" aria-label="Pinned"><path d="M15 3l6 6-2.5 1.2-3.9 3.9.7 4.4-1.6 1.6-3.8-3.8L5 21.2 3.8 20l4.9-4.9-3.8-3.8 1.6-1.6 4.4.7 3.9-3.9z"/></svg></div>
@@ -2546,10 +2556,10 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
 </div></div>
 
 <div class="toast glass hide" id="toast" role="status"></div>
-<div class="callBar" id="callBar" hidden><div><button type="button" class="cbBody" id="cbOpen" aria-label="Open the call"><span class="cbDot"></span><span class="cbTx"><b id="cbName"></b><small id="cbState" aria-live="polite"></small></span></button><button type="button" class="cbI" id="cbHide" aria-label="Hide: office chat"></button><button type="button" class="cbI" id="cbLoud" aria-pressed="false" aria-label="Speaker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button><button type="button" class="cbI" id="cbMute" aria-pressed="false" aria-label="Mute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button type="button" class="cbI" id="cbLock" aria-label="Pocket lock" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="11" width="15" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg></button><button type="button" class="cbI end" id="cbEnd" aria-label="End call"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="transform: rotate(135deg)"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></button></div></div>
+<div class="callBar" id="callBar" hidden><div><button type="button" class="cbBody" id="cbOpen" aria-label="Open the call"><span class="cbDot"></span><span class="cbTx"><b id="cbName"></b><small id="cbState" aria-live="polite"></small></span></button><button type="button" class="cbI" id="cbHide" aria-label="Hide: office chat"></button><button type="button" class="cbI" id="cbLoud" aria-pressed="false" aria-label="Speaker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button><button type="button" class="cbI" id="cbMute" aria-pressed="false" aria-label="Mute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button type="button" class="cbI" id="cbLock" aria-label="Pocket lock" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="11" width="15" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg></button><button type="button" class="cbI ok" id="cbOk" aria-label="Answer" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></button><button type="button" class="cbI end" id="cbEnd" aria-label="End call"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="transform: rotate(135deg)"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></button></div></div>
 <div class="updCard" id="updCard" hidden role="dialog" aria-label="Update"><div class="updHead"><b id="updTitle">A new version is ready</b><button type="button" class="updX" id="updX" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div><div class="updCols"><div class="updSide" id="updMe"><b class="updName"></b><small class="updV"></small><button type="button" class="updBtn"></button><i class="updBar"><i></i></i></div><div class="updSide" id="updThem"><b class="updName"></b><small class="updV"></small><button type="button" class="updBtn"></button><i class="updBar"><i></i></i></div></div></div>
 <div class="callPocket" id="callPocket" hidden role="alertdialog" aria-label="Pocket lock"><span>Lock the screen so stray touches do nothing?</span><button type="button" id="pkNo">Not now</button><button type="button" class="go" id="pkYes">Lock</button></div>
-<div class="callView" id="callView" hidden role="dialog" aria-label="Voice call"><video id="callVid" class="callVid" autoplay playsinline muted hidden></video><video id="callSelf" class="callSelf" autoplay playsinline muted hidden></video><div class="callTop"><button type="button" id="callMin" aria-label="Make the call small"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="11" width="15" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg>End-to-end encrypted</span><i aria-hidden="true"></i></div><div class="callWho"><span class="callDp" id="callDp"></span><b id="callName"></b><small id="callState" aria-live="polite"></small></div><div class="callGrid"><button type="button" class="cb" id="callLoud" aria-pressed="false"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></i>Speaker</button><button type="button" class="cb" id="callMute" aria-pressed="false"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></i>Mute</button><button type="button" class="cb" id="callCam" aria-pressed="false" hidden><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.2l6-3.2v10l-6-3.2"/></svg></i>Camera</button><button type="button" class="cb" id="callLock"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="11" width="15" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg></i>Pocket lock</button><button type="button" class="cb end" id="callEnd"><i><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="transform: rotate(135deg)"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></i><span id="callEndT">End</span></button><button type="button" class="cb" id="callFlip" hidden><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 10.5a7.6 7.6 0 0 0-13.6-3.7L4.5 8.5"/><path d="M4.5 3.5v5h5"/><path d="M4.5 13.5a7.6 7.6 0 0 0 13.6 3.7l1.4-1.7"/><path d="M19.5 20.5v-5h-5"/></svg></i>Flip</button><button type="button" class="cb ok" id="callOk"><i><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></i>Answer</button></div><audio id="callAudio" autoplay playsinline></audio></div><div id="callPip" class="callPip" hidden><video id="callPipV" autoplay playsinline muted aria-label="Video call: tap for its buttons"></video><div class="pipCtl" id="pipCtl" hidden><button type="button" id="pipMute" aria-label="Mute" aria-pressed="false"></button><button type="button" id="pipCam" aria-label="Camera" aria-pressed="false"></button><button type="button" id="pipBig" aria-label="Big screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button><button type="button" id="pipEnd" aria-label="End the call"></button></div></div>
+<div class="callView" id="callView" hidden role="dialog" aria-label="Voice call"><video id="callVid" class="callVid" autoplay playsinline muted hidden></video><video id="callSelf" class="callSelf" autoplay playsinline muted hidden></video><div class="callSplit" id="callSplit" aria-label="Drag to change the halves"><i></i></div><div class="callTop"><button type="button" id="callMin" aria-label="Make the call small"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="11" width="15" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg>End-to-end encrypted</span><i aria-hidden="true"></i></div><div class="callWho"><span class="callDp" id="callDp"></span><b id="callName"></b><small id="callState" aria-live="polite"></small></div><div class="callGrid"><button type="button" class="cb" id="callLoud" aria-pressed="false"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></i>Speaker</button><button type="button" class="cb" id="callMute" aria-pressed="false"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></i>Mute</button><button type="button" class="cb" id="callCam" aria-pressed="false" hidden><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.2l6-3.2v10l-6-3.2"/></svg></i>Camera</button><button type="button" class="cb" id="callLock"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="11" width="15" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg></i>Pocket lock</button><button type="button" class="cb end" id="callEnd"><i><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="transform: rotate(135deg)"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></i><span id="callEndT">End</span></button><button type="button" class="cb" id="callFlip" hidden><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 10.5a7.6 7.6 0 0 0-13.6-3.7L4.5 8.5"/><path d="M4.5 3.5v5h5"/><path d="M4.5 13.5a7.6 7.6 0 0 0 13.6 3.7l1.4-1.7"/><path d="M19.5 20.5v-5h-5"/></svg></i>Flip</button><button type="button" class="cb ok" id="callOk"><i><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></i>Answer</button></div><audio id="callAudio" autoplay playsinline></audio></div><div id="callPip" class="callPip" hidden><video id="callPipV" autoplay playsinline muted aria-label="Video call: tap for its buttons"></video><video id="callPipV2" autoplay playsinline muted hidden></video><div class="pipCtl" id="pipCtl" hidden><button type="button" id="pipMute" aria-label="Mute" aria-pressed="false"></button><button type="button" id="pipCam" aria-label="Camera" aria-pressed="false"></button><button type="button" id="pipSwap" aria-label="Switch faces" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg></button><button type="button" id="pipBig" aria-label="Big screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button><button type="button" id="pipEnd" aria-label="End the call"></button></div></div>
 <div class="sheet" id="rptSheet" hidden><form class="glass" onsubmit="return false">
   <div class="grabber"></div>
   <div class="rptHead"><span class="rptIc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M20.5 3.5V8H16"/><g transform="translate(7.6 7.6) scale(.37)" fill="currentColor" stroke="none"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></g></svg></span><h2>Repeat call</h2><p id="rptWho"></p></div>
@@ -3034,7 +3044,7 @@ let call = null, callT = 0; const callDone = new Set(); let callLog = store.get(
 // and her phone shows him away and "last seen" frozen at that time. Her messages arrive (two grey ticks) but never turn blue while it is on.
 let ghostAt = isRemote ? +store.get('ghostAt', 0) || 0 : 0;   // his phone: when ghost mode was turned on (0 = off)
 let ghostUl = isRemote && ghostAt ? +store.get('ghostUl', 0) || 0 : 0;   // Xed 13 Dec (100): his phone: when ultra ghost was turned on (0 = off); her messages keep one tick and her calls say Calling
-const GHOST_ALONE = new Set(['panel', 'game', 'tower', 'ludo', 'ldrag', 'craim', 'pdare', 'combo', 'mix', 'cardBan', 'ludoReact', 'towerReact', 'duo', 'newAsk', 'newAns', 'wplay', 'wbeat', 'wask', 'vlib', 'vcount', 'cantplay', 'vidcarry']);   // Xed 14 Dec (101): ghost mode, both kinds: alone mode, his sections, games and Watch never reach her
+const GHOST_ALONE = new Set(['panel', 'game', 'tower', 'ludo', 'ldrag', 'craim', 'bldrag', 'pdare', 'combo', 'mix', 'cardBan', 'ludoReact', 'towerReact', 'duo', 'newAsk', 'newAns', 'wplay', 'wbeat', 'wask', 'vlib', 'vcount', 'cantplay', 'vidcarry']);   // Xed 14 Dec (101): ghost mode, both kinds: alone mode, his sections, games and Watch never reach her
 const ULTRA_HOLD = new Set(['pin', 'pins', 'dp', 'name', 'edit', 'del', 'lock', 'locks']);   // Xed 14 Dec (101b): Ultra ghost: these wait on his phone until it is off
 const ultraHeld = what => { if (isRemote && ghostUl) notify(hiding ? '✓ Saved. It goes out when quiet hours end.' : `👻 Ultra ghost is on: ${who()} gets this ${what} when you turn Ultra off.`, 5000, hiding); };
 function ultraFlush() {   // Ultra ghost turned off: what waited goes now (pins, photo, edits and deletes also keep going out by themselves)
@@ -11387,29 +11397,33 @@ const ROLES = ['host', 'remote'], opp = r => r === 'host' ? 'remote' : 'host';
 const winsOk = w => ({ host: w && Number.isInteger(w.host) && w.host >= 0 && w.host < 1e6 ? w.host : 0, remote: w && Number.isInteger(w.remote) && w.remote >= 0 && w.remote < 1e6 ? w.remote : 0 });
 
 // ---- Big Ludo
-const BL_RING = (() => {   // 52 squares clockwise, from the square right of the top-left yard
-  const r = [], seg = (x, y, dx, dy, n) => { for (let k = 0; k < n; k++) r.push([x + dx * k, y + dy * k]); };
-  seg(1, 6, 1, 0, 5); seg(6, 5, 0, -1, 6); seg(7, 0, 1, 0, 2); seg(8, 1, 0, 1, 5); seg(9, 6, 1, 0, 6); seg(14, 7, 0, 1, 2);
-  seg(13, 8, -1, 0, 5); seg(8, 9, 0, 1, 6); seg(7, 14, -1, 0, 2); seg(6, 13, 0, -1, 5); seg(5, 8, -1, 0, 6); seg(0, 7, 0, -1, 2);
+const BL_N = 13, BL_L = 4 * (BL_N - 1), BL_RL = BL_L - 1, BL_M = BL_N / 2, BL_E = BL_N - 1;   // Xed 15 Dec (109b): the path round the edge (48 squares), homes and middle inside
+const BL_RING = (() => {   // BL_L squares round the edge, from her square at the bottom middle, the 2x2 board's way round
+  const r = [], e = BL_E, m = e / 2;
+  for (let x = m; x >= 0; x--) r.push([x, e]);
+  for (let y = e - 1; y >= 0; y--) r.push([0, y]);
+  for (let x = 1; x <= e; x++) r.push([x, 0]);
+  for (let y = 1; y <= e; y++) r.push([e, y]);
+  for (let x = e - 1; x > m; x--) r.push([x, e]);
   return r;
 })();
-const BL_START = { host: 39, remote: 13 }, BL_END = 56, BL_SAFE = new Set([0, 13, 26, 39, 8, 21, 34, 47]);   // her yard bottom left, his top right; starts and stars are safe
-const BL_LANE = { host: [[7, 13], [7, 12], [7, 11], [7, 10], [7, 9]], remote: [[7, 1], [7, 2], [7, 3], [7, 4], [7, 5]] };
-const BL_YARD = { host: [[2.1, 11.1], [3.9, 11.1], [2.1, 12.9], [3.9, 12.9]], remote: [[11.1, 2.1], [12.9, 2.1], [11.1, 3.9], [12.9, 3.9]] };
-const BL_DONE = { host: [[6.95, 8.15], [8.05, 8.15], [7.5, 8.55], [7.5, 7.95]], remote: [[6.95, 6.85], [8.05, 6.85], [7.5, 6.45], [7.5, 7.05]] };
-const blAbs = (r, p) => (BL_START[r] + p) % 52;
+const BL_START = { host: 0, remote: BL_L / 2 }, BL_END = BL_RL + 1 + (BL_E / 2 - 2), BL_SAFE = new Set([...Array(8).keys()].map(k => k * BL_L / 8));   // her start bottom middle, his top middle; starts, corners and side middles are safe
+const BL_LANE = { host: [...Array(BL_E / 2 - 2).keys()].map(k => [BL_E / 2, BL_E - 1 - k]), remote: [...Array(BL_E / 2 - 2).keys()].map(k => [BL_E / 2, 1 + k]) };
+const BL_YARD = (() => { const a = BL_E / 4, b = BL_N - a, pads = (x, y) => [[x - .9, y - .9], [x + .9, y - .9], [x - .9, y + .9], [x + .9, y + .9]]; return { host: pads(a, b), remote: pads(b, a) }; })();
+const BL_DONE = { host: [[-.55, .65], [.55, .65], [0, 1.05], [0, .45]].map(([x, y]) => [BL_M + x, BL_M + y]), remote: [[-.55, -.65], [.55, -.65], [0, -1.05], [0, -.45]].map(([x, y]) => [BL_M + x, BL_M + y]) };
+const blAbs = (r, p) => (BL_START[r] + p) % BL_L;
 function blXY(r, p, i) {   // the centre of where a piece stands, in board squares
   if (p < 0) return BL_YARD[r][i];
-  if (p <= 50) { const [x, y] = BL_RING[blAbs(r, p)]; return [x + .5, y + .5]; }
-  if (p < BL_END) { const [x, y] = BL_LANE[r][p - 51]; return [x + .5, y + .5]; }
+  if (p <= BL_RL) { const [x, y] = BL_RING[blAbs(r, p)]; return [x + .5, y + .5]; }
+  if (p < BL_END) { const [x, y] = BL_LANE[r][p - BL_RL - 1]; return [x + .5, y + .5]; }
   return BL_DONE[r][i];
 }
 function blSpot(s) {   // a random empty ring square for a bomb or a reverse square: never a start, a star, a piece or right beside another special
   const busy = new Set();
-  for (const a of [...s.bomb, ...s.rev]) if (a >= 0) for (const d of [-2, -1, 0, 1, 2]) busy.add((a + d + 52) % 52);
-  for (const r of ROLES) { s.pc[r].forEach(p => { if (p >= 0 && p <= 50) busy.add(blAbs(r, p)); }); for (const d of [1, 2]) busy.add((BL_START[r] + d) % 52); }
-  const free = [...Array(52).keys()].filter(a => !BL_SAFE.has(a) && !busy.has(a));
-  return free.length ? free[Math.floor(Math.random() * free.length)] : [...Array(52).keys()].find(a => !BL_SAFE.has(a) && !s.bomb.includes(a) && !s.rev.includes(a));
+  for (const a of [...s.bomb, ...s.rev]) if (a >= 0) for (const d of [-2, -1, 0, 1, 2]) busy.add((a + d + BL_L) % BL_L);
+  for (const r of ROLES) { s.pc[r].forEach(p => { if (p >= 0 && p <= BL_RL) busy.add(blAbs(r, p)); }); for (const d of [1, 2]) busy.add((BL_START[r] + d) % BL_L); }
+  const free = [...Array(BL_L).keys()].filter(a => !BL_SAFE.has(a) && !busy.has(a));
+  return free.length ? free[Math.floor(Math.random() * free.length)] : [...Array(BL_L).keys()].find(a => !BL_SAFE.has(a) && !s.bomb.includes(a) && !s.rev.includes(a));
 }
 function blSpotNot(s, a) { let n = blSpot(s); for (let t = 0; t < 12 && n === a; t++) n = blSpot(s); return n; }   // a used special always jumps somewhere else
 function blBlank(turn, wins) {
@@ -11421,7 +11435,7 @@ function blBlank(turn, wins) {
 function blClean(s) {
   if (!s || typeof s !== 'object' || !ROLES.includes(s.turn) || !s.pc) return null;
   const pcs = r => Array.isArray(s.pc[r]) && s.pc[r].length === 4 && s.pc[r].every(p => Number.isInteger(p) && p >= -1 && p <= BL_END) ? s.pc[r].slice() : null;
-  const sq = a => Number.isInteger(a) && a >= 0 && a < 52 && !BL_SAFE.has(a);
+  const sq = a => Number.isInteger(a) && a >= 0 && a < BL_L && !BL_SAFE.has(a);
   const h = pcs('host'), m = pcs('remote');
   if (!h || !m || !Array.isArray(s.bomb) || s.bomb.length !== 3 || !s.bomb.every(sq) || !Array.isArray(s.rev) || s.rev.length !== 2 || !s.rev.every(sq)) return null;
   return { turn: s.turn, die: Number.isInteger(s.die) && s.die >= 0 && s.die <= 6 ? s.die : 0, rolled: s.rolled === true, six: Number.isInteger(s.six) && s.six >= 0 && s.six < 3 ? s.six : 0,
@@ -11447,14 +11461,14 @@ function blMoveOn(s0, r, i) {   // the board after r moves piece i with the die 
   const s = JSON.parse(JSON.stringify(s0)), o = opp(r), from = s.pc[r][i], to = from < 0 ? 0 : from + s.die;
   const act = { k: 'move', r, i, from, to, cap: [], boom: -1, rv: null, home: to === BL_END, sh: false };
   s.pc[r][i] = to;
-  if (to <= 50) {
+  if (to <= BL_RL) {
     const a = blAbs(r, to), bi = s.bomb.indexOf(a), ri = s.rev.indexOf(a);
     if (bi >= 0) { s.pc[r][i] = -1; act.boom = a; s.bomb[bi] = -1; s.bomb[bi] = blSpotNot(s, a); }   // a bomb: this piece goes home
     else if (ri >= 0) {   // a reverse square: the other one's front piece on the ring goes 6 back
-      let j = -1; s.pc[o].forEach((p, k) => { if (p >= 0 && p <= 50 && (j < 0 || p > s.pc[o][j])) j = k; });
+      let j = -1; s.pc[o].forEach((p, k) => { if (p >= 0 && p <= BL_RL && (j < 0 || p > s.pc[o][j])) j = k; });
       if (j >= 0) { act.rv = { j, from: s.pc[o][j], to: Math.max(0, s.pc[o][j] - 6), at: a }; s.pc[o][j] = act.rv.to; } else act.rv = { j: -1, at: a };
       s.rev[ri] = -1; s.rev[ri] = blSpotNot(s, a);
-    } else if (!BL_SAFE.has(a)) s.pc[o].forEach((p, k) => { if (p >= 0 && p <= 50 && blAbs(o, p) === a) { s.pc[o][k] = -1; act.cap.push(k); } });   // caught: back to their yard
+    } else if (!BL_SAFE.has(a)) s.pc[o].forEach((p, k) => { if (p >= 0 && p <= BL_RL && blAbs(o, p) === a) { s.pc[o][k] = -1; act.cap.push(k); } });   // caught: back to their yard
   }
   if (s.pc[r].every(p => p === BL_END)) { s.win = r; s.wins = { ...s.wins, [r]: s.wins[r] + 1 }; }
   s.rolled = false;
@@ -11465,13 +11479,14 @@ function blMoveOn(s0, r, i) {   // the board after r moves piece i with the die 
 }
 let blAnim = null, blAuto = 0, blRolling = 0;
 const blS = () => DUO.bludo.s;
-function blRoll() {
-  const s = blS(); if (panel !== 'bludo' || s.turn !== myRole || s.rolled || s.win || blAnim || blRolling) return;
+function blRoll(tv, at, held) {
+  const s = blS(); if (panel !== 'bludo' || s.turn !== myRole || s.rolled || s.win || blAnim || blRolling || bdie || bdrag) return;
   let d; do d = rand(1)[0]; while (d >= 252); d = d % 6 + 1;   // every number 1 in 6
-  const { s: n, act } = blRollOn(s, myRole, d); duoCommit('bludo', n, act);
+  const { s: n, act } = blRollOn(s, myRole, d); Object.assign(act, blThrowArgs(tv, at, held)); duoCommit('bludo', n, act);
   const ms = blMoves(n, myRole), tick = ++blAuto;
   const same = ms.length > 1 && ms.every(i => n.pc[myRole][i] === n.pc[myRole][ms[0]]);
-  if (ms.length === 1 || same) setTimeout(() => { if (tick === blAuto) blMove(ms[0]); }, 900);   // one real choice: it moves by itself
+  const go = () => { if (tick !== blAuto) return; if (bdie || blRolling) return setTimeout(go, 150); blMove(ms[0]); };   // waits for the die to stop
+  if (ms.length === 1 || same) setTimeout(go, 900);   // one real choice: it moves by itself
   else if (ms.length) setTimeout(() => { if (tick !== blAuto || blS().turn !== myRole || !blS().rolled) return; blMove(blBest(blS(), myRole)); }, 10000);   // no tap for 10 s: the best move plays itself
 }
 function blBest(s, r) {   // a catch first, then home, then out of the yard, then the piece furthest along
@@ -11479,13 +11494,13 @@ function blBest(s, r) {   // a catch first, then home, then out of the yard, the
   return blMoves(s, r).reduce((a, b) => score(b) > score(a) ? b : a);
 }
 function blMove(i) {
-  const s = blS(); if (s.turn !== myRole || !blMoves(s, myRole).includes(i) || blAnim) return;
+  const s = blS(); if (s.turn !== myRole || !blMoves(s, myRole).includes(i) || blAnim || blRolling) return;
   blAuto++; tap();
   const { s: n, act } = blMoveOn(s, myRole, i); duoCommit('bludo', n, act);
   if (n.win) setTimeout(() => { if (blS().win) { duoCommit('bludo', blBlank(opp(n.win), n.wins), { k: 'new' }); loserDare(opp(n.win)); } }, 3200);   // only the winner's phone deals the dare
 }
 function blShow(was, act) {
-  if (act && act.k === 'roll') { blRolling = Date.now(); setTimeout(() => { blRolling = 0; blRender(); }, 650); if (act.three) setTimeout(() => notify(act.r === myRole ? 'Three 6s in a row: your turn is lost.' : `Three 6s in a row: ${who()} loses the turn.`), 700); }
+  if (act && act.k === 'roll') { if (Number.isInteger(act.d) && act.d >= 1 && act.d <= 6) blThrow(act); else { blRolling = 0; blRender(); }   /* review 16 Dec: a bad number from the other phone froze the die */ if (act.three) setTimeout(() => notify(act.r === myRole ? 'Three 6s in a row: your turn is lost.' : `Three 6s in a row: ${who()} loses the turn.`), 700); }
   if (act && act.k === 'move' && was && panel === 'bludo' && !document.hidden) {   // the piece hops square by square, then the catch, bomb or reverse plays out
     const path = []; if (act.from < 0) path.push(0); else for (let p = act.from + 1; p <= act.to; p++) path.push(p);
     blAnim = { act, path, k: 0, pre: was };
@@ -11516,24 +11531,22 @@ function blBuild() {   // the board itself, drawn once; Xed 15 Dec (103b): in th
   q.push('<defs><linearGradient id="blSky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2d1458"/><stop offset="1" stop-color="#120d2c"/></linearGradient>'
     + ROLES.map(r => `<linearGradient id="blSt-${r}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C[r][0]}"/><stop offset="1" stop-color="${C[r][1]}"/></linearGradient>`).join('')
     + glow('blGlow', '#ff5e9a', .3) + glow('blBad', '#ff2846', .7) + glow('blBack', '#7fb0ff', .6) + '</defs>');
-  q.push('<rect width="15" height="15" rx=".9" fill="url(#blSky)"/><circle cx="7.5" cy="7.5" r="7" fill="url(#blGlow)"/>');   // night sky, a soft glow behind the heart
-  for (let k = 0; k < 26; k++) q.push(`<rect x="${(k * 97 % 100) * .15}" y="${(k * 61 % 100) * .15}" width=".07" height=".07" fill="#fff" class="blTw" style="animation-delay:-${(k % 7) * .45}s"/>`);
-  for (const [x, y, r] of [[0, 9, 'host'], [9, 0, 'remote'], [0, 0, ''], [9, 9, '']]) q.push(`<rect x="${x + .3}" y="${y + .3}" width="5.4" height="5.4" rx=".9" fill="${r ? C[r][1] + '24' : 'rgba(255,255,255,.035)'}" stroke="${r ? C[r][0] + '66' : 'rgba(255,255,255,.07)'}" stroke-width=".05"/>`);
+  q.push(`<rect width="${BL_N}" height="${BL_N}" rx=".9" fill="url(#blSky)"/><circle cx="${BL_M}" cy="${BL_M}" r="${BL_M - .5}" fill="url(#blGlow)"/>`);   // night sky, a soft glow behind the heart
+  for (let k = 0; k < 26; k++) q.push(`<rect x="${(k * 97 % 100) * BL_N / 100}" y="${(k * 61 % 100) * BL_N / 100}" width=".07" height=".07" fill="#fff" class="blTw" style="animation-delay:-${(k % 7) * .45}s"/>`);
+  for (const [x, y, r] of [[1, BL_M + 1.5, 'host'], [BL_M + 1.5, 1, 'remote']]) q.push(`<rect x="${x + .15}" y="${y + .15}" width="${BL_M - 2.8}" height="${BL_M - 2.8}" rx=".9" fill="${r ? C[r][1] + '24' : 'rgba(255,255,255,.035)'}" stroke="${r ? C[r][0] + '66' : 'rgba(255,255,255,.07)'}" stroke-width=".05"/>`);
   for (const r of ROLES) for (const [x, y] of BL_YARD[r]) q.push(`<circle cx="${x}" cy="${y}" r=".62" fill="${C[r][1]}33" stroke="${C[r][0]}99" stroke-width=".05" stroke-dasharray=".14 .18"/>`);   // the bases: round pads
   BL_RING.forEach(([x, y], a) => {   // the path: her colour fades into his around the ring
-    const d = (a - BL_START.host + 52) % 52, t = (d <= 26 ? d : 52 - d) / 26, st = a === BL_START.host ? 'host' : a === BL_START.remote ? 'remote' : '';
+    const d = (a - BL_START.host + BL_L) % BL_L, t = (d <= BL_L / 2 ? d : BL_L - d) / (BL_L / 2), st = a === BL_START.host ? 'host' : a === BL_START.remote ? 'remote' : '';
     tile(x, y, st ? `url(#blSt-${st})` : `rgba(${Math.round(255 - 128 * t)},${Math.round(122 + 54 * t)},${Math.round(168 + 87 * t)},.2)`);
     if (st) q.push(`<text x="${x + .5}" y="${y + .5}" class="blStart"${blUp(x + .5, y + .5)}>START</text>`);
     else if (BL_SAFE.has(a)) q.push(`<text x="${x + .5}" y="${y + .52}" class="blStar"${blUp(x + .5, y + .5)}>⭐</text>`);
-    else { const [nx, ny] = BL_RING[(a + 1) % 52]; q.push(`<path d="M-.07 -.12L.07 0L-.07 .12" class="blArw" transform="translate(${x + .5} ${y + .5}) rotate(${Math.round(Math.atan2(ny - y, nx - x) * 180 / Math.PI)})"/>`); }   // which way to go
+    else { const [nx, ny] = BL_RING[(a + 1) % BL_L]; q.push(`<path d="M-.07 -.12L.07 0L-.07 .12" class="blArw" transform="translate(${x + .5} ${y + .5}) rotate(${Math.round(Math.atan2(ny - y, nx - x) * 180 / Math.PI)})"/>`); }   // which way to go
   });
   for (const r of ROLES) BL_LANE[r].forEach(([x, y], k) => tile(x, y, C[r][0] + (k ? '66' : '44')));
-  q.push('<rect x="6.1" y="6.1" width="2.8" height="2.8" rx=".7" fill="rgba(255,94,154,.14)" stroke="rgba(255,255,255,.12)" stroke-width=".04"/><text x="7.5" y="7.55" class="blHeart">💗</text>');
+  q.push(`<rect x="${BL_M - 1.4}" y="${BL_M - 1.4}" width="2.8" height="2.8" rx=".7" fill="rgba(255,94,154,.14)" stroke="rgba(255,255,255,.12)" stroke-width=".04"/><text x="${BL_M}" y="${BL_M + .05}" class="blHeart">💗</text>`);
   q.push('<g id="blSpec"></g><g id="blDieG"></g><g id="blPcs"></g><g id="blFx"></g>');
   sv.innerHTML = q.join(''); blBuilt = true;
 }
-const BL_FACE = { 1: [[1, 1]], 2: [[0, 0], [2, 2]], 3: [[0, 0], [1, 1], [2, 2]], 4: [[0, 0], [2, 0], [0, 2], [2, 2]], 5: [[0, 0], [2, 0], [1, 1], [0, 2], [2, 2]], 6: [[0, 0], [2, 0], [0, 1], [2, 1], [0, 2], [2, 2]] };
-const blDieSvg = d => { const c = myRole === 'remote' ? 3 : 12; return `<g transform="translate(${c - .9} ${c - .9})"><rect width="1.8" height="1.8" rx=".42" fill="#fff"/>${(BL_FACE[d] || []).map(([x, y]) => `<circle cx="${.45 + x * .45}" cy="${.45 + y * .45}" r=".16" fill="#1c1c1e"/>`).join('')}</g>`; };   // the die sits in the empty corner at your bottom right
 const blSpecSvg = (a, glow, ic) => { const [x, y] = BL_RING[a]; return `<g${blUp(x + .5, y + .5)}><rect x="${x + .07}" y="${y + .07}" width=".86" height=".86" rx=".24" fill="#1b1036"/><circle cx="${x + .5}" cy="${y + .5}" r=".72" fill="url(#${glow})" class="blPulse"/><text x="${x + .5}" y="${y + .52}" class="blIc">${ic}</text></g>`; };
 const blPic = {};
 function blPiece(r) {   // the small Ludo's own chess piece, painted once per colour
@@ -11578,14 +11591,113 @@ function blRender() {
     : mine ? (s.rolled ? `You rolled ${s.die}. Tap a glowing piece.` : 'Your turn. Tap Roll.') : s.rolled ? `${name} rolled ${s.die}…` : `${name}'s turn.`;
   if ($('blTurn').textContent !== turnTxt) $('blTurn').textContent = turnTxt;
   $('blWins').textContent = `🏆 Wins: You ${s.wins[myRole]} · ${name} ${s.wins[opp(myRole)]}`;
-  const die = $('blDie'), face = blRolling ? 1 + Math.floor(Math.random() * 6) : s.die || 6;
-  const dg = $('blDieG'); dg.innerHTML = blDieSvg(face); die.disabled = !mine || s.rolled || !!s.win || !!blRolling || !!blAnim;
+  const die = $('blDie');
+  const dg = $('blDieG'); blDieRun(); die.disabled = !mine || s.rolled || !!s.win || !!blRolling || !!blAnim;
   dg.classList.toggle('rolling', !!blRolling); dg.classList.toggle('mine', mine && !s.rolled && !s.win);
   $('blHint').textContent = s.win ? '' : '💣 sends a piece home · ⏪ pushes the other\'s front piece 6 back · ⭐ is safe';
   if (blRolling) requestAnimationFrame(() => { if (blRolling) blRender(); });
 }
+// Xed 15 Dec (109c): the 2x2 Ludo's 3D die on Big Ludo: hold it, shake it, throw it; both phones see it in the hand and rolling
+let bdie = null, bdrag = null, bfar = null, bRest = null, bfarAt = 0, bLoop = 0;
+const BD_S = 1.45, BD_LO = 1 + BD_S * .62, BD_HI = BL_E - BD_S * .62, BD_PX = 26;   // its size in squares, where its centre may go: inside the ring
+const bFlip = v => myRole === 'remote' ? BL_N - v : v;   // board squares <-> what this phone shows (his board is turned round)
+const bClamp = v => Math.max(BD_LO, Math.min(BD_HI, v));
+const blDiePx = () => ($('blBoard').getBoundingClientRect().width || 300) / BL_N * BD_S;
+const blCanThrow = () => { const s = blS(); return panel === 'bludo' && !!s && s.turn === myRole && !s.rolled && !s.win && !bdie && !blAnim && !blRolling; };
+const bdHome = () => bRest ? [bRest.x, bRest.y] : [bFlip(BL_N - BL_E / 4), bFlip(BL_N - BL_E / 4)];   // it waits in the empty corner on your right
+function bdPt(ev) { const b = $('blBoard').getBoundingClientRect(), k = BL_N / (b.width || 1); return [bFlip((ev.clientX - b.left) * k), bFlip((ev.clientY - b.top) * k)]; }
+function blThrowArgs(tv, at, held) {
+  const r3 = v => Math.round(v * 1000) / 1000, [hx, hy] = at || bdHome();
+  if (!tv) { const a = Math.random() * Math.PI * 2, sp = 14 + Math.random() * 10; tv = [Math.cos(a) * sp, Math.sin(a) * sp]; }   // a tap or Roll: a random throw from where it lies
+  return { tv: tv.map(r3), p: [r3(hx), r3(hy)], hd: held ? held.map(r3) : null, sd: Math.floor(Math.random() * 1e6) };
+}
+$('blWrap').addEventListener('pointerdown', ev => {
+  if (!blCanThrow() || ev.target.closest('.blPc.can')) return;
+  const [x, y] = bdPt(ev); if (x < 1 || x > BL_E || y < 1 || y > BL_E) return;   // a touch on the path is not a throw
+  const [hx, hy] = bdHome(), near = Math.hypot(x - hx, y - hy) < BD_S;
+  $('blWrap').setPointerCapture(ev.pointerId);
+  bdrag = { id: ev.pointerId, ox: near ? x - hx : 0, oy: near ? y - hy : 0, x: near ? hx : bClamp(x), y: near ? hy : bClamp(y), px: 0, py: 0, hist: [[x, y, performance.now()]], moved: 0, buzz: 0 };
+  tap(); blDieRun();
+});
+$('blWrap').addEventListener('pointermove', ev => {
+  if (!bdrag || ev.pointerId !== bdrag.id) return;
+  const [x, y] = bdPt(ev), last = bdrag.hist[bdrag.hist.length - 1], nx = bClamp(x - bdrag.ox), ny = bClamp(y - bdrag.oy);
+  bdrag.py += (nx - bdrag.x) * 1.25; bdrag.px -= (ny - bdrag.y) * 1.25;   // it turns in your fingers as you move it
+  bdrag.moved += Math.hypot(x - last[0], y - last[1]); bdrag.x = nx; bdrag.y = ny;
+  bdrag.hist.push([x, y, performance.now()]); if (bdrag.hist.length > 6) bdrag.hist.shift();
+  if (bdrag.moved - bdrag.buzz > 2.8) { bdrag.buzz = bdrag.moved; if (navigator.vibrate) navigator.vibrate(6); }   // a little rattle as you shake it
+  if (performance.now() - bfarAt > 60) { bfarAt = performance.now(); const r3 = v => Math.round(v * 1000) / 1000; send({ t: 'bldrag', x: r3(nx), y: r3(ny), px: r3(bdrag.px), py: r3(bdrag.py) }); }   // the other phone sees it in your hand
+});
+$('blWrap').addEventListener('pointerup', ev => {
+  if (!bdrag || ev.pointerId !== bdrag.id) return;
+  const d = bdrag, h = d.hist, a = h[0], z = h[h.length - 1], dt = Math.max(16, z[2] - a[2]); bdrag = null;
+  if (!blCanThrow()) { send({ t: 'bldrag', end: true }); blDieRun(); return; }
+  const still = performance.now() - z[2] > 120;
+  blRoll(d.moved < .4 ? null : still ? [0, 0] : [(z[0] - a[0]) / dt * 1000, (z[1] - a[1]) / dt * 1000], [d.x, d.y], [d.px, d.py]);   // held still: it just drops; moving: it flies at your finger's speed
+});
+$('blWrap').addEventListener('pointercancel', ev => { if (bdrag && ev.pointerId === bdrag.id) { bdrag = null; send({ t: 'bldrag', end: true }); blDieRun(); } });
+function gotBlDrag(m) {   // their die in their hand: follows smoothly, gone once thrown or put down
+  const s = blS();
+  if (m.end || panel !== 'bludo' || !s || s.turn === myRole || s.rolled) { bfar = null; return; }
+  if (![m.x, m.y, m.px, m.py].every(Number.isFinite)) return;
+  const t = { x: Math.max(0, Math.min(BL_N, m.x)), y: Math.max(0, Math.min(BL_N, m.y)), px: m.px, py: m.py };
+  bfar = bfar ? { ...bfar, t, at: performance.now() } : { ...t, t, at: performance.now() }; blDieRun();
+}
+function blThrow(act) {   // the same throw on both phones: the physics moves it, the turns end on the rolled number
+  bfar = null; const ok = v => Array.isArray(v) && v.length === 2 && v.every(Number.isFinite), S = BD_PX, sz = BD_S * S;
+  const p = ok(act.p) ? act.p : bdHome(), tv = ok(act.tv) ? act.tv : [16, 8], sp = Math.hypot(tv[0], tv[1]) || 1, sd = Number.isInteger(act.sd) ? act.sd : 0;
+  if (bdie && bdie.w) bdie.w.free();
+  if (panel !== 'bludo' || document.hidden) { bdie = null; bRest = { x: bClamp(p[0]), y: bClamp(p[1]), a: 0, d: act.d }; blRolling = 0; blRender(); return; }
+  blRolling = Date.now();
+  bdie = { d: act.d, r: act.r, t0: performance.now() / 1000, x0: bClamp(p[0]), y0: bClamp(p[1]), ux: -tv[1] / sp, uy: tv[0] / sp, roll: (2 + sd % 3) * Math.PI * 2 * Math.min(1.5, .4 + sp / BL_N / 2.5), held: ok(act.hd) ? act.hd : null };
+  if (RAP) {
+    const w = new RAP.World({ x: 0, y: 0 }), W = BL_N * S, lo = BD_LO * S, hi = BD_HI * S, m = sz * .62 - sz / 2;   // seen from above: no gravity, the felt slows it down
+    for (const [hx, hy, cx, cy] of [[W, 10, W / 2, lo - m - 10 - sz / 2], [W, 10, W / 2, hi + m + 10 + sz / 2], [10, W, lo - m - 10 - sz / 2, W / 2], [10, W, hi + m + 10 + sz / 2, W / 2]]) w.createCollider(RAP.ColliderDesc.cuboid(hx, hy).setTranslation(cx, cy).setRestitution(.55).setFriction(.3));
+    const body = w.createRigidBody(RAP.RigidBodyDesc.dynamic().setTranslation(bdie.x0 * S, bdie.y0 * S).setLinvel(tv[0] * S, tv[1] * S).setAngvel((sd & 1 ? 1 : -1) * (3 + sp / BL_N * 3)).setLinearDamping(1.6).setAngularDamping(1.8).setCcdEnabled(true));
+    w.createCollider(RAP.ColliderDesc.roundCuboid(sz / 2 - 3, sz / 2 - 3, 3).setRestitution(.5).setFriction(.3).setDensity(1), body);
+    bdie.w = w; bdie.b = body;
+  }
+  if (navigator.vibrate) navigator.vibrate(15);
+  blRender(); blDieRun();
+}
+function blDieRun() { if (!bLoop) bLoop = requestAnimationFrame(blDieFrame); }
+function blDieFrame() {
+  bLoop = 0; if (panel !== 'bludo') return;
+  const cv = $('blDieC'), b = $('blBoard').getBoundingClientRect(), wr = $('blWrap').getBoundingClientRect(), W = b.width; if (!cv || !W) return;   // a drawing has no offsetWidth: measure it
+  cv.style.left = b.left - wr.left + 'px'; cv.style.top = b.top - wr.top + 'px'; cv.style.width = cv.style.height = W + 'px';
+  const dpr = window.devicePixelRatio || 1, px = Math.round(W * dpr);
+  if (cv.width !== px) { cv.width = px; cv.height = px; }
+  const c = cv.getContext('2d'), k = W / BL_N, now = performance.now() / 1000, s = BD_S * k, st = blS(), f = myRole === 'remote' ? -1 : 1;
+  c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, W);
+  let [x, y] = bdHome(), a = bRest ? bRest.a : 0, M = null, lift = 0, glow = null, more = false, tv = 0;
+  const face = bdie ? bdie.d : (bRest && bRest.d) || (st && st.die) || 5, who = bdie ? bdie.r : st ? st.turn : 'host';
+  if (bdie) {
+    more = true; const age = now - bdie.t0, kk = Math.pow(Math.max(0, 1 - age / 1.3), 2); let done; tv = kk;
+    if (bdie.w) {
+      bdie.w.timestep = 1 / 60; bdie.w.step();
+      const t = bdie.b.translation(), v = bdie.b.linvel(); x = t.x / BD_PX; y = t.y / BD_PX; a = bdie.b.rotation();
+      if (bdie.v && Math.hypot(v.x - bdie.v.x, v.y - bdie.v.y) > BL_N * BD_PX * .5 && now - (bdie.hit || 0) > .07) { bdie.hit = now; if (navigator.vibrate) navigator.vibrate(8); }   // a tick each time it hits the edge
+      bdie.v = { x: v.x, y: v.y };
+      done = age > 1.3 && (bdie.b.isSleeping() || (Math.hypot(v.x, v.y) < BL_N * BD_PX * .02 && Math.abs(bdie.b.angvel()) < .4)) || age > 2.6;
+    } else { const e = 1 - kk; x = bdie.x0 + (BL_M - bdie.x0) * e * .5; y = bdie.y0 + (BL_M - bdie.y0) * e * .5; done = age > 1.3; }
+    lift = Math.max(0, 1 - age / .35) * .5;   // it lands from the hand
+    const held = bdie.held && kk > 0 ? mmul(rotX(bdie.held[0] * kk), rotY(bdie.held[1] * kk)) : rotX(0);
+    M = mmul(rotAxis(bdie.ux * f, bdie.uy * f, bdie.roll * kk), mmul(held, mmul(rotZ(a), DUP[face])));   // rolls the way it was thrown and ends on the rolled number
+    if (done) { bRest = { x, y, a, d: bdie.d }; if (bdie.w) bdie.w.free(); bdie = null; blRolling = 0; blRender(); if (navigator.vibrate) navigator.vibrate(25); }
+  } else if (bdrag) { more = true; tv = 1; x = bdrag.x; y = bdrag.y; lift = .45; M = mmul(rotX(bdrag.px), mmul(rotY(bdrag.py), DUP[face])); }
+  else if (bfar && performance.now() - bfar.at < 1500 && st && !st.rolled) {
+    more = true; tv = 1; for (const q of ['x', 'y', 'px', 'py']) bfar[q] += (bfar.t[q] - bfar[q]) * .35;
+    x = bfar.x; y = bfar.y; lift = .45; M = mmul(rotX(bfar.px), mmul(rotY(bfar.py), DUP[face]));   // their die in their hand, live
+  } else if (blCanThrow()) { more = true; lift = Math.abs(Math.sin(now * 3)) * .14; glow = LCOL[myRole][0]; }   // it hops, asking to be thrown
+  if (!M) M = mmul(rotZ(a), DUP[face]);
+  const X = bFlip(x) * k, Y = bFlip(y) * k, sc = 1 + lift * .35;   // higher = bigger, shadow further away
+  c.fillStyle = `rgba(0,0,0,${.4 - lift * .3})`; c.beginPath(); c.ellipse(X + s * (.12 + lift * .5), Y + s * (.22 + lift * .6), s * .6, s * .5, 0, 0, 7); c.fill();
+  if (glow) { const gg = c.createRadialGradient(X, Y, s * .3, X, Y, s * 1.25); gg.addColorStop(0, glow + 'aa'); gg.addColorStop(1, glow + '00'); c.fillStyle = gg; c.beginPath(); c.arc(X, Y, s * 1.25, 0, 7); c.fill(); }
+  drawCube(c, X, Y - s * .1 * sc, s * sc, mmul(mmul(rotX(-.4 * tv), rotY(-.36 * tv)), M), LCOL[who] ? LCOL[who][1] : '#1c1c1e');   // seen from the side while it moves; flat from above once it stops
+  if (more) blDieRun();
+}
 $('blDie').onclick = () => { tap(); blRoll(); };
-$('blBoard').onclick = ev => { const g = ev.target.closest('.blPc.can'); if (g) blMove(+g.dataset.i); else if (ev.target.closest('#blDieG') && !$('blDie').disabled) { tap(); blRoll(); } };   // the die on the board rolls too
+$('blBoard').onclick = ev => { const g = ev.target.closest('.blPc.can'); if (g) blMove(+g.dataset.i); };
 $('blNew').onclick = () => { tap(); askNew('bludo'); };
 for (const b of document.querySelectorAll('.lsize button')) b.onclick = () => { if (panel === b.dataset.size || !okToLeave(b.dataset.size)) return; tap(); store.set('ludoSize', b.dataset.size); openPanel(b.dataset.size); };
 
@@ -13652,7 +13764,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261215-233205';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261216-002838';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -14205,6 +14317,7 @@ function common(m) {   // messages both phones handle the same way
   if (m.t === 'towerReact' && panel === 'tower') towerReact(m.e, false);
   if (m.t === 'ldrag') gotLdrag(m);
   if (m.t === 'craim') gotCrAim(m);
+  if (m.t === 'bldrag') gotBlDrag(m);
   if (m.t === 'buzz') gotBuzz();
   if (m.t === 'call') gotCall(m);
   if (m.t === 'buzzgot') notify(hiding ? `✓ ${who()} saw your reminder` : `${who()} got your 💗`, 4000, hiding);
@@ -14732,7 +14845,7 @@ function callPush(kind, id) {   // c: ring her phone through its alert address; 
   fetch(BUZZ, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: partnerPush, keys: partnerKeys, kind, id, back }) })
     .then(r => r.json()).then(a => logLink(`call alert ${kind}: Google said ${a.status}`, 'alert_c', { kind, status: a.status })).catch(() => {});
 }
-const callSend = (k, x) => { if (call) send({ t: 'call', k, id: call.id, ...x }); };
+const callSend = (k, x) => { if (call) send({ t: 'call', k, id: call.id, ...(k === 'ring' && call.camGo ? { cam: 1 } : {}), ...x }); };   // a video call says so with each ring
 function callTone(kind) {   // in: the ring on the phone being called (a little chime every 2 s, a buzz every second); back: the caller hears it ringing
   clearInterval(callToneT); callToneT = 0; try { navigator.vibrate && navigator.vibrate(0); } catch {}
   if (!kind) return;
@@ -14752,7 +14865,7 @@ function callText() {
   const c = call; if (!c) return rpt && rpt.next ? `Next call in ${Math.max(1, Math.ceil((rpt.next - Date.now()) / 1000))} s · ${rpt.total === Infinity ? rpt.n + ' so far' : rpt.n + ' of ' + rpt.total}` : '';
   if (c.st === 'on') return c.lost ? 'Reconnecting…' : callLen(Date.now() - c.onAt);
   if (c.st === 'conn') return 'Connecting…';
-  if (c.dir === 'in') return 'Incoming call…';
+  if (c.dir === 'in') return c.camGo ? 'Incoming video call…' : 'Incoming call…';
   return (rpt ? (rpt.total === Infinity ? `Call ${rpt.n} · ` : `Call ${rpt.n} of ${rpt.total} · `) : '') + (c.heard && !ghost.u ? 'Ringing…' : 'Calling…');   // Xed 13 Dec (100): his ultra ghost: her phone never says Ringing, which would tell her his phone is on (plain ghost still rings)
 }
 function callPaintText() { const t = callText(); for (const id of ['callState', 'cbState']) if ($(id).textContent !== t) $(id).textContent = t; }
@@ -14774,6 +14887,7 @@ function callShow() {
     $('callLock').disabled = !window.lockPocket;
   } else if (gap) $('cbName').textContent = who();
   bar.dataset.st = c ? (c.lost ? 'lost' : c.st) : 'gap'; cbFit(); { const sg = showBar + bar.dataset.st; if (sg !== callShow.sg) { callShow.sg = sg; if (ENT.full) entWake(); } }   /* (97) over a full-screen video the pill shows for a few seconds whenever the call changes (connected, reconnecting, made small) */ $('cbMute').hidden = $('cbLoud').hidden = !c; $('cbLock').hidden = !c || !window.lockPocket;   // Xed 27 Nov: the pocket lock on the bar too, from the first ring
+  $('cbOk').hidden = !(c && c.dir === 'in' && c.st === 'ring');
   callVidShow(c);
   $('callPocket').hidden = !(c && c.st === 'on' && c.askPocket && callMini && window.lockPocket && !(hiding && !fkMini));
   callPaintText();
@@ -14800,18 +14914,18 @@ function callElse(id) {   // audit 1 Dec: answered or declined on her other phon
   call = null; callTone(''); callShow(); lockNote(true); logLink('call: taken on the other phone', 'call', {});
 }
 function callHidEnd(id) { const h = callHid.get(id); if (!h) return; clearTimeout(h.t); callHid.delete(id); callRec({ id, at: h.at, dir: 'in' }, 'miss', 0); }   // audit 1 Dec: a call that rang under the office chat shows as missed in the real chat
-function callIncoming(id) {
+function callIncoming(id, cam) {
   if (call || callDone.has(id) || callAway.has(id)) return;   // audit 1 Dec: answered or declined on her other phone
   if (hiding && !callHid.has(id)) { notify(`${ROLE_IC} ${ROLE} is calling you`, 5000, true); if (navigator.vibrate) navigator.vibrate([200, 100, 200]); }   // Xed 2 Dec (47): in office mode a call gives the small notice, nothing else
   if (hiding) { const h = callHid.get(id) || { at: Date.now() }; clearTimeout(h.t); h.t = setTimeout(() => callHidEnd(id), CALL_IDLE_MS); callHid.set(id, h); return; }   // the fake office chat is showing: no sign of a call (audit 1 Dec: kept as missed for the real chat)
   if (callHid.has(id)) { clearTimeout(callHid.get(id).t); callHid.delete(id); }   // audit 1 Dec: back in the real app while it still rings: it rings here now
   if (rpt) { rpt = null; clearTimeout(rptT); }   // the other one calls in the middle of repeat calls: that call is the answer
-  call = { id, dir: 'in', st: 'ring', at: Date.now(), last: Date.now() + (online ? 0 : 15000), ice: [], nIn: 0 };   // review 29 Nov: opened from the call alert, still connecting: the caller's rings need time to arrive
+  call = { id, dir: 'in', st: 'ring', at: Date.now(), last: Date.now() + (online ? 0 : 15000), ice: [], nIn: 0, camGo: !!cam };   // review 29 Nov: opened from the call alert, still connecting: the caller's rings need time to arrive
   callMini = false;
   send({ t: 'call', k: 'rang', id }); if (twinLive() && !isMain()) setTimeout(() => { if (call && call.id === id && call.st === 'ring') callTone('in'); }, 12000); else callTone('in'); callRun(); callShow(); lockNote(true);   // Xed 7 Dec (84): the main phone rings first
   logLink('call: ringing here', 'call', { s: 'in' });
 }
-async function callStart(ringMs, quiet) {   // quiet: from office mode (Xed 2 Dec 46): no sound, no bar; it ends when answered
+async function callStart(ringMs, quiet, cam) {   // cam: a video call (Xed 15 Dec, 109d)   // quiet: from office mode (Xed 2 Dec 46): no sound, no bar; it ends when answered
   if (call) { if (!quiet) callMin(false); return; }
   if (isRemote && ghostUl) { rpt = null; callShow(); notify(hiding ? '⚠️ Reminder not sent: quiet hours are on.' : '👻 Ultra ghost is on, so no call was made. Turn it off in Settings to call.', 5000, hiding); return; }   // Xed 14 Dec (101): a press by mistake never calls her
   if (hiding && !quiet) return;
@@ -14820,7 +14934,7 @@ async function callStart(ringMs, quiet) {   // quiet: from office mode (Xed 2 De
   if (call && call.dir === 'in' && call.st === 'ring') { callAnswer(m); return; }   // the other one called at the same moment: this press answers it
   if (call) { m.getTracks().forEach(t => t.stop()); callShow(); return; }
   const id = [...crypto.getRandomValues(new Uint8Array(9))].map(x => x.toString(16).padStart(2, '0')).join('');
-  call = { id, dir: 'out', st: 'ring', at: Date.now(), sent: Date.now(), mic: m, ice: [], ringMs: ringMs || CALL_RING_MS, nOut: 0, quiet: !!quiet };
+  call = { id, dir: 'out', st: 'ring', at: Date.now(), sent: Date.now(), mic: m, ice: [], ringMs: ringMs || CALL_RING_MS, nOut: 0, quiet: !!quiet, camGo: !!cam && !quiet };
   callMini = true;   // Xed 26 Nov: calling shrinks to the bar at once; the rest of Loveline stays usable
   callSend('ring'); callPush('c', id); for (const t of [4000, 12000]) setTimeout(() => { const c = call; if (c && c.id === id && c.st === 'ring' && !c.heard) callPush('c', id); }, t);   // Xed 27 Nov: not ringing there yet: the alert goes again (her phone rings once per call)
   if (!quiet) callTone('back'); callRun(); callShow(); getIce(); callRoute(call, false);
@@ -14865,9 +14979,10 @@ function callPc(c) {
     const s = pc.connectionState;
     if (s === 'connected') {
       if (c.st !== 'on') {
-        c.st = 'on'; c.onAt = Date.now(); c.askPocket = true; callMini = true; tap(); callTune(pc); callNote(true);
+        c.st = 'on'; c.onAt = Date.now(); c.askPocket = true; callMini = !c.camGo; /* a video call opens big, a voice call small */ tap(); callTune(pc); callNote(true);
         setTimeout(() => { if (call === c && c.askPocket) { c.askPocket = false; callShow(); } }, 12000);   // the pocket-lock question goes by itself
         logLink('call: connected', 'call', {});
+        if (c.camGo) setTimeout(() => { if (call === c && c.vid && !c.cam) camSet(true); }, 400);   // a video call: both cameras come on by themselves
       }
       c.lost = 0; callShow();
     }
@@ -14940,11 +15055,16 @@ async function camFlip() {
   if (call !== c || hiding || !c.camWant) { if (v) v.stop(); if (call === c) camUse(c, null); return; }
   await camUse(c, v); logLink('call: camera flipped', 'call', { f: c.face });
 }
+let pipMode = ['both', 'them', 'me'].includes(store.get('pipMode', 'both')) ? store.get('pipMode', 'both') : 'both';   // the small window: both faces, only theirs or only mine
+{ const v = $('callView'), sp = $('callSplit'); let d = null; v.style.setProperty('--split', (+store.get('callSplit', 50) || 50) + '%');   // drag the line between the halves
+  sp.addEventListener('pointerdown', e => { d = e.pointerId; try { sp.setPointerCapture(e.pointerId); } catch {} tap(); });
+  sp.addEventListener('pointermove', e => { if (d !== e.pointerId) return; const r = v.getBoundingClientRect(), q = Math.round(Math.max(20, Math.min(80, (e.clientY - r.top) / r.height * 100))); v.style.setProperty('--split', q + '%'); sp.q = q; });
+  const up = e => { if (d !== e.pointerId) return; d = null; if (sp.q) store.set('callSplit', sp.q); }; sp.addEventListener('pointerup', up); sp.addEventListener('pointercancel', up); }
 let pipCtlT = 0; function pipCtl(on) { clearTimeout(pipCtlT); $('pipCtl').hidden = !on; if (on) pipCtlT = setTimeout(() => { $('pipCtl').hidden = true; }, 3000); }
 let pipAt = { left: false, top: true }, pipW = +store.get('pipW', 104) || 104;   // where the floating face sits (the corner it was last dropped in) and how wide (Xed 12 Dec: any size, by pinching)
 const pipFit = w => Math.round(Math.max(72, Math.min(w, innerWidth - 24, (innerHeight - 170) * .75)));
 function pipPlace() {
-  const p = $('callPip'), w = pipW = pipFit(pipW), h = Math.round(w * 4 / 3); p.style.width = w + 'px'; p.style.height = h + 'px';
+  const p = $('callPip'), two = p.classList.contains('two'), t = pipW = pipFit(pipW), w = two ? Math.min(innerWidth - 24, t * 2) : t, h = Math.round((two ? w / 2 : w) * 4 / 3); p.style.width = w + 'px'; p.style.height = h + 'px';   // two faces: side by side
   const top = Math.max(60, ...[$('topbar'), document.querySelector('#tabs')].map(e => e ? e.getBoundingClientRect().bottom : 0).filter(y => y < innerHeight / 2)) + 10, bottom = innerHeight - 96;   // under the top bars, above the message box
   p.style.left = (pipAt.left ? 12 : innerWidth - w - 12) + 'px'; p.style.top = (pipAt.top ? top : Math.max(top, bottom - h)) + 'px';
 }
@@ -14958,8 +15078,8 @@ addEventListener('resize', () => { if (!$('callPip').hidden) pipPlace(); });
   });
   p.addEventListener('pointermove', e => {
     if (fs.has(e.pointerId)) fs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (pz) { if (fs.size < 2) return; const w = pipFit(pz.w * gap() / pz.g), h = w * 4 / 3, x = pz.l + pz.w / 2, y = pz.t + pz.w * 2 / 3;   // it grows around its middle, under the fingers
-      p.style.width = w + 'px'; p.style.height = h + 'px'; p.style.left = Math.max(0, Math.min(innerWidth - w, x - w / 2)) + 'px'; p.style.top = Math.max(0, Math.min(innerHeight - h, y - h / 2)) + 'px'; pipW = w; return; }
+    if (pz) { if (fs.size < 2) return; const two = p.classList.contains('two'), w = two ? Math.min(innerWidth - 12, pipFit(pz.w / 2 * gap() / pz.g) * 2) : pipFit(pz.w * gap() / pz.g), h = (two ? w / 2 : w) * 4 / 3, x = pz.l + pz.w / 2, y = pz.t + (two ? pz.w / 3 : pz.w * 2 / 3);   // it grows around its middle, under the fingers
+      p.style.width = w + 'px'; p.style.height = h + 'px'; p.style.left = Math.max(0, Math.min(innerWidth - w, x - w / 2)) + 'px'; p.style.top = Math.max(0, Math.min(innerHeight - h, y - h / 2)) + 'px'; pipW = two ? w / 2 : w; return; }
     if (!d) return; const dx = e.clientX - d.x, dy = e.clientY - d.y; if (!d.moved && Math.hypot(dx, dy) < 10) return; if (!d.moved) { try { p.setPointerCapture(e.pointerId); } catch {} pipCtl(false); } d.moved = true; p.classList.add('drag'); p.style.left = d.l + dx + 'px'; p.style.top = d.t + dy + 'px'; });
   const up = e => {
     fs.delete(e.pointerId);
@@ -14972,6 +15092,7 @@ addEventListener('resize', () => { if (!$('callPip').hidden) pipPlace(); });
     if (Date.now() - (p.dragAt || 0) < 400) return;
     const b = e.target.closest('button');
     if (!b) { tap(); pipCtl($('pipCtl').hidden); return; }
+    if (b.id === 'pipSwap') { tap(); pipMode = { both: 'them', them: 'me', me: 'both' }[pipMode]; store.set('pipMode', pipMode); callShow(); pipCtl(true); return; }   // both, only them, only me
     if (via[b.id]) $(via[b.id]).click(); else { tap(); callMin(false); }
     if (b.id === 'pipMute' || b.id === 'pipCam') pipCtl(true);
   });   // review (99): opened on the click itself, so that click can no longer land on a button of the big screen (it turned her camera on)
@@ -14979,10 +15100,11 @@ addEventListener('resize', () => { if (!$('callPip').hidden) pipPlace(); });
 function callVidShow(c) {
   const live = !!c && c.st === 'on' && !hiding, them = live && !!c.rcam && !!c.rv, me = live && !!c.cam;
   const put = (id, st, mirror) => { const e = $(id); if (e.srcObject !== st) e.srcObject = st; e.hidden = !st; e.classList.toggle('me', !!mirror); if (st && e.paused) e.play().catch(() => {}); };
-  $('callView').classList.toggle('vid', them);
+  $('callView').classList.toggle('vid', them); $('callView').classList.toggle('split', them && me);
   put('callVid', them ? c.rv : null); put('callSelf', me ? c.camS : null, me && c.face === 'user');
-  const pip = (them || me) && callMini, was = !$('callPip').hidden;
-  put('callPipV', pip ? (them ? c.rv : c.camS) : null, pip && !them && c.face === 'user'); $('callPip').hidden = !pip; if (pip && !was) pipPlace(); if (!pip && !$('pipCtl').hidden) pipCtl(false);
+  const pip = (them || me) && callMini, was = !$('callPip').hidden, md = them && me ? pipMode : them ? 'them' : 'me', two = pip && md === 'both', was2 = $('callPip').classList.contains('two');
+  put('callPipV', pip ? (md === 'me' ? c.camS : c.rv) : null, pip && md === 'me' && c.face === 'user'); put('callPipV2', two ? c.camS : null, two && c.face === 'user');
+  $('callPip').classList.toggle('two', two); $('pipSwap').hidden = !(them && me); $('callPip').hidden = !pip; if (pip && (!was || two !== was2)) pipPlace(); if (!pip && !$('pipCtl').hidden) pipCtl(false);
   $('callCam').hidden = $('pipCam').hidden = !(live && c.vid); $('callCam').setAttribute('aria-pressed', me); $('pipCam').setAttribute('aria-pressed', me); $('callFlip').hidden = !me;
   $('pipMute').setAttribute('aria-pressed', !!(c && c.muted));
 }
@@ -15085,15 +15207,15 @@ function gotCall(m) {
   if (m.k === 'lost') { if (!mine && callDone.has(m.id)) send({ t: 'call', k: 'end', id: m.id }); return; }   // audit 5 Dec: that call is already over here: said again
   if (m.k === 'ring') {
     if (callDone.has(m.id)) { send({ t: 'call', k: 'end', id: m.id }); return; }   // a late copy of a call that is already over here
-    if (mine) { if (c.dir === 'in') { c.last = Date.now(); if (c.st === 'ring') send({ t: 'call', k: 'rang', id: m.id }); else if (c.st === 'conn' && !c.pc) callSend('ok', { v: 1 }); } return; }   // audit 1 Dec: answered here but it still rings there: the answer was lost (an internet blip), so it goes again
+    if (mine) { if (c.dir === 'in') { c.last = Date.now(); if (m.cam && !c.camGo && c.st !== 'on') { c.camGo = true; callShow(); }   /* review 16 Dec: opened from the alert as voice; the ring says video */ if (c.st === 'ring') send({ t: 'call', k: 'rang', id: m.id }); else if (c.st === 'conn' && !c.pc) callSend('ok', { v: 1 }); } return; }   // audit 1 Dec: answered here but it still rings there: the answer was lost (an internet blip), so it goes again
     if (c) {
       if (c.dir === 'out' && c.st === 'ring') {   // both called at the same moment: the lower call id wins, and the other phone answers it
-        if (m.id < c.id) { send({ t: 'call', k: 'end', id: c.id }); callDone.add(c.id); const mic = c.mic; call = null; callTone(''); callIncoming(m.id); if (call) callAnswer(mic); else mic.getTracks().forEach(t => t.stop()); }
+        if (m.id < c.id) { send({ t: 'call', k: 'end', id: c.id }); callDone.add(c.id); const mic = c.mic; call = null; callTone(''); callIncoming(m.id, m.cam); if (call) callAnswer(mic); else mic.getTracks().forEach(t => t.stop()); }
         return;
       }
       send({ t: 'call', k: 'busy', id: m.id }); return;
     }
-    callIncoming(m.id); return;
+    callIncoming(m.id, m.cam); return;
   }
   if (callHid.has(m.id) && (m.k === 'end' || m.k === 'no')) { callHidEnd(m.id); return; }   // audit 1 Dec: the call that rang under the office chat ended: missed
   if (!mine) return;
@@ -15177,6 +15299,8 @@ $('rptGo').onclick = () => { tap(); store.set('rpt', rptCfg); $('rptSheet').hidd
 // ---- buttons
 const callEndTap = () => { tap(); if (call) callStop(call.dir === 'in' && call.st === 'ring' ? 'no' : 'end'); else if (rpt) { rpt = null; clearTimeout(rptT); notify('Repeat calls stopped.'); callShow(); } };
 $('callBtn').onclick = ev => { ev.stopPropagation(); tap(); callStart(); };
+$('vcallBtn').onclick = ev => { ev.stopPropagation(); tap(); callStart(0, false, true); };
+$('cbOk').onclick = ev => { ev.stopPropagation(); tap(); callAnswer(); };   // answer a ringing call from the bar
 $('callOk').onclick = () => { tap(); callAnswer(); };
 $('callEnd').onclick = callEndTap; $('cbEnd').onclick = ev => { ev.stopPropagation(); callEndTap(); };
 $('callMute').onclick = () => { if (!call) return; tap(); call.hidMute = false; callMuteSet(!call.muted); };
@@ -15380,8 +15504,8 @@ const pairLive = () => isRemote ? !takenOver && !!hostPair && !!pairKey : Date.n
 const mirror = () => twinLive() && Date.now() - twinOnAt < 25000 && !pairLive() && (!isRemote || takenOver);   // this phone works through the other one
 const twinMirror = () => twinLive() && Date.now() - twinMirAt < 25000 && pairLive();   // the other phone works through this one
 const MINE = new Set(['game', 'tower', 'ludo', 'duo', 'panel', 'wplay', 'wbeat', 'draw', 'stroke', 'pin', 'pins', 'pdare', 'cardBan', 'seen']);
-const VIA = new Set(['game', 'tower', 'ludo', 'duo', 'panel', 'wplay', 'draw', 'stroke', 'pin', 'pins', 'pdare', 'cardBan', 'seen', 'typing', 'combo', 'ldrag', 'craim', 'towerReact', 'ludoReact', 'react', 'edit', 'del', 'buzz', 'stop', 'solo', 'listening', 'mix', 'rename']);   // audit 1 Dec: Mix and a new toy name from his other phone reach her too
-const FW = new Set(['front', 'typing', 'state', 'game', 'tower', 'ludo', 'duo', 'panel', 'draw', 'stroke', 'wplay', 'wbeat', 'vlib', 'pin', 'pins', 'pdare', 'combo', 'ldrag', 'craim', 'towerReact', 'ludoReact', 'cardBan', 'cardBans', 'buzz', 'listening', 'solo', 'toyst', 'mix', 'vcount', 'cantplay']);
+const VIA = new Set(['game', 'tower', 'ludo', 'duo', 'panel', 'wplay', 'draw', 'stroke', 'pin', 'pins', 'pdare', 'cardBan', 'seen', 'typing', 'combo', 'ldrag', 'craim', 'bldrag', 'towerReact', 'ludoReact', 'react', 'edit', 'del', 'buzz', 'stop', 'solo', 'listening', 'mix', 'rename']);   // audit 1 Dec: Mix and a new toy name from his other phone reach her too
+const FW = new Set(['front', 'typing', 'state', 'game', 'tower', 'ludo', 'duo', 'panel', 'draw', 'stroke', 'wplay', 'wbeat', 'vlib', 'pin', 'pins', 'pdare', 'combo', 'ldrag', 'craim', 'bldrag', 'towerReact', 'ludoReact', 'cardBan', 'cardBans', 'buzz', 'listening', 'solo', 'toyst', 'mix', 'vcount', 'cantplay']);
 const TAKE = new Set(['set', 'lead', 'mix', 'rename', 'stop', 'call', 'rtc']);
 const fwLast = new Map(), viaSent = new Map(), viaLate = new Map();
 function fwNew(m) {   // her phone repeats its state and "on screen" notes every second or so: only a change goes across (typing and moves always go)
@@ -15398,7 +15522,7 @@ function viaThis(o) {   // on the phone open beside the connected one: its move 
     setTimeout(() => { if (viaLate.get(k) === o && !mirror() && (o.t !== 'mix' || !!mixTimer === !!o.on && sn === sawHerStops)) { viaLate.delete(k); send({ ...o }); } }, 3000);   // a Mix he has since switched off, or one she stopped, is never sent again
   }
   if (!(VIA.has(o.t) || callTwin(o.t)) || ghostAt && o.t === 'typing') return false;   // audit 1 Dec: her calls go through her connected phone too
-  if (!['typing', 'ldrag', 'craim', 'combo', 'towerReact', 'ludoReact', 'buzz', 'call', 'mix', 'rename'].includes(o.t)) {   // a repeat of the same thing (a reaction sent again every few seconds) goes once a minute at most (audit 1 Dec: never a call's rings)
+  if (!['typing', 'ldrag', 'craim', 'bldrag', 'combo', 'towerReact', 'ludoReact', 'buzz', 'call', 'mix', 'rename'].includes(o.t)) {   // a repeat of the same thing (a reaction sent again every few seconds) goes once a minute at most (audit 1 Dec: never a call's rings)
     const k = JSON.stringify(o), now = Date.now(); if (now - (viaSent.get(k) || 0) < 60000) return true;
     viaSent.set(k, now); if (viaSent.size > 300) viaSent.delete(viaSent.keys().next().value);
   }
@@ -17442,6 +17566,7 @@ const holdBack = () => {
 holdBack();
 addEventListener('popstate', () => {
   if (location.hash !== startHash) return;
+  if (call && !callMini && !$('callView').hidden) { callMin(true); history.pushState(null, ''); return; }   // Xed 15 Dec (109d): Back on the call screen: the chat, the call small
   if (!$('delSheet').hidden) { $('delSheet').hidden = true; delFor = null; history.pushState(null, ''); return; }
   if (sel) { selEnd(); history.pushState(null, ''); return; }   // Back leaves select mode first
   { const s = ['phonesSheet', 'forgetSheet', 'clearSheet', 'nameSheet', 'codeInSheet', 'rmSheet'].map(id => $(id)).find(e => !e.hidden); if (s && $('dpCrop').hidden && (s.id !== 'nameSheet' || myName)) { s.hidden = true; history.pushState(null, ''); return; } }   // audit 5 Dec: Back closes an open settings sheet first (it did nothing, and the next Back left the app); a new phone still has to give a name; review 5 Dec: Move and Scale (opened from the sheet) closes first, on the next line
