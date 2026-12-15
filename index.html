@@ -13764,7 +13764,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261216-002838';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261216-003801';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -15207,7 +15207,7 @@ function gotCall(m) {
   if (m.k === 'lost') { if (!mine && callDone.has(m.id)) send({ t: 'call', k: 'end', id: m.id }); return; }   // audit 5 Dec: that call is already over here: said again
   if (m.k === 'ring') {
     if (callDone.has(m.id)) { send({ t: 'call', k: 'end', id: m.id }); return; }   // a late copy of a call that is already over here
-    if (mine) { if (c.dir === 'in') { c.last = Date.now(); if (m.cam && !c.camGo && c.st !== 'on') { c.camGo = true; callShow(); }   /* review 16 Dec: opened from the alert as voice; the ring says video */ if (c.st === 'ring') send({ t: 'call', k: 'rang', id: m.id }); else if (c.st === 'conn' && !c.pc) callSend('ok', { v: 1 }); } return; }   // audit 1 Dec: answered here but it still rings there: the answer was lost (an internet blip), so it goes again
+    if (mine) { if (c.dir === 'in') { c.last = Date.now(); if (m.cam && !c.camGo && c.st === 'ring') { c.camGo = true; callShow(); }   /* review 16 Dec: opened from the alert as voice; the ring says video (only while it still rings, so the person sees "video call" before answering) */ if (c.st === 'ring') send({ t: 'call', k: 'rang', id: m.id }); else if (c.st === 'conn' && !c.pc) callSend('ok', { v: 1 }); } return; }   // audit 1 Dec: answered here but it still rings there: the answer was lost (an internet blip), so it goes again
     if (c) {
       if (c.dir === 'out' && c.st === 'ring') {   // both called at the same moment: the lower call id wins, and the other phone answers it
         if (m.id < c.id) { send({ t: 'call', k: 'end', id: c.id }); callDone.add(c.id); const mic = c.mic; call = null; callTone(''); callIncoming(m.id, m.cam); if (call) callAnswer(mic); else mic.getTracks().forEach(t => t.stop()); }
