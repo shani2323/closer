@@ -11590,7 +11590,7 @@ $('blNew').onclick = () => { tap(); askNew('bludo'); };
 for (const b of document.querySelectorAll('.lsize button')) b.onclick = () => { if (panel === b.dataset.size || !okToLeave(b.dataset.size)) return; tap(); store.set('ludoSize', b.dataset.size); openPanel(b.dataset.size); };
 
 // ---- Carrom
-const CR_FR = 1.0, CR_SM = 2.7, CR_VMAX = 6.5, CR_SLOW = .2, CR_EASY = 'host', CR_PKE = .054;   /* Xed 15 Dec (108b): her shots get bigger pockets */   /* Xed 15 Dec (108): replay at a fifth of the speed */   // Xed 15 Dec (106): board friction (boards/s each second), striker weight (coins), hardest shot (boards/s)
+const CR_FR = 1.0, CR_SM = 2.7, CR_VMAX = 6.5, CR_SLOW = .2, CR_EASY = 'host', CR_SKE = .018;   /* Xed 15 Dec (108c): her striker only drops dead centre over a pocket */   /* Xed 15 Dec (108): replay at a fifth of the speed */   // Xed 15 Dec (106): board friction (boards/s each second), striker weight (coins), hardest shot (boards/s)
 const CR_R = .032, CR_SR = .042, CR_PK = .044, CR_POCK = [[.045, .045], [.955, .045], [.045, .955], [.955, .955]], CR_BASE = { host: .835, remote: .165 };
 const crKind = i => i === 0 ? 'q' : i <= 9 ? 'host' : 'remote';   // coin 0 the queen, 1-9 hers (pink), 10-18 his (blue)
 function crLayout() {   // the queen in the middle, 6 round it, 12 round those; white and black taking turns
@@ -11609,10 +11609,10 @@ function crClean(s) {
   return { turn: s.turn, co, q: ROLES.includes(s.q) ? s.q : null, qp: ROLES.includes(s.qp) ? s.qp : null, win: ROLES.includes(s.win) ? s.win : null, mw: ROLES.includes(s.mw) ? s.mw : null, wins: winsOk(s.wins), pts: crPair(s.pts, 99), due: crPair(s.due, 9), run: Number.isInteger(s.run) && s.run >= 0 && s.run < 99 ? s.run : 0, fouls: Number.isInteger(s.fouls) && s.fouls >= 0 ? s.fouls : 0 };
 }
 const crLeft = (s, r) => s.co.filter((c, i) => c && crKind(i) === r).length;
-const crPk = r => r === CR_EASY ? CR_PKE : CR_PK, crHelp = () => myRole === CR_EASY;   // her pocket size, and her long aiming guide
-let crPkNow = CR_PK;
-function crSim(co0, st0, v0, eng, r) {   // r: who shoots, for their pocket size
-  crPkNow = crPk(r);   // Xed 15 Dec (105): the shot on the Ludo physics library when it is loaded; eng: replay a shot on the engine it was played on
+const crSk = r => r === CR_EASY ? CR_SKE : CR_PK, crHelp = () => myRole === CR_EASY;   // how close her striker must run to a pocket's centre to fall in, and her long aiming guide
+let crSkNow = CR_PK;
+function crSim(co0, st0, v0, eng, r) {   // r: who shoots, for their striker's pocket rule
+  crSkNow = crSk(r);   // Xed 15 Dec (105): the shot on the Ludo physics library when it is loaded; eng: replay a shot on the engine it was played on
   return (eng ? eng === 'rap' : true) && RAP ? crSimRap(co0, st0, v0) : { ...crSimOwn(co0, st0, v0), eng: 'own' };
 }
 function crSimRap(co0, st0, v0) {   // Rapier does the hits and the cushions; the board's friction is the same sum as before
@@ -11627,7 +11627,7 @@ function crSimRap(co0, st0, v0) {   // Rapier does the hits and the cushions; th
     for (const o of B) { const v = o.b.linvel(), sp = Math.sqrt(v.x * v.x + v.y * v.y) / SC; if (sp === 0) continue;
       const ns = Math.max(0, sp - CR_FR * dt); o.b.setLinvel(ns < .004 ? { x: 0, y: 0 } : { x: v.x * ns / sp, y: v.y * ns / sp }, true); }
     w.step();
-    for (let k = B.length - 1; k >= 0; k--) { const [i, x, y] = at(B[k]); if (CR_POCK.some(([px, py]) => (x - px) * (x - px) + (y - py) * (y - py) < crPkNow * crPkNow)) { pk.push(i); drops.push([i, x, y, frames.length]); w.removeRigidBody(B[k].b); B.splice(k, 1); } }
+    for (let k = B.length - 1; k >= 0; k--) { const [i, x, y] = at(B[k]), pr = i === -1 ? crSkNow : CR_PK; if (CR_POCK.some(([px, py]) => (x - px) * (x - px) + (y - py) * (y - py) < pr * pr)) { pk.push(i); drops.push([i, x, y, frames.length]); w.removeRigidBody(B[k].b); B.splice(k, 1); } }
     if (n % 4 === 0) frames.push(B.map(at));
     if (!B.some(o => { const v = o.b.linvel(); return Math.sqrt(v.x * v.x + v.y * v.y) / SC >= .004; })) break;
   }
@@ -11658,7 +11658,7 @@ function crSimOwn(co0, st0, v0) {   // the shot, played out step by step; the sa
       const j = -(1 + .9) * rel / (1 / p.m + 1 / o.m);
       p.vx -= j * nx / p.m; p.vy -= j * ny / p.m; o.vx += j * nx / o.m; o.vy += j * ny / o.m; moving = true;
     }
-    for (let k = B.length - 1; k >= 0; k--) { const b = B[k]; if (CR_POCK.some(([px, py]) => (b.x - px) * (b.x - px) + (b.y - py) * (b.y - py) < crPkNow * crPkNow)) { pk.push(b.i); drops.push([b.i, b.x, b.y, frames.length]); B.splice(k, 1); } }
+    for (let k = B.length - 1; k >= 0; k--) { const b = B[k], pr = b.i === -1 ? crSkNow : CR_PK; if (CR_POCK.some(([px, py]) => (b.x - px) * (b.x - px) + (b.y - py) * (b.y - py) < pr * pr)) { pk.push(b.i); drops.push([b.i, b.x, b.y, frames.length]); B.splice(k, 1); } }
     if (n % 4 === 0) frames.push(B.map(b => [b.i, b.x, b.y]));
     if (!moving) break;
   }
@@ -11780,7 +11780,7 @@ function crDraw() {
   const glow = g.createRadialGradient(.5, .5, 0, .5, .5, .45); glow.addColorStop(0, 'rgba(255,94,154,.22)'); glow.addColorStop(1, 'rgba(255,94,154,0)'); g.fillStyle = glow; g.fillRect(0, 0, 1, 1);
   g.strokeStyle = 'rgba(255,255,255,.14)'; g.lineWidth = .006; box(.018, .03); g.stroke();   // the rim
   for (let k = 0; k < 18; k++) { g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect((k * 97 % 100) / 100, (k * 61 % 100) / 100, .004, .004); }
-  for (const [x, y] of CR_POCK) { const pk = crPk(myRole), pg = g.createRadialGradient(x, y, 0, x, y, pk); pg.addColorStop(0, '#05030c'); pg.addColorStop(.78, '#0b0718'); pg.addColorStop(1, 'rgba(255,94,154,.6)'); g.beginPath(); g.arc(x, y, pk, 0, 7); g.fillStyle = pg; g.fill(); }
+  for (const [x, y] of CR_POCK) { const pk = CR_PK, pg = g.createRadialGradient(x, y, 0, x, y, pk); pg.addColorStop(0, '#05030c'); pg.addColorStop(.78, '#0b0718'); pg.addColorStop(1, 'rgba(255,94,154,.6)'); g.beginPath(); g.arc(x, y, pk, 0, 7); g.fillStyle = pg; g.fill(); }
   g.lineWidth = .004;
   for (const r of ROLES) { const y = CR_BASE[r]; g.strokeStyle = LCOL[r][0] + 'aa'; for (const dy of [-.024, .024]) { g.beginPath(); g.moveTo(.2, y + dy); g.lineTo(.8, y + dy); g.stroke(); } for (const x of [.2, .8]) { g.beginPath(); g.arc(x, y, .024, 0, 7); g.fillStyle = LCOL[r][1]; g.fill(); } }   // each baseline in its player's colour
   g.strokeStyle = 'rgba(255,255,255,.22)'; g.beginPath(); g.arc(.5, .5, .13, 0, 7); g.stroke(); g.beginPath(); g.arc(.5, .5, .035, 0, 7); g.stroke();
@@ -13649,7 +13649,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261215-231334';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261215-231958';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
