@@ -1658,6 +1658,7 @@
   .towerChips span { max-width: 130px; overflow: hidden; padding: 2px 8px; border-radius: 10px; font-size: 13px; font-weight: 700; line-height: 18px; text-overflow: ellipsis; white-space: nowrap; text-shadow: none; font-variant-numeric: tabular-nums; }
   .towerChips .her { background: #c2185b; }
   .towerChips .him { background: #3b3fc4; }
+  .gameEnd[hidden] { display: none; }
   .gameEnd { display: block; margin: 10px auto 0; height: 36px; padding: 0 16px; border: 0; border-radius: 18px; background: var(--fill); font-size: 14px; font-weight: 600; }
   .turnFx { position: fixed; left: 24px; right: 24px; top: 58%; z-index: 8; pointer-events: none; text-align: center; font-size: 30px; line-height: 1.15; font-weight: 700; letter-spacing: -.02em; color: #fff;
     padding: 16px 18px; border-radius: 20px; background: rgba(20, 8, 30, .84); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); animation: turnFx 3.6s cubic-bezier(.2, .8, .2, 1) both; }
@@ -2428,6 +2429,7 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
     <div class="ludoDock"><div class="lreact" id="crReact" aria-label="Reactions"></div></div>
     <div class="lphr" id="crPhr" aria-label="Fun phrases"></div>
     <p class="blHint">Drag the blue striker along your line. Then pull back anywhere on the board and let go: it shoots the other way, harder the further you pull.</p>
+    <button class="gameEnd" id="crReplay" hidden>🎬 Replay last shot</button>
     <button class="gameEnd" id="crNew">New game</button>
   </section>
 
@@ -11716,7 +11718,7 @@ function crShotOn(s0, r, x, vx, vy) {   // the board after r shoots from x on th
   const great = !foul && (rule.includes('queenCovered') || ownIn.length >= 2 || s.win === r);
   return { s, sim, act: { k: 'shot', r, x: Math.round(x * 1e6) / 1e6, vx, vy, pk: sim.pk, back, again, eng: sim.eng, rule, n: ownIn.length, run: s.run, pts, great } };
 }
-let crAnim = null, crAim = null, crX = .5, crRun = 0;
+let crAnim = null, crAim = null, crX = .5, crRun = 0, crLast = null;   // crLast: the board before the last shot, and the shot, for Replay
 const crS = () => DUO.carrom.s;
 const crFresh = s => !s.fouls && !s.win && crLayout().every((p, i) => s.co[i] && s.co[i][0] === p[0] && s.co[i][1] === p[1]);   // Xed 15 Dec (105): nobody has shot yet
 const crMine = s => !s.win && (s.turn === myRole || crFresh(s));   // on a fresh board either of you can start
@@ -11724,14 +11726,15 @@ function crShoot(x, vx, vy) {
   let s = crS(); if (!crMine(s) || crAnim) return; if (s.turn !== myRole) s = { ...s, turn: myRole };
   x = crFreeX(s.co, CR_BASE[myRole], x);
   const r6 = v => Math.round(v * 1e6) / 1e6, { s: n, sim, act } = crShotOn(s, myRole, x, r6(vx), r6(vy));
-  crAnim = { frames: sim.frames, drops: sim.drops, flick: 140, t0: performance.now(), act, pre: s };
+  crAnim = { frames: sim.frames, drops: sim.drops, flick: 140, t0: performance.now(), act, pre: s }; crLast = { pre: s, act };
   duoCommit('carrom', n, act);
   if (n.win) setTimeout(() => { const c = crS(); if (c.win) { duoCommit('carrom', crBlank(opp(c.win), c.wins, c.mw ? null : c.pts), { k: 'new' }); if (c.mw) loserDare(opp(c.mw)); } }, 3600 + (act.great ? sim.frames.length * 1000 / 60 / .35 : 0));
 }
 function crShow(was, act) {
   if (act && act.k === 'shot' && was && !crAnim && panel === 'carrom' && !document.hidden) { const sim = crSim(was.co, [act.x, CR_BASE[act.r]], [act.vx, act.vy], act.eng === 'own' ? 'own' : 'rap'); crAnim = { frames: sim.frames, drops: sim.drops, flick: 140, t0: performance.now(), act, pre: was }; }
   if (act && act.k === 'shot') setTimeout(() => crSay(act), crAnim ? crAnim.frames.length * 1000 / 60 + 240 : 0);
-  if (act && act.k === 'new') crX = .5;
+  if (act && act.k === 'shot' && was) crLast = { pre: was, act };
+  if (act && act.k === 'new') { crX = .5; crLast = null; }
   crOpen();
 }
 function crCall(t) {   // Xed 15 Dec (107): a big word floats up over the board
@@ -11822,6 +11825,7 @@ function crDraw() {
   const pt = s.pts || { host: 0, remote: 0 }, du = s.due && s.due[myRole] ? ` · you owe ${s.due[myRole]}` : '';
   const sc = `Coins: you ${left(myRole)}, ${name} ${left(opp(myRole))}${s.q ? ` · 👑 ${s.q === myRole ? 'you' : name}` : ''}${du} · Points ${pt[myRole]}–${pt[opp(myRole)]} (to 25) · 🏆 ${s.wins[myRole]}–${s.wins[opp(myRole)]}`;
   if ($('crScore').textContent !== sc) $('crScore').textContent = sc;
+  { const h = !crLast || !!crAnim; if ($('crReplay').hidden !== h) $('crReplay').hidden = h; }
 }
 function crFrameAt(a, kf) {   // Xed 15 Dec (106): the coins at a moment between two recorded steps
   const i = Math.floor(kf), t = kf - i, A = a.frames[i], B = a.frames[Math.min(i + 1, a.frames.length - 1)];
@@ -11855,6 +11859,10 @@ $('crBoard').addEventListener('pointerup', () => {
 });
 $('crBoard').addEventListener('pointercancel', () => { crAim = null; });
 $('crNew').onclick = () => { tap(); askNew('carrom'); };
+$('crReplay').onclick = () => {   // Xed 15 Dec (107b): the last shot again, slowly, on this phone only
+  if (!crLast || crAnim) return; tap(); const a = crLast.act, sim = crSim(crLast.pre.co, [a.x, CR_BASE[a.r]], [a.vx, a.vy], a.eng === 'own' ? 'own' : 'rap');
+  crAnim = { frames: sim.frames, drops: sim.drops, flick: 0, t0: performance.now(), act: a, pre: crLast.pre, slow: .35, k: 0 }; crOpen();
+};
 
 for (const g of ['bludo', 'carrom']) {   // what this phone kept from before
   const k = store.get('duo:' + g + ':' + room) || {}, s = (g === 'bludo' ? blClean : crClean)(k.s);
@@ -13617,7 +13625,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261215-211230';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261215-212644';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
