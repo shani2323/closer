@@ -7135,12 +7135,29 @@ const INFO_IC = {
   ln: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4.2 4.2 0 0 0 6 0l3-3a4.2 4.2 0 0 0-6-6l-1 1"/><path d="M14 10a4.2 4.2 0 0 0-6 0l-3 3a4.2 4.2 0 0 0 6 6l1-1"/></svg>',
   globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.9 5.2 3.9 8.500s-1.300 6.100-3.900 8.500c-2.600-2.400-3.900-5.200-3.900-8.500s1.300-6.100 3.900-8.500z"/></svg>',
   chev: '<svg viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l6 6-6 6"/></svg>' };
+// Xed 16 Dec (111): "100 GIFs ... all play at once and it slows the whole app; thousands in future". Cells come in pages of
+// INFO_PAGE as the list scrolls; a GIF or photo near the screen loads, one scrolled far away is let go (its video unloaded,
+// its photo back to the small preview); at most INFO_PLAY GIFs play, the ones highest on the screen. So the work stays the
+// same with 100 or 10,000.
+const INFO_PAGE = 90, INFO_PLAY = 6, infoVis = new Set();
+let infoList = [], infoAt = 0, infoLast = '', infoPlaying = [];
 const infoSeen = new IntersectionObserver(es => { for (const e of es) {
   const el = e.target, id = el.dataset.id, v = el.querySelector('video');
-  if (v) { if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause(); continue; }
-  if (!e.isIntersecting || el.dataset.on) continue; el.dataset.on = 1;
-  vnLoad(id).then(r => { if (!r || !r.b || !el.isConnected) return; const u = URL.createObjectURL(r.b); infoUrls.set(id, u); el.querySelector('img').src = u; });
+  if (v) { if (!e.isIntersecting && v.getAttribute('src')) { v.pause(); v.removeAttribute('src'); v.load(); } continue; }   // far away: its decoder and memory go back
+  const img = el.querySelector('img');
+  if (!e.isIntersecting) { if (el.dataset.on) { delete el.dataset.on; const u = infoUrls.get(id); if (u) { img.src = img.dataset.t; URL.revokeObjectURL(u); infoUrls.delete(id); } } continue; }
+  if (el.dataset.on) continue; el.dataset.on = 1; img.dataset.t = img.dataset.t || img.getAttribute('src');
+  vnLoad(id).then(r => { if (!r || !r.b || !el.isConnected || !el.dataset.on || infoUrls.has(id)) return; const u = URL.createObjectURL(r.b); infoUrls.set(id, u); img.src = u; });
 } }, { rootMargin: '300px' });
+const infoView = new IntersectionObserver(es => {   // which GIFs are really on the screen: the top INFO_PLAY of them play
+  for (const e of es) if (e.isIntersecting) infoVis.add(e.target); else infoVis.delete(e.target);
+  const pick = [...infoVis].filter(el => el.isConnected).sort((a, b) => a.compareDocumentPosition(b) & 4 ? -1 : 1).slice(0, INFO_PLAY);
+  for (const el of infoPlaying) if (!pick.includes(el)) el.querySelector('video').pause();
+  for (const el of pick) { const v = el.querySelector('video'); if (!v.getAttribute('src')) v.src = v.dataset.src; v.play().catch(() => {}); }
+  infoPlaying = pick;
+}, { threshold: .35 });
+const infoNext = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) infoMore(); }, { rootMargin: '600px' });
+function infoStop() { infoSeen.disconnect(); infoView.disconnect(); infoNext.disconnect(); infoVis.clear(); infoPlaying = []; }
 async function openInfo() {
   clearTimeout(infoShutT);
   $('infoName').textContent = $('infoNavName').textContent = who(); $('infoSeen').textContent = $('chatSeen').textContent; $('infoSeen').className = $('chatSeen').className; dpPaint();
@@ -7155,7 +7172,7 @@ function closeInfo(now) {
   const sh = $('infoSheet'); if (sh.hidden || !sh.classList.contains('on')) return false;
   if (ctxShut() && !now) return true;
   sh.classList.remove('on', 'drag'); $('infoCard').style.transform = ''; $('infoScrim').style.opacity = '';
-  const done = () => { sh.hidden = true; $('infoBody').innerHTML = ''; infoSeen.disconnect(); for (const u of infoUrls.values()) URL.revokeObjectURL(u); infoUrls.clear(); infoAll = []; infoMap.clear(); };
+  const done = () => { sh.hidden = true; $('infoBody').innerHTML = ''; infoStop(); for (const u of infoUrls.values()) URL.revokeObjectURL(u); infoUrls.clear(); infoAll = []; infoMap.clear(); };
   clearTimeout(infoShutT); if (now) done(); else infoShutT = setTimeout(done, 480);
   return true;
 }
@@ -7163,8 +7180,8 @@ function infoDraw() {
   const tabs = ['im', 'gif', 'ln', 'dw'];
   for (const b of $('infoTabs').querySelectorAll('button')) { b.classList.toggle('on', b.dataset.tab === infoTab); b.setAttribute('aria-selected', b.dataset.tab === infoTab); }
   $('segThumb').style.transform = `translateX(${tabs.indexOf(infoTab) * 100}%)`;
-  infoSeen.disconnect(); const body = $('infoBody');
-  const month = t => new Date(t).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: PK }), day = t => new Date(t).toLocaleDateString('en-US', { day: 'numeric', month: 'short', timeZone: PK });
+  infoStop(); const body = $('infoBody');
+  const day = t => new Date(t).toLocaleDateString('en-US', { day: 'numeric', month: 'short', timeZone: PK });
   const empty = (ic, title, text) => `<div class="infoEmpty">${INFO_IC[ic]}<b>${title}</b><span>${text}</span></div>`;
   body.style.animation = 'none'; void body.offsetWidth; body.style.animation = '';
   if (infoTab === 'ln') {
@@ -7176,14 +7193,23 @@ function infoDraw() {
   const list = infoAll.filter(c => infoTab === 'dw' ? isDw(c) && !dwLocked(c) : infoTab === 'im' ? c.im && !c.im.vo && !isDw(c) : c.gif);   // Drawings: the ones you bought and the ones you made
   if (!list.length && infoTab === 'dw') { body.innerHTML = empty('im', 'No Drawings', 'Drawings you buy, and the ones you sell, appear here.'); return; }
   if (!list.length) { body.innerHTML = infoTab === 'im' ? empty('im', 'No Photos', 'Photos you send each other appear here. View-once photos never do.') : empty('gif', 'No GIFs', 'GIFs you send each other appear here.'); return; }
-  let h = '', last = '';
-  for (const c of list) {
-    const mo = month(c.at); if (mo !== last) { h += `<div class="infoMonth">${mo}</div>`; last = mo; }
+  infoList = list; infoAt = 0; infoLast = '';
+  body.innerHTML = '<div class="infoGrid"></div><div class="infoNext"></div>';
+  infoMore();
+}
+function infoMore() {   // the next page of cells (111)
+  const grid = $('infoBody').querySelector('.infoGrid'), nx = $('infoBody').querySelector('.infoNext'); if (!grid || !nx || infoAt >= infoList.length) return;
+  const month = t => new Date(t).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: PK }), day = t => new Date(t).toLocaleDateString('en-US', { day: 'numeric', month: 'short', timeZone: PK });
+  let h = ''; const from = grid.children.length;
+  for (const c of infoList.slice(infoAt, infoAt += INFO_PAGE)) {
+    const mo = month(c.at); if (mo !== infoLast) { h += `<div class="infoMonth">${mo}</div>`; infoLast = mo; }
     h += c.im ? `<button type="button" class="infoCell" data-id="${esc(c.id)}" aria-label="Photo, ${day(c.at)}"><img alt="" src="data:image/${c.im.t ? 'jpeg;base64,' + esc(c.im.t) : 'gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='}"></button>`
       : `<button type="button" class="infoCell${c.gif.x && !gifRevealed.has(c.id) ? ' veil' : ''}" data-id="${esc(c.id)}" aria-label="GIF, ${day(c.at)}"><video muted loop playsinline preload="none"${c.gif.p && !c.gif.x ? ` poster="${esc(c.gif.p)}"` : ''} data-src="${esc(c.gif.v)}"></video><span class="gifMark">GIF</span></button>`;
   }
-  body.innerHTML = `<div class="infoGrid">${h}</div>`;
-  for (const el of body.querySelectorAll('.infoCell')) infoSeen.observe(el);
+  grid.insertAdjacentHTML('beforeend', h);
+  for (let i = from; i < grid.children.length; i++) { const el = grid.children[i]; if (!el.classList.contains('infoCell')) continue; infoSeen.observe(el); if (el.querySelector('video')) infoView.observe(el); }
+  if (infoAt >= infoList.length) { nx.remove(); return; }
+  infoNext.unobserve(nx); infoNext.observe(nx);   // asks again: on a tall screen the end can still be in reach after a page
 }
 let whoTap = 0;
 function nameChipPeek() {   // Xed 1 Dec (8): long press on the name: the other person's heart balance in the pill, then it hides again
@@ -13881,7 +13907,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261216-100331';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261216-103805';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
