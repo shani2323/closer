@@ -306,6 +306,7 @@
   .ctxMenu button + button { box-shadow: inset 0 .5px 0 rgba(84, 84, 88, .65); }
   .ctxMenu button:active { background: rgba(255, 255, 255, .14); }
   .ctxMenu button[hidden] { display: none; }
+  .ctxMenu .ctxDel { color: var(--red, #ff453a); }   /* Xed 16 Dec (117) */
   .ctxMenu svg { width: 20px; height: 20px; }
   @media (prefers-reduced-motion: reduce) { .infoCard, .infoScrim, .segThumb { transition-duration: 1ms; } .infoBody, .infoAct, .ctxLift, .ctxMenu { animation: none; } }
   @media (prefers-reduced-transparency: reduce) { .infoNav.solid { background: #1c1c1e; -webkit-backdrop-filter: none; backdrop-filter: none; } .infoAct { background: rgba(0, 0, 0, .8); -webkit-backdrop-filter: none; backdrop-filter: none; } .ctxMenu { background: #2c2c2e; -webkit-backdrop-filter: none; backdrop-filter: none; } }
@@ -1027,6 +1028,7 @@
   .vdLen { margin: 10px 0 8px; color: rgba(235, 235, 245, .75); font-size: 14px; text-align: center; font-variant-numeric: tabular-nums; }
   .vdEd.gif #vdCapRow { display: none; }
   #vdGoTxt { flex: 1; color: rgba(235, 235, 245, .7); font-size: 14px; }
+  .gifAg .imSend > span { flex: 1; }   /* Xed 16 Dec (117): Send sits on the right, as on the video screen */
   #vdGo:disabled { opacity: .4; }
   .imTop .vdGifBtn { width: auto; padding: 0 16px; border-radius: 21px; font: inherit; font-size: 15px; font-weight: 600; }
   .vdBox .vdPlayIc { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; display: grid; place-items: center; border-radius: 50%; background: rgba(0, 0, 0, .5); color: #fff; pointer-events: none; }
@@ -2614,13 +2616,14 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
     <div class="infoSeg"><div class="infoTabs" id="infoTabs" role="tablist"><i class="segThumb" id="segThumb"></i><button type="button" role="tab" data-tab="im" class="on">Photos</button><button type="button" role="tab" data-tab="gif">GIFs</button><button type="button" role="tab" data-tab="ln">Links</button><button type="button" role="tab" data-tab="dw">Drawings</button></div></div>
     <div class="infoBody" id="infoBody"></div>
   </div></div>
-  <div class="infoAct" id="infoAct" hidden><div class="ctxLift" id="ctxLift"></div><div class="ctxMenu" id="ctxMenu" role="menu"><button type="button" role="menuitem" id="infoAgain"><span>Send again</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5l6 6-6 6"/><path d="M20 11H10a6 6 0 0 0-6 6v2"/></svg></button><button type="button" role="menuitem" id="infoShow"><span>Show in chat</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/></svg></button><button type="button" role="menuitem" id="infoCopy"><span>Copy link</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></div></div>
+  <div class="infoAct" id="infoAct" hidden><div class="ctxLift" id="ctxLift"></div><div class="ctxMenu" id="ctxMenu" role="menu"><button type="button" role="menuitem" id="infoAgain"><span>Send again</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5l6 6-6 6"/><path d="M20 11H10a6 6 0 0 0-6 6v2"/></svg></button><button type="button" role="menuitem" id="infoShow"><span>Show in chat</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/></svg></button><button type="button" role="menuitem" id="infoDel" class="ctxDel"><span>Delete</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg></button><button type="button" role="menuitem" id="infoCopy"><span>Copy link</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></div></div>
 </div>
 <div class="dpCrop" id="dpCrop" hidden role="dialog" aria-modal="true" aria-label="Move and scale your photo"><div class="dpCropStage" id="dpCropStage"><img id="dpCropImg" alt="" draggable="false"><div class="dpCropRing" id="dpCropRing"></div></div><div class="dpCropTop"><b>Move and Scale</b></div><div class="dpCropBar"><button type="button" id="dpCropNo">Cancel</button><button type="button" id="dpCropYes">Choose</button></div></div>
 <div class="imView" id="imView" hidden role="dialog" aria-label="Photo"><div class="imTop"><button type="button" id="imX" class="imPill" aria-label="Back to the chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="imHead"><b id="imWho"></b><small id="imWhen"></small></div><button type="button" id="imMore" class="imPill" aria-label="More"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18.5" cy="12" r="1.9"/></svg></button></div><div class="imStage" id="imStage"><img id="imBig" alt="Photo" draggable="false"><img id="imSideL" class="imSide" alt="" draggable="false"><img id="imSideR" class="imSide" alt="" draggable="false"></div><div class="imFoot" id="imFoot"><p class="imCapV" id="imCapV" hidden></p><div class="imActs"><span class="imRxNow" id="imRxNow" aria-label="Reactions"></span></div><div class="imBar"><button type="button" id="imReplyBox" class="imReplyBox">Reply…</button><button type="button" class="imQ" data-e="❤️" aria-label="React ❤️">❤️</button><button type="button" class="imQ" data-e="😘" aria-label="React 😘">😘</button><button type="button" id="imRxMore" class="imQ" aria-label="More reactions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12.5A8.5 8.5 0 1 1 12 3.5"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><path d="M9 9.5h.01M15 9.5h.01"/><path d="M19 2.5v5M16.5 5h5"/></svg></button></div><div class="imStrip" id="imStrip"></div></div></div>
 <div class="imView" id="imPrev" hidden><div class="imTop"><button type="button" id="imPrevX" aria-label="Do not send">✕</button><span>Send a photo</span><button type="button" id="imEdDone" hidden>Done</button><button type="button" class="imTool" id="imUndo" aria-label="Undo" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button type="button" class="imTool" id="imCrop" aria-pressed="false" aria-label="Crop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg></button><button type="button" class="imTool" id="imPen" aria-pressed="false" aria-label="Draw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></button></div><div class="imPens" id="imPens" hidden role="group" aria-label="Pen colour"></div><div class="imStage"><canvas id="imCv" aria-label="The photo to send"></canvas><div class="imGrid" id="imGrid" hidden></div></div>
   <div class="imCapRow" id="imCapRow"><input class="imCapIn" id="imCapIn" type="text" maxlength="500" autocomplete="off" enterkeyhint="send" placeholder="Add a caption…" aria-label="Caption"></div>
   <div class="imSend"><button type="button" class="onceBtn" id="imOnceBtn" aria-label="View once">1</button><span id="imOnceTxt"></span><button type="button" class="icon send" id="imGo" aria-label="Send the photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></div>
+<div class="imView vdEd gifAg" id="gifAg" hidden role="dialog" aria-label="Send the GIF again"><div class="imTop"><button type="button" id="gifAgX" aria-label="Close">✕</button><span>Send the GIF again</span></div><div class="vdStage"><video id="gifAgV" playsinline muted loop autoplay></video></div><div class="imCapRow"><input class="imCapIn" id="gifAgCap" type="text" maxlength="500" autocomplete="off" enterkeyhint="send" placeholder="Add a caption…" aria-label="Caption"></div><div class="imSend"><span></span><button type="button" class="icon send" id="gifAgGo" aria-label="Send the GIF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></div>
 <div class="imView vdEd" id="vdEd" hidden role="dialog" aria-label="Send a video"><div class="imTop"><button type="button" id="vdX" aria-label="Close">✕</button><span id="vdTitle">Send a video</span></div><div class="vdStage"><video id="vdEdV" playsinline muted loop preload="auto"></video><div class="vdBusy" id="vdBusy" hidden><span id="vdPct"></span></div></div><div class="vdTrim" id="vdTrim"><div class="vdStrip" id="vdStrip"></div><i class="vdShade" id="vdShL"></i><i class="vdShade" id="vdShR"></i><div class="vdWin" id="vdWin"><span class="vdH" id="vdA" role="slider" aria-label="Start of the part to keep"></span><span class="vdH" id="vdB" role="slider" aria-label="End of the part to keep"></span></div><i class="vdNow" id="vdNow"></i></div><p class="vdLen" id="vdLen"></p><div class="imCapRow" id="vdCapRow"><input class="imCapIn" id="vdCap" type="text" maxlength="500" autocomplete="off" enterkeyhint="send" placeholder="Add a caption…" aria-label="Caption"></div><div class="imSend"><span id="vdGoTxt"></span><button type="button" class="icon send" id="vdGo" aria-label="Send the video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></div>
 <div class="imView vdView" id="vdView" hidden role="dialog" aria-label="Video"><div class="imTop"><button type="button" id="vdViewX" class="imPill" aria-label="Back to the chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span></span><button type="button" id="vdGifBtn" class="vdGifBtn">Make GIF</button></div><video id="vdViewV" playsinline></video><button type="button" id="vdPlay" class="vdBig" aria-label="Pause"></button><div class="vdBar"><button type="button" id="vdMute" class="imPill" aria-label="Sound off"></button><input id="vdSeek" type="range" min="0" max="1000" value="0" aria-label="Where in the video"><span id="vdTime">0:00 / 0:00</span></div></div>
 <div class="splash" id="splash" aria-hidden="true"><b>1+1=1</b><span id="splashSide"></span></div>
@@ -7278,7 +7281,7 @@ function ctxOpen(el) {   // the held item lifts, the page behind dims and blurs,
   infoPick = c; infoPickU = el.dataset.u || ''; infoHeldAt = Date.now(); infoHeldEl = el; el.classList.remove('held');
   if (navigator.vibrate) navigator.vibrate(10);
   const host = $('infoSheet').getBoundingClientRect(), r = el.getBoundingClientRect(), lift = $('ctxLift'), menu = $('ctxMenu'), isLink = el.classList.contains('infoLink');
-  const W = isLink ? Math.min(host.width - 32, r.width) : Math.min(host.width - 64, 300), H = isLink ? r.height : W, menuH = (isLink ? 3 : 2) * 44, gap = 10;
+  const W = isLink ? Math.min(host.width - 32, r.width) : Math.min(host.width - 64, 300), H = isLink ? r.height : W, menuH = 3 * 44, gap = 10;
   let x = Math.min(Math.max(16, r.left - host.left + r.width / 2 - W / 2), host.width - W - 16), y = r.top - host.top + r.height / 2 - H / 2;
   y = Math.min(Math.max(max0(), y), host.height - H - menuH - gap - 24);
   lift.innerHTML = ''; const copy = el.cloneNode(true); copy.classList.remove('held', 'x18'); copy.removeAttribute('id');
@@ -7287,7 +7290,7 @@ function ctxOpen(el) {   // the held item lifts, the page behind dims and blurs,
   lift.style.transformOrigin = `${r.left - host.left + r.width / 2 - x}px ${r.top - host.top + r.height / 2 - y}px`;
   const mx = Math.min(Math.max(16, x + (x + W / 2 > host.width / 2 ? W - 250 : 0)), host.width - 266);
   Object.assign(menu.style, { left: mx + 'px', top: (y + H + gap) + 'px' }); menu.style.transformOrigin = `${x + W / 2 > host.width / 2 ? 'right' : 'left'} top`;
-  $('infoCopy').hidden = !isLink; $('infoShow').hidden = false;
+  $('infoCopy').hidden = !isLink; $('infoShow').hidden = false; $('infoDel').hidden = isLink;
   el.style.visibility = 'hidden'; $('infoAct').hidden = false;
   function max0() { return 70; }
 }
@@ -7295,7 +7298,7 @@ $('infoBody').addEventListener('pointerdown', ev => {   // hold a photo, GIF or 
   const el = ev.target.closest('[data-id]'); clearTimeout(infoHold); if (!el) return;
   const pressT = setTimeout(() => el.classList.add('held'), 120);
   const at = { x: ev.clientX, y: ev.clientY };
-  infoHold = setTimeout(() => { if (el.classList.contains('infoLink') || !msgById(el.dataset.id)) return ctxOpen(el); el.classList.remove('held'); infoHeldAt = Date.now(); holdMenu(el.dataset.id, at.x, at.y); }, 450);   // Xed 16 Dec (115): the same menu as holding the bubble
+  infoHold = setTimeout(() => { const hc = msgById(el.dataset.id); if (el.classList.contains('infoLink') || !hc || hc.gif || (hc.vd && hc.vd.g)) return ctxOpen(el);   /* Xed 16 Dec (117): a GIF: its own preview and small menu (Send again, Show in chat, Delete) */ el.classList.remove('held'); infoHeldAt = Date.now(); holdMenu(el.dataset.id, at.x, at.y); }, 450);   // Xed 16 Dec (115): the same menu as holding the bubble
   const off = () => { clearTimeout(pressT); clearTimeout(infoHold); el.classList.remove('held'); for (const e of ['pointerup', 'pointercancel', 'pointerleave']) el.removeEventListener(e, off); };
   for (const e of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(e, off);
 });
@@ -7308,7 +7311,8 @@ $('infoBody').addEventListener('click', ev => {
   if (c.im) imOpen(c.id);
 });
 $('infoAct').addEventListener('click', ev => { if (Date.now() - infoHeldAt < 500) return; if (!ev.target.closest('.ctxMenu')) ctxShut(); });
-$('infoAgain').onclick = async () => { const c = infoPick; ctxShut(); if (!c) return; tap(); if (c.im || c.vd) { closeInfo(true); await resendMsg(c); return; } await (c.gif ? resendMsg(c) : sendChat(infoPickU || c.text)); closeInfo(true); notify('Sent again.'); };
+$('infoAgain').onclick = async () => { const c = infoPick; ctxShut(); if (!c) return; tap(); if (c.im || c.vd || c.gif) { closeInfo(true); await resendMsg(c); return; } await sendChat(infoPickU || c.text); closeInfo(true); notify('Sent again.'); };
+$('infoDel').onclick = () => { const c = infoPick; ctxShut(); if (!c) return; tap(); closeInfo(true); const lk = lockOf(c.id); if (lk) { msgLockAsk(c); return; } delFor = [c.id]; showDel(); };   // Xed 16 Dec (117): Delete, as in the chat's menu (a locked one asks first)
 $('infoShow').onclick = () => { const c = infoPick; ctxShut(); if (!c) return; tap(); closeInfo(true); openChat(); chatJump(c.id); };
 $('infoCopy').onclick = () => { const c = infoPick; ctxShut(); if (!c || !infoPickU) return; tap(); (navigator.clipboard ? navigator.clipboard.writeText(infoPickU) : Promise.reject()).then(() => notify('Link copied.'), () => notify('This phone did not allow copying.')); };
 
@@ -7750,11 +7754,12 @@ const gifRevealed = new Set();   // 18+ GIFs shown this time the app is open; bl
 function cleanGif(g) {
   const ph = CARRIER + '/ph?id=', ok = u => typeof u === 'string' && u.length < 700 && (u.startsWith(CARRIER + '/?u=') || (u.startsWith(ph) && /^[0-9]{1,12}$/.test(u.slice(ph.length))));   // a Pornhub GIF travels as its number only
   if (!g || !ok(g.v) || (g.p && !ok(g.p)) || !Number.isFinite(g.w) || !Number.isFinite(g.h) || g.w < 1 || g.h < 1 || g.w > 5000 || g.h > 5000) return null;
-  return { v: g.v, p: g.p || '', w: Math.round(g.w), h: Math.round(g.h), x: g.x === true };
+  const c = typeof g.c === 'string' ? g.c.trim().slice(0, 500) : '';   // Xed 16 Dec (117): a caption, as on photos and videos
+  return { v: g.v, p: g.p || '', w: Math.round(g.w), h: Math.round(g.h), x: g.x === true, ...(c ? { c } : {}) };
 }
 const gifText = x => x ? '🎞️ GIF (18+)' : '🎞️ GIF';
-function sendGif(it, x) {
-  const gif = cleanGif({ v: it.v, p: it.p, w: it.w, h: it.h, x }); if (!gif) return;
+function sendGif(it, x, cap) {
+  const gif = cleanGif({ v: it.v, p: it.p, w: it.w, h: it.h, x, c: cap }); if (!gif) return;
   const c = { id: b64url(rand(8)), who: 'me', text: gifText(x), at: Date.now(), st: 0, gif, re: reOut(replyTo) };
   if (!c.re) delete c.re;
   setReply(null); toEndNext = true; if (x) gifRevealed.add(c.id);
@@ -7763,14 +7768,14 @@ function sendGif(it, x) {
 }
 function gifHtml(c, meta) {
   const g = c.gif, hide = g.x && !gifRevealed.has(c.id);   // one standard size for every GIF (Xed 13 Nov); the clip fills it
-  return `<div class="gifBox${hide ? ' veiled' : ''}" data-gif="${esc(c.id)}"><video class="gifVid" muted playsinline preload="none"${g.p && !hide ? ` poster="${esc(g.p)}"` : ''} data-src="${esc(g.v)}"></video>${hide ? '<span class="gifVeil">18+ · tap to see</span>' : `<button type="button" class="gifReplay" aria-label="Play the GIF again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.2v4.3h4.3"/></svg></button>`}<span class="gifTag">GIF</span>${meta}</div>`;
+  return `<div class="gifBox${hide ? ' veiled' : ''}" data-gif="${esc(c.id)}"><video class="gifVid" muted playsinline preload="none"${g.p && !hide ? ` poster="${esc(g.p)}"` : ''} data-src="${esc(g.v)}"></video>${hide ? '<span class="gifVeil">18+ · tap to see</span>' : `<button type="button" class="gifReplay" aria-label="Play the GIF again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.2v4.3h4.3"/></svg></button>`}<span class="gifTag">GIF</span>${g.c ? '' : meta}</div>${g.c ? `<div class="imCapT">${linky(g.c)}${meta}</div>` : ''}`;
 }
 const gifKeep = () => { const m = new Map(); for (const v of $('msgs').querySelectorAll('.gifBox:not(.veiled) video[src]')) m.set(v.closest('.gifBox').dataset.gif, v); return m; };
 function gifRestore(m) {   // the chat redraws often: keep each playing GIF instead of loading it again
   for (const v of $('msgs').querySelectorAll('.gifBox:not(.veiled) video')) { const old = m.get(v.closest('.gifBox').dataset.gif); if (old && old.getAttribute('src') === v.dataset.src) { v.replaceWith(old); const b = old.closest('.gifBox'); b.classList.add('loading'); if (old.readyState >= 2) b.classList.add('ready'); b.classList.toggle('gifRest', gifDone(old)); } }   // Xed 14 Nov: what plays is decided only by what is on screen
 }
 async function resendMsg(c) {   // the same thing again, as a new message from this phone (Xed 13 Nov)
-  if (c.gif) return sendGif({ v: c.gif.v, p: c.gif.p, w: c.gif.w, h: c.gif.h }, c.gif.x);
+  if (c.gif || (c.vd && c.vd.g)) return gifAgain(c);   // Xed 16 Dec (117): a GIF opens its own small screen, with a caption box, and goes from there
   if (c.im || c.vd) return againEdit([c]);   // Xed 16 Dec (113): a photo or video opens the editor (trim for a video) and is sent from there, like her own
   if (c.vn) {
     const v = await vnLoad(c.id);
@@ -7782,6 +7787,28 @@ async function resendMsg(c) {   // the same thing again, as a new message from t
   if (!chatGate(c.text, null, false)) return;   // audit 5 Dec: the day's word limits hold here too ("Send again" sent a 6th cold reply and a 3rd bad word)
   sendChat(c.text);
 }
+// Xed 16 Dec (117): "when press send again it should be like I can write caption with it like picture and video too": a GIF (a linked one
+// or her own made one) shows here, playing, with a caption box; Send sends it as a new GIF with the caption; closing sends nothing
+let gifAgFor = null, gifAgUrl = '';
+async function gifAgain(c) {
+  let src = c.gif ? c.gif.v : '', blob = null;
+  if (!c.gif) { const v = await vnLoad(c.id); if (!v || !v.b) { notify('That is not on this phone yet, so it cannot be sent again.'); return; } blob = v.b; src = gifAgUrl = URL.createObjectURL(blob); }
+  if (typingBox()) document.activeElement.blur();
+  gifAgFor = { c, blob }; const v = $('gifAgV'); v.poster = c.gif && c.gif.p || ''; v.src = src; v.play().catch(() => {});
+  $('gifAgCap').value = (c.gif ? c.gif.c : c.vd.c) || ''; $('gifAg').hidden = false; openChat();
+}
+async function gifNow(c) {   // a GIF again at once, with its caption (several ticked at once)
+  if (c.gif) return sendGif({ v: c.gif.v, p: c.gif.p, w: c.gif.w, h: c.gif.h }, c.gif.x, c.gif.c);
+  const v = await vnLoad(c.id); if (v && v.b) return sendVideo(v.b, c.vd);
+}
+function gifAgShut() { const v = $('gifAgV'); v.pause(); v.removeAttribute('src'); v.removeAttribute('poster'); v.load(); if (gifAgUrl) URL.revokeObjectURL(gifAgUrl); gifAgUrl = ''; gifAgFor = null; $('gifAg').hidden = true; }
+$('gifAgX').onclick = () => { tap(); gifAgShut(); };
+$('gifAgGo').onclick = () => {
+  const f = gifAgFor; if (!f) return; const cap = $('gifAgCap').value.trim().slice(0, 500), c = f.c; gifAgShut();
+  if (c.gif) sendGif({ v: c.gif.v, p: c.gif.p, w: c.gif.w, h: c.gif.h }, c.gif.x, cap);
+  else { const vd = { ...c.vd }; if (cap) vd.c = cap; else delete vd.c; sendVideo(f.blob, vd); }
+};
+$('gifAgCap').addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); $('gifAgGo').click(); } });
 async function againEdit(list) {   // photos and videos from the chat, back into the send screens; their words go back in the caption boxes
   const fs = [], caps = [];
   for (const c of list) {
@@ -7982,7 +8009,7 @@ function vdShut() {
   $('vdEd').hidden = true; $('vdStrip').innerHTML = '';
 }
 $('vdX').onclick = () => { tap(); vdShut(); };
-const vdBack = () => (!$('vdView').hidden && (vdViewShut(), true)) || (!!vdEd && (vdShut(), true));   // the phone's Back button closes the video or the send screen first
+const vdBack = () => (!$('gifAg').hidden && (gifAgShut(), true)) || (!$('vdView').hidden && (vdViewShut(), true)) || (!!vdEd && (vdShut(), true));   // the phone's Back button closes the video or the send screen first
 async function vdShrink(E, onP) {   // the kept part, made small: 480 on the short side for a video, 320 and no sound for a GIF
   if (E.raw) return { blob: E.src, w: E.vt.displayWidth, h: E.vt.displayHeight };   // this phone cannot read it: the file as it is
   const M = await loadMb(), W = E.vt.displayWidth, H = E.vt.displayHeight, side = E.gif ? 320 : 480, big = Math.min(W, H) > side;
@@ -9056,8 +9083,9 @@ $('selFwd').onclick = async () => {   // Xed 14 Dec (101): every ticked message 
   if (!sel) return; tap();
   const ids = sel, list = chatAll().filter(c => ids.has(c.id) && !c.del && !(c.im && (c.im.vo || isDw(c)))).sort((a, b) => a.at - b.at);   // a view-once photo or a drawing for sale is never sent on
   selEnd(); if (!list.length) { notify('Nothing ticked can be sent again.'); return; }
-  const media = list.filter(c => c.im || c.vd), rest = list.filter(c => !media.includes(c));   // Xed 16 Dec (113): photos and videos open the editor first; the rest goes at once
-  for (const c of rest) await resendMsg(c);
+  if (list.length === 1 && (list[0].gif || (list[0].vd && list[0].vd.g))) { await resendMsg(list[0]); return; }   // Xed 16 Dec (117): one GIF: its caption screen
+  const media = list.filter(c => c.im || (c.vd && !c.vd.g)), rest = list.filter(c => !media.includes(c));   // Xed 16 Dec (113): photos and videos open the editor first; the rest goes at once (GIFs too when several are ticked: one caption screen each would pile up)
+  for (const c of rest) await (c.gif || (c.vd && c.vd.g) ? gifNow(c) : resendMsg(c));
   if (rest.length) notify(rest.length > 1 ? `Sent ${rest.length} again.` : 'Sent again.');
   if (media.length) await againEdit(media);
 };
@@ -13996,7 +14024,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261216-130833';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261216-140908';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
