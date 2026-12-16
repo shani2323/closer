@@ -272,8 +272,8 @@
   .infoCell img, .infoCell video { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
   .infoCell:active { filter: brightness(.72); }
   .infoCell.held, .infoLink.held { transform: scale(.94); }
-  .infoCell.veil video { filter: blur(18px); transform: scale(1.2); }
-  .infoCell.veil::after { content: '18+'; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 4px 9px; border-radius: 12px; background: rgba(0, 0, 0, .45); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); font-size: 12px; font-weight: 600; color: #fff; }
+  .infoCell.x18 video { visibility: hidden; }   /* Xed 16 Dec (113): a hidden 18+ GIF is a calm dark tile; it played under a live 18px blur. Its old class name "veil" was also the full-screen heart glow, so every hidden GIF covered the app in a pink glow */
+  .infoCell.x18::after { content: '18+'; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 4px 9px; border-radius: 12px; background: rgba(255, 255, 255, .12); font-size: 12px; font-weight: 600; color: #fff; }
   .infoCell .gifMark { position: absolute; left: 6px; bottom: 6px; padding: 1px 5px; border-radius: 5px; background: rgba(0, 0, 0, .5); font-size: 10px; font-weight: 700; letter-spacing: .02em; color: #fff; }
   .infoMonth { grid-column: 1 / -1; padding: 18px 16px 8px; font-size: 20px; font-weight: 700; letter-spacing: -.02em; color: var(--label); }
   .infoMonth:first-child { padding-top: 6px; }
@@ -5406,7 +5406,7 @@ function imSpent(id) {   // delete an opened view-once photo from this phone
   renderChat();
 }
 async function imPick(file) {   // the photo as picked, upright
-  if (!file || !/^image\//.test(file.type || 'image/')) { notify('That file is not a photo.'); return null; }
+  if (!file || !/^image\//.test(file.type || 'image/')) { notify(file && /^audio\//.test(file.type) ? 'That is a sound file, not a photo or a video.' : 'That file is not a photo.'); return null; }
   try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch { notify('This photo could not be opened.'); return null; }
 }
 // Xed 26 Nov: smaller photos, so they arrive fast on slow internet: 1280 px on the long side (sharp on any phone screen), usually 100-220 KB
@@ -5792,7 +5792,9 @@ $('galBtn').onclick = () => { tap(); $('imFile').value = ''; $('imFile').click()
 $('camFile').onchange = () => imFilesIn($('camFile'));
 $('imFile').onchange = () => imFilesIn($('imFile'));
 async function imFilesIn(inp) {
-  let fs = [...(inp.files || [])]; inp.value = '';
+  const fs = [...(inp.files || [])]; inp.value = ''; return imFilesGo(fs);
+}
+async function imFilesGo(fs) {   // picked files; also photos and videos sent again (Xed 16 Dec, 113: they open the editor first, like her own new ones)
   const vids = fs.filter(f => /^video\//.test(f.type));   // Xed 12 Dec (99): a video opens its own send screen (trim, caption); photos go on as before
   if (vids.length) { fs = fs.filter(f => !vids.includes(f)); if (!fs.length) { if (vids.length > 1) notify('Videos go one at a time: the first one is open.'); vdOpen(vids[0], false); return; } notify('Videos go one at a time: send it on its own after these photos.', 6000); }
   if (fs.length > 1) { imMulti(fs.slice(0, 50)); if (fs.length > 50) notify('Up to 50 photos at a time: the first 50 are ready.'); return; }
@@ -7151,7 +7153,7 @@ const infoSeen = new IntersectionObserver(es => { for (const e of es) {
 } }, { rootMargin: '300px' });
 const infoView = new IntersectionObserver(es => {   // which GIFs are really on the screen: the top INFO_PLAY of them play
   for (const e of es) if (e.isIntersecting) infoVis.add(e.target); else infoVis.delete(e.target);
-  const pick = [...infoVis].filter(el => el.isConnected).sort((a, b) => a.compareDocumentPosition(b) & 4 ? -1 : 1).slice(0, INFO_PLAY);
+  const pick = [...infoVis].filter(el => el.isConnected && !el.classList.contains('x18')).sort((a, b) => a.compareDocumentPosition(b) & 4 ? -1 : 1).slice(0, INFO_PLAY);
   for (const el of infoPlaying) if (!pick.includes(el)) el.querySelector('video').pause();
   for (const el of pick) { const v = el.querySelector('video'); if (!v.getAttribute('src')) v.src = v.dataset.src; v.play().catch(() => {}); }
   infoPlaying = pick;
@@ -7204,7 +7206,7 @@ function infoMore() {   // the next page of cells (111)
   for (const c of infoList.slice(infoAt, infoAt += INFO_PAGE)) {
     const mo = month(c.at); if (mo !== infoLast) { h += `<div class="infoMonth">${mo}</div>`; infoLast = mo; }
     h += c.im ? `<button type="button" class="infoCell" data-id="${esc(c.id)}" aria-label="Photo, ${day(c.at)}"><img alt="" src="data:image/${c.im.t ? 'jpeg;base64,' + esc(c.im.t) : 'gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='}"></button>`
-      : `<button type="button" class="infoCell${c.gif.x && !gifRevealed.has(c.id) ? ' veil' : ''}" data-id="${esc(c.id)}" aria-label="GIF, ${day(c.at)}"><video muted loop playsinline preload="none"${c.gif.p && !c.gif.x ? ` poster="${esc(c.gif.p)}"` : ''} data-src="${esc(c.gif.v)}"></video><span class="gifMark">GIF</span></button>`;
+      : `<button type="button" class="infoCell${c.gif.x && !gifRevealed.has(c.id) ? ' x18' : ''}" data-id="${esc(c.id)}" aria-label="GIF, ${day(c.at)}"><video muted loop playsinline preload="none"${c.gif.p && !c.gif.x ? ` poster="${esc(c.gif.p)}"` : ''} data-src="${esc(c.gif.v)}"></video><span class="gifMark">GIF</span></button>`;
   }
   grid.insertAdjacentHTML('beforeend', h);
   for (let i = from; i < grid.children.length; i++) { const el = grid.children[i]; if (!el.classList.contains('infoCell')) continue; infoSeen.observe(el); if (el.querySelector('video')) infoView.observe(el); }
@@ -7264,7 +7266,7 @@ function ctxOpen(el) {   // the held item lifts, the page behind dims and blurs,
   const W = isLink ? Math.min(host.width - 32, r.width) : Math.min(host.width - 64, 300), H = isLink ? r.height : W, menuH = (isLink ? 3 : 2) * 44, gap = 10;
   let x = Math.min(Math.max(16, r.left - host.left + r.width / 2 - W / 2), host.width - W - 16), y = r.top - host.top + r.height / 2 - H / 2;
   y = Math.min(Math.max(max0(), y), host.height - H - menuH - gap - 24);
-  lift.innerHTML = ''; const copy = el.cloneNode(true); copy.classList.remove('held', 'veil'); copy.removeAttribute('id');
+  lift.innerHTML = ''; const copy = el.cloneNode(true); copy.classList.remove('held', 'x18'); copy.removeAttribute('id');
   if (isLink) lift.appendChild(copy); else { const m = el.querySelector('img, video').cloneNode(true); if (m.tagName === 'VIDEO') { m.src = m.dataset.src; m.muted = true; m.disablePictureInPicture = true; m.play().catch(() => {}); } lift.appendChild(m); }
   Object.assign(lift.style, { left: x + 'px', top: y + 'px', width: W + 'px', height: H + 'px' }); lift.style.setProperty('--from', (r.width / W).toFixed(3));
   lift.style.transformOrigin = `${r.left - host.left + r.width / 2 - x}px ${r.top - host.top + r.height / 2 - y}px`;
@@ -7287,10 +7289,10 @@ $('infoBody').addEventListener('click', ev => {
   if (Date.now() - infoHeldAt < 700) { ev.preventDefault(); return; }
   const el = ev.target.closest('.infoCell'); if (!el) return;
   const c = infoMap.get(el.dataset.id); if (!c) return; tap();
-  if (c.im) imOpen(c.id); else if (el.classList.contains('veil')) { gifRevealed.add(c.id); el.classList.remove('veil'); }
+  if (c.im) imOpen(c.id); else if (el.classList.contains('x18')) { gifRevealed.add(c.id); el.classList.remove('x18'); infoView.unobserve(el); infoView.observe(el); }   // revealed: it loads and plays now
 });
 $('infoAct').addEventListener('click', ev => { if (Date.now() - infoHeldAt < 500) return; if (!ev.target.closest('.ctxMenu')) ctxShut(); });
-$('infoAgain').onclick = async () => { const c = infoPick; ctxShut(); if (!c) return; tap(); await (c.im || c.gif ? resendMsg(c) : sendChat(infoPickU || c.text)); closeInfo(true); notify('Sent again.'); };
+$('infoAgain').onclick = async () => { const c = infoPick; ctxShut(); if (!c) return; tap(); if (c.im || c.vd) { closeInfo(true); await resendMsg(c); return; } await (c.gif ? resendMsg(c) : sendChat(infoPickU || c.text)); closeInfo(true); notify('Sent again.'); };
 $('infoShow').onclick = () => { const c = infoPick; ctxShut(); if (!c) return; tap(); closeInfo(true); openChat(); chatJump(c.id); };
 $('infoCopy').onclick = () => { const c = infoPick; ctxShut(); if (!c || !infoPickU) return; tap(); (navigator.clipboard ? navigator.clipboard.writeText(infoPickU) : Promise.reject()).then(() => notify('Link copied.'), () => notify('This phone did not allow copying.')); };
 
@@ -7753,7 +7755,8 @@ function gifRestore(m) {   // the chat redraws often: keep each playing GIF inst
 }
 async function resendMsg(c) {   // the same thing again, as a new message from this phone (Xed 13 Nov)
   if (c.gif) return sendGif({ v: c.gif.v, p: c.gif.p, w: c.gif.w, h: c.gif.h }, c.gif.x);
-  if (c.vn || c.im || c.vd) {
+  if (c.im || c.vd) return againEdit([c]);   // Xed 16 Dec (113): a photo or video opens the editor (trim for a video) and is sent from there, like her own
+  if (c.vn) {
     const v = await vnLoad(c.id);
     if (!v || !v.b) { notify('That is not on this phone yet, so it cannot be sent again.'); return; }
     if (c.vn) return sendVoice(v.b, c.vn.d, c.vn.w, c.vn.m);
@@ -7762,6 +7765,20 @@ async function resendMsg(c) {   // the same thing again, as a new message from t
   }
   if (!chatGate(c.text, null, false)) return;   // audit 5 Dec: the day's word limits hold here too ("Send again" sent a 6th cold reply and a 3rd bad word)
   sendChat(c.text);
+}
+async function againEdit(list) {   // photos and videos from the chat, back into the send screens; their words go back in the caption boxes
+  const fs = [], caps = [];
+  for (const c of list) {
+    const v = await vnLoad(c.id); if (!v || !v.b) continue;
+    const m = v.b.type || v.m || (c.vd ? c.vd.m : 'image/jpeg');
+    fs.push(new File([v.b], (c.vd ? 'video' : 'photo') + (/webm/.test(m) ? '.webm' : c.vd ? '.mp4' : '.jpg'), { type: m }));
+    caps.push((c.im || c.vd).c || '');
+  }
+  if (!fs.length) { notify('That is not on this phone yet, so it cannot be sent again.'); return; }
+  if (fs.some(f => !/^video\//.test(f.type))) { if (dlvOnce == null) dlvOnce = imOnce; imOnce = false; }   // it was a normal photo: view once starts off (her own setting comes back after, as for a delivery photo)
+  openChat(); await imFilesGo(fs);
+  const pics = caps.filter((_, i) => !/^video\//.test(fs[i].type));
+  if (pics.length && !$('imPrev').hidden) { imCaps = pics; imCapShow(); } else if (vdEd && caps[0]) $('vdCap').value = caps[0];
 }
 function gifClick(ev) {
   const again = ev.target.closest('.gifReplay');
@@ -7826,6 +7843,7 @@ function vdClick(ev) {
 }
 let vdViewUrl = null, vdViewBlob = null;
 async function vdView(c) {
+  if (typingBox()) document.activeElement.blur();   // Xed 16 Dec (113): the keyboard goes down the moment a video is tapped, as for photos (it stayed up behind the player and came back on Play)
   const r = await vnLoad(c.id); if (!r || !r.b) return;
   const v = $('vdViewV'); if (vdViewUrl) URL.revokeObjectURL(vdViewUrl);
   vdViewBlob = r.b; vdViewUrl = URL.createObjectURL(r.b); v.src = vdViewUrl; $('vdView').hidden = false; v.play().catch(() => {});
@@ -7839,10 +7857,15 @@ let vdEd = null;
 const vdCv = c => { if (c instanceof HTMLCanvasElement) return c; const d = document.createElement('canvas'); d.width = c.width; d.height = c.height; d.getContext('2d').drawImage(c, 0, 0); return d; };
 async function vdOpen(src, gif, from = 0, alt = []) {   // alt: other addresses of the same linked video, tried when this one cannot be opened
   if (vdEd) vdShut();
-  const E = vdEd = { src, gif, dur: 0, a: 0, b: 0, url: src instanceof Blob ? URL.createObjectURL(src) : src };
+  const E = vdEd = { src, gif, dur: 0, a: 0, b: 0, url: '' };
   $('vdEd').classList.toggle('gif', gif); $('vdEd').hidden = false; $('vdTitle').textContent = gif ? 'Make a GIF' : 'Send a video';
   $('vdGo').setAttribute('aria-label', gif ? 'Save the GIF' : 'Send the video'); $('vdGoTxt').textContent = gif ? 'Up to 10 s · saved in My GIFs' : '';
   $('vdCap').value = ''; $('vdLen').textContent = 'Opening the video…'; $('vdStrip').innerHTML = ''; $('vdBusy').hidden = true; $('vdGo').disabled = true; $('vdWin').hidden = true;
+  if (src instanceof File && src.size <= VD_COPY) {   // Xed 16 Dec (113): her phone said "network error" twice: the picked file stopped reading half way (a video still coming from the cloud); a copy in memory, taken now, cannot
+    src = E.src = await vdCopy(src); if (vdEd !== E) return;
+    if (!src) { vdShut(); notify('This video is not fully on this phone yet (it may still be in Google Photos). Open it once in the Gallery, then pick it again.', 9000); return; }
+  }
+  E.url = src instanceof Blob ? URL.createObjectURL(src) : src;
   const v = $('vdEdV'); v.src = E.url; v.play().catch(() => {});
   try {
     const M = await loadMb(); if (vdEd !== E) return;
@@ -7851,6 +7874,12 @@ async function vdOpen(src, gif, from = 0, alt = []) {   // alt: other addresses 
     if (!vt || !(dur > 0)) throw new Error('no video track');
     const max = gif ? 10 : VD_MAX;
     E.vt = vt; E.dur = dur; E.a = Math.max(0, Math.min(from, dur - Math.min(max, dur))); E.b = Math.min(dur, E.a + max);
+    if (!(await vt.canDecode().catch(() => false))) {   // this phone cannot read this kind of video (an iPhone or old-phone type): a small one goes as it is, no trim
+      if (vdEd !== E) return;
+      if (!vdRawOk(E)) { E.why = 'type'; throw new Error('cannot decode ' + (vt.codec || '?')); }
+      E.raw = true; E.a = 0; E.b = dur; $('vdGo').disabled = false; $('vdLen').textContent = `Goes as it is (${vnFmt(dur * 1000)} · ${Math.max(.1, src.size / 1e6).toFixed(1)} MB): this phone cannot trim this kind of video.`;
+      return;
+    }
     $('vdWin').hidden = false; vdTrimShow(); $('vdGo').disabled = false; v.currentTime = E.a;
     if (!gif && dur > VD_MAX) notify('Videos go up to 5 minutes: move the end to choose the part.', 6000);
     vdStrip(E, M).catch(() => {});
@@ -7858,9 +7887,18 @@ async function vdOpen(src, gif, from = 0, alt = []) {   // alt: other addresses 
     if (vdEd !== E) return;
     logEv('video_open_fail', { e: String(e && e.message || e).slice(0, 120), link: !(src instanceof Blob) });
     vdShut(); if (alt.length) return vdOpen(alt[0], gif, from, alt.slice(1));
-    notify(src instanceof Blob ? 'This phone cannot open that video.' : 'That site does not let the app read its video. Save the video to this phone, then use "From this phone" in My GIFs.', 9000);
+    notify(src instanceof Blob ? (E.why === 'type' ? 'This phone cannot read this kind of video (made on an iPhone or an old phone). Try another video.' : 'This phone cannot open that video.') : 'That site does not let the app read its video. Save the video to this phone, then use "From this phone" in My GIFs.', 9000);
   }
 }
+const VD_COPY = 400e6, VD_RAW = 25e6, VD_STALL = 30e3;
+async function vdCopy(f) {   // the whole file into memory; one more try after a moment; null = it cannot be read
+  for (let i = 0; i < 2; i++) {
+    try { return new Blob([await f.arrayBuffer()], { type: f.type }); }
+    catch (e) { logEv('video_read_fail', { e: String(e && e.message || e).slice(0, 80), mb: Math.round(f.size / 1e6), try: i + 1 }); await new Promise(r => setTimeout(r, 800)); }
+  }
+  return null;
+}
+const vdRawOk = E => !E.gif && E.src instanceof Blob && /^video\/(mp4|quicktime|webm)$/.test(E.src.type) && E.src.size <= VD_RAW && E.dur <= VD_MAX + 5;   // small enough to go as it is
 async function vdStrip(E, M) {   // little pictures along the trim bar, like WhatsApp
   const n = 8, sink = new M.CanvasSink(E.vt, { width: 64, height: 64, fit: 'cover', poolSize: 0 });
   for await (const r of sink.canvasesAtTimestamps(Array.from({ length: n }, (_, i) => (i + .5) * E.dur / n))) { if (vdEd !== E) return; if (r) $('vdStrip').appendChild(vdCv(r.canvas)); }
@@ -7904,6 +7942,7 @@ function vdShut() {
 $('vdX').onclick = () => { tap(); vdShut(); };
 const vdBack = () => (!$('vdView').hidden && (vdViewShut(), true)) || (!!vdEd && (vdShut(), true));   // the phone's Back button closes the video or the send screen first
 async function vdShrink(E, onP) {   // the kept part, made small: 480 on the short side for a video, 320 and no sound for a GIF
+  if (E.raw) return { blob: E.src, w: E.vt.displayWidth, h: E.vt.displayHeight };   // this phone cannot read it: the file as it is
   const M = await loadMb(), W = E.vt.displayWidth, H = E.vt.displayHeight, side = E.gif ? 320 : 480, big = Math.min(W, H) > side;
   const w = big ? (W < H ? side : Math.round(W * side / H / 2) * 2) : W, h = big ? (W < H ? Math.round(H * side / W / 2) * 2 : side) : H;
   const video = mode => ({ bitrate: new M.Quality({ bitrate: E.gif ? GIF_BPS : VD_BPS, bitrateMode: mode }), forceTranscode: true, ...(big ? { width: w, height: h, fit: 'fill' } : {}), ...(E.gif ? { frameRate: 15 } : {}) });
@@ -7927,22 +7966,26 @@ async function vdThumb(E) {   // the small picture that travels with the message
 $('vdGo').onclick = async () => {
   const E = vdEd; if (!E || E.busy || !E.dur) return;
   tap(); E.busy = true; $('vdEdV').pause(); $('vdBusy').hidden = false;
-  const say = p => { if (vdEd === E) $('vdPct').textContent = `${E.gif ? 'Making the GIF…' : 'Making it smaller…'} ${Math.round(p * 100)}%`; }; say(0);
+  let last = Date.now(), dog = 0;
+  const say = p => { last = Date.now(); if (vdEd === E) $('vdPct').textContent = `${E.gif ? 'Making the GIF…' : 'Making it smaller…'} ${Math.round(p * 100)}%`; }; say(0);
+  const stall = new Promise((_, no) => { dog = setInterval(() => { if (Date.now() - last < VD_STALL) return; clearInterval(dog); E.stalled = true; if (E.cv) E.cv.cancel().catch(() => {}); no(new Error('stalled')); }, 2000); });   // Xed 16 Dec (113): no progress for 30 s = this phone is stuck on this video (it waited 4 minutes before)
   try {
-    const t0 = Date.now(), r = await vdShrink(E, say); if (!r || vdEd !== E) return;
+    const t0 = Date.now(), r = await Promise.race([vdShrink(E, say), stall]); clearInterval(dog); if (!r || vdEd !== E) return;
     const t = await vdThumb(E).catch(() => ''), cap = !E.gif && $('vdCap').value.trim();
     if (vdEd !== E) return;   // closed in the last moment: nothing is sent
-    const vd = cleanVd({ s: r.blob.size, w: r.w, h: r.h, d: (E.b - E.a) * 1000, m: 'video/mp4', t, g: E.gif, ...(cap ? { c: cap } : {}) });
+    const vd = cleanVd({ s: r.blob.size, w: r.w, h: r.h, d: (E.b - E.a) * 1000, m: r.blob.type === 'video/webm' ? 'video/webm' : 'video/mp4', t, g: E.gif, ...(cap ? { c: cap } : {}) });
     logEv('video_made', { gif: E.gif, ms: Date.now() - t0, len: Math.round(E.b - E.a), in: E.src instanceof Blob ? E.src.size : 0, out: r.blob.size });
     if (!vd) { E.busy = false; $('vdBusy').hidden = true; notify(E.gif ? 'That GIF came out too big. Choose a shorter part.' : 'That video came out too big. Choose a shorter part.', 7000); return; }
     if (E.input) try { E.input.dispose(); } catch {}
     vdShut();
     if (E.gif) myGifAdd(r.blob, vd); else sendVideo(r.blob, vd);
   } catch (e) {
+    clearInterval(dog);
     if (vdEd !== E) { try { E.input.dispose(); } catch {} return; }   // closed while it was being made
     E.busy = false; E.cv = null; $('vdBusy').hidden = true;
-    logEv('video_make_fail', { gif: E.gif, e: String(e && e.message || e).slice(0, 160) });
-    notify('This phone could not make the video smaller. Try a shorter part.', 7000);
+    logEv('video_make_fail', { gif: E.gif, e: String(e && e.message || e).slice(0, 160), stalled: !!E.stalled });
+    if (E.stalled && !E.raw && vdRawOk(E)) { E.raw = true; E.a = 0; E.b = E.dur; return $('vdGo').onclick(); }   // stuck, but small: it goes as it is
+    notify(E.stalled ? 'This phone cannot make this video smaller. Try a shorter part or another video.' : 'This phone could not make the video smaller. Try a shorter part.', 7000);
   }
 };
 $('vidGif').onclick = async () => {   // Watch: a GIF from the video on screen, starting where it is now
@@ -8970,8 +9013,10 @@ $('selFwd').onclick = async () => {   // Xed 14 Dec (101): every ticked message 
   if (!sel) return; tap();
   const ids = sel, list = chatAll().filter(c => ids.has(c.id) && !c.del && !(c.im && (c.im.vo || isDw(c)))).sort((a, b) => a.at - b.at);   // a view-once photo or a drawing for sale is never sent on
   selEnd(); if (!list.length) { notify('Nothing ticked can be sent again.'); return; }
-  for (const c of list) await resendMsg(c);
-  notify(list.length > 1 ? `Sent ${list.length} again.` : 'Sent again.');
+  const media = list.filter(c => c.im || c.vd), rest = list.filter(c => !media.includes(c));   // Xed 16 Dec (113): photos and videos open the editor first; the rest goes at once
+  for (const c of rest) await resendMsg(c);
+  if (rest.length) notify(rest.length > 1 ? `Sent ${rest.length} again.` : 'Sent again.');
+  if (media.length) await againEdit(media);
 };
 function holdToOpen(el, pick, open) {   // press and hold about half a second, without moving, opens the menu
   el.addEventListener('pointerdown', ev => {
@@ -13907,7 +13952,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261216-103805';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261216-112936';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
