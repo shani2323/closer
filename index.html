@@ -1000,6 +1000,7 @@
   .vgifTxt { padding: 2px 4px; border: 1.8px solid currentColor; border-radius: 5px; font-size: 11px; font-weight: 800; letter-spacing: .02em; }
   .vdStage { flex: 1; min-height: 0; position: relative; display: grid; place-items: center; }
   .vdStage video, #vdViewV { width: 100%; height: 100%; object-fit: contain; background: #000; }
+  .vdStage > video { position: absolute; inset: 0; }   /* Xed 16 Dec (118): the picture fits the room left; at full size it covered the caption box once the keyboard was up on a shorter phone */
   #vdViewV { flex: 1; min-height: 0; }
   /* Xed 16 Dec (115): the app's own player controls, not Chrome's: a big play button, a seek bar with times, sound; a tap shows or hides them */
   .vdBig { position: absolute; left: 50%; top: 50%; width: 72px; height: 72px; margin: -36px 0 0 -36px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: rgba(44, 44, 46, .62); color: #fff; -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); transition: opacity .2s, transform .1s; }
@@ -1020,6 +1021,8 @@
   .vdStrip { position: absolute; inset: 0; display: flex; border-radius: 10px; overflow: hidden; background: rgba(255, 255, 255, .08); }
   .vdStrip canvas { flex: 1; min-width: 0; width: 0; height: 100%; opacity: 0; transition: opacity 220ms ease-out; }   /* each picture fades into its own place; nothing moves */
   .vdStrip canvas.on { opacity: 1; }
+  .vdPeek { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; pointer-events: none; }   /* Xed 16 Dec (118): the big picture while a handle is dragged */
+  .vdPeek[hidden] { display: none; }
   .vdShade { position: absolute; top: 0; bottom: 0; background: rgba(0, 0, 0, .6); pointer-events: none; }
   #vdShL { left: 0; border-radius: 10px 0 0 10px; }
   #vdShR { right: 0; border-radius: 0 10px 10px 0; }
@@ -2633,7 +2636,7 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
   <div class="imCapRow" id="imCapRow"><input class="imCapIn" id="imCapIn" type="text" maxlength="500" autocomplete="off" enterkeyhint="send" placeholder="Add a caption…" aria-label="Caption"></div>
   <div class="imSend"><button type="button" class="onceBtn" id="imOnceBtn" aria-label="View once">1</button><span id="imOnceTxt"></span><button type="button" class="icon send" id="imGo" aria-label="Send the photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></div>
 <div class="imView vdEd gifAg" id="gifAg" hidden role="dialog" aria-label="Send the GIF again"><div class="imTop"><button type="button" id="gifAgX" aria-label="Close">✕</button><span id="gifAgT">Send the GIF again</span></div><div class="vdStage"><video id="gifAgV" playsinline muted loop autoplay></video></div><div class="imCapRow"><input class="imCapIn" id="gifAgCap" type="text" maxlength="500" autocomplete="off" enterkeyhint="send" placeholder="Add a caption…" aria-label="Caption"></div><div class="imSend"><span></span><button type="button" class="icon send" id="gifAgGo" aria-label="Send the GIF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></div>
-<div class="imView vdEd" id="vdEd" hidden role="dialog" aria-label="Send a video"><div class="imTop"><button type="button" id="vdX" aria-label="Close">✕</button><span id="vdTitle">Send a video</span></div><div class="vdStage"><video id="vdEdV" playsinline muted loop preload="auto"></video><div class="vdBusy" id="vdBusy" hidden><span id="vdPct"></span></div></div><div class="vdTrim" id="vdTrim"><div class="vdStrip" id="vdStrip"></div><i class="vdShade" id="vdShL"></i><i class="vdShade" id="vdShR"></i><div class="vdWin" id="vdWin"><span class="vdH" id="vdA" role="slider" aria-label="Start of the part to keep"></span><span class="vdH" id="vdB" role="slider" aria-label="End of the part to keep"></span></div><i class="vdNow" id="vdNow"></i></div><p class="vdLen" id="vdLen"></p><div class="imCapRow" id="vdCapRow"><input class="imCapIn" id="vdCap" type="text" maxlength="500" autocomplete="off" enterkeyhint="send" placeholder="Add a caption…" aria-label="Caption"></div><div class="imSend"><span id="vdGoTxt"></span><button type="button" class="icon send" id="vdGo" aria-label="Send the video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></div>
+<div class="imView vdEd" id="vdEd" hidden role="dialog" aria-label="Send a video"><div class="imTop"><button type="button" id="vdX" aria-label="Close">✕</button><span id="vdTitle">Send a video</span></div><div class="vdStage"><video id="vdEdV" playsinline muted loop preload="auto"></video><canvas id="vdPeek" class="vdPeek" hidden aria-hidden="true"></canvas><div class="vdBusy" id="vdBusy" hidden><span id="vdPct"></span></div></div><div class="vdTrim" id="vdTrim"><div class="vdStrip" id="vdStrip"></div><i class="vdShade" id="vdShL"></i><i class="vdShade" id="vdShR"></i><div class="vdWin" id="vdWin"><span class="vdH" id="vdA" role="slider" aria-label="Start of the part to keep"></span><span class="vdH" id="vdB" role="slider" aria-label="End of the part to keep"></span></div><i class="vdNow" id="vdNow"></i></div><p class="vdLen" id="vdLen"></p><div class="imCapRow" id="vdCapRow"><input class="imCapIn" id="vdCap" type="text" maxlength="500" autocomplete="off" enterkeyhint="send" placeholder="Add a caption…" aria-label="Caption"></div><div class="imSend"><span id="vdGoTxt"></span><button type="button" class="icon send" id="vdGo" aria-label="Send the video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></div>
 <div class="imView vdView" id="vdView" hidden role="dialog" aria-label="Video"><div class="imTop"><button type="button" id="vdViewX" class="imPill" aria-label="Back to the chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span></span><button type="button" id="vdGifBtn" class="vdGifBtn">Make GIF</button></div><video id="vdViewV" playsinline></video><button type="button" id="vdPlay" class="vdBig" aria-label="Pause"></button><div class="vdBar"><button type="button" id="vdMute" class="imPill" aria-label="Sound off"></button><input id="vdSeek" type="range" min="0" max="1000" value="0" aria-label="Where in the video"><span id="vdTime">0:00 / 0:00</span></div></div>
 <div class="splash" id="splash" aria-hidden="true"><b>1+1=1</b><span id="splashSide"></span></div>
 
@@ -7984,6 +7987,17 @@ async function vdStrip(E, M) {   // little pictures along the trim bar, like Wha
   for (let i = 0; i < n; i++) { const c = document.createElement('canvas'); c.width = pw; c.height = ph; box.appendChild(c); slots.push(c); }
   const sink = new M.CanvasSink(E.vt, { width: pw, height: ph, fit: 'cover', poolSize: 0 }); let i = 0;
   for await (const r of sink.canvasesAtTimestamps(Array.from({ length: n }, (_, k) => (k + .5) * E.dur / n))) { if (vdEd !== E) return; const c = slots[i++]; if (r && c) { c.getContext('2d').drawImage(r.canvas, 0, 0, pw, ph); c.classList.add('on'); } }
+  // Xed 16 Dec (118, his yes): pictures for the big preview while a handle is dragged. A real phone takes long to jump the video, so
+  // the picture lagged behind the finger; these show at once and the video catches up after the finger lets go
+  const pk = Math.min(60, Math.max(24, Math.round(E.dur * 3))), vw = E.vt.displayWidth || 480, vh = E.vt.displayHeight || 270, w = Math.min(480, vw), h = Math.max(2, Math.round(w * vh / vw));
+  const big = new M.CanvasSink(E.vt, { width: w, height: h, fit: 'fill', poolSize: 0 }); E.peek = []; let j = 0;
+  for await (const r of big.canvasesAtTimestamps(Array.from({ length: pk }, (_, k) => (k + .5) * E.dur / pk))) { if (vdEd !== E) return; const t = (j++ + .5) * E.dur / pk; if (r) E.peek.push({ t, c: vdCv(r.canvas) }); }
+}
+function vdPeekAt(t) {   // (118) the nearest ready picture, big, at once
+  const P = vdEd && vdEd.peek; if (!P || !P.length) return;
+  let best = P[0]; for (const p of P) if (Math.abs(p.t - t) < Math.abs(best.t - t)) best = p;
+  const c = $('vdPeek'); if (c.width !== best.c.width || c.height !== best.c.height) { c.width = best.c.width; c.height = best.c.height; }
+  c.getContext('2d').drawImage(best.c, 0, 0); c.dataset.t = best.t; c.hidden = false;
 }
 function vdTrimShow() {
   const E = vdEd, pc = t => (t / E.dur * 100).toFixed(3) + '%', rc = t => (100 - t / E.dur * 100).toFixed(3) + '%', len = E.b - E.a, mb = len * (E.gif ? GIF_BPS : VD_BPS + 64e3) / 8e6;
@@ -7999,7 +8013,7 @@ let vdDrag = null, vdSeekTo = null, vdNowOn = false;
 function vdEdSeek(t) {   // (118) one jump at a time: while the video is still finding the last spot, only the newest wish waits (dragging piled up dozens: the stutter)
   const v = $('vdEdV'); if (v.seeking) { vdSeekTo = t; return; } vdSeekTo = null; v.currentTime = t;
 }
-$('vdEdV').addEventListener('seeked', () => { if (vdSeekTo === null) return; const t = vdSeekTo; vdSeekTo = null; $('vdEdV').currentTime = t; });
+$('vdEdV').addEventListener('seeked', () => { if (vdSeekTo === null && !vdDrag) $('vdPeek').hidden = true; if (vdSeekTo === null) return; const t = vdSeekTo; vdSeekTo = null; $('vdEdV').currentTime = t; });
 function vdNowLoop() {   // (118) the white line follows the video on every screen frame, not 4 hops a second
   const E = vdEd, v = $('vdEdV'); if (!E || v.paused) { vdNowOn = false; return; }
   if (E.dur && !vdDrag) { if (v.currentTime >= E.b - .03) vdEdSeek(E.a); $('vdNow').style.left = (Math.min(v.currentTime, E.b) / E.dur * 100).toFixed(3) + '%'; }
@@ -8020,12 +8034,12 @@ $('vdTrim').addEventListener('pointermove', e => {
   if (d.k === 'a') E.a = Math.min(Math.max(0, d.a + dt, d.b - max), d.b - min);
   else if (d.k === 'b') E.b = Math.max(Math.min(E.dur, d.b + dt, d.a + max), d.a + min);
   else { const len = d.b - d.a; E.a = Math.min(Math.max(0, d.a + dt), E.dur - len); E.b = E.a + len; }
-  vdTrimShow(); vdEdSeek(d.k === 'b' ? E.b : E.a); $('vdNow').style.left = ((d.k === 'b' ? E.b : E.a) / E.dur * 100).toFixed(3) + '%';
+  vdTrimShow(); vdPeekAt(d.k === 'b' ? E.b : E.a); vdEdSeek(d.k === 'b' ? E.b : E.a); $('vdNow').style.left = ((d.k === 'b' ? E.b : E.a) / E.dur * 100).toFixed(3) + '%';
 });
-const vdDragEnd = () => { if (!vdDrag) return; vdDrag = null; for (const id of ['vdA', 'vdB', 'vdWin']) $(id).classList.remove('vdGrab'); const v = $('vdEdV'); if (vdEd) { vdEdSeek(vdEd.a); v.play().catch(() => {}); } };
+const vdDragEnd = () => { if (!vdDrag) return; vdDrag = null; for (const id of ['vdA', 'vdB', 'vdWin']) $(id).classList.remove('vdGrab'); const v = $('vdEdV'); if (vdEd) { vdEdSeek(vdEd.a); v.play().catch(() => {}); } setTimeout(() => { if (!vdDrag) $('vdPeek').hidden = true; }, 1500); };   // (118) the real video takes over (at the latest after 1.5 s)
 $('vdTrim').addEventListener('pointerup', vdDragEnd); $('vdTrim').addEventListener('pointercancel', vdDragEnd);
 function vdShut() {
-  const E = vdEd; if (!E) return; vdEd = null; vdDrag = null;
+  const E = vdEd; if (!E) return; vdEd = null; vdDrag = null; $('vdPeek').hidden = true;
   if (E.cv) E.cv.cancel().catch(() => {});
   const v = $('vdEdV'); v.pause(); v.removeAttribute('src'); v.load();
   if (E.src instanceof Blob) URL.revokeObjectURL(E.url);
@@ -14048,7 +14062,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261216-144634';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261216-155447';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
