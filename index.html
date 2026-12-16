@@ -633,6 +633,7 @@
      follow the part of the screen still visible above the keyboard (both stay 0 everywhere else) */
   .dock { bottom: var(--kbGap, 0px); }
   .fake { top: var(--vvTop, 0px); bottom: var(--kbGap, 0px); }
+  body.kbUp .topbar { transform: translateY(var(--vvTop, 0px)); }   /* Xed 16 Dec (116), photo: "app name it's gone when keyboard is open": his phone slides the whole page up under the keyboard; the title bar and tabs slid out of sight and the chat banner went under the camera. They now ride down with the visible part (the chat sits under them, chatTabRoom measures the tabs) */
   .fake .dock { bottom: 0; }
   /* Xed 3 Dec (59): the big office chat is laid out by the page itself: the list takes only the room between the header and the message box.
      Before, its height was measured by code a moment after the keyboard moved; when that measurement came late or not at all, the list kept
@@ -13995,7 +13996,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261216-122242';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261216-130833';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
