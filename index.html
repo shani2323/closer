@@ -272,8 +272,8 @@
   .infoCell img, .infoCell video { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
   .infoCell:active { filter: brightness(.72); }
   .infoCell.held, .infoLink.held { transform: scale(.94); }
-  .infoCell.x18 video { visibility: hidden; }   /* Xed 16 Dec (113): a hidden 18+ GIF is a calm dark tile; it played under a live 18px blur. Its old class name "veil" was also the full-screen heart glow, so every hidden GIF covered the app in a pink glow */
-  .infoCell.x18::after { content: '18+'; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 4px 9px; border-radius: 12px; background: rgba(255, 255, 255, .12); font-size: 12px; font-weight: 600; color: #fff; }
+  /* Xed 16 Dec (114): 18+ GIFs load and play like the others (his pick: "Play openly, small 18+ badge"); still at most 6 play, far ones unload. The class was "veil", also the full-screen heart glow (113) */
+  .infoCell.x18::after { content: '18+'; position: absolute; top: 6px; right: 6px; padding: 2px 6px; border-radius: 8px; background: rgba(0, 0, 0, .55); font-size: 11px; font-weight: 600; color: #fff; pointer-events: none; }
   .infoCell .gifMark { position: absolute; left: 6px; bottom: 6px; padding: 1px 5px; border-radius: 5px; background: rgba(0, 0, 0, .5); font-size: 10px; font-weight: 700; letter-spacing: .02em; color: #fff; }
   .infoMonth { grid-column: 1 / -1; padding: 18px 16px 8px; font-size: 20px; font-weight: 700; letter-spacing: -.02em; color: var(--label); }
   .infoMonth:first-child { padding-top: 6px; }
@@ -7153,9 +7153,10 @@ const infoSeen = new IntersectionObserver(es => { for (const e of es) {
 } }, { rootMargin: '300px' });
 const infoView = new IntersectionObserver(es => {   // which GIFs are really on the screen: the top INFO_PLAY of them play
   for (const e of es) if (e.isIntersecting) infoVis.add(e.target); else infoVis.delete(e.target);
-  const pick = [...infoVis].filter(el => el.isConnected && !el.classList.contains('x18')).sort((a, b) => a.compareDocumentPosition(b) & 4 ? -1 : 1).slice(0, INFO_PLAY);
+  const pick = [...infoVis].filter(el => el.isConnected).sort((a, b) => a.compareDocumentPosition(b) & 4 ? -1 : 1).slice(0, INFO_PLAY);
   for (const el of infoPlaying) if (!pick.includes(el)) el.querySelector('video').pause();
   for (const el of pick) { const v = el.querySelector('video'); if (!v.getAttribute('src')) v.src = v.dataset.src; v.play().catch(() => {}); }
+  for (const el of infoVis) if (el.isConnected && !pick.includes(el)) { const v = el.querySelector('video'); if (!v.getAttribute('src')) { v.preload = 'metadata'; v.src = v.dataset.src; } }   // Xed 16 Dec (114): the rest on screen load paused and show their picture, never a dark empty tile; far ones still unload
   infoPlaying = pick;
 }, { threshold: .35 });
 const infoNext = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) infoMore(); }, { rootMargin: '600px' });
@@ -7206,7 +7207,7 @@ function infoMore() {   // the next page of cells (111)
   for (const c of infoList.slice(infoAt, infoAt += INFO_PAGE)) {
     const mo = month(c.at); if (mo !== infoLast) { h += `<div class="infoMonth">${mo}</div>`; infoLast = mo; }
     h += c.im ? `<button type="button" class="infoCell" data-id="${esc(c.id)}" aria-label="Photo, ${day(c.at)}"><img alt="" src="data:image/${c.im.t ? 'jpeg;base64,' + esc(c.im.t) : 'gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='}"></button>`
-      : `<button type="button" class="infoCell${c.gif.x && !gifRevealed.has(c.id) ? ' x18' : ''}" data-id="${esc(c.id)}" aria-label="GIF, ${day(c.at)}"><video muted loop playsinline preload="none"${c.gif.p && !c.gif.x ? ` poster="${esc(c.gif.p)}"` : ''} data-src="${esc(c.gif.v)}"></video><span class="gifMark">GIF</span></button>`;
+      : `<button type="button" class="infoCell${c.gif.x ? ' x18' : ''}" data-id="${esc(c.id)}" aria-label="GIF, ${day(c.at)}"><video muted loop playsinline preload="none"${c.gif.p ? ` poster="${esc(c.gif.p)}"` : ''} data-src="${esc(c.gif.v)}"></video><span class="gifMark">GIF</span></button>`;
   }
   grid.insertAdjacentHTML('beforeend', h);
   for (let i = from; i < grid.children.length; i++) { const el = grid.children[i]; if (!el.classList.contains('infoCell')) continue; infoSeen.observe(el); if (el.querySelector('video')) infoView.observe(el); }
@@ -7289,7 +7290,7 @@ $('infoBody').addEventListener('click', ev => {
   if (Date.now() - infoHeldAt < 700) { ev.preventDefault(); return; }
   const el = ev.target.closest('.infoCell'); if (!el) return;
   const c = infoMap.get(el.dataset.id); if (!c) return; tap();
-  if (c.im) imOpen(c.id); else if (el.classList.contains('x18')) { gifRevealed.add(c.id); el.classList.remove('x18'); infoView.unobserve(el); infoView.observe(el); }   // revealed: it loads and plays now
+  if (c.im) imOpen(c.id);
 });
 $('infoAct').addEventListener('click', ev => { if (Date.now() - infoHeldAt < 500) return; if (!ev.target.closest('.ctxMenu')) ctxShut(); });
 $('infoAgain').onclick = async () => { const c = infoPick; ctxShut(); if (!c) return; tap(); if (c.im || c.vd) { closeInfo(true); await resendMsg(c); return; } await (c.gif ? resendMsg(c) : sendChat(infoPickU || c.text)); closeInfo(true); notify('Sent again.'); };
@@ -13952,7 +13953,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261216-112936';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261216-114727';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
