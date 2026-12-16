@@ -1035,7 +1035,9 @@
   .vdH.vdGrab { transform: scaleY(1.08); background: #ffe14d; }
   #vdA { left: -18px; border-radius: 10px 0 0 10px; }
   #vdB { right: -18px; border-radius: 0 10px 10px 0; }
-  .vdNow { position: absolute; top: -6px; bottom: -6px; width: 4px; margin-left: -2px; border-radius: 2px; background: #fff; box-shadow: 0 0 4px rgba(0, 0, 0, .55); pointer-events: none; }
+  .vdNow { position: absolute; top: -6px; bottom: -6px; width: 4px; margin-left: -2px; border-radius: 2px; background: #fff; box-shadow: 0 0 4px rgba(0, 0, 0, .55); pointer-events: none; z-index: 3; transition: transform 120ms ease-out; }
+  .vdNow::before { content: ''; position: absolute; left: 50%; top: -5px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .5); }   /* Xed 16 Dec (119): a knob says the line can be held */
+  .vdNow.vdGrab { transform: scaleX(1.5); }
   @media (prefers-reduced-motion: reduce) { .vdStrip canvas, .vdH, .vdWin { transition: none; } }
   .vdLen { margin: 10px 0 8px; color: rgba(235, 235, 245, .75); font-size: 14px; text-align: center; font-variant-numeric: tabular-nums; }
   .vdEd.gif #vdCapRow { display: none; }
@@ -1183,6 +1185,8 @@
   .imAlb b { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0, 0, 0, .5); color: #fff; font-size: 26px; font-weight: 600; letter-spacing: -.01em; pointer-events: none; }
   /* Xed 26 Nov: crop and draw before sending, like WhatsApp. Tools are the same 42 px circles as the close button; the one in use turns white. */
   .imTop span { flex: 1; }
+  .vdEd .imTop::after { content: ''; flex: none; width: 42px; }   /* Xed 16 Dec (119): as wide as the close button, so the title sits in the true middle (it was 26 pt right) */
+  .vdEd .imTop span { min-width: 0; font-size: 17px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .imTop .imTool { display: grid; place-items: center; padding: 0; transition: background-color .15s, color .15s, transform .1s ease-out; }
   .imTop .imTool[hidden] { display: none; }
   .imTop .imTool:active { transform: scale(.9); }
@@ -8022,21 +8026,22 @@ function vdNowLoop() {   // (118) the white line follows the video on every scre
 $('vdEdV').addEventListener('play', () => { if (!vdNowOn) { vdNowOn = true; requestAnimationFrame(vdNowLoop); } });
 $('vdTrim').addEventListener('pointerdown', e => {
   const E = vdEd; if (!E || !E.dur || E.busy) return;
-  const k = e.target.id === 'vdA' ? 'a' : e.target.id === 'vdB' ? 'b' : e.target.closest('#vdWin') ? 'w' : '';
-  const W = $('vdTrim').clientWidth, v = $('vdEdV');
+  const W = $('vdTrim').clientWidth, v = $('vdEdV'), nx = $('vdNow').getBoundingClientRect(), onLine = Math.abs(e.clientX - (nx.left + nx.width / 2)) <= 24;
+  const k = e.target.id === 'vdA' ? 'a' : e.target.id === 'vdB' ? 'b' : onLine ? 'n' : e.target.closest('#vdWin') ? 'w' : '';   // Xed 16 Dec (119): a finger on the white line holds the line, to look at any moment
   if (!k) { const t = Math.max(E.a, Math.min(E.b, (e.clientX - $('vdTrim').getBoundingClientRect().left) / W * E.dur)); vdEdSeek(t); return; }   // a tap on the bar: look at that moment
-  e.preventDefault(); $('vdTrim').setPointerCapture(e.pointerId); vdDrag = { k, x: e.clientX, a: E.a, b: E.b, W }; v.pause();
-  $(k === 'a' ? 'vdA' : k === 'b' ? 'vdB' : 'vdWin').classList.add('vdGrab'); if (navigator.vibrate) navigator.vibrate(8);   // (118) the held handle shows it, and a small tick in the hand
+  e.preventDefault(); $('vdTrim').setPointerCapture(e.pointerId); vdDrag = { k, x: e.clientX, a: E.a, b: E.b, W, o: e.clientX - (nx.left + nx.width / 2) }; v.pause();
+  $(k === 'a' ? 'vdA' : k === 'b' ? 'vdB' : k === 'n' ? 'vdNow' : 'vdWin').classList.add('vdGrab'); if (navigator.vibrate) navigator.vibrate(8);   // (118) the held handle shows it, and a small tick in the hand
 });
 $('vdTrim').addEventListener('pointermove', e => {
   const E = vdEd, d = vdDrag; if (!E || !d) return;
+  if (d.k === 'n') { const t = Math.max(E.a, Math.min(E.b, (e.clientX - d.o - $('vdTrim').getBoundingClientRect().left) / d.W * E.dur)); d.t = t; $('vdNow').style.left = (t / E.dur * 100).toFixed(3) + '%'; vdPeekAt(t); vdEdSeek(t); return; }   // (119) the line follows the finger, the picture shows that moment at once
   const dt = (e.clientX - d.x) / d.W * E.dur, max = E.gif ? 10 : VD_MAX, min = Math.min(.5, E.dur);
   if (d.k === 'a') E.a = Math.min(Math.max(0, d.a + dt, d.b - max), d.b - min);
   else if (d.k === 'b') E.b = Math.max(Math.min(E.dur, d.b + dt, d.a + max), d.a + min);
   else { const len = d.b - d.a; E.a = Math.min(Math.max(0, d.a + dt), E.dur - len); E.b = E.a + len; }
   vdTrimShow(); vdPeekAt(d.k === 'b' ? E.b : E.a); vdEdSeek(d.k === 'b' ? E.b : E.a); $('vdNow').style.left = ((d.k === 'b' ? E.b : E.a) / E.dur * 100).toFixed(3) + '%';
 });
-const vdDragEnd = () => { if (!vdDrag) return; vdDrag = null; for (const id of ['vdA', 'vdB', 'vdWin']) $(id).classList.remove('vdGrab'); const v = $('vdEdV'); if (vdEd) { vdEdSeek(vdEd.a); v.play().catch(() => {}); } setTimeout(() => { if (!vdDrag) $('vdPeek').hidden = true; }, 1500); };   // (118) the real video takes over (at the latest after 1.5 s)
+const vdDragEnd = () => { if (!vdDrag) return; const d = vdDrag; vdDrag = null; for (const id of ['vdA', 'vdB', 'vdWin', 'vdNow']) $(id).classList.remove('vdGrab'); const v = $('vdEdV'); if (vdEd) { vdEdSeek(d.k === 'n' && d.t != null ? d.t : vdEd.a); v.play().catch(() => {}); }   /* (119) let go of the line: it plays on from there */ setTimeout(() => { if (!vdDrag) $('vdPeek').hidden = true; }, 1500); };   // (118) the real video takes over (at the latest after 1.5 s)
 $('vdTrim').addEventListener('pointerup', vdDragEnd); $('vdTrim').addEventListener('pointercancel', vdDragEnd);
 function vdShut() {
   const E = vdEd; if (!E) return; vdEd = null; vdDrag = null; $('vdPeek').hidden = true;
@@ -14062,7 +14067,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261216-155447';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261216-163342';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
