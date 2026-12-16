@@ -3277,8 +3277,7 @@ function noteToys() { let ch = false; for (const k in KINDS) if (state[k] && sta
 steady(() => { noteToys(); if (!partnerOnline() || Object.keys(KINDS).some(k => state[k] && !state[k].connected)) render(); }, 20000);   // keeps "5 min ago" fresh while she or a toy is away
 const pn = () => hiding && fk ? fk.name : partnerName;   // Xed 26 Nov: while the office chat shows, the other one is the colleague everywhere
 const who = () => pn() || 'Your partner';
-const LONG_AWAY_MS = 3 * 3600e3;   // away this long: "just you" mode
-let wasAlone = null, shownOnline = null, aloneMoved = false, longGone = false;
+let wasAlone = null, shownOnline = null, aloneMoved = false;
 // What the screen says: still "online" through a short gap (an app switch, a weak signal), on both phones, for 30 s (Xed 11 Nov).
 // Only the words: the toys and the controls still go by the real 5 s rule.
 const SHOW_GRACE_MS = 30000;
@@ -3363,18 +3362,14 @@ steady(() => { if (online) meOnlineAt = Date.now(); if (partnerShown() + ',' + m
 function render() {
   const onKinds = Object.keys(KINDS).filter(k => state[k].connected), solo = onKinds.length === 1;
   const together = isRemote || partnerShown(), trio = onKinds.length === 2;
-  // The toys-only "just you" screen: a phone never linked to a partner, or a partner gone 3 hours or more. A short absence
-  // (a few seconds, minutes, an hour) changes nothing: both phones stay where they were (Xed 11 Nov).
+  // The toys-only "just you" screen: only a phone never linked to a partner. An absence, short or long, changes nothing:
+  // both phones stay where they were (Xed 11 Nov; long absences too since 16 Dec, 111).
   const here = isRemote || partnerLive();   // ghost mode only changes what the screen says: the chat never hides while he is really here
-  const longAway = !here && seenAt() > 0 && Date.now() - seenAt() >= LONG_AWAY_MS, alone = !here && ((!pair && !partnerName) || longAway);   // no last-seen time known yet counts as a short absence
+  // Xed 16 Dec (111), pick "Chat always open": a partner gone 3 hours or more no longer hides her Chat, typing box, tabs and Call
+  // (she thought the pairing broke and could not leave him messages); "not seen for 4 h" and the away note say it, her messages wait in the mailbox
+  const alone = !here && !pair && !partnerName;
   document.body.classList.toggle('alone', alone);
   shownOnline = partnerShown() + ',' + meShown();
-  longGone = longAway;
-  if (longAway && !wasAlone) {   // gone for hours, into "just you": Play; this phone's section counts as oldest, so the partner's phone decides when back
-    aloneMoved = true; panelV = 0; keep('panelV', 0);
-    if (!['play', 'watch'].includes(panel)) openPanel('play', true, true);
-    if (wasAlone === false) notify(`${who()} has been away a while. It's just you for now.`);
-  }
   if (alone && panel === 'chat') { aloneMoved = true; openPanel('play', true, true); }   // audit 5 Dec: "just you" hides the chat and the tabs, so on Chat the screen was empty: her brand-new phone, not linked yet (the app opens on Chat), and after Back or Done while the partner is away for hours. It shows Play until the partner is here
   if (!alone && wasAlone && aloneMoved) { aloneMoved = false; if (panel === 'play') openPanel('chat', true, true); }   // the partner is back: home is the chat, unless their phone shows another section
   wasAlone = alone;
@@ -3410,7 +3405,7 @@ function render() {
   if (seenTogether !== null && together !== seenTogether) {   // partner mode switches on and off by itself
     if (together) { notify(`${who()} is here. You're together now 💞`); burst('💞'); }
     else if (panel !== 'chat') {}   // Watch, games, Play, Draw: nothing pops up; the header says away and what is on screen carries on (Xed 13 Nov)
-    else notify(`${who()} is away. You stay where you are, and messages reach ${who()} when back.`);   // never moves the section: both phones stay where they were until one of you changes it (Xed 11 Nov)
+    else notify(`${who()} is away. Your messages still go straight to ${who()}'s phone.`);   // 111: they do (ghost too); "reach him when back" made her think they waited. Never moves the section: both phones stay where they were until one of you changes it (Xed 11 Nov)
   }
   if (seenTrio !== null && trio && !seenTrio) { notify(`${label('vib')} and ${label('suc')} are both with you. Threesome on 🔥`); burst('🔥'); }
   seenTogether = together; seenTrio = trio;
@@ -13886,7 +13881,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261216-094451';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261216-100331';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -17722,7 +17717,7 @@ new ResizeObserver(chatRoom).observe($('watchPanel')); addEventListener('resize'
 
 render(); renderChat(); renderPins();
 { const was = kept('panel'), at = kept('panelV') || 0, inGame = ['draw', 'game', 'tower', 'ludo', 'bludo', 'carrom', 'watch'].includes(was) && Date.now() - at < 10 * 60e3;   // Loveline opens on the chat; a refresh in the middle of a game goes back into it
-  openPanel(inGame ? was : window.__homePlay || longGone ? 'play' : 'chat', true, true); }
+  openPanel(inGame ? was : window.__homePlay ? 'play' : 'chat', true, true); }   // 111: Chat is home even when the partner is gone for hours
 let parked = false;
 const bc = 'BroadcastChannel' in window ? new BroadcastChannel('closer') : null;
 function showPark(title, text, go, goFn, alt, altFn) {
