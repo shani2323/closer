@@ -996,6 +996,19 @@
   .vdStage { flex: 1; min-height: 0; position: relative; display: grid; place-items: center; }
   .vdStage video, #vdViewV { width: 100%; height: 100%; object-fit: contain; background: #000; }
   #vdViewV { flex: 1; min-height: 0; }
+  /* Xed 16 Dec (115): the app's own player controls, not Chrome's: a big play button, a seek bar with times, sound; a tap shows or hides them */
+  .vdBig { position: absolute; left: 50%; top: 50%; width: 72px; height: 72px; margin: -36px 0 0 -36px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: rgba(44, 44, 46, .62); color: #fff; -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); transition: opacity .2s, transform .1s; }
+  .vdBig:active { transform: scale(.92); }
+  .vdBig svg { width: 34px; height: 34px; }
+  .vdBar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 12px; padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgba(0, 0, 0, .6)); color: #fff; transition: opacity .2s; }
+  .vdBar .imPill svg { width: 22px; height: 22px; }
+  #vdSeek { flex: 1; min-width: 0; height: 44px; margin: 0; background: transparent; -webkit-appearance: none; appearance: none; touch-action: none; }
+  #vdSeek::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, #fff var(--p, 0%), rgba(255, 255, 255, .3) var(--p, 0%)); }
+  #vdSeek::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -7px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .4); }
+  #vdTime { flex: none; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .vdView .imTop { position: relative; z-index: 1; transition: opacity .2s; }
+  .vdView.ctlOff .vdBig, .vdView.ctlOff .vdBar, .vdView.ctlOff .imTop { opacity: 0; pointer-events: none; }
+  @media (prefers-reduced-motion: reduce) { .vdBig, .vdBar, .vdView .imTop { transition: none; } }
   .vdBusy { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0, 0, 0, .55); color: #fff; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
   .vdBusy[hidden] { display: none; }
   .vdTrim { position: relative; height: 52px; margin: 12px 30px 0; touch-action: none; }
@@ -2608,7 +2621,7 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
   <div class="imCapRow" id="imCapRow"><input class="imCapIn" id="imCapIn" type="text" maxlength="500" autocomplete="off" enterkeyhint="send" placeholder="Add a caption…" aria-label="Caption"></div>
   <div class="imSend"><button type="button" class="onceBtn" id="imOnceBtn" aria-label="View once">1</button><span id="imOnceTxt"></span><button type="button" class="icon send" id="imGo" aria-label="Send the photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></div>
 <div class="imView vdEd" id="vdEd" hidden role="dialog" aria-label="Send a video"><div class="imTop"><button type="button" id="vdX" aria-label="Close">✕</button><span id="vdTitle">Send a video</span></div><div class="vdStage"><video id="vdEdV" playsinline muted loop preload="auto"></video><div class="vdBusy" id="vdBusy" hidden><span id="vdPct"></span></div></div><div class="vdTrim" id="vdTrim"><div class="vdStrip" id="vdStrip"></div><i class="vdShade" id="vdShL"></i><i class="vdShade" id="vdShR"></i><div class="vdWin" id="vdWin"><span class="vdH" id="vdA" role="slider" aria-label="Start of the part to keep"></span><span class="vdH" id="vdB" role="slider" aria-label="End of the part to keep"></span></div><i class="vdNow" id="vdNow"></i></div><p class="vdLen" id="vdLen"></p><div class="imCapRow" id="vdCapRow"><input class="imCapIn" id="vdCap" type="text" maxlength="500" autocomplete="off" enterkeyhint="send" placeholder="Add a caption…" aria-label="Caption"></div><div class="imSend"><span id="vdGoTxt"></span><button type="button" class="icon send" id="vdGo" aria-label="Send the video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></div>
-<div class="imView vdView" id="vdView" hidden role="dialog" aria-label="Video"><div class="imTop"><button type="button" id="vdViewX" class="imPill" aria-label="Back to the chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span></span><button type="button" id="vdGifBtn" class="vdGifBtn">Make GIF</button></div><video id="vdViewV" playsinline controls></video></div>
+<div class="imView vdView" id="vdView" hidden role="dialog" aria-label="Video"><div class="imTop"><button type="button" id="vdViewX" class="imPill" aria-label="Back to the chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span></span><button type="button" id="vdGifBtn" class="vdGifBtn">Make GIF</button></div><video id="vdViewV" playsinline></video><button type="button" id="vdPlay" class="vdBig" aria-label="Pause"></button><div class="vdBar"><button type="button" id="vdMute" class="imPill" aria-label="Sound off"></button><input id="vdSeek" type="range" min="0" max="1000" value="0" aria-label="Where in the video"><span id="vdTime">0:00 / 0:00</span></div></div>
 <div class="splash" id="splash" aria-hidden="true"><b>1+1=1</b><span id="splashSide"></span></div>
 
 <div class="park" id="park" hidden><div class="parkBox glass">
@@ -7280,7 +7293,8 @@ function ctxOpen(el) {   // the held item lifts, the page behind dims and blurs,
 $('infoBody').addEventListener('pointerdown', ev => {   // hold a photo, GIF or link
   const el = ev.target.closest('[data-id]'); clearTimeout(infoHold); if (!el) return;
   const pressT = setTimeout(() => el.classList.add('held'), 120);
-  infoHold = setTimeout(() => ctxOpen(el), 450);
+  const at = { x: ev.clientX, y: ev.clientY };
+  infoHold = setTimeout(() => { if (el.classList.contains('infoLink') || !msgById(el.dataset.id)) return ctxOpen(el); el.classList.remove('held'); infoHeldAt = Date.now(); holdMenu(el.dataset.id, at.x, at.y); }, 450);   // Xed 16 Dec (115): the same menu as holding the bubble
   const off = () => { clearTimeout(pressT); clearTimeout(infoHold); el.classList.remove('held'); for (const e of ['pointerup', 'pointercancel', 'pointerleave']) el.removeEventListener(e, off); };
   for (const e of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(e, off);
 });
@@ -7847,11 +7861,37 @@ async function vdView(c) {
   if (typingBox()) document.activeElement.blur();   // Xed 16 Dec (113): the keyboard goes down the moment a video is tapped, as for photos (it stayed up behind the player and came back on Play)
   const r = await vnLoad(c.id); if (!r || !r.b) return;
   const v = $('vdViewV'); if (vdViewUrl) URL.revokeObjectURL(vdViewUrl);
-  vdViewBlob = r.b; vdViewUrl = URL.createObjectURL(r.b); v.src = vdViewUrl; $('vdView').hidden = false; v.play().catch(() => {});
+  vdViewBlob = r.b; vdViewUrl = URL.createObjectURL(r.b); vdViewMsg = c; v.src = vdViewUrl; $('vdView').hidden = false; v.play().catch(() => {}); vdCtl(true); vdVwPaint();
   if (c.who === 'them' && !c.pl) { c.pl = true; keepMsg(c); setTimeout(renderChat, 400); send({ t: 'ack', id: c.id, vn: true, pl: true }); }   // watched: his ticks turn blue
 }
-function vdViewShut() { const v = $('vdViewV'); v.pause(); v.removeAttribute('src'); v.load(); if (vdViewUrl) URL.revokeObjectURL(vdViewUrl); vdViewUrl = vdViewBlob = null; $('vdView').hidden = true; }
+function vdViewShut() { const v = $('vdViewV'); clearTimeout(vdCtlT); clearTimeout(vdHoldT); vdViewMsg = null; v.pause(); v.removeAttribute('src'); v.load(); if (vdViewUrl) URL.revokeObjectURL(vdViewUrl); vdViewUrl = vdViewBlob = null; $('vdView').hidden = true; }
 $('vdViewX').onclick = () => { tap(); vdViewShut(); };
+// Xed 16 Dec (115): "shit control of default chrome": the app's own controls. A tap on the video shows or hides them (they fade
+// 3 s after a touch while it plays); holding the video opens the message menu, as holding its bubble does
+let vdViewMsg = null, vdCtlT = 0, vdHoldT = 0, vdHoldAt = null, vdHeldAt = 0;
+const VD_IC = { play: '<path d="M8 5.5v13l11-6.5z" fill="currentColor"/>', pause: '<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/>',
+  on: '<path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  off: '<path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' };
+const vdClock = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const vdVwDur = () => { const d = $('vdViewV').duration; return isFinite(d) && d > 0 ? d : (vdViewMsg && vdViewMsg.vd && vdViewMsg.vd.d / 1000) || 0; };   // a recorded video can report no length: the message knows it
+function vdVwPaint() {   // the full-screen player's controls (not vdPaint, which plays the chat's GIFs)
+  const v = $('vdViewV'), d = vdVwDur(), r = d ? Math.min(1, v.currentTime / d) : 0, ic = (x, l, el) => { el.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + VD_IC[x] + '</svg>'; el.setAttribute('aria-label', l); };
+  ic(v.paused ? 'play' : 'pause', v.paused ? 'Play' : 'Pause', $('vdPlay')); ic(v.muted ? 'off' : 'on', v.muted ? 'Sound on' : 'Sound off', $('vdMute'));
+  $('vdSeek').value = Math.round(r * 1000); $('vdSeek').style.setProperty('--p', (r * 100).toFixed(1) + '%'); $('vdTime').textContent = vdClock(v.currentTime) + ' / ' + vdClock(d);
+}
+function vdCtl(on) { $('vdView').classList.toggle('ctlOff', !on); clearTimeout(vdCtlT); if (on && !$('vdViewV').paused) vdCtlT = setTimeout(() => vdCtl(false), 3000); }
+for (const e of ['play', 'pause', 'timeupdate', 'loadedmetadata', 'durationchange', 'volumechange']) $('vdViewV').addEventListener(e, vdVwPaint);
+$('vdViewV').addEventListener('pause', () => vdCtl(true));
+$('vdPlay').onclick = ev => { ev.stopPropagation(); const v = $('vdViewV'); if (v.paused) { if (v.ended) v.currentTime = 0; v.play().catch(() => {}); } else v.pause(); vdCtl(true); };
+$('vdMute').onclick = ev => { ev.stopPropagation(); const v = $('vdViewV'); v.muted = !v.muted; vdCtl(true); };
+$('vdSeek').addEventListener('input', () => { const d = vdVwDur(); if (d) $('vdViewV').currentTime = $('vdSeek').value / 1000 * d; vdVwPaint(); vdCtl(true); });
+$('vdViewV').addEventListener('click', ev => { ev.stopPropagation(); if (Date.now() - vdHeldAt < 700) return; vdCtl($('vdView').classList.contains('ctlOff')); });
+$('vdViewV').addEventListener('pointerdown', ev => {
+  clearTimeout(vdHoldT); vdHoldAt = { x: ev.clientX, y: ev.clientY };
+  vdHoldT = setTimeout(() => { if (!vdHoldAt || !vdViewMsg) return; vdHeldAt = Date.now(); holdMenu(vdViewMsg.id, vdHoldAt.x, vdHoldAt.y); vdHoldAt = null; }, 480);
+});
+$('vdViewV').addEventListener('pointermove', ev => { if (vdHoldAt && Math.hypot(ev.clientX - vdHoldAt.x, ev.clientY - vdHoldAt.y) > 10) { clearTimeout(vdHoldT); vdHoldAt = null; } });
+for (const e of ['pointerup', 'pointercancel', 'pointerleave']) $('vdViewV').addEventListener(e, () => { clearTimeout(vdHoldT); vdHoldAt = null; });
 $('vdGifBtn').onclick = () => { const b = vdViewBlob, t = $('vdViewV').currentTime || 0; if (!b) return; tap(); vdViewShut(); vdOpen(b, true, t); };
 // the send screen and the GIF maker: one screen; src is the file itself or a link our carrier fetches
 let vdEd = null;
@@ -8965,8 +9005,9 @@ function bubbleMenu(b, over) {   // over: held on a photo in the viewer or the a
     ...(canEdit(c) ? [['Edit', () => { openChat(); setEdit(c); typeNow('edit'); }]] : []),
     ...(c.im && c.im.vo ? [] : [[lk ? (lk.r === myRole ? 'Unlock' : `Locked by ${who()}`) : 'Lock', () => { if (lk && lk.r !== myRole) notify(`${who()} locked this. Only ${who()} can unlock it.`); else setLock(c.id, !lk); }]]),   // Xed 15 Dec (103)
     ['Info', () => msgInfo(c)],
+    ...(over && !$('infoSheet').hidden ? [['Show in chat', () => { openChat(); chatJump(c.id); }]] : []),   // Xed 16 Dec (115): held in the shared-media screen
     lk ? ['Ask to delete', () => msgLockAsk(c)] : ['Delete', () => { delFor = [c.id]; showDel(); }],
-  ].map(([l, f]) => [l, () => { selEnd(); if (over && l !== (on ? 'Unpin' : 'Pin') && l !== 'Copy') { imCloseView(); closeInfo(true); } f(); }]);   // any action on the one message ends select mode; over a photo, Reply, Edit, Delete and Send again go back to the chat (audit 5 Dec: also when the photo was opened from Shared)
+  ].map(([l, f]) => [l, () => { selEnd(); if (over && l !== (on ? 'Unpin' : 'Pin') && l !== 'Copy') { imCloseView(); closeInfo(true); if (!$('vdView').hidden) vdViewShut(); } f(); }]);   // any action on the one message ends select mode; over a photo, Reply, Edit, Delete and Send again go back to the chat (audit 5 Dec: also when the photo was opened from Shared)
   if (!over && !b.classList.contains('imT')) items.splice(-1, 0, ['Select', () => { if (!sel) selStart(c.id); }]);   // one photo of an album: no Select (the album is ticked as one)   // Select keeps it, ticked, for more
   openMsgMenu(b, items, row, true); $('msgMenu').classList.toggle('over', !!over);
 }
@@ -9034,6 +9075,7 @@ function callMenu(b) {   // Xed 14 Dec (101): a call in the chat: call back, or 
   openMsgMenu(b, [['Call', () => { selEnd(); callStart(); }], ['Delete', () => { delFor = ids; showDel(); }]]);
 }
 MENU_IC.Call = '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>';
+MENU_IC['Show in chat'] = '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>';   // Xed 16 Dec (115)
 holdToOpen($('msgs'), ev => ev.target.closest('.imAlb .imT[data-id]') || ev.target.closest('.bubble') || ev.target.closest('.callRow[data-ids]'), b => {
   if (b.classList.contains('callRow')) { const id = b.dataset.ids.split(' ')[0]; menuAt = Date.now(); if (sel) { tap(); selToggle(id); return; } selStart(id); callMenu(b); return; }   // Xed 14 Dec (101)   // Xed 22 Nov: holding a message also ticks it, like WhatsApp; in select mode holding just ticks
   if (b.classList.contains('imT')) { if (sel) { menuAt = Date.now(); tap(); selToggle(b.dataset.id); } else bubbleMenu(b); return; }   // Xed 28 Nov: one photo of an album: its own Reply, reactions and the rest
@@ -9141,7 +9183,7 @@ $('pinBar').onclick = () => {   // jump to the pinned message; the next tap goes
   pinAt = (pinAt + 1) % list.length; renderPins();
 };
 addEventListener('pointerdown', ev => { if (!$('msgMenu').hidden && !ev.target.closest('#msgMenu')) closeMsgMenu(); }, true);
-$('msgs').addEventListener('scroll', () => { if (!$('msgMenu').hidden && Date.now() - menuAt > 300) closeMsgMenu(); }, { passive: true });
+$('msgs').addEventListener('scroll', () => { if (!$('msgMenu').hidden && !$('msgMenu').classList.contains('over') && Date.now() - menuAt > 300) closeMsgMenu(); }, { passive: true });   // Xed 16 Dec (115): a menu over the photo, the video or the media screen is not closed when the chat behind them moves (a photo loading there closed it)
 async function securityCode() {   // the same 60 digits on both phones only if each holds the other's real key
   const theirs = isRemote ? hostPair : pair;
   if (!keys || !theirs) return null;
@@ -13953,7 +13995,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261216-114727';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261216-122242';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
