@@ -1214,7 +1214,8 @@
   .toast.gone { opacity: 0; transition: opacity .2s, transform .25s cubic-bezier(.3, .7, .4, 1); }
 
   body:has(.sheet:not([hidden])):not(:has(.park:not([hidden]))) header { z-index: 13; }
-  .sheet { position: fixed; inset: 0; z-index: 7; display: flex; align-items: flex-end; justify-content: center; }
+  #makeSheet .mkGot { min-height: 18px; margin: 4px 0 6px; font-size: 13px; color: var(--green, #30d158); }   /* Xed 18 Dec (121): the make-up screen */
+.sheet { position: fixed; inset: 0; z-index: 7; display: flex; align-items: flex-end; justify-content: center; }
   /* motion 5 Dec: a sheet rises from the bottom edge and leaves by it (code: "the bottom sheets"). The dimming is its own layer so it can fade with the sheet; a sheet on its way out stays drawn but takes no touches; the strip of shadow under a sheet is only seen while it is pulled up past its place */
   .shDim { position: absolute; inset: 0; background: rgba(0, 0, 0, .5); pointer-events: none; }
   .sheet form { position: relative; box-shadow: inset 0 .5px 0 var(--edge), 0 60px 0 #121214; }
@@ -2658,6 +2659,16 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
   <div class="newBar" id="newBar" hidden><i id="newFill"></i></div>
   <button type="button" class="primary" id="newYes"></button>
   <button type="button" class="ghost" id="newNo"></button>
+</form></div>
+<div class="sheet" id="makeSheet" hidden><form class="glass" onsubmit="return false">
+  <div class="grabber"></div>
+  <h2>💞 Make up?</h2>
+  <p>You and <span id="mkWho"></span> have gone quiet for a while. One small step is enough.</p>
+  <p class="mkGot" id="mkGot" aria-live="polite"></p>
+  <button type="button" class="primary" id="mkPlay">🎲 Play a quick game together</button>
+  <button type="button" class="ghost" id="mkSorry">🙏 Say sorry</button>
+  <button type="button" class="ghost" id="mkHug">🤗 Send a hug</button>
+  <button type="button" class="ghost" id="mkNo">Not now</button>
 </form></div>
 <div class="sheet" id="shopEdSheet" hidden><form class="glass" onsubmit="return false">
   <div class="grabber"></div>
@@ -9627,6 +9638,75 @@ function segGo(k) {
 // Xed's own servers (/s/ helper), which hand back the plain video. Together: when both are here and Together is chosen, what one
 // opens, plays, pauses or moves to, the other phone follows. Alone, or the other one away: each watches on their own.
 const SOC = ['https://13.215.146.59:8443', 'https://3.11.52.88:8443'];
+// Xed 18 Dec (121): the make-up nudge. "if we both are angry with each other and we both are away since hours like 3+ instead of night then
+// both should get a notification to play a game"; how a fight shows, in his words: "heart goes down too much and she and i remain off and i
+// remain in ghost mode too much time and same she ignore messages like dont reply for hours". Each phone scores the last talk; at 3 or more
+// it gives the Singapore timer the time the silence began (and both alert addresses), and the timer wakes both phones after 3 quiet daytime
+// hours (12 AM to 9 AM do not count), again every 3 quiet hours, until someone writes. A newer message stops it.
+const NUDGE_MAD = /\b(gussa|ghussa|naraz|naraaz|narazgi|angry|hurt|upset|bura lag\w*|baat mat|mat karo baat|baat nahi karni|don'?t talk|leave me|chhor do|chor do|hate you|bakwas|larai|jhagra|whatever)\b|😡|😠|🤬|😤|😒|🙄|😾|👿|💔/iu;
+const NUDGE_BYE = /\b(bye|busy|meeting|class|work|office|driving|baad mein|later|ttyl|brb|namaz)\b/i;
+const NUDGE_ASK = /\?|\b(kahan|kaha|kya|kyun|kyu|kab|kaise|where|why|what|when|answer|reply|jawab|baat karo|bolo|call karo)\b/i;
+const NUDGE_WARM = /❤|♥|💕|💞|💖|💗|😘|🥰|😍|🤗|\b(love|luv|jaan|janu|jaanu|miss you|koi baat nahi|no problem)\b/iu;
+const NUDGE_MADK = /^(eang|dgussa|droothi|ehurt|djalan|fhuff|frage|fmad|fcurse|fimp)/;
+function coldOf(msgs, o) {   // { since: when the silence began, score, why } for the last talk; null when there is none
+  const words = c => typeof c.text === 'string' ? c.text : '';
+  const real = msgs.filter(c => c && (c.who === 'me' || c.who === 'them') && +c.at && !AWAY_RE.test(words(c)) && !DPAY_RE.test(words(c)));
+  const last = real[real.length - 1]; if (!last) return null;
+  const since = +last.at, why = []; let score = 0;
+  if (GN_RE.test(words(last))) return { since, score: 0, why: ['goodnight'] };   // sleep, not a fight
+  const madSticker = c => [...words(c).matchAll(OUR_RE)].some(m => { const x = ourOf(m[2]); return x && NUDGE_MADK.test(x.k); });
+  const mad = !NUDGE_WARM.test(words(last)) && real.slice(-8).some(c => since - c.at < 2 * 3600e3 && (NUDGE_MAD.test(words(c)) || madSticker(c)));   // a warm last word ends it
+  if (mad) { score += 3; why.push('angry words'); }
+  const readLeft = last.who === 'me' ? last.st >= 3 : o.readAt >= +last.at;   // the last message was seen and left without an answer
+  let row = 0; for (let i = real.length - 1; i >= 0 && real[i].who === last.who; i--) row++;
+  const asked = NUDGE_ASK.test(words(last)) || row >= 2;   // it wanted an answer: a question, or a second message nobody answered
+  score += readLeft ? 2 + (asked ? 1 : 0) : 1; why.push(readLeft ? (asked ? 'seen and ignored' : 'seen, no answer') : 'no answer');
+  if (o.ghostAt && o.now - o.ghostAt >= 3600e3) { score += 2; why.push('ghost for an hour'); }
+  if (msgs.some(c => c && o.now - c.at < 864e5 && (+(AWAY_RE.exec(words(c)) || [])[2] || 0) >= 30)) { score += 1; why.push('hearts dropped'); }
+  if (!mad && NUDGE_BYE.test(words(last))) { score -= 3; why.push('said bye or busy'); }
+  return { since, score, why };
+}
+// (the make-up nudge pure part ends here)
+const NUDGE_AT = SOC[0] + '/s/nudge';
+let nudgeRoom = '', nudgeSaid = '', nudgeRead = +store.get('nudgeRead:' + room, 0) || 0;
+async function nudgeKey() {   // the timer knows the couple only by this: a scramble of the room name, never the name itself
+  if (!nudgeRoom) nudgeRoom = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(room + ':nudge')))].slice(0, 16).map(b => b.toString(16).padStart(2, '0')).join('');
+  return nudgeRoom;
+}
+const nudgePost = body => fetch(NUDGE_AT, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body), keepalive: true }).then(r => r.json()).catch(() => null);
+async function makeupCheck() {   // on every change of the talk, and when the app leaves the screen
+  if (!room || fkDuress()) return;
+  if (!document.hidden && chatTab) { nudgeRead = Date.now(); store.set('nudgeRead:' + room, nudgeRead); }
+  const c = coldOf(chat, { now: Date.now(), ghostAt: isRemote ? ghostAt : 0, readAt: nudgeRead }); if (!c) return;
+  const me = isRemote ? 'his' : 'her', you = isRemote ? 'her' : 'his', subs = {};
+  if (myPush && myKeys) subs[me] = { e: myPush, k: myKeys };
+  if (partnerPush && partnerKeys) subs[you] = { e: partnerPush, k: partnerKeys };
+  const arm = c.score >= 3 && Object.keys(subs).length > 0, said = (arm ? 'arm' : 'stop') + c.since + Object.keys(subs).join();
+  if (said === nudgeSaid) return; nudgeSaid = said;
+  const r = await nudgeKey(); logLink(`nudge: ${arm ? 'timer set' : 'no fight'} (${c.why.join(', ')})`, 'nudge', { s: c.score });
+  await nudgePost(arm ? { a: 'arm', r, since: c.since, subs } : { a: 'stop', r, since: c.since });
+}
+setInterval(makeupCheck, 60000); addEventListener('visibilitychange', () => { if (document.hidden) makeupCheck(); });
+async function makeupShow() {   // Xed 18 Dec option answer "Make-up screen": play a quick game, say sorry, or send a hug; and did the alert reach both phones
+  if (fkDuress() || hiding) return;
+  $('mkWho').textContent = who(); $('mkGot').textContent = ''; $('makeSheet').hidden = false;
+  const s = await nudgePost({ a: 'see', r: await nudgeKey() });
+  if (s && s.ok && s.sent) { const mine = s.got[isRemote ? 'his' : 'her'], yours = s.got[isRemote ? 'her' : 'his'];
+    $('mkGot').textContent = mine && yours ? '✓✓ This reached both phones' : yours ? `✓ ${who()}'s phone has it too` : `${who()}'s phone has not shown it yet`; }
+}
+const makeupClose = () => { $('makeSheet').hidden = true; };
+function makeupPlay() {
+  const go = () => { makeupClose(); sendChat('🎲 Come play a quick game with me? 💞'); openPanel(store.get('lastGame') || 'ludo'); };
+  if (!(isRemote && ghostAt)) return go();
+  newShow('Turn ghost off to play?', `Games can't reach ${who()} while ghost is on. ${who()} will see you are here.`, 'Turn off and play', 'Cancel', () => {   // Xed 18 Dec option answer "Ask, then ghost off"
+    newClose(); const g = $('ghostOn'); g.checked = false; g.dispatchEvent(new Event('change')); go();
+  }, () => newClose());
+}
+$('mkPlay').onclick = () => { tap(); makeupPlay(); };
+$('mkSorry').onclick = () => { makeupClose(); sendChat('🙏 Sorry 💞'); };
+$('mkHug').onclick = () => { makeupClose(); sendChat('🤗 Hug 💞'); sendBuzz(); };
+$('mkNo').onclick = () => { tap(); makeupClose(); };
+if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.t === 'makeup') makeupShow(); });
 const YTS = 'https://loveline-yt.shani2323.workers.dev';
 const SOC_HOST = /(^|\.)(tiktok\.com|instagram\.com|snapchat\.com|x\.com|twitter\.com|facebook\.com|fb\.watch|drive\.google\.com|dropbox\.com)$/;
 const ytIdOf = u => { try { const x = new URL(u), h = x.hostname.replace(/^(www|m|music)\./, '');
@@ -14067,7 +14147,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261216-163342';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261218-231157';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do

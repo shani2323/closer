@@ -42,6 +42,7 @@ self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(shellPul
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 // Xed 14 Nov: a message can come inside an alert while Loveline sleeps. It stays sealed (only the app has the key) and waits here until Loveline opens.
 const BUZZ = 'https://loveline-buzz.shani2323.workers.dev';
+const NUDGE_URL = 'https://13.215.146.59:8443/s/nudge';   // Xed 18 Dec: the make-up timer on the Singapore server
 const boxPut = rec => new Promise((res, rej) => {   // rec: { t: a sealed message } or { d: the id of a message of ours that reached the other phone }
   const r = indexedDB.open('loveline-inbox', 1);
   r.onupgradeneeded = () => r.result.createObjectStore('m', { autoIncrement: true });
@@ -127,6 +128,13 @@ self.addEventListener('push', e => e.waitUntil((async () => {   // Thinking of y
       if (open.some(c => c.visibilityState === 'visible') && !IPHONE) return;
       await self.registration.showNotification('1+1=1', { body: '📞 Ringing…', tag: 'callout', silent: true, icon: 'icon-192.png' }); return;
     } }   // Xed 26 Nov: a call rings, or stopped ringing
+  if (kind[0] === 'n' && /^n[\w-]{6,40}$/.test(kind)) {   // Xed 18 Dec: the make-up alert after a quiet fight (the Singapore timer); it says back that it arrived, so the timer stops sending it and both phones can see it reached both
+    const told = fetch(NUDGE_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ a: 'ack', id: kind.slice(1) }), signal: AbortSignal.timeout(15000) }).catch(() => {});
+    open.forEach(c => c.postMessage({ t: 'makeup' }));
+    if (open.some(c => c.visibilityState === 'visible') && !IPHONE) { await told; return; }   // on screen: the app shows the make-up screen itself
+    await self.registration.showNotification('1+1=1', { body: '💞 You two have gone quiet for a while. Play a quick game and make up?', tag: 'nudge', renotify: true, requireInteraction: true, vibrate: [120, 80, 120, 80, 300], icon: 'icon-192.png', data: { makeup: 1 } });
+    await told; return;
+  }
   if (kind[0] === 'd') {   // Xed 15 Nov: messages of ours reached the other phone while its app slept: two ticks
     let ids = []; try { ids = JSON.parse(kind.slice(1)); } catch {}
     for (const d of Array.isArray(ids) ? ids.filter(s => typeof s === 'string').slice(0, 30) : []) await boxPut({ d }).catch(() => {});
@@ -170,6 +178,7 @@ self.addEventListener('notificationclick', e => {
   e.notification.close();
   const d = e.notification.data;
   if (e.notification.tag === 'fkb') return;   // the blank buzz of the office chat: nothing opens
+  if (e.notification.tag === 'nudge') { e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async l => { if (l.length) { l[0].postMessage({ t: 'makeup' }); return l[0].focus(); } const w = await self.clients.openWindow('./'); await nap(2500); if (w) w.postMessage({ t: 'makeup' }); })); return; }   // Xed 18 Dec: opens the make-up screen (the app's own address part after # holds the pairing, so the screen is asked for by a message once it has started)
   if (e.notification.tag === 'call' && d && typeof d.call === 'string') { ringId = null; e.waitUntil(callTap(d.call)); return; }   // the ringing call: open Loveline on the call screen
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => l.length ? l[0].focus() : self.clients.openWindow('./')));
 });
