@@ -861,18 +861,18 @@
   #blBoard { position: relative; z-index: 1; }   /* Xed 20 Dec (122): the pieces' layer, over the still board */
   #blBg { position: absolute; left: 0; top: 4px; width: 100%; aspect-ratio: 1; border-radius: 18px; pointer-events: none; will-change: transform; }
   .blHeartL { position: absolute; left: 0; top: 4px; width: 100%; aspect-ratio: 1; display: grid; place-items: center; pointer-events: none; container-type: inline-size; }
-  .blHeartL::before { content: ''; position: absolute; left: 50%; top: 50%; width: 22cqw; height: 22cqw; margin: -11cqw 0 0 -11cqw; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 94, 154, .45), rgba(255, 94, 154, 0)); }   /* its glow stays still */
-  .blHeartC { position: relative; font-size: 10.5cqw; line-height: 1; will-change: transform; }   /* the 2x2 heart on its own */
+  .blHeartL::before { content: ''; position: absolute; left: 50%; top: 50%; width: 15cqw; height: 15cqw; margin: -7.5cqw 0 0 -7.5cqw; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 94, 154, .45), rgba(255, 94, 154, 0)); }   /* its glow stays still */
+  .blHeartC { position: relative; font-size: 6.4cqw; line-height: 1; will-change: transform; }   /* the 2x2 heart on its own, inside its one square (Xed 20 Dec: "heart size a bit small") */
   .blHeartC.beat { animation: blBeat .9s ease-in-out; }   /* a lub-dub every 2.6 s, still in between: a never-ending beat made a phone redo the board every frame */
   .blRevA { fill: none; stroke: #fff; stroke-width: .055; stroke-linecap: round; stroke-linejoin: round; }
   #blDieC { position: absolute; pointer-events: none; }   /* Xed 15 Dec (109c): the 3D die */
-  #blBoard text { text-anchor: middle; dominant-baseline: central; }
-  .blStar { font-size: .46px; }
-  .blIc { font-size: .5px; }
-  .blStart { font-size: .19px; font-weight: 600; fill: #fff; opacity: .9; }
+  #blBoard text, #blBg text { text-anchor: middle; dominant-baseline: central; letter-spacing: 0; text-rendering: geometricPrecision; }   /* 122d: the page's letter spacing (0.06 px) is a third of a letter at this tiny text size: START looked like S T A R T */   /* 122b: the squares' layer too (START, stars, arrows were off centre) */
+  .blStar { font-size: .44px; }
+  .blIc { font-size: .44px; }
+  .blStart { font-size: .2px; font-weight: 600; fill: #fff; opacity: .9; }
   .blHeart { font-size: 1.7px; transform-box: fill-box; transform-origin: center; animation: blBeat 1.3s ease-in-out infinite; }
   @keyframes blBeat { 0%, 60%, 100% { transform: scale(1); } 15% { transform: scale(1.1); } 30% { transform: scale(1.02); } 45% { transform: scale(1.08); } }
-  .blArw { fill: none; stroke: rgba(255, 255, 255, .24); stroke-width: .05; stroke-linecap: round; stroke-linejoin: round; }
+  .blArw { fill: none; stroke: rgba(255, 255, 255, .24); stroke-width: .06; stroke-linecap: round; stroke-linejoin: round; }   /* 122d: the 2x2 chevron */
   .blTw { animation: blTw 2.6s ease-in-out infinite alternate; }
   .blPulse { animation: blTw 1s ease-in-out infinite alternate; }
   @keyframes blTw { from { opacity: .15; } to { opacity: .6; } }
@@ -893,7 +893,7 @@
   .crPow { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); margin: 0; padding: 4px 12px; border-radius: 999px; background: rgba(18, 13, 44, .82); color: #fff; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; pointer-events: none; }   /* Xed 15 Dec (105) */
   .crPow[hidden] { display: none; }
   #crBoard { display: block; width: 100%; aspect-ratio: 1; margin: 4px 0 8px; border-radius: 14px; touch-action: none; }
-  .duoWrap { position: relative; }
+  .duoWrap { position: relative; } #blWrap { display: flow-root; }   /* Xed 20 Dec (122b) "boxes are not aligned": the board's top margin no longer slips out of its box, so the squares layer sits exactly under the pieces */
   .duoFloat { position: absolute; bottom: 18%; font-size: 30px; line-height: 1; pointer-events: none; opacity: 0; animation: duoUp 2.2s ease-out forwards; }
   .crBan { position: absolute; top: 10px; left: 0; right: 0; margin: 0 auto; width: max-content; z-index: 3; display: flex; align-items: center; gap: 10px; max-width: calc(100% - 24px); padding: 9px 16px 9px 10px; border-radius: 18px; color: #fff; pointer-events: none;
   background: linear-gradient(135deg, var(--b1), var(--b2)); box-shadow: 0 10px 28px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.35); animation: crBanIn .5s cubic-bezier(.18,1.4,.4,1) both; }   /* Xed 20 Dec: game banners */
@@ -929,7 +929,7 @@
   .blAimL { stroke: rgba(255, 224, 138, .55); stroke-width: .05; stroke-dasharray: .14 .12; }   /* Xed 16 Dec (110): a catch is a flick, as in 2x2 */
   .blAimT { fill: none; stroke: #ffe08a; stroke-width: .07; animation: blAimP 1s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
   .blAimA { stroke: #ffe08a; stroke-width: .14; stroke-linecap: round; } .blAimH { fill: #ffe08a; }
-  .blLock { font-size: .42px; opacity: .85; }
+  .blLock { font-size: .34px; opacity: .9; }
   @keyframes blAimP { 50% { transform: scale(1.15); opacity: .6; } }
   @keyframes lShrink { from { opacity: 0; transform: scale(1.35); } to { opacity: 1; transform: none; } }
   @keyframes lFade { from { opacity: 0; } }
@@ -3124,7 +3124,7 @@ let call = null, callT = 0; const callDone = new Set(); let callLog = store.get(
 // and her phone shows him away and "last seen" frozen at that time. Her messages arrive (two grey ticks) but never turn blue while it is on.
 let ghostAt = isRemote ? +store.get('ghostAt', 0) || 0 : 0;   // his phone: when ghost mode was turned on (0 = off)
 let ghostUl = isRemote && ghostAt ? +store.get('ghostUl', 0) || 0 : 0;   // Xed 13 Dec (100): his phone: when ultra ghost was turned on (0 = off); her messages keep one tick and her calls say Calling
-const GHOST_ALONE = new Set(['panel', 'game', 'tower', 'ludo', 'ldrag', 'craim', 'crgo', 'bldrag', 'pdare', 'combo', 'mix', 'cardBan', 'ludoReact', 'towerReact', 'duo', 'newAsk', 'newAns', 'wplay', 'wbeat', 'wask', 'vlib', 'vcount', 'cantplay', 'vidcarry']);   // Xed 14 Dec (101): ghost mode, both kinds: alone mode, his sections, games and Watch never reach her
+const GHOST_ALONE = new Set(['panel', 'game', 'tower', 'ludo', 'ldrag', 'craim', 'crgo', 'lfl', 'bldrag', 'pdare', 'combo', 'mix', 'cardBan', 'ludoReact', 'towerReact', 'duo', 'newAsk', 'newAns', 'wplay', 'wbeat', 'wask', 'vlib', 'vcount', 'cantplay', 'vidcarry']);   // Xed 14 Dec (101): ghost mode, both kinds: alone mode, his sections, games and Watch never reach her
 const ULTRA_HOLD = new Set(['pin', 'pins', 'dp', 'name', 'edit', 'del', 'lock', 'locks']);   // Xed 14 Dec (101b): Ultra ghost: these wait on his phone until it is off
 const ultraHeld = what => { if (isRemote && ghostUl) notify(hiding ? '✓ Saved. It goes out when quiet hours end.' : `👻 Ultra ghost is on: ${who()} gets this ${what} when you turn Ultra off.`, 5000, hiding); };
 function ultraFlush() {   // Ultra ghost turned off: what waited goes now (pins, photo, edits and deletes also keep going out by themselves)
@@ -11708,10 +11708,11 @@ const BL_RING = (() => {   // the squares round the edge, from her square at the
   return r;
 })();
 const BL_L = BL_RING.length, BL_RL = BL_L - 1;   // 64 squares a lap
-const BL_START = { host: 0, remote: BL_L / 2 }, BL_END = BL_RL + 1 + (BL_E / 2 - 2), BL_SAFE = new Set(BL_RING.flatMap(([x, y], a) => x % (BL_E / 2) || y % (BL_E / 2) ? [] : [a]));   // her start bottom middle, his top middle; starts, corners and side middles are safe
-const BL_LANE = { host: [...Array(BL_E / 2 - 2).keys()].map(k => [BL_E / 2, BL_E - 1 - k]), remote: [...Array(BL_E / 2 - 2).keys()].map(k => [BL_E / 2, 1 + k]) };
-const BL_YARD = (() => { const a = BL_E / 4, b = BL_N - a, pads = (x, y) => [[x - .9, y - .9], [x + .9, y - .9], [x - .9, y + .9], [x + .9, y + .9]]; return { host: pads(a, b), remote: pads(b, a) }; })();
-const BL_DONE = { host: [[-.55, .65], [.55, .65], [0, 1.05], [0, .45]].map(([x, y]) => [BL_M + x, BL_M + y]), remote: [[-.55, -.65], [.55, -.65], [0, -1.05], [0, -.45]].map(([x, y]) => [BL_M + x, BL_M + y]) };
+const BL_START = { host: 0, remote: BL_L / 2 }, BL_END = BL_RL + 1 + (BL_E / 2 - 1), BL_SAFE = new Set(BL_RING.flatMap(([x, y], a) => x % (BL_E / 2) || y % (BL_E / 2) ? [] : [a]));   // her start bottom middle, his top middle; starts, corners and side middles are safe
+const BL_LANE = { host: [...Array(BL_E / 2 - 1).keys()].map(k => [BL_E / 2, BL_E - 1 - k]), remote: [...Array(BL_E / 2 - 1).keys()].map(k => [BL_E / 2, 1 + k]) };   // Xed 20 Dec (122b): "heart is missing 2 boxes": the heart path runs right up to the heart square (4 squares)
+const BL_YC = { host: [(1 + BL_E / 2) / 2, (BL_E / 2 + 2 + BL_E) / 2], remote: [BL_N - (1 + BL_E / 2) / 2, BL_N - (BL_E / 2 + 2 + BL_E) / 2] };   // Xed 20 Dec (122b): each home area in the middle of its free corner
+const BL_YARD = { host: [[-.75, -.77], [.75, -.77], [-.75, .77], [.75, .77]].map(([x, y]) => [BL_YC.host[0] + x, BL_YC.host[1] + y]), remote: [[.75, .77], [-.75, .77], [.75, -.77], [-.75, -.77]].map(([x, y]) => [BL_YC.remote[0] + x, BL_YC.remote[1] + y]) };   // rows 1.54 apart: a piece (1.04 tall) clears the squares standing up on her board or turned on his
+const BL_DONE = { host: [-.3, -.1, .1, .3].map(x => [BL_M + x, BL_M + .3]), remote: [.3, .1, -.1, -.3].map(x => [BL_M + x, BL_M - .3]) };   // Xed 20 Dec (122b): a finished piece sits small in the heart square (the heart paths now run right up to it)
 const blAbs = (r, p) => (BL_START[r] + p) % BL_L;
 function blXY(r, p, i) {   // the centre of where a piece stands, in board squares
   if (p < 0) return BL_YARD[r][i];
@@ -11837,6 +11838,13 @@ function blBest(s, r) {   // a catch first, then home, then out of the yard, the
   return blMoves(s, r).reduce((a, b) => score(b) > score(a) ? b : a);
 }
 let blAim = null, blAimDrag = null, blHitFx = null;   // Xed 16 Dec (110): a catch is a flick, as in 2x2
+let blPeerAim = null, blAimTold = 0;   // Xed 20 Dec: "why flick can't be seen on both side": the other one's aim and pull, live
+function blTellAim(end) {   // this phone's aim to the other phone, about 16 times a second while pulling (like Carrom's aim)
+  if (end) { send({ t: 'lfl', g: 'bludo', end: true }); return; }
+  if (!blAim) return;
+  const now = performance.now(), d = blAimDrag, r3 = v => Math.round(v * 1000) / 1000; if (d && now - blAimTold < 60) return; blAimTold = now;
+  send({ t: 'lfl', g: 'bludo', r: blAim.act.r, i: blAim.act.i, sq: blAim.aimSq, j: blAim.j, p: d ? [r3(d.q[0] - d.p[0]), r3(d.q[1] - d.p[1])] : null });
+}
 const blAimFrom = () => blXY(myRole, blAim.aimSq, blAim.act.i), blAimAt = () => blXY(opp(myRole), blAim.pre.pc[opp(myRole)][blAim.j], blAim.j);
 function blMove(i) {
   const s = blS(); if (blAim || blHitFx || s.turn !== myRole || !blMoves(s, myRole).includes(i) || blAnim || blRolling) return;
@@ -11845,6 +11853,7 @@ function blMove(i) {
   if (act.cap.length) {   // hop to the square before theirs, then pull back and flick your piece into it
     blAim = { n, act, pre: s, j: act.cap[0], aimSq: act.wrap ? (act.to - 1) % BL_L : act.to - 1, missTo: act.wrap ? act.from : act.to - 1 };
     blAim.timer = setTimeout(() => { if (blAim && blAim.act === act) { const [px, py] = blAimFrom(), [tx, ty] = blAimAt(); blFlick(px - tx, py - ty); } }, BL_AUTO_MS);   // nobody flicked: it flicks by itself
+    blTellAim();
     blRender(); return;
   }
   duoCommit('bludo', n, act); blWon(n);
@@ -11854,7 +11863,7 @@ function blFlick(dx, dy) {   // the pull-back in board squares: the piece goes t
   if (!blAim) return;
   const len = Math.hypot(dx, dy); if (len < .25) return;
   const a = blAim, me = a.act.r, r3 = v => Math.round(v * 1000) / 1000, ux = -dx / len, uy = -dy / len, [px, py] = blAimFrom(), [tx, ty] = blAimAt(), vx = tx - px, vy = ty - py;
-  clearTimeout(a.timer); blAim = null; blAimDrag = null;
+  clearTimeout(a.timer); blAim = null; blAimDrag = null; blTellAim(true);
   a.act.fl = [r3(ux), r3(uy), r3(Math.max(.25, Math.min(1, len / 2.2)))];
   if (vx * ux + vy * uy > 0 && Math.abs(vx * uy - vy * ux) < .54) { duoCommit('bludo', a.n, a.act); blWon(a.n); return; }
   const m = JSON.parse(JSON.stringify(a.pre)); m.pc[me][a.act.i] = a.missTo; m.ro = a.n.ro; m.lap = a.n.lap; m.rolled = false;   // missed: nothing caught, the piece stays on the square before theirs
@@ -11864,6 +11873,7 @@ function blFlick(dx, dy) {   // the pull-back in board squares: the piece goes t
 }
 function blShow(was, act) {
   if (act && act.k === 'roll') { if (Number.isInteger(act.d) && act.d >= 1 && act.d <= 6) blThrow(act); else { blRolling = 0; blRender(); }   /* review 16 Dec: a bad number from the other phone froze the die */ if (act.three) setTimeout(() => blBanner('bad', '🎲', 'Three 6s!', act.r === myRole ? 'Your last two moves are undone · turn lost' : `${who()}'s last two moves are undone · turn lost`), 700); if (act.lap) setTimeout(() => blBanner('info', '🔁', 'One more lap!', 'Both stuck before the heart', true), 900); }
+  if (act && act.k === 'move') blPeerAim = null;   // the flick landed
   if (act && act.k === 'move' && was && panel === 'bludo' && !document.hidden) {   // the piece hops square by square, then the catch, skull, rocket or reverse plays out
     const disp = p => act.wrap && p > BL_RL ? p - BL_L : p, fl = !!(act.fl || act.miss) && Array.isArray(act.fl), end = act.fl && !act.miss ? act.to - 1 : act.to;   // a catch: the hop stops on the square before, then the flick
     const path = []; if (act.from < 0) path.push(0); else if (fl && act.r === myRole) path.push(disp(end)); else for (let p = act.from + 1; p <= end; p++) path.push(disp(p));
@@ -11910,7 +11920,7 @@ let blBuilt = false;
 const blUp = (x, y) => myRole === 'remote' ? ` transform="rotate(180 ${x} ${y})"` : '';   // his board is turned so his yard is at the bottom: words and icons turned back
 function blBuild() {   // the board itself, drawn once; Xed 15 Dec (103b): in the small Ludo's night look. Xed 20 Dec (122, "sluggish"): on its own layer behind the pieces, painted once, nothing on it moves for ever (a moving star or a beating heart inside it repainted the whole board every frame: 50 ms a frame on a phone)
   const sv = $('blBg'), q = [], C = LCOL;
-  const tile = (x, y, f, d) => q.push(`<rect x="${x + .07}" y="${y + .07}" width=".86" height=".86" rx=".24" fill="${f}" stroke="rgba(255,255,255,.1)" stroke-width=".03" class="blT" style="--d:${d}s"/>`);   // Xed 16 Dec (110): d = when it comes in as the board opens
+  const tile = (x, y, f, d) => q.push(`<rect x="${x + .07}" y="${y + .07}" width=".86" height=".86" rx=".26" fill="${f}" stroke="rgba(255,255,255,.1)" stroke-width=".03" class="blT" style="--d:${d}s"/>`);   // 122d: the 2x2 square (corner, edge)   // Xed 16 Dec (110): d = when it comes in as the board opens
   const ringD = a => { const h = (a - BL_START.host + BL_L) % BL_L; return Math.round((h < BL_L / 2 ? h : h - BL_L / 2) * 12) / 1000; };   // the path draws itself out from both starts at once
   const glow = (id, col, a) => `<radialGradient id="${id}"><stop offset="0" stop-color="${col}" stop-opacity="${a}"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient>`;
   q.push('<defs><linearGradient id="blSky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2d1458"/><stop offset="1" stop-color="#120d2c"/></linearGradient>'
@@ -11918,20 +11928,21 @@ function blBuild() {   // the board itself, drawn once; Xed 15 Dec (103b): in th
     + glow('blGlow', '#ff5e9a', .3) + glow('blBad', '#ff2846', .7) + glow('blBack', '#8b7bff', .75) + glow('blBoost', '#ffd60a', .65) + '</defs>');
   q.push(`<rect width="${BL_N}" height="${BL_N}" rx=".9" fill="url(#blSky)"/><circle cx="${BL_M}" cy="${BL_M}" r="${BL_M - .5}" fill="url(#blGlow)"/>`);   // night sky, a soft glow behind the heart
   for (let k = 0; k < 26; k++) q.push(`<rect x="${(k * 97 % 100) * BL_N / 100}" y="${(k * 61 % 100) * BL_N / 100}" width=".07" height=".07" fill="#fff" opacity="${(.15 + (k % 5) * .1).toFixed(2)}"/>`);   // still stars
-  for (const [x, y, r] of [[1, BL_M + 1.5, 'host'], [BL_M + 1.5, 1, 'remote']]) q.push(`<rect x="${x + .15}" y="${y + .15}" width="${BL_M - 2.8}" height="${BL_M - 2.8}" rx=".9" fill="${r ? C[r][1] + '24' : 'rgba(255,255,255,.035)'}" stroke="${r ? C[r][0] + '66' : 'rgba(255,255,255,.07)'}" stroke-width=".05"/>`);
+  for (const r of ROLES) { const [cx, cy] = BL_YC[r]; q.push(`<rect x="${cx - 1.4}" y="${cy - 1.42}" width="2.8" height="2.84" rx=".7" fill="${C[r][1]}24" stroke="${C[r][0]}66" stroke-width=".05"/>`); }   // the home area
   for (const r of ROLES) for (const [x, y] of BL_YARD[r]) q.push(`<circle cx="${x}" cy="${y}" r=".62" fill="${C[r][1]}33" stroke="${C[r][0]}99" stroke-width=".05" stroke-dasharray=".14 .18"/>`);   // the bases: round pads
-  BL_RING.forEach(([x, y], a) => {   // the path: her colour fades into his around the ring
+  BL_RING.forEach(([x, y], a) => {   // the path: her colour fades into his around the ring, each square shaded top to bottom like 2x2 (Xed 20 Dec: "4x4 missing so much aesthetics of 2x2")
     const d = (a - BL_START.host + BL_L) % BL_L, t = (d <= BL_L / 2 ? d : BL_L - d) / (BL_L / 2), st = a === BL_START.host ? 'host' : a === BL_START.remote ? 'remote' : '';
-    const dd = ringD(a), sd = `style="--d:${dd}s"`;
-    tile(x, y, st ? `url(#blSt-${st})` : `rgba(${Math.round(255 - 128 * t)},${Math.round(122 + 54 * t)},${Math.round(168 + 87 * t)},.2)`, dd);
-    if (st) q.push(`<text x="${x + .5}" y="${y + .5}" class="blStart blTo" ${sd}${blUp(x + .5, y + .5)}>START</text>`);
+    const dd = ringD(a), sd = `style="--d:${dd}s"`, tint = `${Math.round(255 - 128 * t)},${Math.round(122 + 54 * t)},${Math.round(168 + 87 * t)}`;
+    if (!st) q.push(`<defs><linearGradient id="blTg${a}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgb(${tint})" stop-opacity=".2"/><stop offset="1" stop-color="rgb(${tint})" stop-opacity=".1"/></linearGradient></defs>`);
+    tile(x, y, st ? `url(#blSt-${st})` : `url(#blTg${a})`, dd);
+    if (st) q.push(`<text x="${x + .5}" y="${y + .82}" class="blStart blTo" ${sd}${blUp(x + .5, y + .5)}>START</text>`);   // low on its square, as in 2x2
     else if (BL_SAFE.has(a)) q.push(`<text x="${x + .5}" y="${y + .52}" class="blStar blTo" ${sd}${blUp(x + .5, y + .5)}>⭐</text>`);
-    else { const [nx, ny] = BL_RING[(a + 1) % BL_L]; q.push(`<path d="M-.07 -.12L.07 0L-.07 .12" class="blArw blTo" ${sd} transform="translate(${x + .5} ${y + .5}) rotate(${Math.round(Math.atan2(ny - y, nx - x) * 180 / Math.PI)})"/>`); }   // which way to go
-  });
+  });   // the arrows are drawn with the specials (blArrows), so none shows under a skull, rocket or reverse square
   for (const r of ROLES) BL_LANE[r].forEach(([x, y], k) => tile(x, y, C[r][0] + (k ? '66' : '44'), .4 + k * .05));
+  q.push(`<defs><linearGradient id="blRevF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9b8bff"/><stop offset="1" stop-color="#4f46e5"/></linearGradient></defs><g id="blSpec"></g>`);   // 122b: the skulls, rockets and reverse squares change once a turn, so they sit on this still layer too (on the pieces' layer they were repainted every frame of a hop)
   sv.innerHTML = q.join('');   // Xed 20 Dec: the heart in the middle is the 2x2 one, beating on its own above this layer (it sat in a box)
   for (const v of [sv, $('blBoard')]) v.setAttribute('viewBox', `0 0 ${BL_N} ${BL_N}`);
-  $('blBoard').innerHTML = `<defs>${glow('blBad', '#ff2846', .7)}${glow('blBack', '#8b7bff', .75)}${glow('blBoost', '#ffd60a', .65)}<linearGradient id="blRevF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9b8bff"/><stop offset="1" stop-color="#4f46e5"/></linearGradient></defs>` + '<g id="blSpec"></g><g id="blDieG"></g><g id="blAimG"></g><g id="blPcs"></g><g id="blFx"></g>'; blBuilt = true;
+  $('blBoard').innerHTML = '<g id="blDieG"></g><g id="blAimG"></g><g id="blPcs"></g><g id="blFx"></g>'; blBuilt = true;
 }
 setInterval(() => { if (panel !== 'bludo' || document.hidden) return; const h = document.querySelector('.blHeartC'); if (!h) return; h.classList.remove('beat'); void h.offsetWidth; h.classList.add('beat'); }, 2600);   // Xed 20 Dec (122)
 let blOpenT = 0;
@@ -11939,13 +11950,24 @@ function blOpenFx() {   // Xed 16 Dec (110): "Game opening animation is shit": t
   const w = $('blWrap'); w.classList.remove('blOpen'); void w.getBoundingClientRect(); w.classList.add('blOpen');
   clearTimeout(blOpenT); blOpenT = setTimeout(() => w.classList.remove('blOpen'), 1400);
 }
-const blSpecSvg = (a, glow, ic) => { const [x, y] = BL_RING[a], cx = x + .5, cy = y + .5;   // Xed 20 Dec: a glowing round badge like the 2x2 specials, still (a pulse repainted the board every frame)
+const blSpecSvg = (a, glow, ic) => { const [x, y] = BL_RING[a], cx = x + .5, cy = y + .5;   // Xed 20 Dec (122d): the 2x2 specials: no dark box; a skull glows red, a rocket sits bare, a reverse square is a purple badge
   const face = ic === '⏪' ? `<circle cx="${cx}" cy="${cy}" r=".34" fill="url(#blRevF)" stroke="rgba(255,255,255,.55)" stroke-width=".03"/><path d="M${cx + .13} ${cy - .1}A.16 .16 0 1 0 ${cx + .15} ${cy + .07}" class="blRevA"/><path d="M${cx + .05} ${cy - .19}L${cx + .16} ${cy - .1}L${cx + .03} ${cy - .03}" class="blRevA"/>` : `<text x="${cx}" y="${cy + .02}" class="blIc">${ic}</text>`;
-  return `<g${blUp(cx, cy)}><rect x="${x + .07}" y="${y + .07}" width=".86" height=".86" rx=".24" fill="#1b1036"/><circle cx="${cx}" cy="${cy}" r=".62" fill="url(#${glow})"/>${face}</g>`; };
+  return `<g${blUp(cx, cy)}>${ic === '🚀' ? '' : `<circle cx="${cx}" cy="${cy}" r=".7" fill="url(#${glow})"/>`}${face}</g>`; };
+function blArrows(s) {   // which way to go: faint chevrons on the plain squares, as in 2x2 (none under a start, a star or a special)
+  const sp = new Set([...s.bomb, ...s.rev, ...s.ro]);
+  return BL_RING.map(([x, y], a) => { if (a === BL_START.host || a === BL_START.remote || BL_SAFE.has(a) || sp.has(a)) return ''; const [nx, ny] = BL_RING[(a + 1) % BL_L];
+    return `<path d="M-.06 -.1L.06 0L-.06 .1" class="blArw" transform="translate(${x + .5} ${y + .5}) rotate(${Math.round(Math.atan2(ny - y, nx - x) * 180 / Math.PI)})"/>`; }).join('');
+}
+function blEntry(s) {   // each player's turn into the heart path, in their colour, as in 2x2: dashed with a lock until they catch a piece
+  return ROLES.map(r => { const [ax, ay] = blXY(r, BL_RL, 0), [bx, by] = BL_LANE[r][0].map(v => v + .5), dy = r === 'host' ? 1 : -1, ex = bx, ey = by + dy * .3, open = s.cap[r], col = LCOL[r][0];
+    return `<path d="M${ax} ${ay}Q${bx} ${ay} ${ex} ${ey}" fill="none" stroke="${col}" stroke-width=".09" stroke-linecap="round" opacity="${open ? .95 : .5}"${open ? '' : ' stroke-dasharray=".12 .15"'}/>`
+      + `<path d="M${ex} ${ey - dy * .1}L${ex - .1} ${ey + dy * .03}L${ex + .1} ${ey + dy * .03}Z" fill="${col}" opacity="${open ? .95 : .5}"/>`
+      + (open ? '' : `<text x="${bx}" y="${by + .02}" class="blLock"${blUp(bx, by)}>🔒</text>`); }).join('');
+}
 const blPic = {};
-function blPiece(r) {   // the small Ludo's own chess piece, painted once per colour
-  if (!blPic[r]) { const c = document.createElement('canvas'); c.width = 72; c.height = 96; const g = c.getContext('2d'); g.translate(36, 92); drawPiece(g, 82, 'rook', LCOL[r]); blPic[r] = c.toDataURL(); }
-  return blPic[r];
+function blPiece(r, kind = 'rook') {   // the small Ludo's own chess pieces, painted once per colour and kind (122d: queens and rooks, as in 2x2)
+  const key = r + kind; if (!blPic[key]) { const c = document.createElement('canvas'); c.width = 72; c.height = 96; const g = c.getContext('2d'); g.translate(36, 92); drawPiece(g, 82, kind, LCOL[r]); blPic[key] = c.toDataURL(); }
+  return blPic[key];
 }
 function lGrowIn(el, cls) {   // Xed 15 Dec (103b): a board grows in (or settles in from bigger) when the game or its size changes
   el.classList.remove('lgrow', 'lshrink'); void el.getBoundingClientRect(); el.classList.add(cls);
@@ -11967,22 +11989,24 @@ function blRender() {
   if (!blBuilt) blBuild();
   const s = blS(), mine = s.turn === myRole, name = who(), up = blUp;
   $('blBoard').classList.toggle('flip', myRole === 'remote'); $('blBg').classList.toggle('flip', myRole === 'remote');
-  const lock = ROLES.filter(r => !s.cap[r]).map(r => { const [x, y] = BL_LANE[r][0]; return `<text x="${x + .5}" y="${y + .54}" class="blIc blLock"${blUp(x + .5, y + .5)}>🔒</text>`; }).join('');   // 2x2 rule: the heart path opens with the first catch
+  const lock = blArrows(s) + blEntry(s);   // 2x2 rule: the heart path opens with the first catch
   const spec = s.bomb.map(a => blSpecSvg(a, 'blBad', '💀')).join('') + s.rev.map(a => blSpecSvg(a, 'blBack', '⏪')).join('') + s.ro.map(a => blSpecSvg(a, 'blBoost', '🚀')).join('') + lock;
   if (spec !== blRender.spec) { blRender.spec = spec; $('blSpec').innerHTML = spec; }   // Xed 20 Dec: rewritten only when it changes (a move redraws 60 times a second now)
   const pos = { host: s.pc.host.slice(), remote: s.pc.remote.slice() };
   if (blAnim) { const a = blAnim.act; pos.host = blAnim.pre.pc.host.slice(); pos.remote = blAnim.pre.pc.remote.slice(); if (blAnim.k > 0) pos[a.r][a.i] = blAnim.path[blAnim.k - 1]; }
   if (blAim) pos[myRole][blAim.act.i] = blAim.aimSq;   // waiting for the flick on the square before theirs
+  else if (blPeerAim && !blAnim) pos[blPeerAim.r][blPeerAim.i] = blPeerAim.sq;   // theirs waiting there, seen here
   const ms = blAnim || blRolling || blAim || blHitFx ? [] : blMoves(s, myRole), seen = {};
   let ag = '';
-  if (blAim) {   // where to hit, and (while pulling) which way the piece will go and how hard
-    const [px, py] = blAimFrom(), [tx, ty] = blAimAt();
+  const pa = !blAim && !blAnim && blPeerAim && performance.now() - blPeerAim.at < 12000 ? blPeerAim : null;   // the other one aiming, seen here
+  if (blAim || pa) {   // where to hit, and (while pulling) which way the piece will go and how hard
+    const [px, py] = blAim ? blAimFrom() : blXY(pa.r, pa.sq, pa.i), [tx, ty] = blAim ? blAimAt() : blXY(opp(pa.r), s.pc[opp(pa.r)][pa.j], pa.j), dd = blAim ? blAimDrag && [blAimDrag.q[0] - blAimDrag.p[0], blAimDrag.q[1] - blAimDrag.p[1]] : pa.p;
     ag = `<line x1="${px}" y1="${py}" x2="${tx}" y2="${ty}" class="blAimL"/><circle cx="${tx}" cy="${ty}" r=".56" class="blAimT"/>`;
-    if (blAimDrag) { const dx = blAimDrag.q[0] - blAimDrag.p[0], dy = blAimDrag.q[1] - blAimDrag.p[1], l = Math.hypot(dx, dy); if (l > .1) { const k = Math.min(l, 2.2) * 1.1 / l; ag += `<line x1="${px}" y1="${py}" x2="${px - dx * k}" y2="${py - dy * k}" class="blAimA"/><circle cx="${px - dx * k}" cy="${py - dy * k}" r=".14" class="blAimH"/>`; } }
+    if (dd) { const dx = dd[0], dy = dd[1], l = Math.hypot(dx, dy); if (l > .1) { const k = Math.min(l, 2.2) * 1.1 / l; ag += `<line x1="${px}" y1="${py}" x2="${px - dx * k}" y2="${py - dy * k}" class="blAimA"/><circle cx="${px - dx * k}" cy="${py - dy * k}" r=".14" class="blAimH"/>`; } }
   }
   if (ag !== blRender.ag) { blRender.ag = ag; $('blAimG').innerHTML = ag; }
   const box = $('blPcs');
-  if (box.children.length !== 8) box.innerHTML = ROLES.map(r => [0, 1, 2, 3].map(i => `<g class="blPc" data-r="${r}" data-i="${i}"><circle r=".62" class="blHit"/><ellipse cy=".24" rx=".42" ry=".15" fill="${LCOL[r][1]}59"/><ellipse class="blRing" cy=".24" rx=".52" ry=".2"/><image href="${blPiece(r)}" x="-.39" y="-.78" width=".78" height="1.04"/></g>`).join('')).join('');
+  if (box.children.length !== 8) box.innerHTML = ROLES.map(r => [0, 1, 2, 3].map(i => `<g class="blPc" data-r="${r}" data-i="${i}"><circle r=".62" class="blHit"/><ellipse cy=".24" rx=".42" ry=".15" fill="${LCOL[r][1]}59"/><ellipse class="blRing" cy=".24" rx=".52" ry=".2"/><image href="${blPiece(r, i % 2 ? 'rook' : 'queen')}" x="-.39" y="-.78" width=".78" height="1.04"/></g>`).join('')).join('');
   for (const el of box.children) {
     const r = el.dataset.r, i = +el.dataset.i, p = pos[r][i]; let [x, y] = blXY(r, p, i);
     const key = p >= 0 && p < BL_END ? `${Math.round(x * 2)},${Math.round(y * 2)}` : null;
@@ -11992,7 +12016,7 @@ function blRender() {
     if (el.style.transition !== (hop ? 'none' : '')) el.style.transition = hop ? 'none' : '';   // no easing behind a hop
     const h = blHitFx; if (h && h.r === r && h.i === i) { const t = Math.min(1, (performance.now() - h.t0) / h.dur), e = h.back ? Math.sin(Math.PI * t) : 1 - (1 - t) ** 3; x = h.a[0] + (h.b[0] - h.a[0]) * e; y = h.a[1] + (h.b[1] - h.a[1]) * e; }   // the flick slide
     const can = r === myRole && ms.includes(i);
-    el.style.transform = `translate(${x}px, ${y}px)${myRole === 'remote' ? ' rotate(180deg)' : ''}`; el.classList.toggle('can', can);   // his board is turned: his pieces stand upright
+    el.style.transform = `translate(${x}px, ${y}px)${p === BL_END && !hop ? ' scale(.45)' : ''}${myRole === 'remote' ? ' rotate(180deg)' : ''}`; el.classList.toggle('can', can);   // his board is turned: his pieces stand upright
     if (can) { el.setAttribute('role', 'button'); el.setAttribute('aria-label', `Move piece ${i + 1}`); } else { el.removeAttribute('role'); el.removeAttribute('aria-label'); }
   }
   const turnTxt = s.win ? (s.win === myRole ? `You won! ${name} gets a dare.` : `${name} won. You get a dare.`) : blAim ? 'Pull back from the gold ring and let go to hit!' : blRolling ? (mine ? 'Rolling…' : `${name} is rolling…`)
@@ -12109,8 +12133,8 @@ $('blBoard').onclick = ev => { const g = ev.target.closest('.blPc.can'); if (g) 
 {   // Xed 16 Dec (110): the flick, as in 2x2: put a finger anywhere on the board, pull back away from their piece, let go
   const bd = $('blBoard');
   bd.addEventListener('pointerdown', ev => { if (!blAim) return; ev.preventDefault(); ev.stopPropagation(); const p = bdPt(ev); blAimDrag = { p, q: p, id: ev.pointerId }; try { bd.setPointerCapture(ev.pointerId); } catch {} blRender(); }, true);
-  bd.addEventListener('pointermove', ev => { if (!blAimDrag || ev.pointerId !== blAimDrag.id) return; blAimDrag.q = bdPt(ev); blRender(); }, true);
-  const up = ev => { const d = blAimDrag; if (!d || ev.pointerId !== d.id) return; blAimDrag = null; if (ev.type === 'pointerup') blFlick(d.q[0] - d.p[0], d.q[1] - d.p[1]); blRender(); };
+  bd.addEventListener('pointermove', ev => { if (!blAimDrag || ev.pointerId !== blAimDrag.id) return; blAimDrag.q = bdPt(ev); blTellAim(); blRender(); }, true);
+  const up = ev => { const d = blAimDrag; if (!d || ev.pointerId !== d.id) return; blAimDrag = null; if (ev.type === 'pointerup') blFlick(d.q[0] - d.p[0], d.q[1] - d.p[1]); else blTellAim(); blRender(); };
   bd.addEventListener('pointerup', up, true); bd.addEventListener('pointercancel', up, true);
 }
 let blWinAt = 0;
@@ -12628,7 +12652,7 @@ function ludoMove(i) {
     lAim = { l, act, t: performance.now() / 1000, pre: JSON.parse(JSON.stringify(ludo)), missTo: wrap ? from : to - 1 };   // pre: the board if the flick misses
     if (to - 1 > from) lhop = { r: me, i, from, to: to - 1, wrap, t0: performance.now() / 1000 };
     lAim.timer = setTimeout(() => { if (lAim && lAim.act === act) { const [px, py] = aimFrom(), [tx, ty] = aimAt(); ludoFlick(px - tx, py - ty); } }, 8000);   // nobody flicked: it flicks by itself
-    renderLudo(); return;
+    lTellAim(); renderLudo(); return;
   }
   ludoCommit(l, act);
   if (l.win) setTimeout(() => { if (ludo.win) NEWG.ludo.reset(); loserDare(other(l.win)); }, (to - from) * 150 + 5200);   // a new game starts (the loser first, wins kept)   // after the celebration; only the winner's phone deals the dare, so it happens once
@@ -12642,7 +12666,7 @@ function ludoFlick(dx, dy) {   // the pull-back on the screen (dx, dy): you flic
   const len = Math.hypot(dx, dy); if (len < 8) return;
   const a = lAim, pw = Math.max(.25, Math.min(1, len / (boardW() / LG * 2.2))), r3 = v => Math.round(v * 1000) / 1000;
   const ux = -dx / len, uy = -dy / len, P = aimFrom(), T = aimAt(), vx = T[0] - P[0], vy = T[1] - P[1];
-  clearTimeout(a.timer); lAim = null; aimDrag = null;
+  clearTimeout(a.timer); lAim = null; aimDrag = null; lTellAim(true);
   const hit = vx * ux + vy * uy > 0 && Math.abs(vx * uy - vy * ux) < boardW() / LG * .54;   // your piece goes exactly where you flicked: it catches only if it really runs into theirs
   a.act.fl = [r3(ux), r3(uy), r3(pw)];
   if (hit) return ludoCommit(a.l, a.act);
@@ -12699,8 +12723,23 @@ function gotLudo(m) {
     : a.k === 'move' && ['host', 'remote'].includes(a.r) && [0, 1].includes(a.i) && Number.isInteger(a.from) && Number.isInteger(a.to) && a.from >= 0 && a.from < LEND && (a.ex === true ? a.from === 0 && a.to === 0 : a.to > a.from && a.to - a.from <= 15 && (a.wrap === true || a.to <= LEND)) ? { k: 'move', r: a.r, i: a.i, from: a.from, to: a.to, ex: a.ex === true, wrap: a.wrap === true, unlock: a.unlock === true, killed: a.killed === true, caught: a.caught === true, miss: a.miss === true && a.caught !== true, lw: a.lw === true, lap: a.lap === true, fl: Array.isArray(a.fl) && a.fl.length === 3 && a.fl.every(Number.isFinite) ? [Math.max(-1, Math.min(1, a.fl[0])), Math.max(-1, Math.min(1, a.fl[1])), Math.max(.2, Math.min(1, a.fl[2]))] : null, boost: a.boost === true, nb: a.boost === true ? ([1, 2, 3].includes(a.nb) ? a.nb : 1) : 0, cj: [0, 1].includes(a.cj) ? a.cj : -1, cp: Number.isInteger(a.cp) && a.cp >= 0 && a.cp < LN ? a.cp : 0 } : null;
   applyLudo(l, m.v, act);
 }
+let lPeer = null, lAimTold = 0;   // Xed 20 Dec: "why flick can't be seen on both side": the other one's aim and pull, live
+function lTellAim(end) {   // this phone's aim to the other phone, about 16 times a second while pulling (like Carrom's aim); the pull in squares
+  if (end) { send({ t: 'lfl', g: 'ludo', end: true }); return; }
+  if (!lAim) return;
+  const now = performance.now(), a = lAim.act, cs = boardW() / LG, r3 = v => Math.round(v * 1000) / 1000; if (aimDrag && now - lAimTold < 60) return; lAimTold = now;
+  send({ t: 'lfl', g: 'ludo', r: a.r, i: a.i, to: a.to, wrap: !!a.wrap, cp: a.cp, p: aimDrag ? [r3((aimDrag.x - aimDrag.x0) / cs), r3((aimDrag.y - aimDrag.y0) / cs)] : null });
+}
+function gotLfl(m) {   // the other one is aiming a catch: show it here, on either Ludo board
+  const ok = (v, n) => Number.isInteger(v) && v >= 0 && v < n, p = Array.isArray(m.p) && m.p.length === 2 && m.p.every(v => Number.isFinite(v) && Math.abs(v) < 20) ? m.p : null;
+  if (m.g === 'bludo') { if (m.end) blPeerAim = null; else if (ROLES.includes(m.r) && m.r !== myRole && ok(m.i, 4) && ok(m.j, 4) && ok(m.sq, BL_END + 1)) blPeerAim = { r: m.r, i: m.i, sq: m.sq, j: m.j, p, at: performance.now() }; if (panel === 'bludo') blRender(); return; }
+  if (m.g !== 'ludo') return;
+  if (m.end) { lPeer = null; return; }
+  if (ROLES.includes(m.r) && m.r !== myRole && ok(m.i, 2) && ok(m.cp, LEND + 1) && ok(m.to, LEND + 1)) lPeer = { a: { r: m.r, i: m.i, to: m.to, wrap: !!m.wrap, cp: m.cp }, p, at: performance.now() };   // cp: where their piece stands (its place on the path)
+}
 function applyLudo(l, v, act) {
   if (act && act.k === 'roll') played('ludo');
+  if (act && act.k === 'move') lPeer = null;   // the flick landed
   if (l.kl.join() !== ludo.kl.join()) lkl = { from: ludo.kl.slice(), t: performance.now() / 1000 };
   if (l.bo.join() !== ludo.bo.join()) lbo = { from: ludo.bo.slice(), t: performance.now() / 1000 };
   ludo = l; ludoV = v; store.set('ludo:' + room, { l, v });
@@ -12766,7 +12805,7 @@ function ludoLoop() {
   if (document.hidden) return;
   const now = performance.now();
   if (ludoV !== ludoLoop.v) { ludoLoop.v = ludoV; lWakeAt = now; }
-  const moving = lhop || ldie || lAim || lhit || ldrag || lfly || (lfar && now - lfar.at < 1500) || lglide || lheld || lwin || lrings.length || lreacts.length || ltaps.length || (lspikes.length && Date.now() - lspikes[lspikes.length - 1] < 1000) || (lflash && now / 1000 - lflash.t < 1);
+  const moving = lhop || ldie || lAim || lPeer || lhit || ldrag || lfly || (lfar && now - lfar.at < 1500) || lglide || lheld || lwin || lrings.length || lreacts.length || ltaps.length || (lspikes.length && Date.now() - lspikes[lspikes.length - 1] < 1000) || (lflash && now / 1000 - lflash.t < 1);
   if (moving) lWakeAt = now;
   if (now - lWakeAt > 2500 && now - lDrawnAt < 125) return;
   lDrawnAt = now; drawLudo();
@@ -12892,7 +12931,7 @@ function drawLudo() {
   for (const r of ['host', 'remote']) ludo.pc[r].forEach((p, i) => {
     const out = ludo.out[r][i];
     let [x, y] = mid(out ? lCell(r, p) : LYARD[r][i]), lift = 0, squash = 1, tilt = 0;
-    if (lAim && lAim.act.r === r && lAim.act.i === i) [x, y] = aimFrom();   // waiting to flick, one square before theirs
+    if (lAim && lAim.act.r === r && lAim.act.i === i) [x, y] = aimFrom(); else if (lPeer && lPeer.a.r === r && lPeer.a.i === i) [x, y] = cellXY(lCell(r, lPeer.a.wrap ? (lPeer.a.to - 1) % LN : lPeer.a.to - 1));   // theirs waiting to flick, seen here   // waiting to flick, one square before theirs
     if (lhit && lhit.act.r === r && lhit.act.i === i) { [x, y] = now >= lhit.t0 && lhit.pa ? lhit.pa : cellXY(lCell(r, lhit.act.wrap ? (lhit.act.to - 1) % LN : lhit.act.to - 1)); }
     if (lhit && other(lhit.act.r) === r && lhit.act.cj === i) { if (now >= lhit.t0 && lhit.pv) { [x, y] = lhit.pv; tilt = Math.max(-1.2, Math.min(1.2, lhit.rv || 0)); } else [x, y] = cellXY(lCell(r, lhit.act.cp)); }
     if (lglide && lglide.r === r && lglide.i === i) { const f = Math.min(1, (now - lglide.t0) / .25), e = 1 - Math.pow(1 - f, 3); x = lglide.ap[0] + (x - lglide.ap[0]) * e; y = lglide.ap[1] + (y - lglide.ap[1]) * e; if (f >= 1) { lglide = null; lland[r + i] = now; } }
@@ -12936,13 +12975,15 @@ function drawLudo() {
     c.restore();
     if (home) { c.font = `${rad * 1.1}px system-ui`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(r === 'host' ? '💗' : '💙', x + rad * 1.05, base - h * .85); }   // home: a badge in their own colour
   });
-  if (lAim) {   // the aim: a target on their piece, and while you pull back a line showing where and how hard you will flick
-    const [px, py] = aimFrom(), [tx, ty] = aimAt(), pulse = .5 + .5 * Math.sin(now * 7);
+  if (lPeer && performance.now() - lPeer.at > 12000) lPeer = null;
+  if (lAim || lPeer) {   // the aim: a target on their piece, and while you pull back a line showing where and how hard you will flick (Xed 20 Dec: the other one's aim shows here too)
+    const pa = lAim ? null : lPeer.a, [px, py] = lAim ? aimFrom() : cellXY(lCell(pa.r, pa.wrap ? (pa.to - 1) % LN : pa.to - 1)), [tx, ty] = lAim ? aimAt() : cellXY(lCell(other(pa.r), pa.cp)), pulse = .5 + .5 * Math.sin(now * 7);
+    const drg = lAim ? aimDrag : lPeer.p && { x0: 0, y0: 0, x: lPeer.p[0] * cs, y: lPeer.p[1] * cs };
     c.save(); c.strokeStyle = `rgba(255,70,90,${.6 + .4 * pulse})`; c.lineWidth = 2.5;
     c.beginPath(); c.arc(tx, ty, cs * (.38 + .05 * pulse), 0, 7); c.stroke();
     c.beginPath(); c.moveTo(tx - cs * .55, ty); c.lineTo(tx - cs * .2, ty); c.moveTo(tx + cs * .2, ty); c.lineTo(tx + cs * .55, ty); c.moveTo(tx, ty - cs * .55); c.lineTo(tx, ty - cs * .2); c.moveTo(tx, ty + cs * .2); c.lineTo(tx, ty + cs * .55); c.stroke();
-    if (aimDrag) {
-      const dx = aimDrag.x - aimDrag.x0, dy = aimDrag.y - aimDrag.y0, len = Math.hypot(dx, dy), pw = Math.max(.25, Math.min(1, len / (cs * 2.2)));
+    if (drg) {
+      const dx = drg.x - drg.x0, dy = drg.y - drg.y0, len = Math.hypot(dx, dy), pw = Math.max(.25, Math.min(1, len / (cs * 2.2)));
       if (len > 8) {
         const ux = -dx / len, uy = -dy / len, L = cs * (.8 + 2.2 * pw), col = pw > .75 ? '#ff5a6e' : pw > .45 ? '#ffd75e' : '#ffffff';
         c.strokeStyle = col; c.fillStyle = col; c.lineWidth = 3 + pw * 3; c.lineCap = 'round'; c.setLineDash([2, 7]);
@@ -13024,7 +13065,7 @@ let lfar = null, lfarAt = 0;   // Xed 12 Nov: the other phone's die while they h
 let ldrag = null, lheld = null, dieRest = null, lgold = 0, lmotionAsked = false, lspikes = [];
 const canThrow = () => panel === 'ludo' && ludo.turn === myRole && !ludo.rolled && !ludo.win && !ldie;
 const boardW = () => $('ludoBoard').clientWidth || 300;
-const dieSize = W => W / LG * .78;   // grows and shrinks with the board
+const dieSize = W => W / LG * 1.2;   // grows and shrinks with the board; Xed 20 Dec (122e) "2x2 dice size is small": 1.2 squares (was 0.78; 4x4's is 1.45 of its smaller squares)
 function dieBox(W) { const cs = W / LG, m = dieSize(W) * .62; return [cs + m, LG * cs - cs - m]; }   // where its centre may go: inside the ring
 function dieHome(W) { const cs = W / LG, [lo, hi] = dieBox(W), x = dieRest ? dieRest.x * W : cs * 2.3, y = dieRest ? dieRest.y * W : cs * 4.5; return [Math.max(lo, Math.min(hi, x)), Math.max(lo, Math.min(hi, y))]; }
 const boardXY = ev => { const b = $('ludoBoard').getBoundingClientRect(); return [ev.clientX - b.left, ev.clientY - b.top - (b.height - b.width), b.width]; };
@@ -13041,7 +13082,7 @@ $('ludoBoard').addEventListener('pointerdown', ev => {
   tap(); renderLudo();
 });
 $('ludoBoard').addEventListener('pointermove', ev => {
-  if (aimDrag && ev.pointerId === aimDrag.id) { const [x, y] = boardXY(ev); aimDrag.x = x; aimDrag.y = y; return; }
+  if (aimDrag && ev.pointerId === aimDrag.id) { const [x, y] = boardXY(ev); aimDrag.x = x; aimDrag.y = y; lTellAim(); return; }
   if (!ldrag || ev.pointerId !== ldrag.id) return;
   const [x, y, W] = boardXY(ev), [lo, hi] = dieBox(W), last = ldrag.hist[ldrag.hist.length - 1];
   const nx = Math.max(lo, Math.min(hi, x - ldrag.ox)), ny = Math.max(lo, Math.min(hi, y - ldrag.oy));
@@ -13061,7 +13102,7 @@ $('ludoBoard').addEventListener('pointerup', ev => {
   if (d.moved < 10) ludoRoll(null, at, [d.px, d.py]);   // a tap on the die: a random throw from there
   else ludoRoll(still ? [0, 0] : [(z[0] - a[0]) / dt * 1000 / W, (z[1] - a[1]) / dt * 1000 / W], at, [d.px, d.py]);   // held still: it just drops; moving: it flies at your finger's speed
 });
-$('ludoBoard').addEventListener('pointercancel', ev => { if (aimDrag && ev.pointerId === aimDrag.id) aimDrag = null; if (ldrag && ev.pointerId === ldrag.id) { ldrag = null; send({ t: 'ldrag', end: true }); renderLudo(); } });
+$('ludoBoard').addEventListener('pointercancel', ev => { if (aimDrag && ev.pointerId === aimDrag.id) { aimDrag = null; lTellAim(); } if (ldrag && ev.pointerId === ldrag.id) { ldrag = null; send({ t: 'ldrag', end: true }); renderLudo(); } });
 function gotLdrag(m) {   // their die in their hand: follows smoothly, gone once thrown or put down
   if (m.end || panel !== 'ludo' || ludo.turn === myRole || ludo.rolled) { lfar = null; return; }
   if (![m.x, m.y, m.px, m.py].every(Number.isFinite)) return;
@@ -14244,7 +14285,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261220-021237';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261220-025645';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -14798,6 +14839,7 @@ function common(m) {   // messages both phones handle the same way
   if (m.t === 'ldrag') gotLdrag(m);
   if (m.t === 'craim') gotCrAim(m);
   if (m.t === 'crgo') gotCrGo(m);
+  if (m.t === 'lfl') gotLfl(m);
   if (m.t === 'bldrag') gotBlDrag(m);
   if (m.t === 'buzz') gotBuzz();
   if (m.t === 'call') gotCall(m);
@@ -15985,8 +16027,8 @@ const pairLive = () => isRemote ? !takenOver && !!hostPair && !!pairKey : Date.n
 const mirror = () => twinLive() && Date.now() - twinOnAt < 25000 && !pairLive() && (!isRemote || takenOver);   // this phone works through the other one
 const twinMirror = () => twinLive() && Date.now() - twinMirAt < 25000 && pairLive();   // the other phone works through this one
 const MINE = new Set(['game', 'tower', 'ludo', 'duo', 'panel', 'wplay', 'wbeat', 'draw', 'stroke', 'pin', 'pins', 'pdare', 'cardBan', 'seen']);
-const VIA = new Set(['game', 'tower', 'ludo', 'duo', 'panel', 'wplay', 'draw', 'stroke', 'pin', 'pins', 'pdare', 'cardBan', 'seen', 'typing', 'combo', 'ldrag', 'craim', 'crgo', 'bldrag', 'towerReact', 'ludoReact', 'react', 'edit', 'del', 'buzz', 'stop', 'solo', 'listening', 'mix', 'rename']);   // audit 1 Dec: Mix and a new toy name from his other phone reach her too
-const FW = new Set(['front', 'typing', 'state', 'game', 'tower', 'ludo', 'duo', 'panel', 'draw', 'stroke', 'wplay', 'wbeat', 'vlib', 'pin', 'pins', 'pdare', 'combo', 'ldrag', 'craim', 'crgo', 'bldrag', 'towerReact', 'ludoReact', 'cardBan', 'cardBans', 'buzz', 'listening', 'solo', 'toyst', 'mix', 'vcount', 'cantplay']);
+const VIA = new Set(['game', 'tower', 'ludo', 'duo', 'panel', 'wplay', 'draw', 'stroke', 'pin', 'pins', 'pdare', 'cardBan', 'seen', 'typing', 'combo', 'ldrag', 'craim', 'crgo', 'lfl', 'bldrag', 'towerReact', 'ludoReact', 'react', 'edit', 'del', 'buzz', 'stop', 'solo', 'listening', 'mix', 'rename']);   // audit 1 Dec: Mix and a new toy name from his other phone reach her too
+const FW = new Set(['front', 'typing', 'state', 'game', 'tower', 'ludo', 'duo', 'panel', 'draw', 'stroke', 'wplay', 'wbeat', 'vlib', 'pin', 'pins', 'pdare', 'combo', 'ldrag', 'craim', 'crgo', 'lfl', 'bldrag', 'towerReact', 'ludoReact', 'cardBan', 'cardBans', 'buzz', 'listening', 'solo', 'toyst', 'mix', 'vcount', 'cantplay']);
 const TAKE = new Set(['set', 'lead', 'mix', 'rename', 'stop', 'call', 'rtc']);
 const fwLast = new Map(), viaSent = new Map(), viaLate = new Map();
 function fwNew(m) {   // her phone repeats its state and "on screen" notes every second or so: only a change goes across (typing and moves always go)
@@ -16003,7 +16045,7 @@ function viaThis(o) {   // on the phone open beside the connected one: its move 
     setTimeout(() => { if (viaLate.get(k) === o && !mirror() && (o.t !== 'mix' || !!mixTimer === !!o.on && sn === sawHerStops)) { viaLate.delete(k); send({ ...o }); } }, 3000);   // a Mix he has since switched off, or one she stopped, is never sent again
   }
   if (!(VIA.has(o.t) || callTwin(o.t)) || ghostAt && o.t === 'typing') return false;   // audit 1 Dec: her calls go through her connected phone too
-  if (!['typing', 'ldrag', 'craim', 'crgo', 'bldrag', 'combo', 'towerReact', 'ludoReact', 'buzz', 'call', 'mix', 'rename'].includes(o.t)) {   // a repeat of the same thing (a reaction sent again every few seconds) goes once a minute at most (audit 1 Dec: never a call's rings)
+  if (!['typing', 'ldrag', 'craim', 'crgo', 'lfl', 'bldrag', 'combo', 'towerReact', 'ludoReact', 'buzz', 'call', 'mix', 'rename'].includes(o.t)) {   // a repeat of the same thing (a reaction sent again every few seconds) goes once a minute at most (audit 1 Dec: never a call's rings)
     const k = JSON.stringify(o), now = Date.now(); if (now - (viaSent.get(k) || 0) < 60000) return true;
     viaSent.set(k, now); if (viaSent.size > 300) viaSent.delete(viaSent.keys().next().value);
   }
