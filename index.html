@@ -857,7 +857,14 @@
   .lsize button { min-height: 34px; border: 0; border-radius: 8px; background: transparent; color: var(--label2); font: inherit; font-size: 13px; font-weight: 600; }
   .lsize button[aria-pressed="true"] { background: rgba(255, 255, 255, .16); color: var(--label); }
   #blBoard { display: block; width: 100%; aspect-ratio: 1; margin: 4px 0 10px; border-radius: 18px; touch-action: none; -webkit-user-select: none; user-select: none; }
-  #blBoard.flip { transform: rotate(180deg); }
+  #blBoard.flip, #blBg.flip { transform: rotate(180deg); }
+  #blBoard { position: relative; z-index: 1; }   /* Xed 20 Dec (122): the pieces' layer, over the still board */
+  #blBg { position: absolute; left: 0; top: 4px; width: 100%; aspect-ratio: 1; border-radius: 18px; pointer-events: none; will-change: transform; }
+  .blHeartL { position: absolute; left: 0; top: 4px; width: 100%; aspect-ratio: 1; display: grid; place-items: center; pointer-events: none; container-type: inline-size; }
+  .blHeartL::before { content: ''; position: absolute; left: 50%; top: 50%; width: 22cqw; height: 22cqw; margin: -11cqw 0 0 -11cqw; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 94, 154, .45), rgba(255, 94, 154, 0)); }   /* its glow stays still */
+  .blHeartC { position: relative; font-size: 10.5cqw; line-height: 1; will-change: transform; }   /* the 2x2 heart on its own */
+  .blHeartC.beat { animation: blBeat .9s ease-in-out; }   /* a lub-dub every 2.6 s, still in between: a never-ending beat made a phone redo the board every frame */
+  .blRevA { fill: none; stroke: #fff; stroke-width: .055; stroke-linecap: round; stroke-linejoin: round; }
   #blDieC { position: absolute; pointer-events: none; }   /* Xed 15 Dec (109c): the 3D die */
   #blBoard text { text-anchor: middle; dominant-baseline: central; }
   .blStar { font-size: .46px; }
@@ -888,7 +895,19 @@
   #crBoard { display: block; width: 100%; aspect-ratio: 1; margin: 4px 0 8px; border-radius: 14px; touch-action: none; }
   .duoWrap { position: relative; }
   .duoFloat { position: absolute; bottom: 18%; font-size: 30px; line-height: 1; pointer-events: none; opacity: 0; animation: duoUp 2.2s ease-out forwards; }
-  .duoFloat.crCall { left: 50% !important; bottom: 42%; margin-left: -70px; width: 140px; text-align: center; font-size: 22px; background: linear-gradient(135deg, #ff5e9a, #b58cff); }   /* Xed 15 Dec (107) */
+  .crBan { position: absolute; top: 10px; left: 0; right: 0; margin: 0 auto; width: max-content; z-index: 3; display: flex; align-items: center; gap: 10px; max-width: calc(100% - 24px); padding: 9px 16px 9px 10px; border-radius: 18px; color: #fff; pointer-events: none;
+  background: linear-gradient(135deg, var(--b1), var(--b2)); box-shadow: 0 10px 28px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.35); animation: crBanIn .5s cubic-bezier(.18,1.4,.4,1) both; }   /* Xed 20 Dec: game banners */
+.crBan.out { animation: crBanOut .25s ease-in forwards; }
+.crBan.good { --b1: #22c55e; --b2: #0ea5a4; } .crBan.rev { --b1: #7c6cff; --b2: #3b82f6; } .crBan.bad { --b1: #ef4444; --b2: #f97316; } .crBan.royal { --b1: #f5b301; --b2: #a855f7; } .crBan.win { --b1: #facc15; --b2: #f97316; } .crBan.info { --b1: #475569; --b2: #334155; }
+.crBanIc { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,.22); font-size: 19px; }
+.crBanTx { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; } .crBanTx b { font-size: 16px; font-weight: 800; letter-spacing: -.01em; text-shadow: 0 1px 2px rgba(0,0,0,.25); white-space: nowrap; }
+.crBanTx small { font-size: 12px; font-weight: 600; opacity: .92; margin-top: 2px; }
+@keyframes crBanIn { from { opacity: 0; transform: translateY(-14px) scale(.8); } to { opacity: 1; transform: none; } }
+@keyframes crBanOut { to { opacity: 0; transform: translateY(-10px) scale(.92); } }
+.crCall { position: absolute; top: 46%; left: 50%; z-index: 3; padding: 8px 20px; border-radius: 999px; font-size: 26px; font-weight: 900; letter-spacing: -.02em; color: #fff; white-space: nowrap; pointer-events: none;
+  background: linear-gradient(135deg, #ff5e9a, #b58cff); box-shadow: 0 12px 30px rgba(181,140,255,.45), inset 0 1px 0 rgba(255,255,255,.4); text-shadow: 0 2px 4px rgba(0,0,0,.25); animation: crPop 1.9s cubic-bezier(.18,1.4,.4,1) forwards; }
+@keyframes crPop { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.3); } 18% { opacity: 1; transform: translate(-50%, -50%) scale(1.12); } 30% { transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; transform: translate(-50%, -60%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -75%) scale(.9); } }
+@media (prefers-reduced-motion: reduce) { .crBan, .crBan.out, .crCall { animation-duration: .01s; } }   /* Xed 15 Dec (107) */
   .duoFloat.ph { padding: 6px 12px; border-radius: 16px; background: rgba(20, 20, 24, .82); color: #fff; font-size: 15px; font-weight: 700; white-space: nowrap; }
   @keyframes duoUp { 0% { opacity: 0; transform: translate(-50%, 10px) scale(.6); } 12% { opacity: 1; transform: translate(-50%, 0) scale(1.1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -140px) scale(1); } }
   .lgrow { animation: lGrow .5s cubic-bezier(.2, .9, .25, 1) both; }
@@ -899,7 +918,7 @@
   #blWrap.blOpen .blT { animation: blTileIn .36s cubic-bezier(.2, .9, .25, 1) var(--d) both; transform-box: fill-box; transform-origin: center; }
   #blWrap.blOpen .blTo { animation: lFade .3s ease var(--d) both; }
   #blWrap.blOpen #blSpec { animation: lFade .35s ease .55s both; }
-  #blWrap.blOpen .blHeart { animation: blHeartIn .6s cubic-bezier(.3, 1.5, .5, 1) .3s both; transform-box: fill-box; transform-origin: center; }
+  #blWrap.blOpen .blHeartC { animation: blHeartIn .6s cubic-bezier(.3, 1.5, .5, 1) .3s both; }
   #blWrap.blOpen .blPc image { animation: blDrop .5s cubic-bezier(.3, 1.45, .5, 1) .6s both; transform-box: fill-box; transform-origin: 50% 100%; }
   #blWrap.blOpen #blDieC { animation: blDieIn .45s cubic-bezier(.3, 1.4, .5, 1) .75s both; }
   @keyframes blIn { from { opacity: 0; transform: translateY(16px) scale(.97); } }
@@ -915,10 +934,10 @@
   @keyframes lShrink { from { opacity: 0; transform: scale(1.35); } to { opacity: 1; transform: none; } }
   @keyframes lFade { from { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) {
-    .blHeart, .blTw, .blPulse, #blDieG.mine, #blDieG.rolling, .blPc.can .blRing, .blBurst { animation: none; }
+    .blHeartC, .blHeart, .blTw, .blPulse, #blDieG.mine, #blDieG.rolling, .blPc.can .blRing, .blBurst { animation: none; }
     .blPc.can .blRing { opacity: 1; } .blPc { transition: none; }
     .lgrow, .lshrink, #blWrap.blOpen { animation: lFade .2s ease both; }
-    #blWrap.blOpen .blT, #blWrap.blOpen .blTo, #blWrap.blOpen #blSpec, #blWrap.blOpen .blHeart, #blWrap.blOpen .blPc image, #blWrap.blOpen #blDieC, .blAimT { animation: none; }
+    #blWrap.blOpen .blT, #blWrap.blOpen .blTo, #blWrap.blOpen #blSpec, #blWrap.blOpen .blHeartC, #blWrap.blOpen .blPc image, #blWrap.blOpen #blDieC, .blAimT { animation: none; }
   }
   /* search every message (Xed 13 Nov) */
   .findBtn { flex: none; display: grid; place-items: center; width: 30px; height: 30px; margin-right: 6px; border: 0; border-radius: 50%; background: var(--fill); color: var(--label); }
@@ -2476,7 +2495,7 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
     <div class="lsize" role="group" aria-label="Ludo size"><button type="button" data-size="ludo" aria-pressed="false">2 pieces</button><button type="button" data-size="bludo" aria-pressed="true">4 pieces · rockets</button></div>
     <p class="turn" id="blTurn" aria-live="polite"></p>
     <p class="ludoWins" id="blWins"></p>
-    <div class="duoWrap" id="blWrap"><svg id="blBoard" viewBox="0 0 13 13" role="img" aria-label="Big Ludo board"></svg><canvas id="blDieC" aria-hidden="true"></canvas></div>
+    <div class="duoWrap" id="blWrap"><svg id="blBg" viewBox="0 0 11 11" aria-hidden="true"></svg><div class="blHeartL" aria-hidden="true"><span class="blHeartC">💗</span></div><svg id="blBoard" viewBox="0 0 11 11" role="img" aria-label="Big Ludo board"></svg><canvas id="blDieC" aria-hidden="true"></canvas></div>
     <div class="ludoDock"><button class="primary" id="blDie">Roll</button><div class="lreact" id="blReact" aria-label="Reactions"></div></div>
     <div class="lphr" id="blPhr" aria-label="Fun phrases"></div>
     <p class="blHint" id="blHint"></p>
@@ -3105,7 +3124,7 @@ let call = null, callT = 0; const callDone = new Set(); let callLog = store.get(
 // and her phone shows him away and "last seen" frozen at that time. Her messages arrive (two grey ticks) but never turn blue while it is on.
 let ghostAt = isRemote ? +store.get('ghostAt', 0) || 0 : 0;   // his phone: when ghost mode was turned on (0 = off)
 let ghostUl = isRemote && ghostAt ? +store.get('ghostUl', 0) || 0 : 0;   // Xed 13 Dec (100): his phone: when ultra ghost was turned on (0 = off); her messages keep one tick and her calls say Calling
-const GHOST_ALONE = new Set(['panel', 'game', 'tower', 'ludo', 'ldrag', 'craim', 'bldrag', 'pdare', 'combo', 'mix', 'cardBan', 'ludoReact', 'towerReact', 'duo', 'newAsk', 'newAns', 'wplay', 'wbeat', 'wask', 'vlib', 'vcount', 'cantplay', 'vidcarry']);   // Xed 14 Dec (101): ghost mode, both kinds: alone mode, his sections, games and Watch never reach her
+const GHOST_ALONE = new Set(['panel', 'game', 'tower', 'ludo', 'ldrag', 'craim', 'crgo', 'bldrag', 'pdare', 'combo', 'mix', 'cardBan', 'ludoReact', 'towerReact', 'duo', 'newAsk', 'newAns', 'wplay', 'wbeat', 'wask', 'vlib', 'vcount', 'cantplay', 'vidcarry']);   // Xed 14 Dec (101): ghost mode, both kinds: alone mode, his sections, games and Watch never reach her
 const ULTRA_HOLD = new Set(['pin', 'pins', 'dp', 'name', 'edit', 'del', 'lock', 'locks']);   // Xed 14 Dec (101b): Ultra ghost: these wait on his phone until it is off
 const ultraHeld = what => { if (isRemote && ghostUl) notify(hiding ? '✓ Saved. It goes out when quiet hours end.' : `👻 Ultra ghost is on: ${who()} gets this ${what} when you turn Ultra off.`, 5000, hiding); };
 function ultraFlush() {   // Ultra ghost turned off: what waited goes now (pins, photo, edits and deletes also keep going out by themselves)
@@ -11677,7 +11696,7 @@ const ROLES = ['host', 'remote'], opp = r => r === 'host' ? 'remote' : 'host';
 const winsOk = w => ({ host: w && Number.isInteger(w.host) && w.host >= 0 && w.host < 1e6 ? w.host : 0, remote: w && Number.isInteger(w.remote) && w.remote >= 0 && w.remote < 1e6 ? w.remote : 0 });
 
 // ---- Big Ludo
-const BL_N = 13, BL_M = BL_N / 2, BL_E = BL_N - 1;   // Xed 15 Dec (109b): the path round the edge, homes and middle inside
+const BL_N = 11, BL_M = BL_N / 2, BL_E = BL_N - 1;   // Xed 20 Dec (122): 11 across, his option answer "11 across, keep side trips" (was 13): squares 18% bigger. Xed 15 Dec (109b): the path round the edge, homes and middle inside
 const BL_RING = (() => {   // the squares round the edge, from her square at the bottom middle, the 2x2 board's way round
   const r = [], e = BL_E, m = e / 2;
   const trip = (x0, y0, dx, dy) => { for (let k = 1; k <= 4; k++) r.push([x0 + dx * k, y0]); for (let k = 4; k >= 1; k--) r.push([x0 + dx * k, y0 + dy]); };   // Xed 16 Dec (109f): in beside the side star toward the heart, one step to the middle row, back out to the star
@@ -11725,7 +11744,14 @@ function blClean(s) {
   const pc = { host: h, remote: m }, ev = r => pc[r].map((p, i) => p >= 0 || !!(s.ev && Array.isArray(s.ev[r]) && s.ev[r][i] === true)), sk = r => s.sk && Number.isInteger(s.sk[r]) && s.sk[r] >= 0 && s.sk[r] <= 9 ? s.sk[r] : 0;
   return { L: BL_L, turn: s.turn, die: Number.isInteger(s.die) && s.die >= 0 && s.die <= 6 ? s.die : 0, rolled: s.rolled === true, six: Number.isInteger(s.six) && s.six >= 0 && s.six < 3 ? s.six : 0,
     tn: Number.isInteger(s.tn) && s.tn >= 0 ? s.tn : 0, pc, bomb: s.bomb.slice(), rev: s.rev.slice(), ro: s.ro.slice(), win: ROLES.includes(s.win) ? s.win : null, wins: winsOk(s.wins),
-    ev: { host: ev('host'), remote: ev('remote') }, cap: { host: !!(s.cap && s.cap.host === true), remote: !!(s.cap && s.cap.remote === true) }, sk: { host: sk('host'), remote: sk('remote') }, lap: s.lap === true };
+    ev: { host: ev('host'), remote: ev('remote') }, cap: { host: !!(s.cap && s.cap.host === true), remote: !!(s.cap && s.cap.remote === true) }, sk: { host: sk('host'), remote: sk('remote') }, lap: s.lap === true,
+    ...(s.sx && s.six > 0 ? (x => x ? { sx: x } : {})(blCleanSx(s.sx)) : {}) };
+}
+function blCleanSx(x) {   // Xed 20 Dec: the board before a run of sixes, checked like the board itself
+  const pcs = r => x && x.pc && Array.isArray(x.pc[r]) && x.pc[r].length === 4 && x.pc[r].every(p => Number.isInteger(p) && p >= -1 && p <= BL_END) ? x.pc[r].slice() : null;
+  const h = pcs('host'), m = pcs('remote'); if (!h || !m) return null;
+  const both = (o, f) => ({ host: f(o && o.host), remote: f(o && o.remote) });
+  return { pc: { host: h, remote: m }, ev: both(x.ev, v => Array.isArray(v) && v.length === 4 ? v.map(q => q === true) : [false, false, false, false]), cap: both(x.cap, v => v === true), sk: both(x.sk, v => Number.isInteger(v) && v >= 0 && v <= 9 ? v : 0) };
 }
 const BL_AUTO_MS = 8000;   // Xed 16 Dec (110): a choice nobody taps plays itself after 8 s, as in 2x2
 const blMax = (s, r) => s.cap[r] ? BL_END : s.lap ? Infinity : BL_RL;   // Xed 16 Dec (110), the 2x2 rule: the heart path opens with your first catch (or a second skull); until then a piece waits on the last ring square
@@ -11744,7 +11770,7 @@ function blCatch(s, r, i) {   // would this move land on one of the other's piec
 const blMoves = (s, r) => !s.rolled || s.win || s.turn !== r ? [] : [0, 1, 2, 3].filter(i => s.pc[r][i] < 0 ? s.die === 6 || s.ev[r][i] : s.pc[r][i] < BL_END && (s.pc[r][i] + s.die <= blMax(s, r) || (!s.cap[r] && s.pc[r][i] <= BL_RL && blCatch(s, r, i))));   // in the yard: a 6 the first time, any number after it was out once
 const blStuck = (s, r) => [1, 2, 3, 4, 5, 6].every(d => !blMoves({ ...s, die: d, rolled: true, win: null, turn: r }, r).length);   // no number at all would move a piece
 function blPass(s) {   // the turn goes over; every 3 turns the bombs and reverse squares jump to new places
-  s.turn = opp(s.turn); s.rolled = false; s.six = 0; s.tn++;
+  s.turn = opp(s.turn); s.rolled = false; s.six = 0; delete s.sx; s.tn++;
   if (s.tn % 3) return false;
   s.bomb = [-1, -1, -1]; s.rev = [-1, -1]; s.ro = [-1, -1, -1];
   for (let k = 0; k < 3; k++) s.bomb[k] = blSpot(s);
@@ -11754,8 +11780,9 @@ function blPass(s) {   // the turn goes over; every 3 turns the bombs and revers
 }
 function blRollOn(s0, r, d) {   // the board after r rolls d
   const s = JSON.parse(JSON.stringify(s0)); s.die = d; s.rolled = true; s.six = d === 6 ? s.six + 1 : 0;
+  if (s.six === 1) s.sx = { pc: JSON.parse(JSON.stringify(s0.pc)), ev: JSON.parse(JSON.stringify(s0.ev)), cap: { ...s0.cap }, sk: { ...s0.sk } }; else if (!s.six) delete s.sx;   // Xed 20 Dec: where everything stood before this run of sixes
   let three = false, sh = false, lap = false;
-  if (s.six >= 3) { three = true; sh = blPass(s); }   // a third 6 in a row: the turn is lost
+  if (s.six >= 3) { three = true; if (s.sx) Object.assign(s, s.sx); sh = blPass(s); }   // a third 6 in a row: "2 six already used must be refunded back": the first two sixes' moves (and a catch) are undone, and the turn is lost
   else {
     if (!s.lap && !s.cap.host && !s.cap.remote && blStuck(s, 'host') && blStuck(s, 'remote')) s.lap = lap = true;   // 2x2 rule: nobody could ever move again: both go round once more
     if (!blMoves(s, r).length) sh = blPass(s);
@@ -11772,9 +11799,8 @@ function blMoveOn(s0, r, i) {   // the board after r moves piece i with the die 
   if (to <= BL_RL) {
     const a = blAbs(r, to), bi = s.bomb.indexOf(a), ri = s.rev.indexOf(a);
     if (bi >= 0) { s.pc[r][i] = -1; act.boom = a; s.bomb[bi] = -1; s.bomb[bi] = blSpotNot(s, a); s.sk[r]++; if (s.sk[r] >= 2 && !s.cap[r]) s.cap[r] = act.unlock = true; }   // a skull: this piece goes home; a second skull hit opens the heart path (2x2)
-    else if (ri >= 0) {   // a reverse square: the other one's front piece on the ring goes 6 back
-      let j = -1; s.pc[o].forEach((p, k) => { if (p >= 0 && p <= BL_RL && (j < 0 || p > s.pc[o][j])) j = k; });
-      if (j >= 0) { act.rv = { j, from: s.pc[o][j], to: Math.max(0, s.pc[o][j] - 6), at: a }; s.pc[o][j] = act.rv.to; } else act.rv = { j: -1, at: a };
+    else if (ri >= 0) {   // Xed 20 Dec, his option answers "Your own piece goes back" + "Back by the roll (move lost)": a reverse square walks your own piece back by the roll
+      act.rv = { back: true, at: a, to: st.wrap ? from : Math.max(0, to - s.die) }; s.pc[r][i] = act.rv.to;
       s.rev[ri] = -1; s.rev[ri] = blSpotNot(s, a);
     } else if (!BL_SAFE.has(a)) s.pc[o].forEach((p, k) => { if (p >= 0 && p <= BL_RL && blAbs(o, p) === a) { s.pc[o][k] = -1; act.cap.push(k); } });   // caught: back to their yard
     if (act.cap.length && !s.cap[r]) s.cap[r] = act.unlock = true;   // the first catch opens the heart path (2x2)
@@ -11785,7 +11811,7 @@ function blMoveOn(s0, r, i) {   // the board after r moves piece i with the die 
   if (s.win) s.wins = { ...s.wins, [s.win]: s.wins[s.win] + 1 };
   s.rolled = false;
   const again = s.die === 6 || act.cap.length > 0 || act.home;   // a 6, a catch or a piece home: roll again
-  if (s.die !== 6) s.six = 0;
+  if (s.die !== 6) { s.six = 0; delete s.sx; }
   if (!s.win && !again) act.sh = blPass(s);
   return { s, act };
 }
@@ -11803,11 +11829,11 @@ function blRoll(tv, at, held) {
   else if (ms.length) setTimeout(() => { if (tick !== blAuto || blS().turn !== myRole || !blS().rolled || blAim) return; blMove(blBest(blS(), myRole)); }, BL_AUTO_MS);   // no tap for 8 s: the best move plays itself
 }
 function blHelp(s, r) {   // the number that does her the most good: a catch, then home, then out of the yard
-  const good = n => { const t = { ...s, die: n, rolled: true, turn: r }, ms = blMoves(t, r); if (!ms.length) return 0; return Math.max(...ms.map(i => { const a = blMoveOn(t, r, i).act; return (a.cap.length ? 1000 : 0) + (a.home ? 500 : 0) + (a.from < 0 ? 200 : 0) - (a.boom >= 0 ? 800 : 0); })) + (n === 6 ? 100 : 0) + n; };
+  const good = n => { const t = { ...s, die: n, rolled: true, turn: r }, ms = blMoves(t, r); if (!ms.length) return 0; return Math.max(...ms.map(i => { const a = blMoveOn(t, r, i).act; return (a.cap.length ? 1000 : 0) + (a.home ? 500 : 0) + (a.from < 0 ? 200 : 0) - (a.boom >= 0 ? 800 : 0) - (a.rv ? 400 : 0); })) + (n === 6 ? 100 : 0) + n; };
   return [1, 2, 3, 4, 5, 6].reduce((a, b) => good(b) > good(a) ? b : a);
 }
 function blBest(s, r) {   // a catch first, then home, then out of the yard, then the piece furthest along
-  const score = i => { const t = blMoveOn(s, r, i).act; return t.cap.length * 1000 + (t.home ? 500 : 0) + (t.boom >= 0 ? -800 : 0) + (t.rv && t.rv.j >= 0 ? 300 : 0) + (t.from < 0 ? 200 : 0) + t.to; };
+  const score = i => { const t = blMoveOn(s, r, i).act; return t.cap.length * 1000 + (t.home ? 500 : 0) + (t.boom >= 0 ? -800 : 0) + (t.rv ? -400 : 0) + (t.from < 0 ? 200 : 0) + t.to; };
   return blMoves(s, r).reduce((a, b) => score(b) > score(a) ? b : a);
 }
 let blAim = null, blAimDrag = null, blHitFx = null;   // Xed 16 Dec (110): a catch is a flick, as in 2x2
@@ -11837,18 +11863,25 @@ function blFlick(dx, dy) {   // the pull-back in board squares: the piece goes t
   duoCommit('bludo', m, act);
 }
 function blShow(was, act) {
-  if (act && act.k === 'roll') { if (Number.isInteger(act.d) && act.d >= 1 && act.d <= 6) blThrow(act); else { blRolling = 0; blRender(); }   /* review 16 Dec: a bad number from the other phone froze the die */ if (act.three) setTimeout(() => notify(act.r === myRole ? 'Three 6s in a row: your turn is lost.' : `Three 6s in a row: ${who()} loses the turn.`), 700); if (act.lap) setTimeout(() => notify('🔁 Both stuck before the heart: one more lap!'), 900); }
+  if (act && act.k === 'roll') { if (Number.isInteger(act.d) && act.d >= 1 && act.d <= 6) blThrow(act); else { blRolling = 0; blRender(); }   /* review 16 Dec: a bad number from the other phone froze the die */ if (act.three) setTimeout(() => blBanner('bad', '🎲', 'Three 6s!', act.r === myRole ? 'Your last two moves are undone · turn lost' : `${who()}'s last two moves are undone · turn lost`), 700); if (act.lap) setTimeout(() => blBanner('info', '🔁', 'One more lap!', 'Both stuck before the heart', true), 900); }
   if (act && act.k === 'move' && was && panel === 'bludo' && !document.hidden) {   // the piece hops square by square, then the catch, skull, rocket or reverse plays out
     const disp = p => act.wrap && p > BL_RL ? p - BL_L : p, fl = !!(act.fl || act.miss) && Array.isArray(act.fl), end = act.fl && !act.miss ? act.to - 1 : act.to;   // a catch: the hop stops on the square before, then the flick
     const path = []; if (act.from < 0) path.push(0); else if (fl && act.r === myRole) path.push(disp(end)); else for (let p = act.from + 1; p <= end; p++) path.push(disp(p));
+    if (act.rv && act.rv.back) for (let p = end - 1; p >= act.rv.to; p--) path.push(disp(p));   // Xed 20 Dec: off the reverse square, it walks back the way it came
     if (!path.length) path.push(act.from);
-    blAnim = { act, path, k: 0, pre: was };
     const fin = () => { blFx(act); blAnim = null; blRender(); };
-    const step = () => { if (!blAnim || blAnim.act !== act) return; blAnim.k++; blRender(); if (blAnim.k < path.length) return setTimeout(step, 150); if (fl) blHitGo(act, path[path.length - 1], fin); else setTimeout(fin, 180); };
-    blRender(); setTimeout(step, 60); return;
+    blAnim = { act, path, k: 0, f: 0, pre: was, t0: performance.now() + 60, end: () => { if (fl) blHitGo(act, path[path.length - 1], fin); else setTimeout(fin, 120); } };
+    blRender(); requestAnimationFrame(blHop); return;
   }
-  if (act && act.sh) setTimeout(() => notify('The rockets, skulls and reverse squares moved!'), 300);
+  if (act && act.sh) setTimeout(() => blBanner('info', '✨', 'The board changed', 'Rockets, skulls and reverse squares moved', true), 300);
   blRender();
+}
+function blHop() {   // Xed 20 Dec ("not using animation"): the piece hops square by square on every frame, 0.15 s a square with a little lift, as in 2x2 (it used to jump once a square)
+  const a = blAnim; if (!a || a.done) return;
+  const step = (performance.now() - a.t0) / 150;
+  if (step >= a.path.length) { a.k = a.path.length; a.f = 0; a.done = true; blRender(); if (navigator.vibrate && a.act.r === myRole) navigator.vibrate(12); return a.end(); }
+  const k = Math.max(0, Math.floor(step)); if (k !== a.k) { a.k = k; if (navigator.vibrate && a.act.r === myRole) navigator.vibrate(8); }
+  a.f = Math.max(0, step - k); blRender(); requestAnimationFrame(blHop);
 }
 function blHitGo(act, sq, done) {   // the flicked piece slides into theirs (a hit) or shoots off the flicked way and comes back (a miss)
   const [ax, ay] = blXY(act.r, sq, act.i), pw = act.fl[2] || .5, b = act.miss ? [ax + act.fl[0] * (.6 + pw), ay + act.fl[1] * (.6 + pw)] : blXY(act.r, blS().pc[act.r][act.i], act.i);
@@ -11856,18 +11889,17 @@ function blHitGo(act, sq, done) {   // the flicked piece slides into theirs (a h
   const f = () => { const h = blHitFx; if (!h) return; if (performance.now() - h.t0 >= h.dur) { blHitFx = null; done(); return; } blRender(); requestAnimationFrame(f); };
   requestAnimationFrame(f);
 }
-function blFx(act) {
-  const name = act.r === myRole ? 'You' : who();
-  const your = name === 'You' ? 'Your' : name + "'s";
+function blFx(act) {   // Xed 20 Dec: what the move did, as game banners (they were plain notes at the top of the app)
+  const me = act.r === myRole, name = me ? 'You' : who(), your = me ? 'Your' : `${who()}'s`;
   for (const a of act.ro || []) if (Number.isInteger(a) && a >= 0 && a < BL_L) blBurst(a, '#ffd60a');   // Xed 16 Dec (110): the 2x2 rockets
-  if (act.boom >= 0) { blBurst(act.boom, '#ffb02e'); if (navigator.vibrate) navigator.vibrate([60, 30, 120]); notify(act.unlock ? `💀💀 Two skull hits: ${act.r === myRole ? 'your' : your} heart path is open!` : `💀 Skull! ${your} piece went back home.`); }
-  else if (act.rv) { blBurst(act.rv.at, '#9b7bff'); notify(act.rv.j < 0 ? 'Reverse! Nothing to push back this time.' : act.r === myRole ? `⏪ Reverse! ${who()}'s front piece went 6 back.` : `⏪ Reverse! ${who()} pushed your front piece 6 back.`); }
-  else if (act.cap.length) { blBurst(blAbs(act.r, act.to), '#ffe08a'); if (navigator.vibrate) navigator.vibrate(act.r === myRole ? 25 : [80, 40, 120]); if (act.unlock) notify(act.r === myRole ? '🔓 First catch: your heart path is open!' : `🔓 ${name} caught one: ${name}'s heart path is open.`); }
-  else if (act.miss) notify(act.r === myRole ? 'Missed! Pull back straight away from the piece you want to hit.' : `${name} flicked and missed!`);
-  else if (act.nb) notify(act.nb > 1 ? '🚀🚀 Boost again +3!' : '🚀 Boost +3!');
-  if (act.lw) setTimeout(() => notify(blS().win === myRole ? `🔒 ${who()} can't open the heart path any more: you won!` : `🔒 You can't open the heart path any more: ${who()} won.`), 700);   // 2x2: a shut path with nothing left to catch
-  if (act.lap) setTimeout(() => notify('🔁 Both stuck before the heart: one more lap!'), 700);
-  if (act.sh) setTimeout(() => notify('The rockets, skulls and reverse squares moved!'), 900);
+  if (act.boom >= 0) { blBurst(act.boom, '#ffb02e'); if (navigator.vibrate) navigator.vibrate([60, 30, 120]); blBanner('bad', '💀', act.unlock ? 'Two skull hits!' : 'Skull!', act.unlock ? `${your} heart path is open` : `${your} piece went back home`); }
+  else if (act.rv) { blBurst(act.rv.at, '#8b7bff'); if (navigator.vibrate && me) navigator.vibrate([30, 40, 30]); blBanner('rev', '⏪', 'Reverse!', `${your} piece walked back · that move is lost`); }
+  else if (act.cap.length) { blBurst(blAbs(act.r, act.to), '#ffe08a'); if (navigator.vibrate) navigator.vibrate(me ? 25 : [80, 40, 120]); blBanner('good', '🎯', 'Caught!', act.unlock ? `${me ? 'Your' : `${who()}'s`} heart path is open` : me ? `${who()}'s piece goes home` : `${who()} sent your piece home`); }
+  else if (act.miss) blBanner('info', '💨', 'Missed!', me ? 'Pull back straight away from the piece you want to hit' : `${name} flicked and missed`);
+  else if (act.nb) blBanner('good', '🚀', act.nb > 1 ? 'Boost again +3!' : 'Boost +3!', '');
+  if (act.lw) setTimeout(() => blBanner('win', '🔒', blS().win === myRole ? 'You won!' : `${who()} won`, blS().win === myRole ? `${who()} can't open the heart path any more` : "You can't open the heart path any more", true), 700);   // 2x2: a shut path with nothing left to catch
+  if (act.lap) setTimeout(() => blBanner('info', '🔁', 'One more lap!', 'Both stuck before the heart', true), 700);
+  if (act.sh) setTimeout(() => blBanner('info', '✨', 'The board changed', 'Rockets, skulls and reverse squares moved', true), 900);
 }
 function blBurst(a, col) {
   const [x, y] = BL_RING[a], g = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
@@ -11876,16 +11908,16 @@ function blBurst(a, col) {
 }
 let blBuilt = false;
 const blUp = (x, y) => myRole === 'remote' ? ` transform="rotate(180 ${x} ${y})"` : '';   // his board is turned so his yard is at the bottom: words and icons turned back
-function blBuild() {   // the board itself, drawn once; Xed 15 Dec (103b): in the small Ludo's night look
-  const sv = $('blBoard'), q = [], C = LCOL;
+function blBuild() {   // the board itself, drawn once; Xed 15 Dec (103b): in the small Ludo's night look. Xed 20 Dec (122, "sluggish"): on its own layer behind the pieces, painted once, nothing on it moves for ever (a moving star or a beating heart inside it repainted the whole board every frame: 50 ms a frame on a phone)
+  const sv = $('blBg'), q = [], C = LCOL;
   const tile = (x, y, f, d) => q.push(`<rect x="${x + .07}" y="${y + .07}" width=".86" height=".86" rx=".24" fill="${f}" stroke="rgba(255,255,255,.1)" stroke-width=".03" class="blT" style="--d:${d}s"/>`);   // Xed 16 Dec (110): d = when it comes in as the board opens
   const ringD = a => { const h = (a - BL_START.host + BL_L) % BL_L; return Math.round((h < BL_L / 2 ? h : h - BL_L / 2) * 12) / 1000; };   // the path draws itself out from both starts at once
   const glow = (id, col, a) => `<radialGradient id="${id}"><stop offset="0" stop-color="${col}" stop-opacity="${a}"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient>`;
   q.push('<defs><linearGradient id="blSky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2d1458"/><stop offset="1" stop-color="#120d2c"/></linearGradient>'
     + ROLES.map(r => `<linearGradient id="blSt-${r}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C[r][0]}"/><stop offset="1" stop-color="${C[r][1]}"/></linearGradient>`).join('')
-    + glow('blGlow', '#ff5e9a', .3) + glow('blBad', '#ff2846', .7) + glow('blBack', '#7fb0ff', .6) + glow('blBoost', '#ffd60a', .65) + '</defs>');
+    + glow('blGlow', '#ff5e9a', .3) + glow('blBad', '#ff2846', .7) + glow('blBack', '#8b7bff', .75) + glow('blBoost', '#ffd60a', .65) + '</defs>');
   q.push(`<rect width="${BL_N}" height="${BL_N}" rx=".9" fill="url(#blSky)"/><circle cx="${BL_M}" cy="${BL_M}" r="${BL_M - .5}" fill="url(#blGlow)"/>`);   // night sky, a soft glow behind the heart
-  for (let k = 0; k < 26; k++) q.push(`<rect x="${(k * 97 % 100) * BL_N / 100}" y="${(k * 61 % 100) * BL_N / 100}" width=".07" height=".07" fill="#fff" class="blTw" style="animation-delay:-${(k % 7) * .45}s"/>`);
+  for (let k = 0; k < 26; k++) q.push(`<rect x="${(k * 97 % 100) * BL_N / 100}" y="${(k * 61 % 100) * BL_N / 100}" width=".07" height=".07" fill="#fff" opacity="${(.15 + (k % 5) * .1).toFixed(2)}"/>`);   // still stars
   for (const [x, y, r] of [[1, BL_M + 1.5, 'host'], [BL_M + 1.5, 1, 'remote']]) q.push(`<rect x="${x + .15}" y="${y + .15}" width="${BL_M - 2.8}" height="${BL_M - 2.8}" rx=".9" fill="${r ? C[r][1] + '24' : 'rgba(255,255,255,.035)'}" stroke="${r ? C[r][0] + '66' : 'rgba(255,255,255,.07)'}" stroke-width=".05"/>`);
   for (const r of ROLES) for (const [x, y] of BL_YARD[r]) q.push(`<circle cx="${x}" cy="${y}" r=".62" fill="${C[r][1]}33" stroke="${C[r][0]}99" stroke-width=".05" stroke-dasharray=".14 .18"/>`);   // the bases: round pads
   BL_RING.forEach(([x, y], a) => {   // the path: her colour fades into his around the ring
@@ -11897,16 +11929,19 @@ function blBuild() {   // the board itself, drawn once; Xed 15 Dec (103b): in th
     else { const [nx, ny] = BL_RING[(a + 1) % BL_L]; q.push(`<path d="M-.07 -.12L.07 0L-.07 .12" class="blArw blTo" ${sd} transform="translate(${x + .5} ${y + .5}) rotate(${Math.round(Math.atan2(ny - y, nx - x) * 180 / Math.PI)})"/>`); }   // which way to go
   });
   for (const r of ROLES) BL_LANE[r].forEach(([x, y], k) => tile(x, y, C[r][0] + (k ? '66' : '44'), .4 + k * .05));
-  q.push(`<rect x="${BL_M - 1.4}" y="${BL_M - 1.4}" width="2.8" height="2.8" rx=".7" fill="rgba(255,94,154,.14)" stroke="rgba(255,255,255,.12)" stroke-width=".04"/><text x="${BL_M}" y="${BL_M + .05}" class="blHeart">💗</text>`);
-  q.push('<g id="blSpec"></g><g id="blDieG"></g><g id="blAimG"></g><g id="blPcs"></g><g id="blFx"></g>');
-  sv.innerHTML = q.join(''); blBuilt = true;
+  sv.innerHTML = q.join('');   // Xed 20 Dec: the heart in the middle is the 2x2 one, beating on its own above this layer (it sat in a box)
+  for (const v of [sv, $('blBoard')]) v.setAttribute('viewBox', `0 0 ${BL_N} ${BL_N}`);
+  $('blBoard').innerHTML = `<defs>${glow('blBad', '#ff2846', .7)}${glow('blBack', '#8b7bff', .75)}${glow('blBoost', '#ffd60a', .65)}<linearGradient id="blRevF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9b8bff"/><stop offset="1" stop-color="#4f46e5"/></linearGradient></defs>` + '<g id="blSpec"></g><g id="blDieG"></g><g id="blAimG"></g><g id="blPcs"></g><g id="blFx"></g>'; blBuilt = true;
 }
+setInterval(() => { if (panel !== 'bludo' || document.hidden) return; const h = document.querySelector('.blHeartC'); if (!h) return; h.classList.remove('beat'); void h.offsetWidth; h.classList.add('beat'); }, 2600);   // Xed 20 Dec (122)
 let blOpenT = 0;
 function blOpenFx() {   // Xed 16 Dec (110): "Game opening animation is shit": the board, die and pieces rise in together, the path draws itself out from both starts, then the pieces drop onto their pads
   const w = $('blWrap'); w.classList.remove('blOpen'); void w.getBoundingClientRect(); w.classList.add('blOpen');
   clearTimeout(blOpenT); blOpenT = setTimeout(() => w.classList.remove('blOpen'), 1400);
 }
-const blSpecSvg = (a, glow, ic) => { const [x, y] = BL_RING[a]; return `<g${blUp(x + .5, y + .5)}><rect x="${x + .07}" y="${y + .07}" width=".86" height=".86" rx=".24" fill="#1b1036"/><circle cx="${x + .5}" cy="${y + .5}" r=".72" fill="url(#${glow})" class="blPulse"/><text x="${x + .5}" y="${y + .52}" class="blIc">${ic}</text></g>`; };
+const blSpecSvg = (a, glow, ic) => { const [x, y] = BL_RING[a], cx = x + .5, cy = y + .5;   // Xed 20 Dec: a glowing round badge like the 2x2 specials, still (a pulse repainted the board every frame)
+  const face = ic === '⏪' ? `<circle cx="${cx}" cy="${cy}" r=".34" fill="url(#blRevF)" stroke="rgba(255,255,255,.55)" stroke-width=".03"/><path d="M${cx + .13} ${cy - .1}A.16 .16 0 1 0 ${cx + .15} ${cy + .07}" class="blRevA"/><path d="M${cx + .05} ${cy - .19}L${cx + .16} ${cy - .1}L${cx + .03} ${cy - .03}" class="blRevA"/>` : `<text x="${cx}" y="${cy + .02}" class="blIc">${ic}</text>`;
+  return `<g${blUp(cx, cy)}><rect x="${x + .07}" y="${y + .07}" width=".86" height=".86" rx=".24" fill="#1b1036"/><circle cx="${cx}" cy="${cy}" r=".62" fill="url(#${glow})"/>${face}</g>`; };
 const blPic = {};
 function blPiece(r) {   // the small Ludo's own chess piece, painted once per colour
   if (!blPic[r]) { const c = document.createElement('canvas'); c.width = 72; c.height = 96; const g = c.getContext('2d'); g.translate(36, 92); drawPiece(g, 82, 'rook', LCOL[r]); blPic[r] = c.toDataURL(); }
@@ -11931,9 +11966,10 @@ function blRender() {
   if (panel !== 'bludo') return;
   if (!blBuilt) blBuild();
   const s = blS(), mine = s.turn === myRole, name = who(), up = blUp;
-  $('blBoard').classList.toggle('flip', myRole === 'remote');
+  $('blBoard').classList.toggle('flip', myRole === 'remote'); $('blBg').classList.toggle('flip', myRole === 'remote');
   const lock = ROLES.filter(r => !s.cap[r]).map(r => { const [x, y] = BL_LANE[r][0]; return `<text x="${x + .5}" y="${y + .54}" class="blIc blLock"${blUp(x + .5, y + .5)}>🔒</text>`; }).join('');   // 2x2 rule: the heart path opens with the first catch
-  $('blSpec').innerHTML = s.bomb.map(a => blSpecSvg(a, 'blBad', '💀')).join('') + s.rev.map(a => blSpecSvg(a, 'blBack', '⏪')).join('') + s.ro.map(a => blSpecSvg(a, 'blBoost', '🚀')).join('') + lock;
+  const spec = s.bomb.map(a => blSpecSvg(a, 'blBad', '💀')).join('') + s.rev.map(a => blSpecSvg(a, 'blBack', '⏪')).join('') + s.ro.map(a => blSpecSvg(a, 'blBoost', '🚀')).join('') + lock;
+  if (spec !== blRender.spec) { blRender.spec = spec; $('blSpec').innerHTML = spec; }   // Xed 20 Dec: rewritten only when it changes (a move redraws 60 times a second now)
   const pos = { host: s.pc.host.slice(), remote: s.pc.remote.slice() };
   if (blAnim) { const a = blAnim.act; pos.host = blAnim.pre.pc.host.slice(); pos.remote = blAnim.pre.pc.remote.slice(); if (blAnim.k > 0) pos[a.r][a.i] = blAnim.path[blAnim.k - 1]; }
   if (blAim) pos[myRole][blAim.act.i] = blAim.aimSq;   // waiting for the flick on the square before theirs
@@ -11944,13 +11980,16 @@ function blRender() {
     ag = `<line x1="${px}" y1="${py}" x2="${tx}" y2="${ty}" class="blAimL"/><circle cx="${tx}" cy="${ty}" r=".56" class="blAimT"/>`;
     if (blAimDrag) { const dx = blAimDrag.q[0] - blAimDrag.p[0], dy = blAimDrag.q[1] - blAimDrag.p[1], l = Math.hypot(dx, dy); if (l > .1) { const k = Math.min(l, 2.2) * 1.1 / l; ag += `<line x1="${px}" y1="${py}" x2="${px - dx * k}" y2="${py - dy * k}" class="blAimA"/><circle cx="${px - dx * k}" cy="${py - dy * k}" r=".14" class="blAimH"/>`; } }
   }
-  $('blAimG').innerHTML = ag;
+  if (ag !== blRender.ag) { blRender.ag = ag; $('blAimG').innerHTML = ag; }
   const box = $('blPcs');
   if (box.children.length !== 8) box.innerHTML = ROLES.map(r => [0, 1, 2, 3].map(i => `<g class="blPc" data-r="${r}" data-i="${i}"><circle r=".62" class="blHit"/><ellipse cy=".24" rx=".42" ry=".15" fill="${LCOL[r][1]}59"/><ellipse class="blRing" cy=".24" rx=".52" ry=".2"/><image href="${blPiece(r)}" x="-.39" y="-.78" width=".78" height="1.04"/></g>`).join('')).join('');
   for (const el of box.children) {
     const r = el.dataset.r, i = +el.dataset.i, p = pos[r][i]; let [x, y] = blXY(r, p, i);
     const key = p >= 0 && p < BL_END ? `${Math.round(x * 2)},${Math.round(y * 2)}` : null;
     if (key) { const n = seen[key] = (seen[key] || 0) + 1; if (n > 1) { x += (n % 2 ? -.17 : .17); y -= .1 * n; } }   // two on one square sit side by side
+    const A = blAnim, hop = A && !A.done && A.act.r === r && A.act.i === i && A.k < A.path.length;
+    if (hop) { const P = q => blXY(r, q, i), [ax, ay] = A.k ? P(A.path[A.k - 1]) : P(A.act.from), [bx, by] = P(A.path[A.k]), f = A.f || 0; x = ax + (bx - ax) * f; y = ay + (by - ay) * f + (myRole === 'remote' ? 1 : -1) * Math.sin(f * Math.PI) * .32; }   // in the air between two squares (his board is turned: up is his up)
+    if (el.style.transition !== (hop ? 'none' : '')) el.style.transition = hop ? 'none' : '';   // no easing behind a hop
     const h = blHitFx; if (h && h.r === r && h.i === i) { const t = Math.min(1, (performance.now() - h.t0) / h.dur), e = h.back ? Math.sin(Math.PI * t) : 1 - (1 - t) ** 3; x = h.a[0] + (h.b[0] - h.a[0]) * e; y = h.a[1] + (h.b[1] - h.a[1]) * e; }   // the flick slide
     const can = r === myRole && ms.includes(i);
     el.style.transform = `translate(${x}px, ${y}px)${myRole === 'remote' ? ' rotate(180deg)' : ''}`; el.classList.toggle('can', can);   // his board is turned: his pieces stand upright
@@ -11959,11 +11998,11 @@ function blRender() {
   const turnTxt = s.win ? (s.win === myRole ? `You won! ${name} gets a dare.` : `${name} won. You get a dare.`) : blAim ? 'Pull back from the gold ring and let go to hit!' : blRolling ? (mine ? 'Rolling…' : `${name} is rolling…`)
     : mine ? (s.rolled ? `You rolled ${s.die}. Tap a glowing piece.` : 'Your turn. Tap Roll.') : s.rolled ? `${name} rolled ${s.die}…` : `${name}'s turn.`;
   if ($('blTurn').textContent !== turnTxt) $('blTurn').textContent = turnTxt;
-  $('blWins').textContent = `🏆 Wins: You ${s.wins[myRole]} · ${name} ${s.wins[opp(myRole)]}`;
+  { const w = `🏆 Wins: You ${s.wins[myRole]} · ${name} ${s.wins[opp(myRole)]}`; if ($('blWins').textContent !== w) $('blWins').textContent = w; }
   const die = $('blDie');
   const dg = $('blDieG'); blDieRun(); die.disabled = !mine || s.rolled || !!s.win || !!blRolling || !!blAnim;
   dg.classList.toggle('rolling', !!blRolling); dg.classList.toggle('mine', mine && !s.rolled && !s.win);
-  $('blHint').textContent = s.win ? '' : '🚀 jumps 3 · 💀 sends a piece home · ⏪ pushes the other\'s front piece 6 back · ⭐ is safe · 🔒 your heart path opens with your first catch';
+  const hint = s.win ? '' : '🚀 jumps 3 · 💀 sends a piece home · ⏪ walks your piece back (that move is lost) · ⭐ is safe · 🔒 your heart path opens with your first catch'; if ($('blHint').textContent !== hint) $('blHint').textContent = hint;
   if (blRolling) requestAnimationFrame(() => { if (blRolling) blRender(); });
 }
 // Xed 15 Dec (109c): the 2x2 Ludo's 3D die on Big Ludo: hold it, shake it, throw it; both phones see it in the hand and rolling
@@ -12106,12 +12145,14 @@ function crClean(s) {
 const crLeft = (s, r) => s.co.filter((c, i) => c && crKind(i) === r).length;
 const crSk = r => r === CR_EASY ? CR_SKE : CR_PK, crHelp = () => myRole === CR_EASY;   // how close her striker must run to a pocket's centre to fall in, and her long aiming guide
 let crSkNow = CR_PK;
-function crSim(co0, st0, v0, eng, r) {   // r: who shoots, for their striker's pocket rule
+function crSim(co0, st0, v0, eng, r) { const it = crSimIt(co0, st0, v0, eng, r); let x; do x = it.next(); while (!x.done); return x.value; }   // the whole shot at once
+function crSimIt(co0, st0, v0, eng, r, out = { frames: [], drops: [] }) {   // Xed 20 Dec: the shot one recorded step at a time, so the other phone plays it while working it out; r: who shoots, for their striker's pocket rule
   crSkNow = crSk(r);   // Xed 15 Dec (105): the shot on the Ludo physics library when it is loaded; eng: replay a shot on the engine it was played on
-  return (eng ? eng === 'rap' : true) && RAP ? crSimRap(co0, st0, v0) : { ...crSimOwn(co0, st0, v0), eng: 'own' };
+  return (eng ? eng === 'rap' : true) && RAP ? crSimRap(co0, st0, v0, out, crSkNow) : crSimOwn(co0, st0, v0, out, crSkNow);
 }
-function crSimRap(co0, st0, v0) {   // Rapier does the hits and the cushions; the board's friction is the same sum as before
-  const SC = 10, w = new RAP.World({ x: 0, y: 0 }), dt = 1 / 240, pk = [], frames = [], drops = [], B = [];
+function* crSimRap(co0, st0, v0, out, sk) {   // Rapier does the hits and the cushions; the board's friction is the same sum as before
+  const SC = 10, w = new RAP.World({ x: 0, y: 0 }), dt = 1 / 240, pk = [], frames = out.frames, drops = out.drops, B = [];
+  try {
   w.timestep = dt;
   for (const [x, y, hx, hy] of [[.5, -.5, 1, .5], [.5, 1.5, 1, .5], [-.5, .5, .5, 1], [1.5, .5, .5, 1]]) w.createCollider(RAP.ColliderDesc.cuboid(hx * SC, hy * SC).setTranslation(x * SC, y * SC).setRestitution(.7).setFriction(0));
   const add = (i, x, y, r, m) => { const b = w.createRigidBody(RAP.RigidBodyDesc.dynamic().setTranslation(x * SC, y * SC).setCcdEnabled(true).setCanSleep(false)); w.createCollider(RAP.ColliderDesc.ball(r * SC).setMass(m).setRestitution(.9).setFriction(0), b); B.push({ i, b }); return b; };
@@ -12122,19 +12163,19 @@ function crSimRap(co0, st0, v0) {   // Rapier does the hits and the cushions; th
     for (const o of B) { const v = o.b.linvel(), sp = Math.sqrt(v.x * v.x + v.y * v.y) / SC; if (sp === 0) continue;
       const ns = Math.max(0, sp - CR_FR * dt); o.b.setLinvel(ns < .004 ? { x: 0, y: 0 } : { x: v.x * ns / sp, y: v.y * ns / sp }, true); }
     w.step();
-    for (let k = B.length - 1; k >= 0; k--) { const [i, x, y] = at(B[k]), pr = i === -1 ? crSkNow : CR_PK; if (CR_POCK.some(([px, py]) => (x - px) * (x - px) + (y - py) * (y - py) < pr * pr)) { pk.push(i); drops.push([i, x, y, frames.length]); w.removeRigidBody(B[k].b); B.splice(k, 1); } }
-    if (n % 4 === 0) frames.push(B.map(at));
+    for (let k = B.length - 1; k >= 0; k--) { const [i, x, y] = at(B[k]), pr = i === -1 ? sk : CR_PK; if (CR_POCK.some(([px, py]) => (x - px) * (x - px) + (y - py) * (y - py) < pr * pr)) { pk.push(i); drops.push([i, x, y, frames.length]); w.removeRigidBody(B[k].b); B.splice(k, 1); } }
+    if (n % 4 === 0) { frames.push(B.map(at)); yield; }
     if (!B.some(o => { const v = o.b.linvel(); return Math.sqrt(v.x * v.x + v.y * v.y) / SC >= .004; })) break;
   }
   frames.push(B.map(at));
   const co = co0.map(() => null); for (const o of B) if (o.i >= 0) { const [, x, y] = at(o); co[o.i] = [Math.min(1, Math.max(0, x)), Math.min(1, Math.max(0, y))]; }
-  w.free();
   return { co, pk, frames, drops, stIn: pk.includes(-1), eng: 'rap' };
+  } finally { w.free(); }   // also when a shot playing here is dropped half way
 }
-function crSimOwn(co0, st0, v0) {   // the shot, played out step by step; the same numbers give the same result on both phones
+function* crSimOwn(co0, st0, v0, out, sk) {   // the shot, played out step by step; the same numbers give the same result on both phones
   const B = co0.map((c, i) => c && { i, x: c[0], y: c[1], vx: 0, vy: 0, r: CR_R, m: 1 }).filter(Boolean);
   const S = { i: -1, x: st0[0], y: st0[1], vx: v0[0], vy: v0[1], r: CR_SR, m: CR_SM }; B.push(S);
-  const dt = 1 / 240, pk = [], frames = [], drops = [];
+  const dt = 1 / 240, pk = [], frames = out.frames, drops = out.drops;
   for (let n = 0; n < 2400; n++) {
     let moving = false;
     for (const b of B) {
@@ -12153,13 +12194,13 @@ function crSimOwn(co0, st0, v0) {   // the shot, played out step by step; the sa
       const j = -(1 + .9) * rel / (1 / p.m + 1 / o.m);
       p.vx -= j * nx / p.m; p.vy -= j * ny / p.m; o.vx += j * nx / o.m; o.vy += j * ny / o.m; moving = true;
     }
-    for (let k = B.length - 1; k >= 0; k--) { const b = B[k], pr = b.i === -1 ? crSkNow : CR_PK; if (CR_POCK.some(([px, py]) => (b.x - px) * (b.x - px) + (b.y - py) * (b.y - py) < pr * pr)) { pk.push(b.i); drops.push([b.i, b.x, b.y, frames.length]); B.splice(k, 1); } }
-    if (n % 4 === 0) frames.push(B.map(b => [b.i, b.x, b.y]));
+    for (let k = B.length - 1; k >= 0; k--) { const b = B[k], pr = b.i === -1 ? sk : CR_PK; if (CR_POCK.some(([px, py]) => (b.x - px) * (b.x - px) + (b.y - py) * (b.y - py) < pr * pr)) { pk.push(b.i); drops.push([b.i, b.x, b.y, frames.length]); B.splice(k, 1); } }
+    if (n % 4 === 0) { frames.push(B.map(b => [b.i, b.x, b.y])); yield; }
     if (!moving) break;
   }
   frames.push(B.map(b => [b.i, b.x, b.y]));
   const co = co0.map(() => null); for (const b of B) if (b.i >= 0) co[b.i] = [Math.min(1, Math.max(0, b.x)), Math.min(1, Math.max(0, b.y))];
-  return { co, pk, frames, drops, stIn: pk.includes(-1) };
+  return { co, pk, frames, drops, stIn: pk.includes(-1), eng: 'own' };
 }
 function crFreeX(co, y, x) {   // Xed 15 Dec (104): the nearest spot on the line where the striker does not sit on a coin
   for (let d = 0; d <= .6; d += .005) for (const v of [x - d, x + d]) { const nx = Math.round(v * 1e4) / 1e4; if (nx >= .2 && nx <= .8 && crFree(co, nx, y, CR_SR)) return nx; }
@@ -12221,51 +12262,96 @@ const crS = () => DUO.carrom.s;
 const crFresh = s => !s.fouls && !s.win && crLayout().every((p, i) => s.co[i] && s.co[i][0] === p[0] && s.co[i][1] === p[1]);   // Xed 15 Dec (105): nobody has shot yet
 const crMine = s => !s.win && (s.turn === myRole || crFresh(s));   // on a fresh board either of you can start
 function crShoot(x, vx, vy) {
-  let s = crS(); if (!crMine(s) || crAnim) return; if (s.turn !== myRole) s = { ...s, turn: myRole };
+  let s = crS(); if (!crMine(s) || crAnim || crBackward(myRole, vy / (Math.hypot(vx, vy) || 1))) return; if (s.turn !== myRole) s = { ...s, turn: myRole };
   x = crFreeX(s.co, CR_BASE[myRole], x);
-  const r6 = v => Math.round(v * 1e6) / 1e6, { s: n, sim, act } = crShotOn(s, myRole, x, r6(vx), r6(vy));
+  const r6 = v => Math.round(v * 1e6) / 1e6;
+  send({ t: 'crgo', x, vx: r6(vx), vy: r6(vy), r: myRole, eng: RAP ? 'rap' : 'own' });   // Xed 20 Dec: "when she do the move it's slow seen on my side": the shot goes out the moment she lets go, before this phone works out the board
+  const { s: n, sim, act } = crShotOn(s, myRole, x, r6(vx), r6(vy));
   crAnim = { frames: sim.frames, drops: sim.drops, flick: 140, t0: performance.now(), act, pre: s }; crLast = { pre: s, act };
   duoCommit('carrom', n, act);
   if (n.win) setTimeout(() => { const c = crS(); if (c.win) { duoCommit('carrom', crBlank(opp(c.win), c.wins, c.mw ? null : c.pts), { k: 'new' }); loserDare(opp(c.win)); } }, crShotMs(sim.frames.length, act.great) + TRESULT_MS + 400);   // Xed 15 Dec (109): every board's loser gets a dare
 }
 function crShotMs(n, great) { return n * 1000 / 60 * (great ? 1 + 1 / CR_SLOW : 1) + 240; }   // the shot, and its slow replay after a great one
+function crPlay(pre, act) {   // Xed 20 Dec: play a shot from the other phone while working it out, a little ahead of the screen (it used to be worked out whole first: about 1 s of nothing)
+  const out = { frames: [], drops: [] };
+  crAnim = { frames: out.frames, drops: out.drops, it: crSimIt(pre.co, [act.x, CR_BASE[act.r]], [act.vx, act.vy], act.eng === 'own' ? 'own' : 'rap', act.r, out), flick: 140, t0: performance.now(), act, pre };
+}
+function crStep(a) { const x = a.it.next(); if (!x.done) return; a.it = null; const n = a.frames.length, el = performance.now() - a.t0; for (const f of a.wait || []) f(n, el); a.wait = null; }   // one more recorded step; at the end, the words and the win card are timed
+function crFeed(kf) {   // work the shot out as far as the screen needs, at most 10 ms a frame; when the phone falls behind, the shot waits a moment instead of jumping
+  const a = crAnim, t = performance.now();
+  while (a.it && a.frames.length < kf + 3 && performance.now() - t < 10) crStep(a);
+  if (a.it && kf > a.frames.length - 1) { a.t0 += (kf - (a.frames.length - 1)) * (1000 / 60) / (a.slow || 1); kf = a.frames.length - 1; }
+  return kf;
+}
+function crEnd() { const a = crAnim; while (a && a.it) crStep(a); }   // left the board half way: finish the sum, so the words and the win card still come
+function gotCrGo(m) {   // Xed 20 Dec: she let go: her shot starts here at once (the board's result follows when her phone has worked it out)
+  if (![m.x, m.vx, m.vy].every(v => Number.isFinite(v) && Math.abs(v) <= 50) || !ROLES.includes(m.r) || m.r === myRole) return;
+  if (panel !== 'carrom' || document.hidden || crAnim) return;
+  crPeer = null; crPlay(crS(), { k: 'shot', x: m.x, vx: m.vx, vy: m.vy, r: m.r, eng: m.eng === 'own' ? 'own' : 'rap' }); crAnim.go = true; crOpen();
+}
 function crShow(was, act) {
-  if (act && act.k === 'shot' && was && !crAnim && panel === 'carrom' && !document.hidden) { const sim = crSim(was.co, [act.x, CR_BASE[act.r]], [act.vx, act.vy], act.eng === 'own' ? 'own' : 'rap', act.r); crAnim = { frames: sim.frames, drops: sim.drops, flick: 140, t0: performance.now(), act, pre: was }; }
+  if (act && act.k === 'shot' && was && panel === 'carrom' && !document.hidden) {
+    const a = crAnim, same = a && a.go && a.act.x === act.x && a.act.vx === act.vx && a.act.vy === act.vy && a.act.r === act.r;
+    if (same) { a.act = act; a.pre = was; a.go = false; }   // already playing here since she let go
+    else if (!a || a.go) crPlay(was, act);
+  }
+  const later = f => crAnim && crAnim.it ? (crAnim.wait = (crAnim.wait || []).concat(f)) : f(crAnim ? crAnim.frames.length : 0, 0);   // timed from the shot's length, known once it is worked out
   const won = act && act.k === 'shot' && crS().win, mw = won && crS().mw;   // Xed 15 Dec (109): the win card, on both phones, once the shot has played
-  if (won) setTimeout(() => showResult(opp(won), mw ? 'the match' : 'the board'), crShotMs(crAnim ? crAnim.frames.length : 0, act.great));
-  if (act && act.k === 'shot') setTimeout(() => crSay(act), crAnim ? crAnim.frames.length * 1000 / 60 + 240 : 0);
+  if (won) later((n, el) => setTimeout(() => showResult(opp(won), mw ? 'the match' : 'the board'), Math.max(0, crShotMs(n, act.great) - el)));
+  if (act && act.k === 'shot') later((n, el) => setTimeout(() => crSay(act), n ? Math.max(0, n * 1000 / 60 + 240 - el) : 0));
   if (act && act.k === 'shot') crPeer = null;
   if (act && act.k === 'shot' && was) crLast = { pre: was, act };
   if (act && act.k === 'new') { crX = .5; crLast = null; }
   crOpen();
 }
-function crCall(t) {   // Xed 15 Dec (107): a big word floats up over the board
-  const d = document.createElement('div'); d.className = 'duoFloat ph crCall'; d.textContent = t; $('crWrap').appendChild(d); setTimeout(() => d.remove(), 2400);
+function crCall(t) {   // Xed 15 Dec (107): a big word pops in the middle of the board (restyled 20 Dec)
+  document.querySelectorAll('#crWrap .crCall').forEach(x => x.remove());
+  const d = document.createElement('div'); d.className = 'crCall'; d.textContent = t; $('crWrap').appendChild(d); setTimeout(() => d.remove(), 1900);
 }
-function crSay(act) {
-  const me = act.r === myRole, your = me ? 'your' : `${who()}'s`, s = crS(), R = act.rule || [];
+const BAN = {};   // per board: the banners waiting and the timer of the one showing
+function gameBanner(wrap, pan, kind, ic, title, sub, queue) {   // Xed 20 Dec "these are too shit doesn't look like in game notification": one game banner at a time over the top of the board; a new one replaces it at once (queue: wait for the one showing)
+  if (panel !== pan || document.hidden) { notify(`${ic} ${title}${sub ? ' · ' + sub : ''}`, 4000); return; }   // not looking at the board: the usual note
+  const b = BAN[wrap] = BAN[wrap] || { q: [], t: 0 };
+  if (!queue) { b.q = []; clearTimeout(b.t); b.t = 0; }
+  b.q.push([kind, ic, title, sub]); if (!b.t) banNext(wrap);
+}
+function banNext(wrap) {
+  const B = BAN[wrap], b = B.q.shift(); B.t = 0; document.querySelectorAll(`#${wrap} .crBan`).forEach(x => { x.classList.add('out'); setTimeout(() => x.remove(), 260); });
+  if (!b) return;
+  const [kind, ic, title, sub] = b, d = document.createElement('div'); d.className = 'crBan ' + kind; d.setAttribute('role', 'status');
+  d.innerHTML = `<span class="crBanIc" aria-hidden="true">${esc(ic)}</span><span class="crBanTx"><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span>`;
+  $(wrap).appendChild(d); B.t = setTimeout(() => banNext(wrap), B.q.length ? 1700 : 2600);
+}
+const crBanner = (...a) => gameBanner('crWrap', 'carrom', ...a), blBanner = (...a) => gameBanner('blWrap', 'bludo', ...a);
+function crSay(act) {   // Xed 20 Dec: what the shot did, as game banners (most important first, at most two)
+  const me = act.r === myRole, your = me ? 'your' : `${who()}'s`, Your = me ? 'Your' : `${who()}'s`, s = crS(), R = act.rule || [];
   const m = [];
-  if (R.includes('foul')) m.push(`Foul: ${your} striker went in. ${act.back >= 0 ? `One of ${your} coins comes back.` : `${me ? 'You owe' : `${who()} owes`} one coin.`}`);
-  if (R.includes('lastEarly')) m.push(`Foul: no finishing while the queen is on the board. ${me ? 'Your' : `${who()}'s`} last coin comes back, plus one more.`);
-  if (R.includes('queenEarly')) m.push(`The queen goes back: pocket one of ${your} own coins first.`);
-  if (R.includes('queenCover')) m.push(me ? '👑 Queen in! Now pocket one of yours to keep her.' : `👑 ${who()} got the queen and must cover it now.`);
-  if (R.includes('queenCovered')) m.push(`👑 Queen covered! She is ${me ? 'yours' : `${who()}'s`}.`);
-  if (R.includes('queenLost') || R.includes('queenBack')) m.push('The queen goes back to the middle.');
-  if (R.includes('due')) m.push(`A coin ${me ? 'you' : who()} owed goes back.`);
   if (s.win || act.pts) {
-    const w = (s.mw || s.win || act.r) === myRole, p = s.pts || { host: 0, remote: 0 };
-    m.push(s.mw ? (w ? `You won the match ${p[myRole]}–${p[opp(myRole)]}! ${who()} gets a dare.` : `${who()} won the match. You get a dare.`) : `${w ? 'You' : who()} won the board: +${act.pts}. Points ${p[myRole]}–${p[opp(myRole)]} (to 25).`);
-  } else if (!m.length && act.again) m.push(me ? 'In! Shoot again.' : `${who()} pocketed one and shoots again.`);
-  if (m.length) notify(m.join(' '), 5000);
+    const w = (s.mw || s.win || act.r) === myRole, p = s.pts || { host: 0, remote: 0 }, sc = `${p[myRole]}–${p[opp(myRole)]}`;
+    m.push(s.mw ? ['win', '🏆', w ? 'You won the match!' : `${who()} won the match`, `${sc} · ${w ? `${who()} gets a dare` : 'you get a dare'}`] : ['win', '🏆', w ? 'You won the board!' : `${who()} won the board`, `+${act.pts} · points ${sc} (to 25)`]);
+  }
+  if (R.includes('foul')) m.push(['bad', '🚫', 'Foul!', `${Your} striker went in · ${act.back >= 0 ? `one of ${your} coins comes back` : `${me ? 'you owe' : `${who()} owes`} a coin`}`]);
+  if (R.includes('lastEarly')) m.push(['bad', '🚫', 'Foul!', `No finishing before the queen · ${your} last coin comes back, plus one`]);
+  if (R.includes('queenCovered')) m.push(['royal', '👑', 'Queen covered!', me ? 'She is yours' : `She is ${who()}'s`]);
+  if (R.includes('queenCover')) m.push(['royal', '👑', me ? 'Queen in!' : `${who()} got the queen`, me ? 'Now pocket one of yours to keep her' : 'Must cover it now']);
+  if (R.includes('queenEarly')) m.push(['info', '👑', 'Queen goes back', `Pocket one of ${your} own coins first`]);
+  if (R.includes('queenLost') || R.includes('queenBack')) m.push(['info', '👑', 'Queen goes back', 'To the middle of the board']);
+  if (R.includes('due')) m.push(['info', '↩️', 'Owed coin back', `A coin ${me ? 'you' : who()} owed is on the board again`]);
+  if (!m.length && act.again) m.push(['good', '🎯', me ? 'In! Shoot again' : `${who()} pocketed one`, me ? '' : `${who()} shoots again`]);
+  m.slice(0, 2).forEach((b, i) => crBanner(...b, i > 0));
   const call = R.includes('queenCovered') ? '👑 Queen!' : act.n >= 3 ? 'Triple! 🔥' : act.n === 2 ? 'Double! ✨' : act.run >= 3 ? `Streak ×${act.run} 🔥` : '';
   if (call) crCall(call);
   if (navigator.vibrate && act.pk.length) navigator.vibrate(20);
 }
-function crOpen() { if (panel !== 'carrom') return; loadRapier(); crSize(); if (!crRun) crRun = requestAnimationFrame(crLoop); }
+function crWarm() {   // Xed 20 Dec: the physics engine's first shot after Loveline opens took about 0.4 s on a slowed phone (later ones 0.01 s): one unseen practice shot while the board just sits there
+  if (crWarm.done || !RAP) return; crWarm.done = true;
+  (window.requestIdleCallback || setTimeout)(() => { try { crSim(crLayout(), [.5, CR_BASE.host], [0, -2.5], 'rap', 'host'); } catch {} });
+}
+function crOpen() { if (panel !== 'carrom') return; loadRapier().then(crWarm); crSize(); if (!crRun) crRun = requestAnimationFrame(crLoop); }
 function crSize() { const c = $('crBoard'), w = c.clientWidth || 300, d = Math.min(2, devicePixelRatio || 1); if (c.width !== Math.round(w * d)) { c.width = Math.round(w * d); c.height = Math.round(w * d); } }
 const crFlip = () => myRole === 'remote';
 function crLoop() {
-  crRun = 0; if (panel !== 'carrom' || document.hidden) return;
+  crRun = 0; if (panel !== 'carrom' || document.hidden) { crEnd(); return; }
   crDraw(); crRun = requestAnimationFrame(crLoop);
 }
 function crDraw() {
@@ -12294,7 +12380,7 @@ function crDraw() {
     g.beginPath(); g.arc(x - r * .42, y - r * .42, r * .16, 0, 7); g.fillStyle = 'rgba(255,255,255,.55)'; g.fill();   // a spot of light
   };
   let shown = null, done = false;
-  if (crAnim) { const kf = Math.max(0, (performance.now() - crAnim.t0 - (crAnim.flick || 0)) / (1000 / 60) * (crAnim.slow || 1)); crAnim.k = Math.floor(kf); /* the finger flicks first, then the coins move */ if (kf >= crAnim.frames.length - 1) { done = true; } else shown = crFrameAt(crAnim, kf); }
+  if (crAnim) { let kf = Math.max(0, (performance.now() - crAnim.t0 - (crAnim.flick || 0)) / (1000 / 60) * (crAnim.slow || 1)); if (crAnim.it) kf = crFeed(kf); crAnim.k = Math.floor(kf); /* the finger flicks first, then the coins move */ if (!crAnim.it && kf >= crAnim.frames.length - 1) { done = true; } else shown = crFrameAt(crAnim, kf); }
   if (done) { crAnim = crAnim.act.great && !crAnim.slow ? { ...crAnim, slow: CR_SLOW, flick: 0, t0: performance.now(), k: 0 } : null; if (crAnim) shown = crFrameAt(crAnim, 0); }   // Xed 15 Dec (107): a great shot again, in slow motion
   if (shown) for (const [i, x, y] of shown) coin(x, y, i < 0 ? 's' : crKind(i));
   if (shown && crAnim && crAnim.drops) for (const [i, x, y, f0] of crAnim.drops) {   // a pocketed coin slides into the hole and sinks
@@ -12304,10 +12390,10 @@ function crDraw() {
   }
   else {
     s.co.forEach((p, i) => { if (p) coin(p[0], p[1], crKind(i)); });
-    if (!s.win) { const x = mine ? (crAim ? crX : (crX = crFreeX(s.co, CR_BASE[myRole], crX))) : crFreeX(s.co, CR_BASE[s.turn], crPeerOn() ? crPeer.x : .5); coin(x, CR_BASE[mine ? myRole : s.turn], 's'); if (mine && crPeerOn()) coin(crPeer.x, CR_BASE[opp(myRole)], 's');
+    if (!s.win) { const x = mine ? (crAim ? crX : (crX = crFreeX(s.co, CR_BASE[myRole], crX))) : crFreeX(s.co, CR_BASE[s.turn], crPeerOn() ? crPeerX() : .5); coin(x, CR_BASE[mine ? myRole : s.turn], 's'); if (mine && crPeerOn()) coin(crPeerX(), CR_BASE[opp(myRole)], 's');
       for (const ar of [crArrow(), crPeerArrow()]) if (ar) {
         if (ar === crArrowNow && crHelp()) { g.setLineDash([.012, .012]); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = .004; g.beginPath(); g.moveTo(ar.ex, ar.ey); g.lineTo(ar.x + ar.ux * .9, ar.y + ar.uy * .9); g.stroke(); g.setLineDash([]); }   // her long aiming guide   // Xed 15 Dec (105): where it goes and how hard, green for soft to red for full
-        const col = `hsl(${Math.round(130 - 130 * ar.pw)},90%,58%)`;
+        const col = ar.back ? 'rgba(160,160,170,.55)' : `hsl(${Math.round(130 - 130 * ar.pw)},90%,58%)`;   // aimed behind the line: grey, it will not shoot
         g.strokeStyle = col; g.lineWidth = .012; g.lineCap = 'round'; g.beginPath(); g.moveTo(ar.x + ar.ux * CR_SR, ar.y + ar.uy * CR_SR); g.lineTo(ar.ex - ar.ux * .02, ar.ey - ar.uy * .02); g.stroke();
         g.fillStyle = col; g.beginPath(); g.moveTo(ar.ex + ar.ux * .012, ar.ey + ar.uy * .012); g.lineTo(ar.ex - ar.ux * .03 - ar.uy * .022, ar.ey - ar.uy * .03 + ar.ux * .022); g.lineTo(ar.ex - ar.ux * .03 + ar.uy * .022, ar.ey - ar.uy * .03 - ar.ux * .022); g.closePath(); g.fill();
         g.lineWidth = .007; g.strokeStyle = 'rgba(255,255,255,.18)'; g.beginPath(); g.arc(ar.x, ar.y, CR_SR + .014, 0, 7); g.stroke();
@@ -12323,7 +12409,7 @@ function crDraw() {
   g.setTransform(1, 0, 0, 1, 0, 0);
   const left = r => crLeft(s, r), txt = crAnim && crAnim.slow ? '🎬 Slow-motion replay · tap the board to skip' : s.win ? (s.mw ? (s.mw === myRole ? `You won the match! ${name} gets a dare.` : `${name} won the match. You get a dare.`) : s.win === myRole ? `You won the board! ${name} gets a dare.` : `${name} won the board. You get a dare.`) : crAnim ? (crAnim.act.r === myRole ? 'Your shot…' : `${name}'s shot…`) : mine ? (s.qp === myRole ? '👑 Cover the queen: pocket one of yours now.' : s.turn === myRole ? 'Your turn: slide the striker, pull back and let go.' : 'New board: either of you can start. Slide, pull back, let go.') : s.qp ? `${name} must cover the queen.` : `${name}'s turn.`;
   if ($('crTurn').textContent !== txt) $('crTurn').textContent = txt;
-  { const ar = crArrow() || crPeerArrow(), p = $('crPow'), t = ar ? `${crArrow() ? 'Power' : `${who()}'s power`} ${Math.round(ar.pw * 100)}%` : ''; if (p.hidden !== !ar) p.hidden = !ar; if (p.textContent !== t) p.textContent = t; }
+  { const ar = crArrow() || crPeerArrow(), p = $('crPow'), t = ar ? (ar.back ? (crArrow() ? 'Not behind your line: aim up the board' : `${who()} is aiming behind the line`) : `${crArrow() ? 'Power' : `${who()}'s power`} ${Math.round(ar.pw * 100)}%`) : ''; if (p.hidden !== !ar) p.hidden = !ar; if (p.textContent !== t) p.textContent = t; }
   const pt = s.pts || { host: 0, remote: 0 }, du = s.due && s.due[myRole] ? ` · you owe ${s.due[myRole]}` : '';
   const sc = `Coins: you ${left(myRole)}, ${name} ${left(opp(myRole))}${s.q ? ` · 👑 ${s.q === myRole ? 'you' : name}` : ''}${du} · Points ${pt[myRole]}–${pt[opp(myRole)]} (to 25) · 🏆 ${s.wins[myRole]}–${s.wins[opp(myRole)]}`;
   if ($('crScore').textContent !== sc) $('crScore').textContent = sc;
@@ -12337,18 +12423,26 @@ function crFrameAt(a, kf) {   // Xed 15 Dec (106): the coins at a moment between
 }
 let crArrowNow = null;
 function crArrow() { return (crArrowNow = crArrowOf()); }
+const crBackward = (r, uy) => uy * (r === 'host' ? -1 : 1) < .09;   // Xed 20 Dec "you can't play behind line of striker on each side": a shot must head up the board from your line (at least 5 degrees forward)
 function crArrowOf() {   // the aim while you pull back: from the striker, the opposite way to your pull, longer the harder
   const s = crS(); if (!crAim || crAim.slide || !crMine(s) || crAnim) return null;
   const [dx, dy] = crAim.pull, len = Math.hypot(dx, dy); if (len <= .02) return null;
   const pw = Math.min(1, len / .35), ux = -dx / len, uy = -dy / len, x = crX, y = CR_BASE[myRole], l = CR_SR + .05 + .2 * pw;
-  return { x, y, ux, uy, pw, ex: x + ux * l, ey: y + uy * l };
+  return { x, y, ux, uy, pw, ex: x + ux * l, ey: y + uy * l, back: crBackward(myRole, uy) };
 }
 function crPeerOn() { return !!crPeer && !crAnim && !crS().win && performance.now() - crPeer.at < 2000; }   // Xed 15 Dec (108): her aim, live
+function crPeerEase() {   // Xed 20 Dec ("stagger"): her aim arrives 16 times a second; the drawn arrow glides toward each one instead of jumping
+  const p = crPeer, now = performance.now();
+  if (p.sx === undefined) Object.assign(p, { sx: p.x, sdx: p.pull[0], sdy: p.pull[1], st: now });
+  const k = 1 - Math.exp(-Math.min(100, now - p.st) / 45); p.st = now;
+  p.sx += (p.x - p.sx) * k; p.sdx += (p.pull[0] - p.sdx) * k; p.sdy += (p.pull[1] - p.sdy) * k;
+}
+function crPeerX() { crPeerEase(); return crPeer.sx; }   // Xed 20 Dec: her striker, gliding too while she slides it along her line
 function crPeerArrow() {   // the arrow and power she is pulling right now, drawn on her line on this phone
   if (!crPeerOn() || crPeer.sl) return null;
-  const [dx, dy] = crPeer.pull, len = Math.hypot(dx, dy); if (len <= .02) return null;
-  const pw = Math.min(1, len / .35), ux = -dx / len, uy = -dy / len, x = crPeer.x, y = CR_BASE[opp(myRole)], l = CR_SR + .05 + .2 * pw;
-  return { x, y, ux, uy, pw, ex: x + ux * l, ey: y + uy * l };
+  crPeerEase(); const dx = crPeer.sdx, dy = crPeer.sdy, len = Math.hypot(dx, dy); if (len <= .02) return null;
+  const pw = Math.min(1, len / .35), ux = -dx / len, uy = -dy / len, x = crPeer.sx, y = CR_BASE[opp(myRole)], l = CR_SR + .05 + .2 * pw;
+  return { x, y, ux, uy, pw, ex: x + ux * l, ey: y + uy * l, back: crBackward(opp(myRole), uy) };
 }
 function crTell(end) {   // send my striker and pull to the other phone, about 16 times a second, like the Ludo dice in your hand
   if (end) { send({ t: 'craim', end: true }); return; }
@@ -12358,7 +12452,9 @@ function crTell(end) {   // send my striker and pull to the other phone, about 1
 function gotCrAim(m) {
   if (m.end) { crPeer = null; return; }
   if (![m.x, m.dx, m.dy].every(v => Number.isFinite(v) && Math.abs(v) <= 2)) return;
-  crPeer = { x: Math.max(.2, Math.min(.8, m.x)), pull: [m.dx, m.dy], sl: !!m.sl, at: performance.now() }; if (panel === 'carrom') crOpen();
+  const o = crPeer; crPeer = { x: Math.max(.2, Math.min(.8, m.x)), pull: [m.dx, m.dy], sl: !!m.sl, at: performance.now() };
+  if (o && o.sx !== undefined) Object.assign(crPeer, { sx: o.sx, sdx: o.sdx, sdy: o.sdy, st: o.st });   // the drawn arrow carries on from where it is
+  if (panel === 'carrom') crOpen();
 }
 function crPt(ev) { const c = $('crBoard').getBoundingClientRect(); let x = (ev.clientX - c.left) / c.width, y = (ev.clientY - c.top) / c.height; if (crFlip()) { x = 1 - x; y = 1 - y; } return [x, y]; }
 $('crBoard').addEventListener('pointerdown', ev => {
@@ -12376,6 +12472,7 @@ $('crBoard').addEventListener('pointermove', ev => {
 $('crBoard').addEventListener('pointerup', () => {
   const a = crAim; crAim = null; if (a) crTell(true); if (!a || a.slide) return;
   const [dx, dy] = a.pull, len = Math.hypot(dx, dy); if (len < .03) return;
+  if (crBackward(myRole, -dy / len)) { crBanner('bad', '🚫', 'Not behind your line', 'Aim up the board, away from your side'); if (navigator.vibrate) navigator.vibrate([30, 40, 30]); return; }
   const pw = Math.min(1, len / .35), sp = .8 + (CR_VMAX - .8) * pw; tap();
   crShoot(crX, -dx / len * sp, -dy / len * sp);
 });
@@ -14147,7 +14244,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261218-231157';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261220-021237';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -14700,6 +14797,7 @@ function common(m) {   // messages both phones handle the same way
   if (m.t === 'towerReact' && panel === 'tower') towerReact(m.e, false);
   if (m.t === 'ldrag') gotLdrag(m);
   if (m.t === 'craim') gotCrAim(m);
+  if (m.t === 'crgo') gotCrGo(m);
   if (m.t === 'bldrag') gotBlDrag(m);
   if (m.t === 'buzz') gotBuzz();
   if (m.t === 'call') gotCall(m);
@@ -15887,8 +15985,8 @@ const pairLive = () => isRemote ? !takenOver && !!hostPair && !!pairKey : Date.n
 const mirror = () => twinLive() && Date.now() - twinOnAt < 25000 && !pairLive() && (!isRemote || takenOver);   // this phone works through the other one
 const twinMirror = () => twinLive() && Date.now() - twinMirAt < 25000 && pairLive();   // the other phone works through this one
 const MINE = new Set(['game', 'tower', 'ludo', 'duo', 'panel', 'wplay', 'wbeat', 'draw', 'stroke', 'pin', 'pins', 'pdare', 'cardBan', 'seen']);
-const VIA = new Set(['game', 'tower', 'ludo', 'duo', 'panel', 'wplay', 'draw', 'stroke', 'pin', 'pins', 'pdare', 'cardBan', 'seen', 'typing', 'combo', 'ldrag', 'craim', 'bldrag', 'towerReact', 'ludoReact', 'react', 'edit', 'del', 'buzz', 'stop', 'solo', 'listening', 'mix', 'rename']);   // audit 1 Dec: Mix and a new toy name from his other phone reach her too
-const FW = new Set(['front', 'typing', 'state', 'game', 'tower', 'ludo', 'duo', 'panel', 'draw', 'stroke', 'wplay', 'wbeat', 'vlib', 'pin', 'pins', 'pdare', 'combo', 'ldrag', 'craim', 'bldrag', 'towerReact', 'ludoReact', 'cardBan', 'cardBans', 'buzz', 'listening', 'solo', 'toyst', 'mix', 'vcount', 'cantplay']);
+const VIA = new Set(['game', 'tower', 'ludo', 'duo', 'panel', 'wplay', 'draw', 'stroke', 'pin', 'pins', 'pdare', 'cardBan', 'seen', 'typing', 'combo', 'ldrag', 'craim', 'crgo', 'bldrag', 'towerReact', 'ludoReact', 'react', 'edit', 'del', 'buzz', 'stop', 'solo', 'listening', 'mix', 'rename']);   // audit 1 Dec: Mix and a new toy name from his other phone reach her too
+const FW = new Set(['front', 'typing', 'state', 'game', 'tower', 'ludo', 'duo', 'panel', 'draw', 'stroke', 'wplay', 'wbeat', 'vlib', 'pin', 'pins', 'pdare', 'combo', 'ldrag', 'craim', 'crgo', 'bldrag', 'towerReact', 'ludoReact', 'cardBan', 'cardBans', 'buzz', 'listening', 'solo', 'toyst', 'mix', 'vcount', 'cantplay']);
 const TAKE = new Set(['set', 'lead', 'mix', 'rename', 'stop', 'call', 'rtc']);
 const fwLast = new Map(), viaSent = new Map(), viaLate = new Map();
 function fwNew(m) {   // her phone repeats its state and "on screen" notes every second or so: only a change goes across (typing and moves always go)
@@ -15905,7 +16003,7 @@ function viaThis(o) {   // on the phone open beside the connected one: its move 
     setTimeout(() => { if (viaLate.get(k) === o && !mirror() && (o.t !== 'mix' || !!mixTimer === !!o.on && sn === sawHerStops)) { viaLate.delete(k); send({ ...o }); } }, 3000);   // a Mix he has since switched off, or one she stopped, is never sent again
   }
   if (!(VIA.has(o.t) || callTwin(o.t)) || ghostAt && o.t === 'typing') return false;   // audit 1 Dec: her calls go through her connected phone too
-  if (!['typing', 'ldrag', 'craim', 'bldrag', 'combo', 'towerReact', 'ludoReact', 'buzz', 'call', 'mix', 'rename'].includes(o.t)) {   // a repeat of the same thing (a reaction sent again every few seconds) goes once a minute at most (audit 1 Dec: never a call's rings)
+  if (!['typing', 'ldrag', 'craim', 'crgo', 'bldrag', 'combo', 'towerReact', 'ludoReact', 'buzz', 'call', 'mix', 'rename'].includes(o.t)) {   // a repeat of the same thing (a reaction sent again every few seconds) goes once a minute at most (audit 1 Dec: never a call's rings)
     const k = JSON.stringify(o), now = Date.now(); if (now - (viaSent.get(k) || 0) < 60000) return true;
     viaSent.set(k, now); if (viaSent.size > 300) viaSent.delete(viaSent.keys().next().value);
   }
