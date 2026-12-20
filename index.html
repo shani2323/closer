@@ -856,19 +856,25 @@
   .lsize { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: -2px 64px 8px 2px; padding: 2px; border-radius: 10px; background: var(--fill); }
   .lsize button { min-height: 34px; border: 0; border-radius: 8px; background: transparent; color: var(--label2); font: inherit; font-size: 13px; font-weight: 600; }
   .lsize button[aria-pressed="true"] { background: rgba(255, 255, 255, .16); color: var(--label); }
-  #blBoard { display: block; width: 100%; aspect-ratio: 1; margin: 4px 0 10px; border-radius: 18px; touch-action: none; -webkit-user-select: none; user-select: none; }
+  #blBoard { display: block; width: 100%; aspect-ratio: 1; margin: 4px 0 10px; border-radius: 10px; touch-action: none; -webkit-user-select: none; user-select: none; }
   #blBoard.flip, #blBg.flip { transform: rotate(180deg); }
   #blBoard { position: relative; z-index: 1; }   /* Xed 20 Dec (122): the pieces' layer, over the still board */
-  #blBg { position: absolute; left: 0; top: 4px; width: 100%; aspect-ratio: 1; border-radius: 18px; pointer-events: none; will-change: transform; }
+  #blBg { position: absolute; left: 0; top: 4px; width: 100%; aspect-ratio: 1; border-radius: 10px;   /* 123: 18 px cut into the corner squares */ pointer-events: none; will-change: transform; }
   .blHeartL { position: absolute; left: 0; top: 4px; width: 100%; aspect-ratio: 1; display: grid; place-items: center; pointer-events: none; container-type: inline-size; }
   .blHeartL::before { content: ''; position: absolute; left: 50%; top: 50%; width: 15cqw; height: 15cqw; margin: -7.5cqw 0 0 -7.5cqw; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 94, 154, .45), rgba(255, 94, 154, 0)); }   /* its glow stays still */
   .blHeartC { position: relative; font-size: 6.4cqw; line-height: 1; will-change: transform; }   /* the 2x2 heart on its own, inside its one square (Xed 20 Dec: "heart size a bit small") */
   .blHeartC.beat { animation: blBeat .9s ease-in-out; }   /* a lub-dub every 2.6 s, still in between: a never-ending beat made a phone redo the board every frame */
   .blRevA { fill: none; stroke: #fff; stroke-width: .055; stroke-linecap: round; stroke-linejoin: round; }
-  #blDieC { position: absolute; pointer-events: none; }   /* Xed 15 Dec (109c): the 3D die */
+  #blDieC { position: absolute; pointer-events: none; }
+  #blFxC { position: absolute; pointer-events: none; z-index: 2; }   /* Xed 20 Dec (123): the 2x2 sparks, shockwaves, flash, previews and confetti, on their own layer so the board itself never repaints for them */
+  .blPc.can .blPcIn image { animation: blBob .5s ease-in-out infinite alternate; }   /* 123: pieces you can move bob, as in 2x2 */
+  @keyframes blBob { to { transform: translateY(-.08px); } }
+  .blNew { animation: blPop .35s cubic-bezier(.3, 1.6, .5, 1) both; transform-box: fill-box; transform-origin: center; }   /* 123: a skull, rocket or reverse square that moved pops up in its new spot */
+  @keyframes blPop { from { transform: scale(0); } }   /* Xed 15 Dec (109c): the 3D die */
   #blBoard text, #blBg text { text-anchor: middle; dominant-baseline: central; letter-spacing: 0; text-rendering: geometricPrecision; }   /* 122d: the page's letter spacing (0.06 px) is a third of a letter at this tiny text size: START looked like S T A R T */   /* 122b: the squares' layer too (START, stars, arrows were off centre) */
   .blStar { font-size: .44px; }
   .blIc { font-size: .44px; }
+  .blDoneN { font-size: .2px; font-weight: 800; fill: #fff; }
   .blStart { font-size: .2px; font-weight: 600; fill: #fff; opacity: .9; }
   .blHeart { font-size: 1.7px; transform-box: fill-box; transform-origin: center; animation: blBeat 1.3s ease-in-out infinite; }
   @keyframes blBeat { 0%, 60%, 100% { transform: scale(1); } 15% { transform: scale(1.1); } 30% { transform: scale(1.02); } 45% { transform: scale(1.08); } }
@@ -934,7 +940,7 @@
   @keyframes lShrink { from { opacity: 0; transform: scale(1.35); } to { opacity: 1; transform: none; } }
   @keyframes lFade { from { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) {
-    .blHeartC, .blHeart, .blTw, .blPulse, #blDieG.mine, #blDieG.rolling, .blPc.can .blRing, .blBurst { animation: none; }
+    .blHeartC, .blHeart, .blTw, .blPulse, #blDieG.mine, #blDieG.rolling, .blPc.can .blRing, .blBurst, .blPc.can .blPcIn image, .blNew { animation: none; }
     .blPc.can .blRing { opacity: 1; } .blPc { transition: none; }
     .lgrow, .lshrink, #blWrap.blOpen { animation: lFade .2s ease both; }
     #blWrap.blOpen .blT, #blWrap.blOpen .blTo, #blWrap.blOpen #blSpec, #blWrap.blOpen .blHeartC, #blWrap.blOpen .blPc image, #blWrap.blOpen #blDieC, .blAimT { animation: none; }
@@ -2495,7 +2501,7 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
     <div class="lsize" role="group" aria-label="Ludo size"><button type="button" data-size="ludo" aria-pressed="false">2 pieces</button><button type="button" data-size="bludo" aria-pressed="true">4 pieces · rockets</button></div>
     <p class="turn" id="blTurn" aria-live="polite"></p>
     <p class="ludoWins" id="blWins"></p>
-    <div class="duoWrap" id="blWrap"><svg id="blBg" viewBox="0 0 11 11" aria-hidden="true"></svg><div class="blHeartL" aria-hidden="true"><span class="blHeartC">💗</span></div><svg id="blBoard" viewBox="0 0 11 11" role="img" aria-label="Big Ludo board"></svg><canvas id="blDieC" aria-hidden="true"></canvas></div>
+    <div class="duoWrap" id="blWrap"><svg id="blBg" viewBox="0 0 11 11" aria-hidden="true"></svg><div class="blHeartL" aria-hidden="true"><span class="blHeartC">💗</span></div><svg id="blBoard" viewBox="0 0 11 11" role="img" aria-label="Big Ludo board"></svg><canvas id="blDieC" aria-hidden="true"></canvas><canvas id="blFxC" aria-hidden="true"></canvas></div>
     <div class="ludoDock"><button class="primary" id="blDie">Roll</button><div class="lreact" id="blReact" aria-label="Reactions"></div></div>
     <div class="lphr" id="blPhr" aria-label="Fun phrases"></div>
     <p class="blHint" id="blHint"></p>
@@ -11712,7 +11718,7 @@ const BL_START = { host: 0, remote: BL_L / 2 }, BL_END = BL_RL + 1 + (BL_E / 2 -
 const BL_LANE = { host: [...Array(BL_E / 2 - 1).keys()].map(k => [BL_E / 2, BL_E - 1 - k]), remote: [...Array(BL_E / 2 - 1).keys()].map(k => [BL_E / 2, 1 + k]) };   // Xed 20 Dec (122b): "heart is missing 2 boxes": the heart path runs right up to the heart square (4 squares)
 const BL_YC = { host: [(1 + BL_E / 2) / 2, (BL_E / 2 + 2 + BL_E) / 2], remote: [BL_N - (1 + BL_E / 2) / 2, BL_N - (BL_E / 2 + 2 + BL_E) / 2] };   // Xed 20 Dec (122b): each home area in the middle of its free corner
 const BL_YARD = { host: [[-.75, -.77], [.75, -.77], [-.75, .77], [.75, .77]].map(([x, y]) => [BL_YC.host[0] + x, BL_YC.host[1] + y]), remote: [[.75, .77], [-.75, .77], [.75, -.77], [-.75, -.77]].map(([x, y]) => [BL_YC.remote[0] + x, BL_YC.remote[1] + y]) };   // rows 1.54 apart: a piece (1.04 tall) clears the squares standing up on her board or turned on his
-const BL_DONE = { host: [-.3, -.1, .1, .3].map(x => [BL_M + x, BL_M + .3]), remote: [.3, .1, -.1, -.3].map(x => [BL_M + x, BL_M - .3]) };   // Xed 20 Dec (122b): a finished piece sits small in the heart square (the heart paths now run right up to it)
+const BL_DONE = { host: [-.3, -.1, .1, .3].map(x => [BL_M + x * .7, BL_M + .43]), remote: [.3, .1, -.1, -.3].map(x => [BL_M + x * .7, BL_M - .43]) };   // 123: the rows under and over the heart (blRender centres them)   // Xed 20 Dec (122b): a finished piece sits small in the heart square (the heart paths now run right up to it)
 const blAbs = (r, p) => (BL_START[r] + p) % BL_L;
 function blXY(r, p, i) {   // the centre of where a piece stands, in board squares
   if (p < 0) return BL_YARD[r][i];
@@ -11879,18 +11885,20 @@ function blShow(was, act) {
     const path = []; if (act.from < 0) path.push(0); else if (fl && act.r === myRole) path.push(disp(end)); else for (let p = act.from + 1; p <= end; p++) path.push(disp(p));
     if (act.rv && act.rv.back) for (let p = end - 1; p >= act.rv.to; p--) path.push(disp(p));   // Xed 20 Dec: off the reverse square, it walks back the way it came
     if (!path.length) path.push(act.from);
-    const fin = () => { blFx(act); blAnim = null; blRender(); };
+    const fin = () => { blFx(act, was); blAnim = null; blRender(); };
     blAnim = { act, path, k: 0, f: 0, pre: was, t0: performance.now() + 60, end: () => { if (fl) blHitGo(act, path[path.length - 1], fin); else setTimeout(fin, 120); } };
     blRender(); requestAnimationFrame(blHop); return;
   }
   if (act && act.sh) setTimeout(() => blBanner('info', '✨', 'The board changed', 'Rockets, skulls and reverse squares moved', true), 300);
+  if (was && panel === 'bludo' && !document.hidden) blSpecDiff(was, blS());   // 123: moved specials fade out and pop up in their new spots
   blRender();
 }
 function blHop() {   // Xed 20 Dec ("not using animation"): the piece hops square by square on every frame, 0.15 s a square with a little lift, as in 2x2 (it used to jump once a square)
   const a = blAnim; if (!a || a.done) return;
   const step = (performance.now() - a.t0) / 150;
-  if (step >= a.path.length) { a.k = a.path.length; a.f = 0; a.done = true; blRender(); if (navigator.vibrate && a.act.r === myRole) navigator.vibrate(12); return a.end(); }
-  const k = Math.max(0, Math.floor(step)); if (k !== a.k) { a.k = k; if (navigator.vibrate && a.act.r === myRole) navigator.vibrate(8); }
+  if (step >= a.path.length) { a.k = a.path.length; a.f = 0; a.done = true; blLandT[a.act.r + a.act.i] = performance.now() / 1000; blRender(); if (navigator.vibrate && a.act.r === myRole) navigator.vibrate(12); blFxRun(); return a.end(); }
+  const k = Math.max(0, Math.floor(step)); if (k !== a.k) { a.k = k; if (navigator.vibrate && a.act.r === myRole) navigator.vibrate(8);
+    const q = a.path[k - 1], ab = Number.isInteger(q) && q >= 0 && q <= BL_RL ? blAbs(a.act.r, q) : -1; if (ab >= 0 && (a.act.ro || []).includes(ab)) blRingAt(BL_RING[ab], '#ffb347', 1.6, 'boost'); }   // 123: each rocket fires as the piece reaches it (2x2)
   a.f = Math.max(0, step - k); blRender(); requestAnimationFrame(blHop);
 }
 function blHitGo(act, sq, done) {   // the flicked piece slides into theirs (a hit) or shoots off the flicked way and comes back (a miss)
@@ -11899,49 +11907,146 @@ function blHitGo(act, sq, done) {   // the flicked piece slides into theirs (a h
   const f = () => { const h = blHitFx; if (!h) return; if (performance.now() - h.t0 >= h.dur) { blHitFx = null; done(); return; } blRender(); requestAnimationFrame(f); };
   requestAnimationFrame(f);
 }
-function blFx(act) {   // Xed 20 Dec: what the move did, as game banners (they were plain notes at the top of the app)
-  const me = act.r === myRole, name = me ? 'You' : who(), your = me ? 'Your' : `${who()}'s`;
-  for (const a of act.ro || []) if (Number.isInteger(a) && a >= 0 && a < BL_L) blBurst(a, '#ffd60a');   // Xed 16 Dec (110): the 2x2 rockets
-  if (act.boom >= 0) { blBurst(act.boom, '#ffb02e'); if (navigator.vibrate) navigator.vibrate([60, 30, 120]); blBanner('bad', '💀', act.unlock ? 'Two skull hits!' : 'Skull!', act.unlock ? `${your} heart path is open` : `${your} piece went back home`); }
-  else if (act.rv) { blBurst(act.rv.at, '#8b7bff'); if (navigator.vibrate && me) navigator.vibrate([30, 40, 30]); blBanner('rev', '⏪', 'Reverse!', `${your} piece walked back · that move is lost`); }
-  else if (act.cap.length) { blBurst(blAbs(act.r, act.to), '#ffe08a'); if (navigator.vibrate) navigator.vibrate(me ? 25 : [80, 40, 120]); blBanner('good', '🎯', 'Caught!', act.unlock ? `${me ? 'Your' : `${who()}'s`} heart path is open` : me ? `${who()}'s piece goes home` : `${who()} sent your piece home`); }
-  else if (act.miss) blBanner('info', '💨', 'Missed!', me ? 'Pull back straight away from the piece you want to hit' : `${name} flicked and missed`);
-  else if (act.nb) blBanner('good', '🚀', act.nb > 1 ? 'Boost again +3!' : 'Boost +3!', '');
+function blFx(act, was) {   // Xed 20 Dec: what the move did, as game banners (they were plain notes at the top of the app); 123: and the 2x2 effects on the board
+  const ban = (...a) => was ? setTimeout(() => blBanner(...a), 650) : blBanner(...a);   // 123: the burst first, then the words (the banner hid the effect)
+  const me = act.r === myRole, name = me ? 'You' : who(), your = me ? 'Your' : `${who()}'s`, now = performance.now() / 1000, o = opp(act.r), n = blS();
+  if (was) {
+    if (act.cap.length) { const at = blXY(act.r, n.pc[act.r][act.i], act.i); blSparks(at, '#ffe08a'); for (const k of act.cap) blFlys.push({ r: o, i: k, a: blXY(o, was.pc[o][k], k), b: BL_YARD[o][k], t0: now, dur: .7, lift: 1.6 }); }   // the caught piece flies home
+    if (act.boom >= 0) { const at = BL_RING[act.boom].map(v => v + .5); blRingAt(BL_RING[act.boom], '#ff2d55', 2.6, 'kill'); blFlys.push({ r: act.r, i: act.i, a: at, b: BL_YARD[act.r][act.i], t0: now + .25, dur: .7, lift: 1.6, own: true }); }   // the skull strikes, the piece flies home
+    if (act.rv) blRingAt(BL_RING[act.rv.at], '#8b7bff', 1.6, 'rev');
+    if (act.unlock) blRingAt(BL_LANE[act.r][0], '#ffd75e', 2, 'unlock');   // the lock bursts open
+    if (act.home) blFxHome = { r: act.r, t: now };   // the heart beats big
+    if (n.win) { blWinFx = { r: n.win, t: now + .5 }; setTimeout(blConfetti, 500); setTimeout(blConfetti, 1200); }   // who won, big on the board, and confetti (2x2)
+    blSpecDiff(was, n); blOldSp = blOldSp.filter(o => o.a !== act.boom); blFxRun();   // the burst covers the hit skull
+  }
+  if (act.boom >= 0) { if (navigator.vibrate) navigator.vibrate([60, 30, 120]); ban('bad', '💀', act.unlock ? 'Two skull hits!' : 'Skull!', act.unlock ? `${your} heart path is open` : `${your} piece went back home`); }
+  else if (act.rv) { if (navigator.vibrate && me) navigator.vibrate([30, 40, 30]); ban('rev', '⏪', 'Reverse!', `${your} piece walked back · that move is lost`); }
+  else if (act.cap.length) { if (navigator.vibrate) navigator.vibrate(me ? 25 : [80, 40, 120]); ban('good', '🎯', 'Caught!', act.unlock ? `${me ? 'Your' : `${who()}'s`} heart path is open` : me ? `${who()}'s piece goes home` : `${who()} sent your piece home`); }
+  else if (act.miss) ban('info', '💨', 'Missed!', me ? 'Pull back straight away from the piece you want to hit' : `${name} flicked and missed`);
+  else if (act.nb) ban('good', '🚀', act.nb > 1 ? 'Boost again +3!' : 'Boost +3!', '');
   if (act.lw) setTimeout(() => blBanner('win', '🔒', blS().win === myRole ? 'You won!' : `${who()} won`, blS().win === myRole ? `${who()} can't open the heart path any more` : "You can't open the heart path any more", true), 700);   // 2x2: a shut path with nothing left to catch
   if (act.lap) setTimeout(() => blBanner('info', '🔁', 'One more lap!', 'Both stuck before the heart', true), 700);
   if (act.sh) setTimeout(() => blBanner('info', '✨', 'The board changed', 'Rockets, skulls and reverse squares moved', true), 900);
 }
-function blBurst(a, col) {
-  const [x, y] = BL_RING[a], g = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-  g.setAttribute('cx', x + .5); g.setAttribute('cy', y + .5); g.setAttribute('r', '.5'); g.setAttribute('fill', col); g.setAttribute('class', 'blBurst');
-  $('blFx').appendChild(g); setTimeout(() => g.remove(), 700);
+// Xed 20 Dec (123) "no animation of fun extra from 2x2 to 4x4": the small Ludo's effects, drawn the 2x2 way on a layer of their own over the board
+let blFxP = [], blFxRings = [], blFxFlash = -9, blFxHome = null, blFlys = [], blLandT = {}, blOldSp = [], blNewSp = { t: 0, set: new Set() }, blWinFx = null, blShakeT = -9, blFxLoop = 0, blFxT = 0, blFlyLift = 0, blFxSeen = { prev: 0, swell: 1, blast: false, win: false, flash: false };
+function blFxRun() { if (!blFxLoop) blFxLoop = requestAnimationFrame(blFxFrame); }
+const blFxPt = (x, y) => { const f = v => myRole === 'remote' ? BL_N - v : v; return [f(x) / BL_N, f(y) / BL_N]; };   // board squares -> where on the screen, 0..1 (his board is turned)
+function blSparks(at, col, flame) { const [x, y] = blFxPt(...at); for (let k = 0; k < 22; k++) { const a = Math.random() * 7, v = .15 + Math.random() * .45; blFxP.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - .2, life: .8, col, r: 1.5 + Math.random() * 2.5, rot: 0 }); } blFxRun(); }
+function blFlame(x, y) { const [px, py] = blFxPt(x, y); for (let q = 0; q < 3; q++) blFxP.push({ x: px + (Math.random() - .5) * .02, y: py + .4 / BL_N, vx: (Math.random() - .5) * .06, vy: .05 + Math.random() * .06, life: .55, col: ['#ff5a1f', '#ffb347', '#ffe08a'][q], r: 3 + Math.random() * 3, rot: 0, fl: 1 }); blFxRun(); }   // 123: bigger and brighter (they could not be seen)
+function blConfetti() { if (panel !== 'bludo') return; for (let k = 0; k < 90; k++) blFxP.push({ x: .5, y: .45, vx: (Math.random() - .5) * 1.6, vy: -Math.random() * 1.3 - .2, life: 1, col: ['#ff7aa8', '#7fb0ff', '#ffe08a', '#b58cff', '#fff'][k % 5], r: 2 + Math.random() * 3, rot: Math.random() * 6, cf: 1 }); blFxRun(); }
+function blRingAt(cell, col, sz, fire) { blFxRings.push({ at: [cell[0] + .5, cell[1] + .5], col, sz, fire, t: performance.now() / 1000 }); blFxRun(); }
+function blSpecDiff(was, s) {   // specials that moved: the old one fades out bigger, the new one pops up (2x2)
+  const now = performance.now() / 1000, gone = [], fresh = new Set();
+  for (const [k, ic] of [['bomb', '💀'], ['ro', '🚀'], ['rev', '⏪']]) { const a = was[k] || [], b = s[k] || []; a.forEach(q => { if (q >= 0 && !b.includes(q)) gone.push({ ic, a: q, t: now }); }); b.forEach(q => { if (q >= 0 && !a.includes(q)) fresh.add(q); }); }
+  if (!gone.length && !fresh.size) return;
+  blOldSp.push(...gone); blNewSp = { t: performance.now(), set: fresh }; blRender.spec = null; blFxRun();
 }
+function blFxFrame() {
+  blFxLoop = 0;
+  const cv = $('blFxC'); if (panel !== 'bludo' || document.hidden || !cv) { blFxP = []; blFxRings = []; blFlys = []; blOldSp = []; blFxHome = null; return; }
+  const b = $('blBoard').getBoundingClientRect(), wr = $('blWrap').getBoundingClientRect(), wsc = wr.width / ($('blWrap').offsetWidth || wr.width || 1) || 1, W = b.width / wsc; if (!W) return;
+  cv.style.left = (b.left - wr.left) / wsc + 'px'; cv.style.top = (b.top - wr.top) / wsc + 'px'; cv.style.width = cv.style.height = W + 'px';
+  const dpr = Math.min(3, window.devicePixelRatio || 1), px = Math.round(W * dpr); if (cv.width !== px) { cv.width = px; cv.height = px; }
+  const c = cv.getContext('2d'), cs = W / BL_N, now = performance.now() / 1000, dt = Math.min(.05, now - (blFxT || now)), s = blS(), P = (x, y) => blFxPt(x, y).map(v => v * W), mine = s && s.turn === myRole;
+  blFxT = now; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, W);
+  let more = false; blFxSeen.prev = 0;
+  const icon = (ic, x, y, sz, al) => { const e = blEmo(ic); if (!e.img) return; const z = e.s * sz; c.save(); c.globalAlpha = al; c.drawImage(e.img, x - z / 2, y - z / 2, z, z); c.restore(); };
+  if (mine && s.rolled && !s.win && !blAnim && !blAim && !blRolling && !blHitFx && !bdie) for (const i of blMoves(s, myRole)) {   // where each piece you can move would land (2x2)
+    const r = myRole, from = s.pc[r][i], cells = [];
+    if (from < 0) cells.push(blXY(r, 0, i)); else { const st = blStep(s, r, i); for (let q = 1; q <= st.to - from; q++) cells.push(blXY(r, st.wrap ? (from + q) % BL_L : from + q, i)); }
+    c.save(); c.fillStyle = c.strokeStyle = LCOL[r][0];
+    cells.slice(0, -1).filter(cl => !BL_SAFE.has(BL_RING.findIndex(([X, Y]) => X + .5 === cl[0] && Y + .5 === cl[1]))).forEach(cl => { const [x, y] = P(...cl); c.globalAlpha = .92; c.fillStyle = '#24123f'; c.beginPath(); c.arc(x, y, cs * .13, 0, 7); c.fill(); c.fillStyle = LCOL[r][0]; c.globalAlpha = .85; c.beginPath(); c.arc(x, y, cs * .07, 0, 7); c.fill(); });   // 123: a dark halo under each dot, so the arrow under it does not smudge it
+    const [ex, ey] = P(...cells[cells.length - 1]); c.globalAlpha = .55 + .3 * Math.sin(now * 5); c.lineWidth = 2.5; c.setLineDash([4, 3]); c.beginPath(); c.arc(ex, ey, cs * .38, 0, 7); c.stroke(); c.restore();
+    blFxSeen.prev++; more = true;
+  }
+  blOldSp = blOldSp.filter(o => { const k = (now - o.t) / .3; if (k >= 1) return false; const [x, y] = P(BL_RING[o.a][0] + .5, BL_RING[o.a][1] + .5); icon(o.ic, x, y, cs * (o.ic === '💀' ? .44 : .38) * (1 + k * .6), 1 - k); more = true; return true; });   // fades from where it was
+  blFxRings = blFxRings.filter(o => {   // shockwaves: orange for a rocket, red for a skull
+    const age = now - o.t; if (age < 0) { more = true; return true; } if (age > .9) return false;
+    const [rx, ry] = P(...o.at);
+    if (!o.done) { o.done = true; blSparks(o.at, o.col); blSparks(o.at, o.fire === 'kill' ? '#ffb3c1' : '#ffe08a'); if (o.fire === 'kill') { blFxFlash = now; blShakeT = now; if (navigator.vibrate) navigator.vibrate([90, 40, 160]); } else if (navigator.vibrate) navigator.vibrate([20, 20, 40]); }
+    for (let k = 0; k < 2; k++) { const a = age - k * .12; if (a <= 0) continue; c.save(); c.globalAlpha = Math.max(0, .9 - a * 1.1); c.strokeStyle = o.col; c.lineWidth = (o.fire === 'kill' ? 4 : 3) * (1 - a); c.beginPath(); c.arc(rx, ry, cs * (.3 + a * o.sz), 0, 7); c.stroke(); c.restore(); }
+    if (o.fire === 'boost' && age < .8) { const e = blEmo('🚀'); if (e.img) { const z = e.s * cs * .5; c.save(); c.globalAlpha = 1 - age / .8; c.translate(rx + age * cs * 1.6, ry - age * cs * 2.4); c.rotate(-.3); c.drawImage(e.img, -z / 2, -z / 2, z, z); c.restore(); } blFxSeen.blast = true; }   // the used rocket blasts off
+    more = true; return true;
+  });
+  let swell = 1;
+  if (blFxHome) {   // a piece home: a big heartbeat that settles, rings in their colour (2x2)
+    const age = now - blFxHome.t, mid = [BL_M, BL_M];
+    if (!blFxHome.fired) { blFxHome.fired = true; blSparks(mid, LCOL[blFxHome.r][0]); blSparks(mid, '#ffe08a'); blFxRings.push({ at: mid, col: LCOL[blFxHome.r][0], sz: 2.6, fire: 'home', t: now, done: true }); if (navigator.vibrate) navigator.vibrate(blFxHome.r === myRole ? [40, 30, 120] : 40); }
+    if (age > 1.4) blFxHome = null;
+    else { swell = 1 + .7 * Math.exp(-age * 3.2) * Math.abs(Math.cos(age * 9)); const [hx, hy] = P(...mid);
+      for (let k = 1; k < 3; k++) { const ra = age - k * .18; if (ra <= 0) continue; c.save(); c.globalAlpha = Math.max(0, .8 - ra * .7); c.strokeStyle = LCOL[blFxHome.r][0]; c.lineWidth = 3 * (1 - ra / 1.4) + .5; c.beginPath(); c.arc(hx, hy, cs * (.5 + ra * 2.6), 0, 7); c.stroke(); c.restore(); }
+      more = true; }
+  }
+  { const hc = document.querySelector('.blHeartC'), v = swell === 1 ? '' : String(swell.toFixed(3)); if (hc && hc.style.scale !== v) hc.style.scale = v; blFxSeen.swell = Math.max(blFxSeen.swell, swell); }
+  const sa = now - blShakeT, sk = !tcalm && sa < .4 ? (1 - sa / .4) * W * .006 : 0, wrp = $('blWrap'), tv = sk ? `${(Math.sin(now * 90) * sk).toFixed(1)}px ${(Math.cos(now * 73) * sk).toFixed(1)}px` : '';   // the board jolts when a skull strikes
+  if (wrp.style.translate !== tv) wrp.style.translate = tv; if (sk) more = true;
+  if (now - blFxFlash < .45) { c.save(); c.globalAlpha = .3 * (1 - (now - blFxFlash) / .45); c.fillStyle = '#ff2d55'; c.beginPath(); c.roundRect ? c.roundRect(0, 0, W, W, cs * .45) : c.rect(0, 0, W, W); c.fill(); c.restore(); more = true; blFxSeen.flash = true; }
+  blFlys = blFlys.filter(q => { if (now - q.t0 < q.dur) return more = true; blLandT[q.r + q.i] = now; blSparks(q.b, LCOL[q.r][0]); return false; });   // lands with sparks in its colour
+  if (Object.values(blLandT).some(t => now - t < .35) || blFlys.length) { more = true; blRender(); }   // the flying and landing pieces move every frame
+  blFxP = blFxP.filter(f => {
+    f.vy += (f.fl ? .3 : 1.4) * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.life -= dt * (f.fl ? 1.6 : .55); f.rot += dt * 6;   /* flames trail away under the piece (rising, they hid it) */
+    if (f.life <= 0 || f.y > 1.1) return false;
+    c.save(); c.globalAlpha = Math.min(1, f.life * 2); c.translate(f.x * W, f.y * W); c.fillStyle = f.col;
+    if (f.cf) { c.rotate(f.rot); c.fillRect(-f.r, -f.r / 2, f.r * 2, f.r); } else { c.beginPath(); c.arc(0, 0, f.r * (f.fl ? .9 * f.life + .4 : .7), 0, 7); c.fill(); }   // 123: sparks and flames are round glowing dots (paper bits read as a glitch); only confetti is paper
+    c.restore(); return more = true;
+  });
+  if (blWinFx && s && s.win && now >= blWinFx.t) {   // who won, big on the board, until the next game starts (2x2)
+    const age = now - blWinFx.t, k = Math.min(1, age / .45), pop = 1 + .25 * Math.exp(-age * 6) * Math.sin(age * 18), me = blWinFx.r === myRole;
+    c.save(); c.globalAlpha = .75 * k; c.fillStyle = '#0d0620'; c.fillRect(0, 0, W, W); c.globalAlpha = k;   // 123: dark enough that the heart does not show through the words
+    c.translate(W / 2, W * .36); c.scale(pop * (.7 + .3 * k), pop * (.7 + .3 * k)); c.textAlign = 'center'; c.textBaseline = 'middle';
+    const e = blEmo('🏆'); if (e.img) { const z = e.s * cs * 1.6; c.drawImage(e.img, -z / 2, -cs * 1.5 - z / 2, z, z); }
+    c.font = `800 ${cs * .75}px system-ui`; c.lineWidth = cs * .07; c.lineJoin = 'round'; c.strokeStyle = 'rgba(20,10,40,.9)'; const t1 = me ? 'You win!' : `${who()} wins!`;
+    c.strokeText(t1, 0, 0); const g = c.createLinearGradient(-cs * 2.4, 0, cs * 2.4, 0); g.addColorStop(0, LCOL[blWinFx.r][0]); g.addColorStop(1, '#ffe08a'); c.fillStyle = g; c.fillText(t1, 0, 0);
+    c.font = `700 ${cs * .4}px system-ui`; c.fillStyle = '#fff'; c.globalAlpha = k * Math.min(1, Math.max(0, age - .6) * 2); c.fillText(me ? `${who()} gets a dare…` : 'Your dare is coming…', 0, cs * .8);
+    c.restore(); blFxSeen.win = true; more = true;
+  } else if (blWinFx && s && !s.win) blWinFx = null;
+  if (more) blFxRun();
+}
+window.blFxPeek = () => { const S = blFxSeen, o = { parts: blFxP.length, fires: blFxRings.filter(o => o.done).map(o => o.fire), flash: !!S.flash, fly: blFlyLift, swell: S.swell, shake: !!$('blWrap').style.translate,
+  land: Object.values(blLandT).some(t => performance.now() / 1000 - t < .35), flame: blFxP.filter(f => f.fl).length, blast: blFxSeen.blast, pop: document.querySelectorAll('#blSpec .blNew').length, old: blOldSp.length, prev: blFxSeen.prev, win: !!S.win, conf: blFxP.filter(f => f.cf).length }; S.flash = S.blast = S.win = false; S.swell = 1; return o; };   // for the tests: what showed since the last look
 let blBuilt = false;
+const blEmoC = {};
+function blEmo(ch, wt = '') {   // Xed 20 Dec (123) "shit alignment": an emoji letter sits higher or lower on every phone's emoji font, so each icon is drawn once, its picture cut out and centred
+  const key = ch + wt; if (blEmoC[key]) return blEmoC[key];
+  const F = 100, N = 200 + ch.length * 60, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d', { willReadFrequently: true });
+  g.font = `${wt} ${F}px system-ui`; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ch, N / 2, N / 2);   // 123: words too (white), centred by their real outline
+  const d = g.getImageData(0, 0, N, N).data; let x0 = N, y0 = N, x1 = -1, y1 = -1;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (d[(y * N + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < 0) return { u: '', s: 1 };   // nothing drawn yet: try again next time
+  const w = x1 - x0 + 1, h = y1 - y0 + 1, S = Math.max(w, h), o = document.createElement('canvas'); o.width = o.height = S;
+  o.getContext('2d').drawImage(c, x0, y0, w, h, (S - w) / 2, (S - h) / 2, w, h);
+  return blEmoC[key] = { u: o.toDataURL(), s: S / F, img: o };   // s: its size for a font one unit high
+}
+const blEmoSvg = (ch, cx, cy, fs, cls, ex = '', wt = '') => { const e = blEmo(ch, wt), z = e.s * fs; return `<image href="${e.u}" x="${cx - z / 2}" y="${cy - z / 2}" width="${z}" height="${z}" class="${cls}"${ex}/>`; };
 const blUp = (x, y) => myRole === 'remote' ? ` transform="rotate(180 ${x} ${y})"` : '';   // his board is turned so his yard is at the bottom: words and icons turned back
 function blBuild() {   // the board itself, drawn once; Xed 15 Dec (103b): in the small Ludo's night look. Xed 20 Dec (122, "sluggish"): on its own layer behind the pieces, painted once, nothing on it moves for ever (a moving star or a beating heart inside it repainted the whole board every frame: 50 ms a frame on a phone)
-  const sv = $('blBg'), q = [], C = LCOL;
+  const sv = $('blBg'), q = [], C = LCOL, LT = myRole === 'remote' ? 'y1="1" x2="0" y2="0"' : 'y1="0" x2="0" y2="1"';   // 123: his board is turned, so its light came from below
   const tile = (x, y, f, d) => q.push(`<rect x="${x + .07}" y="${y + .07}" width=".86" height=".86" rx=".26" fill="${f}" stroke="rgba(255,255,255,.1)" stroke-width=".03" class="blT" style="--d:${d}s"/>`);   // 122d: the 2x2 square (corner, edge)   // Xed 16 Dec (110): d = when it comes in as the board opens
   const ringD = a => { const h = (a - BL_START.host + BL_L) % BL_L; return Math.round((h < BL_L / 2 ? h : h - BL_L / 2) * 12) / 1000; };   // the path draws itself out from both starts at once
   const glow = (id, col, a) => `<radialGradient id="${id}"><stop offset="0" stop-color="${col}" stop-opacity="${a}"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient>`;
   q.push('<defs><linearGradient id="blSky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2d1458"/><stop offset="1" stop-color="#120d2c"/></linearGradient>'
-    + ROLES.map(r => `<linearGradient id="blSt-${r}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C[r][0]}"/><stop offset="1" stop-color="${C[r][1]}"/></linearGradient>`).join('')
+    + ROLES.map(r => `<linearGradient id="blSt-${r}" x1="0" ${LT}><stop offset="0" stop-color="${C[r][0]}"/><stop offset="1" stop-color="${C[r][1]}"/></linearGradient>`).join('')
     + glow('blGlow', '#ff5e9a', .3) + glow('blBad', '#ff2846', .7) + glow('blBack', '#8b7bff', .75) + glow('blBoost', '#ffd60a', .65) + '</defs>');
-  q.push(`<rect width="${BL_N}" height="${BL_N}" rx=".9" fill="url(#blSky)"/><circle cx="${BL_M}" cy="${BL_M}" r="${BL_M - .5}" fill="url(#blGlow)"/>`);   // night sky, a soft glow behind the heart
-  for (let k = 0; k < 26; k++) q.push(`<rect x="${(k * 97 % 100) * BL_N / 100}" y="${(k * 61 % 100) * BL_N / 100}" width=".07" height=".07" fill="#fff" opacity="${(.15 + (k % 5) * .1).toFixed(2)}"/>`);   // still stars
-  for (const r of ROLES) { const [cx, cy] = BL_YC[r]; q.push(`<rect x="${cx - 1.4}" y="${cy - 1.42}" width="2.8" height="2.84" rx=".7" fill="${C[r][1]}24" stroke="${C[r][0]}66" stroke-width=".05"/>`); }   // the home area
-  for (const r of ROLES) for (const [x, y] of BL_YARD[r]) q.push(`<circle cx="${x}" cy="${y}" r=".62" fill="${C[r][1]}33" stroke="${C[r][0]}99" stroke-width=".05" stroke-dasharray=".14 .18"/>`);   // the bases: round pads
+  q.push(`<rect width="${BL_N}" height="${BL_N}" rx=".45" fill="url(#blSky)"/><circle cx="${BL_M}" cy="${BL_M}" r="${BL_M - .5}" fill="url(#blGlow)"/>`);   // night sky, a soft glow behind the heart
+  const onSq = new Set([...BL_RING, ...BL_LANE.host, ...BL_LANE.remote].map(c => c.join()));
+  for (let k = 0; k < 26; k++) { const x = (k * 97 % 100) * BL_N / 100, y = (k * 61 % 100) * BL_N / 100; if (onSq.has([Math.floor(x + .035), Math.floor(y + .035)].join()) || ROLES.some(r => Math.abs(x - BL_YC[r][0]) < 1.5 && Math.abs(y - BL_YC[r][1]) < 1.5)) continue;   // 123: a speck showing through a square looked like dirt
+    q.push(`<rect x="${x}" y="${y}" width=".07" height=".07" fill="#fff" opacity="${(.15 + (k % 5) * .1).toFixed(2)}"/>`); }   // still stars
+  for (const r of ROLES) { const [cx, cy] = BL_YC[r]; q.push(`<rect x="${cx - 1.42}" y="${cy - 1.44}" width="2.84" height="2.88" rx=".7" fill="${C[r][1]}24" stroke="${C[r][0]}66" stroke-width=".05"/>`); }   // the home area
+  for (const r of ROLES) for (const [x, y] of BL_YARD[r]) q.push(`<circle cx="${x}" cy="${y}" r=".54" fill="${C[r][1]}33" stroke="${C[r][0]}99" stroke-width=".05" stroke-dasharray=".14 .18"/>`);   // the bases: round pads
   BL_RING.forEach(([x, y], a) => {   // the path: her colour fades into his around the ring, each square shaded top to bottom like 2x2 (Xed 20 Dec: "4x4 missing so much aesthetics of 2x2")
     const d = (a - BL_START.host + BL_L) % BL_L, t = (d <= BL_L / 2 ? d : BL_L - d) / (BL_L / 2), st = a === BL_START.host ? 'host' : a === BL_START.remote ? 'remote' : '';
     const dd = ringD(a), sd = `style="--d:${dd}s"`, tint = `${Math.round(255 - 128 * t)},${Math.round(122 + 54 * t)},${Math.round(168 + 87 * t)}`;
-    if (!st) q.push(`<defs><linearGradient id="blTg${a}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgb(${tint})" stop-opacity=".2"/><stop offset="1" stop-color="rgb(${tint})" stop-opacity=".1"/></linearGradient></defs>`);
+    if (!st) q.push(`<defs><linearGradient id="blTg${a}" x1="0" ${LT}><stop offset="0" stop-color="rgb(${tint})" stop-opacity=".2"/><stop offset="1" stop-color="rgb(${tint})" stop-opacity=".1"/></linearGradient></defs>`);
     tile(x, y, st ? `url(#blSt-${st})` : `url(#blTg${a})`, dd);
-    if (st) q.push(`<text x="${x + .5}" y="${y + .82}" class="blStart blTo" ${sd}${blUp(x + .5, y + .5)}>START</text>`);   // low on its square, as in 2x2
-    else if (BL_SAFE.has(a)) q.push(`<text x="${x + .5}" y="${y + .52}" class="blStar blTo" ${sd}${blUp(x + .5, y + .5)}>⭐</text>`);
+    if (st) q.push(blEmoSvg('START', x + .5, y + .5, .2, 'blStart blTo', ` ${sd}${blUp(x + .5, y + .5)}`, '600'));   // 123: centred on its square by its real letters (as text it rode high)
+
   });   // the arrows are drawn with the specials (blArrows), so none shows under a skull, rocket or reverse square
-  for (const r of ROLES) BL_LANE[r].forEach(([x, y], k) => tile(x, y, C[r][0] + (k ? '66' : '44'), .4 + k * .05));
+  for (const r of ROLES) BL_LANE[r].forEach(([x, y], k) => tile(x, y, C[r][0] + '66', .4 + k * .05));   // 123: the first one looked like a dead square
   q.push(`<defs><linearGradient id="blRevF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9b8bff"/><stop offset="1" stop-color="#4f46e5"/></linearGradient></defs><g id="blSpec"></g>`);   // 122b: the skulls, rockets and reverse squares change once a turn, so they sit on this still layer too (on the pieces' layer they were repainted every frame of a hop)
   sv.innerHTML = q.join('');   // Xed 20 Dec: the heart in the middle is the 2x2 one, beating on its own above this layer (it sat in a box)
   for (const v of [sv, $('blBoard')]) v.setAttribute('viewBox', `0 0 ${BL_N} ${BL_N}`);
+  { const hc = document.querySelector('.blHeartC'), e = blEmo('💗'); if (hc && e.u) hc.innerHTML = `<img src="${e.u}" alt="" style="display:block;width:${e.s}em;height:${e.s}em">`; }   // 123: the heart's own picture, centred on its square
   $('blBoard').innerHTML = '<g id="blDieG"></g><g id="blAimG"></g><g id="blPcs"></g><g id="blFx"></g>'; blBuilt = true;
 }
 setInterval(() => { if (panel !== 'bludo' || document.hidden) return; const h = document.querySelector('.blHeartC'); if (!h) return; h.classList.remove('beat'); void h.offsetWidth; h.classList.add('beat'); }, 2600);   // Xed 20 Dec (122)
@@ -11951,18 +12056,27 @@ function blOpenFx() {   // Xed 16 Dec (110): "Game opening animation is shit": t
   clearTimeout(blOpenT); blOpenT = setTimeout(() => w.classList.remove('blOpen'), 1400);
 }
 const blSpecSvg = (a, glow, ic) => { const [x, y] = BL_RING[a], cx = x + .5, cy = y + .5;   // Xed 20 Dec (122d): the 2x2 specials: no dark box; a skull glows red, a rocket sits bare, a reverse square is a purple badge
-  const face = ic === '⏪' ? `<circle cx="${cx}" cy="${cy}" r=".34" fill="url(#blRevF)" stroke="rgba(255,255,255,.55)" stroke-width=".03"/><path d="M${cx + .13} ${cy - .1}A.16 .16 0 1 0 ${cx + .15} ${cy + .07}" class="blRevA"/><path d="M${cx + .05} ${cy - .19}L${cx + .16} ${cy - .1}L${cx + .03} ${cy - .03}" class="blRevA"/>` : `<text x="${cx}" y="${cy + .02}" class="blIc">${ic}</text>`;
-  return `<g${blUp(cx, cy)}>${ic === '🚀' ? '' : `<circle cx="${cx}" cy="${cy}" r=".7" fill="url(#${glow})"/>`}${face}</g>`; };
+  const face = ic === '⏪' ? `<circle cx="${cx}" cy="${cy}" r=".34" fill="url(#blRevF)" stroke="rgba(255,255,255,.55)" stroke-width=".03"/><path d="M${cx + .01} ${cy - .12}L${cx - .11} ${cy}L${cx + .01} ${cy + .12}M${cx + .14} ${cy - .12}L${cx + .02} ${cy}L${cx + .14} ${cy + .12}" class="blRevA"/>` : blEmoSvg(ic, cx, cy, .44, 'blIc');   // 123: two back arrows (rewind): the circle arrow looked like a reload button
+  return `<g${blUp(cx, cy)}><g data-a="${a}">${ic === '🚀' ? '' : `<circle cx="${cx}" cy="${cy}" r=".7" fill="url(#${glow})"/>`}${face}</g></g>`; };   // 123: the glow pops up with its icon (it showed first, on an empty square)
+function blStars(s) {   // 123: the stars on the safe squares; a piece standing on one leaves it as a small badge in the corner (it stuck out round the piece like wings)
+  const occ = new Set(); for (const r of ROLES) s.pc[r].forEach(p => { if (p >= 0 && p <= BL_RL) occ.add(blAbs(r, p)); });
+  return BL_RING.map(([x, y], a) => { if (!BL_SAFE.has(a) || a === BL_START.host || a === BL_START.remote) return ''; const o = occ.has(a), cx = x + .5, cy = y + .5, f = myRole === 'remote' ? -1 : 1, bx = o ? cx + f * .3 : cx, by = o ? cy - f * .3 : cy;
+    return blEmoSvg('⭐', bx, by, o ? .2 : .44, 'blStar', blUp(bx, by)); }).join('');
+}
+function blDoneBadge(s) {   // 123: how many of each player's pieces are home, in their colour on the heart square (yours at your bottom right)
+  return ROLES.map(r => { const n = s.pc[r].filter(p => p === BL_END).length; if (!n) return ''; const d = r === 'host' ? .32 : -.32, cx = BL_M + d, cy = BL_M + d;
+    return `<g${blUp(cx, cy)}><circle cx="${cx}" cy="${cy}" r=".16" fill="${LCOL[r][0]}" stroke="#fff" stroke-width=".025"/><text x="${cx}" y="${cy + .012}" class="blDoneN" data-r="${r}">${n}</text></g>`; }).join('');
+}
 function blArrows(s) {   // which way to go: faint chevrons on the plain squares, as in 2x2 (none under a start, a star or a special)
   const sp = new Set([...s.bomb, ...s.rev, ...s.ro]);
   return BL_RING.map(([x, y], a) => { if (a === BL_START.host || a === BL_START.remote || BL_SAFE.has(a) || sp.has(a)) return ''; const [nx, ny] = BL_RING[(a + 1) % BL_L];
     return `<path d="M-.06 -.1L.06 0L-.06 .1" class="blArw" transform="translate(${x + .5} ${y + .5}) rotate(${Math.round(Math.atan2(ny - y, nx - x) * 180 / Math.PI)})"/>`; }).join('');
 }
 function blEntry(s) {   // each player's turn into the heart path, in their colour, as in 2x2: dashed with a lock until they catch a piece
-  return ROLES.map(r => { const [ax, ay] = blXY(r, BL_RL, 0), [bx, by] = BL_LANE[r][0].map(v => v + .5), dy = r === 'host' ? 1 : -1, ex = bx, ey = by + dy * .3, open = s.cap[r], col = LCOL[r][0];
-    return `<path d="M${ax} ${ay}Q${bx} ${ay} ${ex} ${ey}" fill="none" stroke="${col}" stroke-width=".09" stroke-linecap="round" opacity="${open ? .95 : .5}"${open ? '' : ' stroke-dasharray=".12 .15"'}/>`
-      + `<path d="M${ex} ${ey - dy * .1}L${ex - .1} ${ey + dy * .03}L${ex + .1} ${ey + dy * .03}Z" fill="${col}" opacity="${open ? .95 : .5}"/>`
-      + (open ? '' : `<text x="${bx}" y="${by + .02}" class="blLock"${blUp(bx, by)}>🔒</text>`); }).join('');
+  return ROLES.map(r => { const [ax, ay0] = blXY(r, BL_RL, 0), [bx, by] = BL_LANE[r][0].map(v => v + .5), dy = r === 'host' ? 1 : -1, ay = ay0 - dy * .47, sx = Math.sign(bx - ax), ex = bx - sx * .56, ey = by, open = s.cap[r], col = LCOL[r][0];   // 123: from the inside edge of the last square, round the corner into the side of the heart path (it ran across START)
+    return `<path d="M${ax} ${ay}Q${ax} ${ey} ${ex} ${ey}" fill="none" stroke="${col}" stroke-width=".09" stroke-linecap="round" opacity="${open ? .95 : .5}"${open ? '' : ' stroke-dasharray=".12 .15"'}/>`
+      + `<path d="M${ex + sx * .1} ${ey}L${ex - sx * .03} ${ey - .1}L${ex - sx * .03} ${ey + .1}Z" fill="${col}" opacity="${open ? .95 : .5}"/>`
+      + (open ? '' : blEmoSvg('🔒', bx, by, .34, 'blLock', blUp(bx, by))); }).join('');
 }
 const blPic = {};
 function blPiece(r, kind = 'rook') {   // the small Ludo's own chess pieces, painted once per colour and kind (122d: queens and rooks, as in 2x2)
@@ -11989,9 +12103,11 @@ function blRender() {
   if (!blBuilt) blBuild();
   const s = blS(), mine = s.turn === myRole, name = who(), up = blUp;
   $('blBoard').classList.toggle('flip', myRole === 'remote'); $('blBg').classList.toggle('flip', myRole === 'remote');
-  const lock = blArrows(s) + blEntry(s);   // 2x2 rule: the heart path opens with the first catch
-  const spec = s.bomb.map(a => blSpecSvg(a, 'blBad', '💀')).join('') + s.rev.map(a => blSpecSvg(a, 'blBack', '⏪')).join('') + s.ro.map(a => blSpecSvg(a, 'blBoost', '🚀')).join('') + lock;
-  if (spec !== blRender.spec) { blRender.spec = spec; $('blSpec').innerHTML = spec; }   // Xed 20 Dec: rewritten only when it changes (a move redraws 60 times a second now)
+  const sp = blAnim ? blAnim.pre : s;   // 123: while a piece is still on its way, the skulls and rockets stay where it is heading; they move once it lands
+  const lock = blStars(sp) + blArrows(sp) + blEntry(sp) + blDoneBadge(sp);   // 2x2 rule: the heart path opens with the first catch
+  const spec = sp.bomb.map(a => blSpecSvg(a, 'blBad', '💀')).join('') + sp.rev.map(a => blSpecSvg(a, 'blBack', '⏪')).join('') + sp.ro.map(a => blSpecSvg(a, 'blBoost', '🚀')).join('') + lock;
+  if (spec !== blRender.spec) { blRender.spec = spec; $('blSpec').innerHTML = spec;
+    if (blNewSp.set.size && !blAnim) { for (const a of blNewSp.set) $('blSpec').querySelectorAll(`[data-a="${a}"]`).forEach(g => g.classList.add('blNew')); blNewSp.set = new Set(); } }   // 123: a moved special pops up once (a class kept in the text replayed the pop on every redraw)   // Xed 20 Dec: rewritten only when it changes (a move redraws 60 times a second now)
   const pos = { host: s.pc.host.slice(), remote: s.pc.remote.slice() };
   if (blAnim) { const a = blAnim.act; pos.host = blAnim.pre.pc.host.slice(); pos.remote = blAnim.pre.pc.remote.slice(); if (blAnim.k > 0) pos[a.r][a.i] = blAnim.path[blAnim.k - 1]; }
   if (blAim) pos[myRole][blAim.act.i] = blAim.aimSq;   // waiting for the flick on the square before theirs
@@ -12006,17 +12122,24 @@ function blRender() {
   }
   if (ag !== blRender.ag) { blRender.ag = ag; $('blAimG').innerHTML = ag; }
   const box = $('blPcs');
-  if (box.children.length !== 8) box.innerHTML = ROLES.map(r => [0, 1, 2, 3].map(i => `<g class="blPc" data-r="${r}" data-i="${i}"><circle r=".62" class="blHit"/><ellipse cy=".24" rx=".42" ry=".15" fill="${LCOL[r][1]}59"/><ellipse class="blRing" cy=".24" rx=".52" ry=".2"/><image href="${blPiece(r, i % 2 ? 'rook' : 'queen')}" x="-.39" y="-.78" width=".78" height="1.04"/></g>`).join('')).join('');
+  if (box.children.length !== 8) box.innerHTML = ROLES.map(r => [0, 1, 2, 3].map(i => `<g class="blPc" data-r="${r}" data-i="${i}"><circle r=".55" class="blHit"/><g class="blPcIn"><ellipse cy=".32" rx=".31" ry=".095" fill="${LCOL[r][1]}59"/><ellipse cx=".02" cy=".33" rx=".26" ry=".066" fill="rgba(0,0,0,.45)"/><ellipse class="blRing" cy=".33" rx=".34" ry=".11"/><image href="${blPiece(r, i % 2 ? 'rook' : 'queen')}" x="-.32" y="-.476" width=".641" height=".855"/></g></g>`).join('')).join('');
+  blFlyLift = 0;
   for (const el of box.children) {
     const r = el.dataset.r, i = +el.dataset.i, p = pos[r][i]; let [x, y] = blXY(r, p, i);
     const key = p >= 0 && p < BL_END ? `${Math.round(x * 2)},${Math.round(y * 2)}` : null;
-    if (key) { const n = seen[key] = (seen[key] || 0) + 1; if (n > 1) { x += (n % 2 ? -.17 : .17); y -= .1 * n; } }   // two on one square sit side by side
+    let sh = 1; if (key) { const n = seen[key] = (seen[key] || 0) + 1; if (n > 1) { x += (n % 2 ? -.17 : .17); y -= .1 * n; sh = .8; } }   // two on one square sit side by side, a little smaller (2x2)
     const A = blAnim, hop = A && !A.done && A.act.r === r && A.act.i === i && A.k < A.path.length;
-    if (hop) { const P = q => blXY(r, q, i), [ax, ay] = A.k ? P(A.path[A.k - 1]) : P(A.act.from), [bx, by] = P(A.path[A.k]), f = A.f || 0; x = ax + (bx - ax) * f; y = ay + (by - ay) * f + (myRole === 'remote' ? 1 : -1) * Math.sin(f * Math.PI) * .32; }   // in the air between two squares (his board is turned: up is his up)
+    if (hop) { const P = q => blXY(r, q, i), [ax, ay] = A.k ? P(A.path[A.k - 1]) : P(A.act.from), [bx, by] = P(A.path[A.k]), f = A.f || 0; x = ax + (bx - ax) * f; y = ay + (by - ay) * f + (myRole === 'remote' ? 1 : -1) * Math.sin(f * Math.PI) * (A.act.from < 0 && !A.k ? .9 : .32); if (A.act.from < 0 && !A.k) blFlyLift = Math.sin(f * Math.PI) * .9;   // in the air between two squares (his board is turned: up is his up); out of the base it jumps in a big arc (2x2)
+      if (A.act.nb && A.k >= A.path.length - 3 * A.act.nb) blFlame(x, ay + (by - ay) * f); }   /* from the ground under it, not from mid-air */   // 123: flames behind it on the rocket's squares (2x2)
     if (el.style.transition !== (hop ? 'none' : '')) el.style.transition = hop ? 'none' : '';   // no easing behind a hop
+    const fy = blFlys.find(q => q.r === r && q.i === i), tn = performance.now() / 1000;
+    if (fy) { const t = (tn - fy.t0) / fy.dur; if (t < 0) [x, y] = fy.a; else if (t < 1) { const L = Math.sin(t * Math.PI) * fy.lift; x = fy.a[0] + (fy.b[0] - fy.a[0]) * t; y = fy.a[1] + (fy.b[1] - fy.a[1]) * t + (myRole === 'remote' ? 1 : -1) * L; blFlyLift = Math.max(blFlyLift, L); } }   // 123: caught or killed, it flies home in an arc (2x2)
     const h = blHitFx; if (h && h.r === r && h.i === i) { const t = Math.min(1, (performance.now() - h.t0) / h.dur), e = h.back ? Math.sin(Math.PI * t) : 1 - (1 - t) ** 3; x = h.a[0] + (h.b[0] - h.a[0]) * e; y = h.a[1] + (h.b[1] - h.a[1]) * e; }   // the flick slide
     const can = r === myRole && ms.includes(i);
-    el.style.transform = `translate(${x}px, ${y}px)${p === BL_END && !hop ? ' scale(.45)' : ''}${myRole === 'remote' ? ' rotate(180deg)' : ''}`; el.classList.toggle('can', can);   // his board is turned: his pieces stand upright
+    { const v = p === BL_END && !hop && !fy ? 'hidden' : ''; if (el.style.visibility !== v) el.style.visibility = v; }   // 123: a finished piece goes into the heart; the heart square shows how many (tiny figures could not be counted)
+    el.style.transform = `translate(${x}px, ${y}px)${sh < 1 ? ' scale(.8)' : ''}${myRole === 'remote' ? ' rotate(180deg)' : ''}`; el.classList.toggle('can', can);   // his board is turned: his pieces stand upright
+    { const age = tn - (blLandT[r + i] || -9), q = age < .35 ? 1 - .22 * Math.exp(-age * 9) * Math.cos(age * 30) : 1, tf = q === 1 ? '' : `translate(0 .343) scale(${2 - q} ${q}) translate(0 -.343)`, inn = el.lastElementChild;   // 123: it lands with a little squash (2x2)
+      if (inn.getAttribute('transform') !== tf) tf ? inn.setAttribute('transform', tf) : inn.removeAttribute('transform'); }
     if (can) { el.setAttribute('role', 'button'); el.setAttribute('aria-label', `Move piece ${i + 1}`); } else { el.removeAttribute('role'); el.removeAttribute('aria-label'); }
   }
   const turnTxt = s.win ? (s.win === myRole ? `You won! ${name} gets a dare.` : `${name} won. You get a dare.`) : blAim ? 'Pull back from the gold ring and let go to hit!' : blRolling ? (mine ? 'Rolling…' : `${name} is rolling…`)
@@ -12028,6 +12151,7 @@ function blRender() {
   dg.classList.toggle('rolling', !!blRolling); dg.classList.toggle('mine', mine && !s.rolled && !s.win);
   const hint = s.win ? '' : '🚀 jumps 3 · 💀 sends a piece home · ⏪ walks your piece back (that move is lost) · ⭐ is safe · 🔒 your heart path opens with your first catch'; if ($('blHint').textContent !== hint) $('blHint').textContent = hint;
   if (blRolling) requestAnimationFrame(() => { if (blRolling) blRender(); });
+  blFxRun();   // 123: the effects layer (landing previews after a roll)
 }
 // Xed 15 Dec (109c): the 2x2 Ludo's 3D die on Big Ludo: hold it, shake it, throw it; both phones see it in the hand and rolling
 let bdie = null, bdrag = null, bfar = null, bRest = null, bfarAt = 0, bLoop = 0;
@@ -12036,7 +12160,7 @@ const bFlip = v => myRole === 'remote' ? BL_N - v : v;   // board squares <-> wh
 const bClamp = v => Math.max(BD_LO, Math.min(BD_HI, v));
 const blDiePx = () => ($('blBoard').getBoundingClientRect().width || 300) / BL_N * BD_S;
 const blCanThrow = () => { const s = blS(); return panel === 'bludo' && !!s && s.turn === myRole && !s.rolled && !s.win && !bdie && !blAnim && !blRolling; };
-const bdHome = () => bRest ? [bRest.x, bRest.y] : [bFlip(BL_N - BL_E / 4), bFlip(BL_N - BL_E / 4)];   // it waits in the empty corner on your right
+const bdHome = () => bRest ? [bRest.x, bRest.y] : [bFlip((BL_M + .5 + BL_E) / 2), bFlip((BL_M + .5 + BL_E) / 2)];   // it waits in the middle of the empty corner on your right (123: it sat half a square off)
 function bdPt(ev) { const b = $('blBoard').getBoundingClientRect(), k = BL_N / (b.width || 1); return [bFlip((ev.clientX - b.left) * k), bFlip((ev.clientY - b.top) * k)]; }
 function blThrowArgs(tv, at, held) {
   const r3 = v => Math.round(v * 1000) / 1000, [hx, hy] = at || bdHome();
@@ -12123,7 +12247,7 @@ function blDieFrame() {
   } else if (blCanThrow()) { more = true; lift = Math.abs(Math.sin(now * 3)) * .14; glow = LCOL[myRole][0]; }   // it hops, asking to be thrown
   if (!M) M = mmul(rotZ(a), DUP[face]);
   const X = bFlip(x) * k, Y = bFlip(y) * k, sc = 1 + lift * .35;   // higher = bigger, shadow further away
-  c.fillStyle = `rgba(0,0,0,${.4 - lift * .3})`; c.beginPath(); c.ellipse(X + s * (.12 + lift * .5), Y + s * (.22 + lift * .6), s * .6, s * .5, 0, 0, 7); c.fill();
+  { const sx = X + s * (.05 + lift * .5), sy = Y + s * (.08 + lift * .6), sg = c.createRadialGradient(sx, sy, s * .3, sx, sy, s * .78); sg.addColorStop(0, `rgba(0,0,0,${.42 - lift * .3})`); sg.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = sg; c.beginPath(); c.arc(sx, sy, s * .78, 0, 7); c.fill(); }   // Xed 20 Dec (123): a soft shadow right under the die (it was a hard dark blob off to one side)
   if (glow) { const gg = c.createRadialGradient(X, Y, s * .3, X, Y, s * 1.25); gg.addColorStop(0, glow + 'aa'); gg.addColorStop(1, glow + '00'); c.fillStyle = gg; c.beginPath(); c.arc(X, Y, s * 1.25, 0, 7); c.fill(); }
   drawCube(c, X, Y - s * .1 * sc, s * sc, mmul(mmul(rotX(-.4 * tv), rotY(-.36 * tv)), M), LCOL[who] ? LCOL[who][1] : '#1c1c1e');   // seen from the side while it moves; flat from above once it stops
   if (more) blDieRun();
@@ -12868,7 +12992,7 @@ function drawLudo() {
     c.fillStyle = cg; rr(c, x * cs + 2.5, y * cs + 2.5, cs - 5, cs - 5, cs * .26); c.fill();
     c.strokeStyle = 'rgba(255,255,255,.10)'; c.lineWidth = 1; c.stroke();
     c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    if (start) { c.font = `600 ${cs * .2}px system-ui`; c.globalAlpha = .9; c.fillText('START', mid([x, y])[0], (y + .82) * cs); c.globalAlpha = 1; }
+    if (start) { c.font = `600 ${cs * .2}px system-ui`; c.globalAlpha = .9; c.fillText('START', mid([x, y])[0], (y + .515) * cs); c.globalAlpha = 1; }   // 123: centred
     else if (LSAFE.has(a)) { c.font = `${cs * (.42 + .04 * Math.sin(now * 3 + a))}px system-ui`; c.fillText('⭐', ...mid([x, y])); }
     else if (ludo.bo.includes(a)) { const k = lbo && !lbo.from.includes(a) ? Math.min(1, Math.max(0, (now - lbo.t - .25) / .35)) : 1, z = k < 1 ? Math.sin(k * Math.PI / 2) * 1.15 : 1; c.font = `${cs * (.38 + .03 * Math.sin(now * 4 + a)) * z}px system-ui`; if (z > .01) c.fillText('🚀', ...mid([x, y])); }   // pops up in its new spot
     else if (ludo.kl.includes(a)) {
@@ -12888,11 +13012,11 @@ function drawLudo() {
     c.beginPath(); c.moveTo(-cs * .06, -cs * .1); c.lineTo(cs * .06, 0); c.lineTo(-cs * .06, cs * .1); c.stroke(); c.restore();
   });
   for (const r of ['host', 'remote']) {   // each player's turn into the heart path, in their colour; dashed and locked until they catch a piece
-    const a = mid(lCell(r, LN - 1)), b = mid(LLANE[r][0]), k = [b[0], a[1]], open = ludo.cap[r], e = [b[0], b[1] + (r === 'host' ? 1 : -1) * cs * .3];
+    const a0 = mid(lCell(r, LN - 1)), b = mid(LLANE[r][0]), cn = [(a0[0] + b[0]) / 2, (a0[1] + b[1]) / 2], a = [a0[0] + (cn[0] - a0[0]) * .62, a0[1] + (cn[1] - a0[1]) * .62], e = [cn[0] + (b[0] - cn[0]) * .3, cn[1] + (b[1] - cn[1]) * .3], k = cn, open = ludo.cap[r], ux = (e[0] - a[0]) / Math.hypot(e[0] - a[0], e[1] - a[1]), uy = (e[1] - a[1]) / Math.hypot(e[0] - a[0], e[1] - a[1]);   // 123: a short arrow through the corner gap into the heart path (it ran across START; the yards sit beside the lock here)
     c.save(); c.strokeStyle = c.fillStyle = LCOL[r][0]; c.globalAlpha = open ? .95 : .5; c.lineWidth = 3; c.lineCap = 'round';
     if (!open) c.setLineDash([4, 5]);
     c.beginPath(); c.moveTo(a[0], a[1]); c.quadraticCurveTo(k[0], k[1], e[0], e[1]); c.stroke(); c.setLineDash([]);
-    const dy = r === 'host' ? -1 : 1; c.beginPath(); c.moveTo(e[0], e[1] + dy * cs * .1); c.lineTo(e[0] - cs * .1, e[1] - dy * cs * .03); c.lineTo(e[0] + cs * .1, e[1] - dy * cs * .03); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(e[0] + ux * cs * .1, e[1] + uy * cs * .1); c.lineTo(e[0] - ux * cs * .03 - uy * cs * .1, e[1] - uy * cs * .03 + ux * cs * .1); c.lineTo(e[0] - ux * cs * .03 + uy * cs * .1, e[1] - uy * cs * .03 - ux * cs * .1); c.closePath(); c.fill();
     if (!open) { c.globalAlpha = .9; c.font = `${cs * .34}px system-ui`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('🔒', b[0], b[1]); }
     c.restore();
   }
@@ -13161,7 +13285,7 @@ function drawCube(c, x, y, s, M, pip) {
   for (const f of faces) {
     const lit = .6 + .4 * Math.max(0, f.N[0] * DLIGHT[0] + f.N[1] * DLIGHT[1] + f.N[2] * DLIGHT[2]), g = Math.round(255 * lit);
     c.save(); c.transform(f.U[0] * h, f.U[1] * h, f.V[0] * h, f.V[1] * h, x + f.N[0] * h, y + f.N[1] * h);
-    c.fillStyle = `rgb(${Math.round(g * .82)},${Math.round(g * .8)},${Math.round(g * .86)})`; c.fillRect(-1, -1, 2, 2);   // the rounded edge
+    c.fillStyle = `rgb(${Math.round(g * .82)},${Math.round(g * .8)},${Math.round(g * .86)})`; rr(c, -1, -1, 2, 2, .55); c.fill();   // the rounded edge (123: rounded corners too: square ones read as a grey box round the die)
     c.fillStyle = `rgb(${g},${g},${Math.min(255, g + 4)})`; rr(c, -.9, -.9, 1.8, 1.8, .42); c.fill();
     c.fillStyle = pip;
     for (const [px, py] of DPIPS[f.n]) { c.beginPath(); c.arc(px * .5, py * .5, f.n === 1 ? .3 : .19, 0, 7); c.fill(); }
@@ -13200,7 +13324,7 @@ function drawBoardDie(c, W, cs, now) {
   if (!M) M = mmul(rotZ(a), DUP[face]);
   if (now - lgold < 1.6) glow = '#ffd75e';
   const sc = 1 + lift * .35;   // higher = bigger, shadow further away
-  c.fillStyle = `rgba(0,0,0,${.4 - lift * .3})`; c.beginPath(); c.ellipse(x + s * (.12 + lift * .5), y + s * (.22 + lift * .6), s * .6, s * .5, 0, 0, 7); c.fill();
+  { const sx = x + s * (.05 + lift * .5), sy = y + s * (.08 + lift * .6), sg = c.createRadialGradient(sx, sy, s * .3, sx, sy, s * .78); sg.addColorStop(0, `rgba(0,0,0,${.42 - lift * .3})`); sg.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = sg; c.beginPath(); c.arc(sx, sy, s * .78, 0, 7); c.fill(); }   // Xed 20 Dec (123): a soft shadow right under the die (it was a hard dark blob off to one side)
   if (glow) { const gg = c.createRadialGradient(x, y, s * .3, x, y, s * 1.25); gg.addColorStop(0, glow + 'aa'); gg.addColorStop(1, glow + '00'); c.fillStyle = gg; c.beginPath(); c.arc(x, y, s * 1.25, 0, 7); c.fill(); }
   const tv = ldie ? Math.pow(Math.max(0, 1 - (now - ldie.t0) / 1.3), 2) : ldrag || (lfar && performance.now() - lfar.at < 1500) ? 1 : 0;   // seen from the side while it rolls; flat from above once it stops, so only the rolled number shows
   drawCube(c, x, y - s * .1 * sc, s * sc, mmul(mmul(rotX(-.4 * tv), rotY(-.36 * tv)), M), LCOL[who] ? LCOL[who][1] : '#1c1c1e');
@@ -14285,7 +14409,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261220-025645';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261220-050745';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
