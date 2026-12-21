@@ -865,8 +865,8 @@
   .blHeartC { position: relative; font-size: 6.4cqw; line-height: 1; will-change: transform; }   /* the 2x2 heart on its own, inside its one square (Xed 20 Dec: "heart size a bit small") */
   .blHeartC.beat { animation: blBeat .9s ease-in-out; }   /* a lub-dub every 2.6 s, still in between: a never-ending beat made a phone redo the board every frame */
   .blRevA { fill: none; stroke: #fff; stroke-width: .055; stroke-linecap: round; stroke-linejoin: round; }
-  #blDieC { position: absolute; pointer-events: none; }
-  #blFxC { position: absolute; pointer-events: none; z-index: 2; }   /* Xed 20 Dec (123): the 2x2 sparks, shockwaves, flash, previews and confetti, on their own layer so the board itself never repaints for them */
+  #blDieC { position: absolute; pointer-events: none; z-index: 2; }   /* Xed 22 Dec (124) "dice get below the pieces": the pieces' layer (z 1) covered it */
+  #blFxC { position: absolute; pointer-events: none; z-index: 3; }   /* Xed 20 Dec (123): the 2x2 sparks, shockwaves, flash, previews and confetti, on their own layer so the board itself never repaints for them */
   .blPc.can .blPcIn image { animation: blBob .5s ease-in-out infinite alternate; }   /* 123: pieces you can move bob, as in 2x2 */
   @keyframes blBob { to { transform: translateY(-.08px); } }
   .blNew { animation: blPop .35s cubic-bezier(.3, 1.6, .5, 1) both; transform-box: fill-box; transform-origin: center; }   /* 123: a skull, rocket or reverse square that moved pops up in its new spot */
@@ -10597,7 +10597,7 @@ function openPanel(p, fromPartner, quiet) {
   if (p === 'draw') sizeBoard();
   if (p === 'tower') towerOpen();
   if (p === 'ludo') ludoOpen();
-  if (p === 'bludo') blRender();
+  if (p === 'bludo') { blFreshOnce(); blRender(); }
   if (p === 'carrom') crOpen();
   if (changed && p === 'bludo') blOpenFx();   // Xed 16 Dec (110): the new opening (was a plain grow that left the die floating off the board)
   if (changed && p === 'ludo' && was === 'bludo') lGrowIn($('ludoBoard'), 'lshrink');
@@ -11734,9 +11734,11 @@ function blSpot(s) {   // a random empty ring square for a bomb or a reverse squ
   return free.length ? free[Math.floor(Math.random() * free.length)] : [...Array(BL_L).keys()].find(a => !BL_SAFE.has(a) && !s.bomb.includes(a) && !s.rev.includes(a) && !(s.ro || []).includes(a));
 }
 function blSpotNot(s, a) { let n = blSpot(s); for (let t = 0; t < 12 && n === a; t++) n = blSpot(s); return n; }   // a used special always jumps somewhere else
+const BL_GEN = 124;   // Xed 22 Dec (124) "do the ludo game restart too so I can check changes": a game made before this round starts fresh once, scores kept
+function blFreshOnce() { const s = blS(); if (s && (s.g || 0) < BL_GEN && !blAnim) duoCommit('bludo', blBlank(s.turn, s.wins), { k: 'new' }); }
 function blBlank(turn, wins) {
   const s = { L: BL_L, turn: ROLES.includes(turn) ? turn : 'host', die: 0, rolled: false, six: 0, tn: 0, pc: { host: [-1, -1, -1, -1], remote: [-1, -1, -1, -1] }, bomb: [-1, -1, -1], rev: [-1, -1], ro: [-1, -1, -1], win: null, wins: winsOk(wins),
-    ev: { host: [false, false, false, false], remote: [false, false, false, false] }, cap: { host: false, remote: false }, sk: { host: 0, remote: 0 }, lap: false };   // Xed 16 Dec (110), the 2x2 rules: been out before, heart path open, skull hits, one more lap
+    ev: { host: [false, false, false, false], remote: [false, false, false, false] }, cap: { host: false, remote: false }, sk: { host: 0, remote: 0 }, lap: false, g: BL_GEN };   // Xed 16 Dec (110), the 2x2 rules: been out before, heart path open, skull hits, one more lap
   for (let k = 0; k < 3; k++) s.bomb[k] = blSpot(s);   // skulls (the 2x2 look; they were bombs)
   for (let k = 0; k < 2; k++) s.rev[k] = blSpot(s);
   for (let k = 0; k < 3; k++) s.ro[k] = blSpot(s);   // Xed 16 Dec (110): the 2x2 rockets, +3
@@ -11751,7 +11753,7 @@ function blClean(s) {
   const pc = { host: h, remote: m }, ev = r => pc[r].map((p, i) => p >= 0 || !!(s.ev && Array.isArray(s.ev[r]) && s.ev[r][i] === true)), sk = r => s.sk && Number.isInteger(s.sk[r]) && s.sk[r] >= 0 && s.sk[r] <= 9 ? s.sk[r] : 0;
   return { L: BL_L, turn: s.turn, die: Number.isInteger(s.die) && s.die >= 0 && s.die <= 6 ? s.die : 0, rolled: s.rolled === true, six: Number.isInteger(s.six) && s.six >= 0 && s.six < 3 ? s.six : 0,
     tn: Number.isInteger(s.tn) && s.tn >= 0 ? s.tn : 0, pc, bomb: s.bomb.slice(), rev: s.rev.slice(), ro: s.ro.slice(), win: ROLES.includes(s.win) ? s.win : null, wins: winsOk(s.wins),
-    ev: { host: ev('host'), remote: ev('remote') }, cap: { host: !!(s.cap && s.cap.host === true), remote: !!(s.cap && s.cap.remote === true) }, sk: { host: sk('host'), remote: sk('remote') }, lap: s.lap === true,
+    ev: { host: ev('host'), remote: ev('remote') }, cap: { host: !!(s.cap && s.cap.host === true), remote: !!(s.cap && s.cap.remote === true) }, sk: { host: sk('host'), remote: sk('remote') }, lap: s.lap === true, g: Number.isInteger(s.g) && s.g >= 0 ? s.g : 0,
     ...(s.sx && s.six > 0 ? (x => x ? { sx: x } : {})(blCleanSx(s.sx)) : {}) };
 }
 function blCleanSx(x) {   // Xed 20 Dec: the board before a run of sixes, checked like the board itself
@@ -11878,7 +11880,7 @@ function blFlick(dx, dy) {   // the pull-back in board squares: the piece goes t
   duoCommit('bludo', m, act);
 }
 function blShow(was, act) {
-  if (act && act.k === 'roll') { if (Number.isInteger(act.d) && act.d >= 1 && act.d <= 6) blThrow(act); else { blRolling = 0; blRender(); }   /* review 16 Dec: a bad number from the other phone froze the die */ if (act.three) setTimeout(() => blBanner('bad', '🎲', 'Three 6s!', act.r === myRole ? 'Your last two moves are undone · turn lost' : `${who()}'s last two moves are undone · turn lost`), 700); if (act.lap) setTimeout(() => blBanner('info', '🔁', 'One more lap!', 'Both stuck before the heart', true), 900); }
+  if (act && act.k === 'roll') { if (Number.isInteger(act.d) && act.d >= 1 && act.d <= 6) blThrow(act); else { blRolling = 0; blRender(); }   /* review 16 Dec: a bad number from the other phone froze the die */ if (act.three) blSay('🎲 Three 6s: turn lost!', null, 1.6); else blSay(act.d === 6 ? 'Six! 🎉' : `🎲 ${act.d}`, null, 1.3); if (act.lap) blSay('🔁 Both stuck: go round again!', null, 1.6); }   /* Xed 22 Dec (124) "should be like 2x2 notifications": the 2x2's small words, not banners */
   if (act && act.k === 'move') blPeerAim = null;   // the flick landed
   if (act && act.k === 'move' && was && panel === 'bludo' && !document.hidden) {   // the piece hops square by square, then the catch, skull, rocket or reverse plays out
     const disp = p => act.wrap && p > BL_RL ? p - BL_L : p, fl = !!(act.fl || act.miss) && Array.isArray(act.fl), end = act.fl && !act.miss ? act.to - 1 : act.to;   // a catch: the hop stops on the square before, then the flick
@@ -11889,7 +11891,7 @@ function blShow(was, act) {
     blAnim = { act, path, k: 0, f: 0, pre: was, t0: performance.now() + 60, end: () => { if (fl) blHitGo(act, path[path.length - 1], fin); else setTimeout(fin, 120); } };
     blRender(); requestAnimationFrame(blHop); return;
   }
-  if (act && act.sh) setTimeout(() => blBanner('info', '✨', 'The board changed', 'Rockets, skulls and reverse squares moved', true), 300);
+  if (act && act.sh) blSay('✨ The board changed!', null, .3);
   if (was && panel === 'bludo' && !document.hidden) blSpecDiff(was, blS());   // 123: moved specials fade out and pop up in their new spots
   blRender();
 }
@@ -11908,8 +11910,7 @@ function blHitGo(act, sq, done) {   // the flicked piece slides into theirs (a h
   requestAnimationFrame(f);
 }
 function blFx(act, was) {   // Xed 20 Dec: what the move did, as game banners (they were plain notes at the top of the app); 123: and the 2x2 effects on the board
-  const ban = (...a) => was ? setTimeout(() => blBanner(...a), 650) : blBanner(...a);   // 123: the burst first, then the words (the banner hid the effect)
-  const me = act.r === myRole, name = me ? 'You' : who(), your = me ? 'Your' : `${who()}'s`, now = performance.now() / 1000, o = opp(act.r), n = blS();
+  const me = act.r === myRole, now = performance.now() / 1000, o = opp(act.r), n = blS();
   if (was) {
     if (act.cap.length) { const at = blXY(act.r, n.pc[act.r][act.i], act.i); blSparks(at, '#ffe08a'); for (const k of act.cap) blFlys.push({ r: o, i: k, a: blXY(o, was.pc[o][k], k), b: BL_YARD[o][k], t0: now, dur: .7, lift: 1.6 }); }   // the caught piece flies home
     if (act.boom >= 0) { const at = BL_RING[act.boom].map(v => v + .5); blRingAt(BL_RING[act.boom], '#ff2d55', 2.6, 'kill'); blFlys.push({ r: act.r, i: act.i, a: at, b: BL_YARD[act.r][act.i], t0: now + .25, dur: .7, lift: 1.6, own: true }); }   // the skull strikes, the piece flies home
@@ -11919,17 +11920,31 @@ function blFx(act, was) {   // Xed 20 Dec: what the move did, as game banners (t
     if (n.win) { blWinFx = { r: n.win, t: now + .5 }; setTimeout(blConfetti, 500); setTimeout(blConfetti, 1200); }   // who won, big on the board, and confetti (2x2)
     blSpecDiff(was, n); blOldSp = blOldSp.filter(o => o.a !== act.boom); blFxRun();   // the burst covers the hit skull
   }
-  if (act.boom >= 0) { if (navigator.vibrate) navigator.vibrate([60, 30, 120]); ban('bad', '💀', act.unlock ? 'Two skull hits!' : 'Skull!', act.unlock ? `${your} heart path is open` : `${your} piece went back home`); }
-  else if (act.rv) { if (navigator.vibrate && me) navigator.vibrate([30, 40, 30]); ban('rev', '⏪', 'Reverse!', `${your} piece walked back · that move is lost`); }
-  else if (act.cap.length) { if (navigator.vibrate) navigator.vibrate(me ? 25 : [80, 40, 120]); ban('good', '🎯', 'Caught!', act.unlock ? `${me ? 'Your' : `${who()}'s`} heart path is open` : me ? `${who()}'s piece goes home` : `${who()} sent your piece home`); }
-  else if (act.miss) ban('info', '💨', 'Missed!', me ? 'Pull back straight away from the piece you want to hit' : `${name} flicked and missed`);
-  else if (act.nb) ban('good', '🚀', act.nb > 1 ? 'Boost again +3!' : 'Boost +3!', '');
-  if (act.lw) setTimeout(() => blBanner('win', '🔒', blS().win === myRole ? 'You won!' : `${who()} won`, blS().win === myRole ? `${who()} can't open the heart path any more` : "You can't open the heart path any more", true), 700);   // 2x2: a shut path with nothing left to catch
-  if (act.lap) setTimeout(() => blBanner('info', '🔁', 'One more lap!', 'Both stuck before the heart', true), 700);
-  if (act.sh) setTimeout(() => blBanner('info', '✨', 'The board changed', 'Rockets, skulls and reverse squares moved', true), 900);
+  const at = blXY(act.r, Math.max(0, n.pc[act.r][act.i]), act.i), sq = c => [c[0] + .5, c[1] + .5];   // Xed 22 Dec (124) "too many notifications ... should be like 2x2": the 2x2's small words over the square, no banners
+  if (act.unlock) blSay(act.boom >= 0 ? '💀💀 Two hits: heart path open!' : '🔓 Heart path open!', sq(BL_LANE[act.r][0]), .9);
+  if (act.lw) blSay(`🔒 ${n.win === myRole ? who() + ' can' : 'You can'}'t open the heart path any more`, null, .4);
+  if (act.boom >= 0) { if (navigator.vibrate) navigator.vibrate([60, 30, 120]); blSay('💀 Back to base!', sq(BL_RING[act.boom]), 0); }
+  if (act.rv) { if (navigator.vibrate && me) navigator.vibrate([30, 40, 30]); blSay('⏪ Reverse!', sq(BL_RING[act.rv.at]), 0); }
+  if (act.nb) blSay(act.nb > 1 ? '🚀🚀 Boost again +3' : '🚀 Boost +3', at, 0);
+  if (was && was.pc[act.r][act.i] < 0 && act.boom < 0) blSay('Out! 🎉', at, 0);
+  if (act.home) blSay(me ? '💗 Home!' : `💗 ${who()} is home!`, [BL_M, BL_M], .1);
+  if (act.cap.length) { if (navigator.vibrate) navigator.vibrate(me ? 25 : [80, 40, 120]); blSay(act.fl && act.fl[2] > .75 ? '💥 Smashed!' : '💥 Caught!', at, 0); }
+  else if (act.miss) blSay('😬 Missed!', at, .3);
+  else if (!n.win && n.turn === act.r && act.boom < 0 && !act.rv && !(was && was.pc[act.r][act.i] < 0)) blSay('Roll again!', at, .1);   /* 2x2: not when a piece just came out */
+  if (act.lap) blSay('🔁 Both stuck: go round again!', null, .7);
+  if (act.sh) blSay('✨ The board changed!', null, .9);
 }
 // Xed 20 Dec (123) "no animation of fun extra from 2x2 to 4x4": the small Ludo's effects, drawn the 2x2 way on a layer of their own over the board
-let blFxP = [], blFxRings = [], blFxFlash = -9, blFxHome = null, blFlys = [], blLandT = {}, blOldSp = [], blNewSp = { t: 0, set: new Set() }, blWinFx = null, blShakeT = -9, blFxLoop = 0, blFxT = 0, blFlyLift = 0, blFxSeen = { prev: 0, swell: 1, blast: false, win: false, flash: false };
+function blSay(txt, at, delay) { if (panel !== 'bludo' || document.hidden) return; blSays.push({ txt, at, t: performance.now() / 1000 + delay }); blFxRun(); }   // at: board squares, null = the middle
+function blSayPic(txt, cs, dpr) {   // one word picture per text and board size
+  const key = txt + '|' + Math.round(cs * dpr), had = blSayPics.get(key); if (had) return had;
+  const cv = document.createElement('canvas'), c = cv.getContext('2d'), f = `700 ${cs * .34}px system-ui`; c.font = f;
+  const w = c.measureText(txt).width + 12, h = cs * .34 * 1.6 + 8; cv.width = Math.ceil(w * dpr); cv.height = Math.ceil(h * dpr);
+  c.scale(dpr, dpr); c.font = f; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 4; c.lineJoin = 'round'; c.strokeStyle = 'rgba(20,10,40,.85)'; c.strokeText(txt, w / 2, h / 2); c.fillStyle = '#fff'; c.fillText(txt, w / 2, h / 2);
+  const o = { cv, w, h }; if (blSayPics.size > 60) blSayPics.clear(); blSayPics.set(key, o); return o;
+}
+const blSayPics = new Map();
+let blSays = [], blSaid = [], blFxP = [], blFxRings = [], blFxFlash = -9, blFxHome = null, blFlys = [], blLandT = {}, blOldSp = [], blNewSp = { t: 0, set: new Set() }, blWinFx = null, blShakeT = -9, blFxLoop = 0, blFxT = 0, blFlyLift = 0, blFxSeen = { prev: 0, swell: 1, blast: false, win: false, flash: false };
 function blFxRun() { if (!blFxLoop) blFxLoop = requestAnimationFrame(blFxFrame); }
 const blFxPt = (x, y) => { const f = v => myRole === 'remote' ? BL_N - v : v; return [f(x) / BL_N, f(y) / BL_N]; };   // board squares -> where on the screen, 0..1 (his board is turned)
 function blSparks(at, col, flame) { const [x, y] = blFxPt(...at); for (let k = 0; k < 22; k++) { const a = Math.random() * 7, v = .15 + Math.random() * .45; blFxP.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - .2, life: .8, col, r: 1.5 + Math.random() * 2.5, rot: 0 }); } blFxRun(); }
@@ -11944,7 +11959,7 @@ function blSpecDiff(was, s) {   // specials that moved: the old one fades out bi
 }
 function blFxFrame() {
   blFxLoop = 0;
-  const cv = $('blFxC'); if (panel !== 'bludo' || document.hidden || !cv) { blFxP = []; blFxRings = []; blFlys = []; blOldSp = []; blFxHome = null; return; }
+  const cv = $('blFxC'); if (panel !== 'bludo' || document.hidden || !cv) { blSays = []; blFxP = []; blFxRings = []; blFlys = []; blOldSp = []; blFxHome = null; return; }
   const b = $('blBoard').getBoundingClientRect(), wr = $('blWrap').getBoundingClientRect(), wsc = wr.width / ($('blWrap').offsetWidth || wr.width || 1) || 1, W = b.width / wsc; if (!W) return;
   cv.style.left = (b.left - wr.left) / wsc + 'px'; cv.style.top = (b.top - wr.top) / wsc + 'px'; cv.style.width = cv.style.height = W + 'px';
   const dpr = Math.min(3, window.devicePixelRatio || 1), px = Math.round(W * dpr); if (cv.width !== px) { cv.width = px; cv.height = px; }
@@ -11991,6 +12006,12 @@ function blFxFrame() {
     if (f.cf) { c.rotate(f.rot); c.fillRect(-f.r, -f.r / 2, f.r * 2, f.r); } else { c.beginPath(); c.arc(0, 0, f.r * (f.fl ? .9 * f.life + .4 : .7), 0, 7); c.fill(); }   // 123: sparks and flames are round glowing dots (paper bits read as a glitch); only confetti is paper
     c.restore(); return more = true;
   });
+  blSays = blSays.filter(o => {   // the 2x2 words: pop in over the square, float up, fade (1.3 s)
+    const age = now - o.t; more = true; if (age < 0) return true; if (age > 1.3) return false; if (!o.seen) { o.seen = true; blSaid.push(o.txt); }
+    const [x, y] = o.at ? P(...o.at) : [W / 2, W / 2];
+    const pic = blSayPic(o.txt, cs, dpr), tw = pic.w / 2; c.save(); c.globalAlpha = Math.min(1, (1.3 - age) * 2.5); c.translate(Math.max(tw, Math.min(W - tw, x)), y - cs * .7 - age * cs * .5); const k = Math.min(1, age * 7); c.scale(.6 + .4 * k, .6 + .4 * k);
+    c.drawImage(pic.cv, -tw, -pic.h / 2, pic.w, pic.h); c.restore(); return true;   /* drawn once, then reused: writing the words every frame cost 5 ms a frame on a slow phone */
+  });
   if (blWinFx && s && s.win && now >= blWinFx.t) {   // who won, big on the board, until the next game starts (2x2)
     const age = now - blWinFx.t, k = Math.min(1, age / .45), pop = 1 + .25 * Math.exp(-age * 6) * Math.sin(age * 18), me = blWinFx.r === myRole;
     c.save(); c.globalAlpha = .75 * k; c.fillStyle = '#0d0620'; c.fillRect(0, 0, W, W); c.globalAlpha = k;   // 123: dark enough that the heart does not show through the words
@@ -12003,6 +12024,7 @@ function blFxFrame() {
   } else if (blWinFx && s && !s.win) blWinFx = null;
   if (more) blFxRun();
 }
+window.blPopPeek = () => blSaid.splice(0);   // for the tests: the words shown since the last look
 window.blFxPeek = () => { const S = blFxSeen, o = { parts: blFxP.length, fires: blFxRings.filter(o => o.done).map(o => o.fire), flash: !!S.flash, fly: blFlyLift, swell: S.swell, shake: !!$('blWrap').style.translate,
   land: Object.values(blLandT).some(t => performance.now() / 1000 - t < .35), flame: blFxP.filter(f => f.fl).length, blast: blFxSeen.blast, pop: document.querySelectorAll('#blSpec .blNew').length, old: blOldSp.length, prev: blFxSeen.prev, win: !!S.win, conf: blFxP.filter(f => f.cf).length }; S.flash = S.blast = S.win = false; S.swell = 1; return o; };   // for the tests: what showed since the last look
 let blBuilt = false;
@@ -12470,7 +12492,7 @@ function banNext(wrap) {
   d.innerHTML = `<span class="crBanIc" aria-hidden="true">${esc(ic)}</span><span class="crBanTx"><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span>`;
   $(wrap).appendChild(d); B.t = setTimeout(() => banNext(wrap), B.q.length ? 1700 : 2600);
 }
-const crBanner = (...a) => gameBanner('crWrap', 'carrom', ...a), blBanner = (...a) => gameBanner('blWrap', 'bludo', ...a);
+const crBanner = (...a) => gameBanner('crWrap', 'carrom', ...a);
 function crSay(act) {   // Xed 20 Dec: what the shot did, as game banners (most important first, at most two)
   const me = act.r === myRole, your = me ? 'your' : `${who()}'s`, Your = me ? 'Your' : `${who()}'s`, s = crS(), R = act.rule || [];
   const m = [];
@@ -14409,7 +14431,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261220-050745';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261222-005629';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
