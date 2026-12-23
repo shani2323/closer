@@ -9668,6 +9668,7 @@ const SOC = ['https://13.215.146.59:8443', 'https://3.11.52.88:8443'];
 // remain in ghost mode too much time and same she ignore messages like dont reply for hours". Each phone scores the last talk; at 3 or more
 // it gives the Singapore timer the time the silence began (and both alert addresses), and the timer wakes both phones after 3 quiet daytime
 // hours (12 AM to 9 AM do not count), again every 3 quiet hours, until someone writes. A newer message stops it.
+// Xed 24 Dec (125): her phone was silent 23 h over his 6 messages and no alert came, so a message still waiting for an answer is enough now.
 const NUDGE_MAD = /\b(gussa|ghussa|naraz|naraaz|narazgi|angry|hurt|upset|bura lag\w*|baat mat|mat karo baat|baat nahi karni|don'?t talk|leave me|chhor do|chor do|hate you|bakwas|larai|jhagra|whatever)\b|😡|😠|🤬|😤|😒|🙄|😾|👿|💔/iu;
 const NUDGE_BYE = /\b(bye|busy|meeting|class|work|office|driving|baad mein|later|ttyl|brb|namaz)\b/i;
 const NUDGE_ASK = /\?|\b(kahan|kaha|kya|kyun|kyu|kab|kaise|where|why|what|when|answer|reply|jawab|baat karo|bolo|call karo)\b/i;
@@ -9682,14 +9683,21 @@ function coldOf(msgs, o) {   // { since: when the silence began, score, why } fo
   const madSticker = c => [...words(c).matchAll(OUR_RE)].some(m => { const x = ourOf(m[2]); return x && NUDGE_MADK.test(x.k); });
   const mad = !NUDGE_WARM.test(words(last)) && real.slice(-8).some(c => since - c.at < 2 * 3600e3 && (NUDGE_MAD.test(words(c)) || madSticker(c)));   // a warm last word ends it
   if (mad) { score += 3; why.push('angry words'); }
-  const readLeft = last.who === 'me' ? last.st >= 3 : o.readAt >= +last.at;   // the last message was seen and left without an answer
+  const talked = o.talkAt > since;   // an answered call after it is an answer too
+  const readLeft = !talked && (last.who === 'me' ? last.st >= 3 : o.readAt >= +last.at);   // the last message was seen and left without an answer
   let row = 0; for (let i = real.length - 1; i >= 0 && real[i].who === last.who; i--) row++;
-  const asked = NUDGE_ASK.test(words(last)) || row >= 2;   // it wanted an answer: a question, or a second message nobody answered
-  score += readLeft ? 2 + (asked ? 1 : 0) : 1; why.push(readLeft ? (asked ? 'seen and ignored' : 'seen, no answer') : 'no answer');
+  const quest = NUDGE_ASK.test(words(last)), asked = quest || row >= 2;   // it wanted an answer: a question, or a second message nobody answered
+  const bye = !mad && NUDGE_BYE.test(words(last));
+  const parted = !quest && real.slice(-8).some(c => since - c.at < 15 * 60e3 && (GN_RE.test(words(c)) || NUDGE_BYE.test(words(c))));   // "good night", then a heart: still a goodnight
+  const lost = !asked && last.who === 'me' && (last.st || 0) < 2;   // it never reached the other phone
+  const waits = !bye && !parted && !talked && (asked || lost);
+  score += readLeft ? 2 + (asked ? 1 : 0) : waits ? 3 : 1; why.push(readLeft ? (asked ? 'seen and ignored' : 'seen, no answer') : waits ? 'still waiting' : 'no answer');
   if (o.ghostAt && o.now - o.ghostAt >= 3600e3) { score += 2; why.push('ghost for an hour'); }
   if (msgs.some(c => c && o.now - c.at < 864e5 && (+(AWAY_RE.exec(words(c)) || [])[2] || 0) >= 30)) { score += 1; why.push('hearts dropped'); }
-  if (!mad && NUDGE_BYE.test(words(last))) { score -= 3; why.push('said bye or busy'); }
-  return { since, score, why };
+  if (bye) { score -= 3; why.push('said bye or busy'); }
+  // the server only takes a stop newer than its timer: so a stop after a call carries the call's end, and a timer set only because the message
+  // never arrived starts 1 ms early (the stop when it does arrive is then newer). Every other timer starts at the message, the same on both phones.
+  return { since: score < 3 ? Math.max(since, o.talkAt || 0) : lost && waits && score < 5 ? since - 1 : since, score, why };
 }
 // (the make-up nudge pure part ends here)
 const NUDGE_AT = SOC[0] + '/s/nudge';
@@ -9702,14 +9710,15 @@ const nudgePost = body => fetch(NUDGE_AT, { method: 'POST', headers: { 'Content-
 async function makeupCheck() {   // on every change of the talk, and when the app leaves the screen
   if (!room || fkDuress()) return;
   if (!document.hidden && chatTab) { nudgeRead = Date.now(); store.set('nudgeRead:' + room, nudgeRead); }
-  const c = coldOf(chat, { now: Date.now(), ghostAt: isRemote ? ghostAt : 0, readAt: nudgeRead }); if (!c) return;
+  const talkAt = callLog.reduce((t, x) => x.r === 'ok' ? Math.max(t, x.at + (x.s || 0) * 1000) : t, 0);
+  const c = coldOf(chat, { now: Date.now(), ghostAt: isRemote ? ghostAt : 0, readAt: nudgeRead, talkAt }); if (!c) return;
   const me = isRemote ? 'his' : 'her', you = isRemote ? 'her' : 'his', subs = {};
   if (myPush && myKeys) subs[me] = { e: myPush, k: myKeys };
   if (partnerPush && partnerKeys) subs[you] = { e: partnerPush, k: partnerKeys };
   const arm = c.score >= 3 && Object.keys(subs).length > 0, said = (arm ? 'arm' : 'stop') + c.since + Object.keys(subs).join();
   if (said === nudgeSaid) return; nudgeSaid = said;
   const r = await nudgeKey(); logLink(`nudge: ${arm ? 'timer set' : 'no fight'} (${c.why.join(', ')})`, 'nudge', { s: c.score });
-  await nudgePost(arm ? { a: 'arm', r, since: c.since, subs } : { a: 'stop', r, since: c.since });
+  if (!await nudgePost(arm ? { a: 'arm', r, since: c.since, subs } : { a: 'stop', r, since: c.since }) && nudgeSaid === said) nudgeSaid = '';   // the server was out of reach: said again a minute later
 }
 setInterval(makeupCheck, 60000); addEventListener('visibilitychange', () => { if (document.hidden) makeupCheck(); });
 async function makeupShow() {   // Xed 18 Dec option answer "Make-up screen": play a quick game, say sorry, or send a hug; and did the alert reach both phones
@@ -14431,7 +14440,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261222-005629';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261224-005439';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
