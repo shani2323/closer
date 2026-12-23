@@ -2125,6 +2125,17 @@
   .updBar { display: block; width: 100%; height: 4px; margin-top: 8px; border-radius: 2px; background: var(--fill); overflow: hidden; opacity: 0; transition: opacity .2s; }
   .updBar > i { display: block; height: 100%; width: 100%; border-radius: 2px; background: var(--link); transform: scaleX(0); transform-origin: left; transition: transform .25s ease-out; }
   .updSide.busy .updBar { opacity: 1; }
+  /* Xed 24 Dec (126): the shut-down screen: over everything but the passcode */
+  .shutView { position: fixed; inset: 0; z-index: 99; display: grid; place-content: center; justify-items: center; gap: 28px; padding: 32px; background: #000; color: #fff; text-align: center; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .shutView[hidden] { display: none; }
+  .shutView p { margin: 0; max-width: 15em; font-size: 24px; line-height: 1.3; font-weight: 600; letter-spacing: -.01em; text-wrap: balance; }
+  .shutView .bye { margin-top: 18px; font-size: 20px; line-height: 1.45; font-weight: 500; color: #ffb3cb; white-space: pre-line; }
+  .shutView .bye:empty, body.duress .shutView { display: none; }   /* Xed 24 Dec: "Even on office mode make this msg screen"; only the fake passcode shows none of it */
+  .shutView b { height: 1em; font-size: 132px; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .shutView b:empty { display: none; }
+  .shutView b.shutBeat { animation: shutPop .45s cubic-bezier(.2, .8, .3, 1); }
+  @keyframes shutPop { from { opacity: 0; transform: scale(1.35); } }
+  @media (prefers-reduced-motion: reduce) { .shutView b.shutBeat { animation: none; } }
   @media (prefers-reduced-motion: reduce) { .updCard { animation: none; } .updBar > i { transition: none; } }
   .callView { position: fixed; inset: 0; z-index: 70; display: grid; grid-template-rows: auto 1fr auto; justify-items: center; padding: max(12px, env(safe-area-inset-top)) 20px calc(max(20px, env(safe-area-inset-bottom)) + 28px);
     background: radial-gradient(120% 70% at 50% 0%, rgba(255, 55, 120, .32), transparent 62%), radial-gradient(120% 60% at 50% 100%, rgba(120, 60, 230, .3), transparent 66%), rgba(10, 8, 14, .9);
@@ -2242,6 +2253,7 @@
 </style>
 </head>
 <body>
+<div class="shutView" id="shutView" role="alert" hidden><div><p id="shutSay"></p><p class="bye" id="shutBye"></p></div><b id="shutNum"></b></div>
 <div class="lock" id="lock" hidden>
   <div class="lockNote" id="lockNote" aria-live="polite"></div>
   <div class="lockPad" id="lockPad">
@@ -3378,11 +3390,12 @@ async function publishSeen() {
   if (!pairKey || (isRemote && takenOver) || mirror() || document.hidden && !publishSeen.fg) return;
   publishSeen.fg = !document.hidden;
   const ri = chat.filter(c => c.who === 'them' && +c.at > readUpTo && readIds.has(c.id)).slice(-30).map(c => c.id);   // read, though an older one was not
-  const p = await seal({ at: ghostAt || Date.now(), rd: readUpTo, ri, ...ghostTag() }, pairKey).catch(() => null);
+  const p = await seal({ at: ghostAt || Date.now(), rd: readUpTo, ri, ...(shutOn ? { sc: shutOn.id } : {}), ...ghostTag() }, pairKey).catch(() => null);
   if (p) for (const c of clients) if (c.connected) c.publish(seenMine, p, { retain: true, qos: 1 });
 }
 // Xed 16 Nov: blue ticks went missing the same way: "read" was only said live. The note also carries the time of the newest message
 // from the other phone that this one has had on screen; every text message sent up to then turns blue over there (voice notes and photos still wait to be played or opened).
+let shutThem = store.get('shutThem:' + room, '');   // the shut-down the other phone has finished
 let readUpTo = +store.get('readTo:' + room, 0) || 0;
 // Xed 16 Nov: read = the message itself was on screen, in the big chat or the small one under a game, Play or Watch.
 // Not covered by anything, app unlocked, not the fake office chat. Messages that never showed (above the newest 3 in the small chat) stay unread.
@@ -3419,6 +3432,7 @@ async function gotLastOn(text) {
     for (const c of chat) if (c.who === 'me' && c.st >= 1 && c.st < 3 && !c.vn && !c.im && !c.vd && ((c.st >= 2 && c.at <= +o.rd) || Array.isArray(o.ri) && o.ri.includes(c.id))) {   /* Xed 30 Nov: 'read up to' never covers a message that never arrived (it was then never sent again) */ c.st = 3; stTimes(c); ch = true; logEv('msg_st', { id: c.id, st: 3, ageMs: Date.now() - c.at, via: 'note' }); }
     if (ch) { saveChat(); renderChat(); }
   }
+  if (o && typeof o.sc === 'string' && o.sc !== shutThem) { shutThem = o.sc; store.set('shutThem:' + room, shutThem); }
   if (!at || partnerOnline() || at <= seenAt()) return;   // live: the usual signs say it better
   partnerBgAt = at; store.set('bgAt:' + room, at); render();
 }
@@ -6520,9 +6534,14 @@ function awaySleep(from, to) {   // the goodnight-to-good-morning stretches (eit
 // then 10 for the first full hour, 20 for the second, 30 for every one after; an hour that starts after this person saw the message
 // counts double; 2-8 am Pakistan time and goodnight-to-good-morning stay free; no daily limit. (Was: 20 for every hour the app was closed.)
 const WAIT_FROM = Date.UTC(2026, 11, 14, 19, 0), WAIT_GRACE = 30, WAIT_RATES = [10, 20, 30];
+// Xed 24 Dec (126): "close the app whenever she get online and all my msgz delivered and also she seen them ... without deleting msgs and anything so we
+// can get back on one command". The switch is gate.json beside this page (app-switch.py on his PC writes it); the rest is at the end of this script.
+let shutOn = store.get('shut:' + room, null); const shutGaps = store.get('shutGaps:' + room, []);   // { id, at } while this phone is shut; the past shut times: no hearts drop in them
+const shutPaint = (say, n = '') => { $('shutSay').textContent = say; $('shutBye').textContent = isRemote ? '' : 'I love you always, Bushy.\nTake care, bye.'; const b = $('shutNum'); b.textContent = n; b.classList.remove('shutBeat'); void b.offsetWidth; b.classList.add('shutBeat'); $('shutView').hidden = false; };
+if (shutOn) shutPaint('This app is shut down');
 function waitCost(from, to, seen) {
   const nights = awaySleep(from, to); let n = 0, q = 0, dbl = false;
-  for (let t = from; t < to; t += 60000) { const h = new Date(t + 5 * 3600000).getUTCHours(); if (h >= 2 && h < 8 || nights.some(w => t >= w[0] && t < w[1])) continue;
+  for (let t = from; t < to; t += 60000) { const h = new Date(t + 5 * 3600000).getUTCHours(); if (h >= 2 && h < 8 || nights.some(w => t >= w[0] && t < w[1]) || shutGaps.some(w => t >= w[0] && t < w[1])) continue;
     const m = n++ - WAIT_GRACE; if (m < 0) continue;
     if (m % 60 === 0) dbl = seen > 0 && t >= seen;
     if (m % 60 === 59) q += WAIT_RATES[Math.min(2, Math.floor(m / 60))] * (dbl ? 2 : 1); }
@@ -9701,6 +9720,7 @@ function coldOf(msgs, o) {   // { since: when the silence began, score, why } fo
 }
 // (the make-up nudge pure part ends here)
 const NUDGE_AT = SOC[0] + '/s/nudge';
+let shutG = {};   // what the switch says: { s: 'open' or 'arm', id, at }
 let nudgeRoom = '', nudgeSaid = '', nudgeRead = +store.get('nudgeRead:' + room, 0) || 0;
 async function nudgeKey() {   // the timer knows the couple only by this: a scramble of the room name, never the name itself
   if (!nudgeRoom) nudgeRoom = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(room + ':nudge')))].slice(0, 16).map(b => b.toString(16).padStart(2, '0')).join('');
@@ -9709,6 +9729,7 @@ async function nudgeKey() {   // the timer knows the couple only by this: a scra
 const nudgePost = body => fetch(NUDGE_AT, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body), keepalive: true }).then(r => r.json()).catch(() => null);
 async function makeupCheck() {   // on every change of the talk, and when the app leaves the screen
   if (!room || fkDuress()) return;
+  if (shutOn || shutG.s === 'arm' && shutThem === shutG.id) { if (nudgeSaid !== 'shut') { nudgeSaid = 'shut'; if (!await nudgePost({ a: 'stop', r: await nudgeKey(), since: Date.now() })) nudgeSaid = ''; } return; }   // shut down: no make-up alert
   if (!document.hidden && chatTab) { nudgeRead = Date.now(); store.set('nudgeRead:' + room, nudgeRead); }
   const talkAt = callLog.reduce((t, x) => x.r === 'ok' ? Math.max(t, x.at + (x.s || 0) * 1000) : t, 0);
   const c = coldOf(chat, { now: Date.now(), ghostAt: isRemote ? ghostAt : 0, readAt: nudgeRead, talkAt }); if (!c) return;
@@ -14440,7 +14461,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261224-005439';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261224-015933';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -15275,7 +15296,7 @@ function eggFor(device) {
 async function keepTrying(c) {   // for as long as Loveline is open: an egg switched off joins again by itself when switched on
   if (c.trying) return;
   c.trying = true;
-  for (let n = 0; !parked && !c.up; n++) {
+  for (let n = 0; !parked && !c.up && !shutOn; n++) {
     if (n) { try { c.device.gatt.disconnect(); } catch {} if (c.downAt && Date.now() - c.downAt < 30000) await Promise.race([nearby(c.device), wait(1500)]); else await nearby(c.device); }   // Xed 1 Dec (24): quick tries right after a drop, each from a clean start
     try { await linkUp(c); logLink(`back after ${n + 1} tries`, 'egg_back', { d: eggTag(c), tries: n + 1 }); } catch (e) { if (n % 10 === 0) logLink(`rejoin try ${n + 1} failed: ${e.message}`, 'egg_fail', { d: eggTag(c), err: String(e.message).slice(0, 80), at: 'rejoin', n: n + 1 }); await wait(3000); }
   }
@@ -15882,6 +15903,7 @@ function callStop(why, quiet) {   // why: end (this phone hung up), no (declined
 function gotCall(m) {
   if (!callOk(m.id)) return;
   const c = call, mine = !!c && c.id === m.id;
+  if (shutOn && m.k === 'ring' && !mine) { send({ t: 'call', k: 'no', id: m.id }); return; }   // shut down: nobody can answer under that screen
   if (m.k === 'lost') { if (!mine && callDone.has(m.id)) send({ t: 'call', k: 'end', id: m.id }); return; }   // audit 5 Dec: that call is already over here: said again
   if (m.k === 'ring') {
     if (callDone.has(m.id)) { send({ t: 'call', k: 'end', id: m.id }); return; }   // a late copy of a call that is already over here
@@ -16712,6 +16734,7 @@ steady(() => { tfOut(); tfIn(); }, 6000);
 document.addEventListener('visibilitychange', () => { if (document.hidden) tfOut(); });
 setTimeout(() => { const k = store.get(TW_K); if (k) twinUse(k).then(twinDrain).catch(() => {}); }, 0);   // Xed 8 Dec (95): settings kept from an alert count before the first unlock
 function boxDel(id, mine) { boxAddr().then(a => BOXES.forEach(b => fetch(`${b}/f/${mine ? a.fMe : a.fThem}/${id}`, { method: 'DELETE', signal: AbortSignal.timeout(15000) }).catch(() => {}))).catch(() => {}); }   // mine: a copy left for this phone; else one this phone left for the other
+let boxOkAt = 0;   // when a mailbox was last read to its end
 async function boxIn() {   // messages left in this phone's mailbox while it slept
   if (boxInBusy || !pairKey || Date.now() - boxInAt < 5000) return;
   boxInBusy = true; boxInAt = Date.now();
@@ -16723,6 +16746,7 @@ async function boxIn() {   // messages left in this phone's mailbox while it sle
         const since = Math.max(0, (+store.get(k, 0) || 0) - (page ? 0 : 10000));   // the last 10 s again: a message still being saved there is never skipped
         const r = await fetch(`${b}/m/${a.me}?since=${since}`, { cache: 'no-store', signal: AbortSignal.timeout(10000) }).then(x => x.ok ? x.json() : null).catch(() => null);
         if (!r || !Array.isArray(r.m)) return;
+        if (!r.more || !r.m.length) boxOkAt = boxInAt;
         for (const o of r.m) if (o && typeof o.d === 'string' && o.d.startsWith('P.') && !got.has(o.d)) got.set(o.d, +o.at || 0);
         if (r.m.length) store.set(k, Math.max(...r.m.map(o => +o.at || 0)));
         if (!r.more || !r.m.length) return;
@@ -17902,7 +17926,7 @@ function hideSet(on, mini) {
   if (fkMini) { fkMini = false; fkOpen = false; clearTimeout(fkMiniT); document.body.classList.remove('fkMini'); $('fake').classList.remove('mini'); $('dock').inert = false; }
   if (on && mini) {   // Xed 26 Nov: only the small chat changes; the video or game around it stays as it is
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-    for (const el of document.body.children) if (!['fake', 'lock'].includes(el.id) && el.tagName !== 'SCRIPT') { el.inert = false; el.removeAttribute('aria-hidden'); }   // from the big office chat: the section can be used again
+    for (const el of document.body.children) if (!['fake', 'lock', 'shutView'].includes(el.id) && el.tagName !== 'SCRIPT') { el.inert = false; el.removeAttribute('aria-hidden'); }   // from the big office chat: the section can be used again
     for (const el of document.querySelectorAll('video, audio')) if (el.dataset.hideMuted) { el.muted = false; delete el.dataset.hideMuted; }
     hiding = fkMini = true; document.body.classList.add('hiding', 'fkMini'); $('fake').classList.add('mini');
     fk = store.get('fake') || fkNew(); store.set('fake', fk); $('fake').hidden = false; fkOpen = mini === 'open'; fkBuildMini(fkOpen); fkToEnd = true; fkDraw(); $('dock').inert = true;   // shown first, so it opens at the newest message
@@ -17910,7 +17934,7 @@ function hideSet(on, mini) {
   }
   if (on && ENT.full) entFullOff();   // Xed 8 Dec (97): the hide button on the call pill over a full-screen video left the video and the pill on top of the office chat
   hiding = on; document.body.classList.toggle('hiding', on); $('fake').hidden = !on;
-  for (const el of document.body.children) if (!['fake', 'lock'].includes(el.id) && el.tagName !== 'SCRIPT') { el.inert = on; on ? el.setAttribute('aria-hidden', 'true') : el.removeAttribute('aria-hidden'); }   // review 14 Nov: the real app cannot be reached at all while hidden
+  for (const el of document.body.children) if (!['fake', 'lock', 'shutView'].includes(el.id) && el.tagName !== 'SCRIPT') { el.inert = on; on ? el.setAttribute('aria-hidden', 'true') : el.removeAttribute('aria-hidden'); }   // review 14 Nov: the real app cannot be reached at all while hidden
   if (on) { fk = store.get('fake') || fkNew(); store.set('fake', fk); fkShow = 80; fkBuild(); fkDraw(); try { vnAudio.pause(); } catch {} }
   else { fk = null; fkRe = null; fkPeekId = null; store.set('fake', null); $('fake').replaceChildren(); }
   for (const el of document.querySelectorAll('video, audio')) {   // no sound from the real app while it is hidden
@@ -18482,6 +18506,54 @@ holdToOpen($('stop'), () => Object.keys(KINDS).filter(k => state[k].connected).l
   stopHeldAt = Date.now(); tap();
   openMsgMenu(b, [...Object.keys(KINDS).filter(k => state[k].connected).map(k => [`Stop ${names[k]}`, () => stopKind(k)]), ['Stop both', () => { if (!isRemote) herStops++; stopAll(isRemote ? 'You stopped everything' : 'Everything stopped'); }]]);
 });
+// ---- Xed 24 Dec (126): the shut-down. The switch says "arm": her phone waits until the mailbox is empty and every message was on screen, shows the
+// notice, with his words ("Make the msg end with I love you always bushy take care bye"), counts 3 2 1 and shuts; then his does the same. Everything stays stored on both phones. The switch says "open": both are back where they were.
+// Seen = it was on this screen. The app remembers that for photos and voice notes only until it closes, so the ones seen are kept here; those from
+// before this version count as seen up to the last text read. An album is one bubble for all its photos.
+const shutBase = +store.get('shutBase:' + room, 0) || Math.max(1, readUpTo), shutSaw = new Set(store.get('shutSaw:' + room, [])); store.set('shutBase:' + room, shutBase);
+const shutMedia = c => !!(c.vn || c.im || c.vd);
+function shutNote() {
+  const n = shutSaw.size, add = id => { const c = msgById(id); if (c && c.who === 'them' && shutMedia(c)) shutSaw.add(id); };
+  for (const id of readIds) if (!shutSaw.has(id)) add(id);
+  for (const [first, ids] of imAlb.first) if (shutSaw.has(first)) for (const id of ids) if (!shutSaw.has(id)) add(id);
+  if (shutSaw.size !== n) store.set('shutSaw:' + room, [...shutSaw].slice(-1000));
+}
+const shutUnread = () => { if (ghostAt) return false; shutNote(); return chat.some(c => c.who === 'them' && !readIds.has(c.id) && (shutMedia(c) ? +c.at > shutBase && !shutSaw.has(c.id) : +c.at > readUpTo)); };
+const shutDraft = () => { const o = $('fake').querySelector('.compose input'); return $('text').value || (hiding && !fkDuress() && o ? o.value : ''); };   // a half-typed message waits through the shut-down
+if (shutOn) { const d = store.get('shutDraft:' + room, ''); if (d && !$('text').value) { $('text').value = d; $('text').dispatchEvent(new Event('input')); } }
+const shutReady = () => shutG.s === 'arm' && !shutOn && !document.hidden && $('lock').hidden && !fkDuress() && !!pairKey && !call && !toyBusy() && !vnBusy()
+  && clients.some(c => c.connected) && boxOkAt >= frontSince && !boxInBusy && !shutUnread() && (!isRemote || shutThem === shutG.id);
+async function shutLook() {
+  if (document.hidden) return;
+  const g = await fetch('gate.json?nc=' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout(10000) }).then(r => r.ok ? r.json() : null).catch(() => null);
+  if (!g || !['open', 'arm'].includes(g.s)) return;   // out of reach: everything stays as it is
+  shutG = g; if (shutOn && (g.s === 'open' || g.id !== shutOn.id)) shutEnd(+g.at);
+}
+function shutEnd(at) {
+  shutGaps.push([shutOn.at, Math.max(shutOn.at, Math.min(at || Date.now(), Date.now()))]); if (shutGaps.length > 50) shutGaps.shift(); store.set('shutGaps:' + room, shutGaps);
+  shutOn = null; store.set('shut:' + room, null); store.set('shutDraft:' + room, ''); nudgeSaid = ''; $('shutView').hidden = true; if (!isRemote) for (const c of tries.values()) keepTrying(c); logEv('shut', { on: 0 }); publishSeen(); renderChat();
+}
+let shutCalm = 0, shutKey = '', shutStep = 0;   // shutStep: 0 not counting, then one a second
+steady(() => {
+  if (!document.hidden) shutNote();
+  if (shutStep) {
+    if (shutG.s !== 'arm' || call || shutUnread()) {   // opened again, a call, or one more message to read first
+      shutStep = 0; shutCalm = 0; $('shutView').hidden = true; return; }
+    if (document.hidden) return;   // it goes on when the app is on screen again
+    const n = 6 - shutStep++; if (n > 3) return;   // the notice alone for 3 s, then 3, 2, 1
+    if (n > 0) { shutPaint('This app is shutting down', String(n)); return; }
+    shutStep = 0; shutOn = { id: shutG.id, at: Date.now() }; store.set('shut:' + room, shutOn); store.set('shutDraft:' + room, shutDraft()); shutPaint('This app is shut down');
+    for (const v of document.querySelectorAll('video, audio')) try { v.pause(); } catch {}
+    logEv('shut', { on: 1 }); publishSeen(); makeupCheck(); return;
+  }
+  if (shutG.s === 'arm' && !shutOn && !document.hidden && boxOkAt < frontSince) boxIn();
+  const key = chat.length + ':' + (chat.length ? chat[chat.length - 1].id : '');
+  shutCalm = shutReady() && key === shutKey ? shutCalm + 1 : 0; shutKey = key;
+  if (shutCalm < 3) return;
+  shutStep = 1; if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  shutPaint('This app is shutting down');
+}, 1000);
+steady(shutLook, 20000); shutLook(); document.addEventListener('visibilitychange', shutLook);
 </script>
 <button type="button" id="fsExit" class="fsExit" aria-label="Leave full screen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3.75V9H3.75M15 3.75V9h5.25M9 20.25V15H3.75M15 20.25V15h5.25"/></svg></button>
 </body>
