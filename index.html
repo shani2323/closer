@@ -14461,7 +14461,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261224-015933';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261226-233334';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -15224,16 +15224,16 @@ async function fromRemote(m, viaLink) {
   if (m.t === 'rtc') gotRtc(m);
   if (m.t === 'lead') {
     if (!allow || lead === 'host') refuse(!allow ? 'paused' : 'leading');
-    else if (m.sn < herStops || fkDuress()) refuse('stopped');   // audit 1 Dec: nothing restarts the toys while her fake office screen shows
+    else if (m.sn < herStops || fkDuress() || shutOn) refuse('stopped');   // audit 1 Dec: nothing restarts the toys while her fake office screen shows
     else if (!(m.n <= heardLead)) { heardLead = m.n; setLead(m.lead); }
     publishStateSoon();
   }
-  if (m.t === 'mix' && m.on && fkDuress()) { refuse('stopped'); publishStateSoon(); render(); return; }   // audit 1 Dec: no Mix while her fake office screen shows
+  if (m.t === 'mix' && m.on && (fkDuress() || shutOn)) { refuse('stopped'); publishStateSoon(); render(); return; }   // audit 1 Dec: no Mix while her fake office screen shows
   if (m.t === 'rename' && m.egg in KINDS && typeof m.label === 'string' && m.label.trim()) rename(m.egg, m.label.trim().slice(0, 16), m.face);
   if (m.t === 'set') {
     const e = state[m.egg];
     const lowers = m.level === 0 && e && e.by === 'partner';   // his finger lifting always counts, or the egg would stay where he left it
-    const why = !allow && !lowers ? 'paused' : lead === 'host' && !lowers ? 'leading' : Date.now() - stoppedAt <= 1500 || m.ts < partnerStopTs || m.sn < herStops || fkDuress() ? 'stopped' : !(e && e.connected) ? 'off' : '';   // audit 1 Dec: fkDuress = her fake office screen shows: nothing restarts the toys until the real passcode
+    const why = !allow && !lowers ? 'paused' : lead === 'host' && !lowers ? 'leading' : Date.now() - stoppedAt <= 1500 || m.ts < partnerStopTs || m.sn < herStops || fkDuress() || (shutOn && !lowers) ? 'stopped' : !(e && e.connected) ? 'off' : '';   // audit 1 Dec: fkDuress = her fake office screen shows: nothing restarts the toys until the real passcode
     if (why === 'stopped' && e && m.n > e.heardN) { e.heardN = m.n; publishStateSoon(); }   // answered: its repeats change nothing
     if (why) refuse(why, m.egg);
     else {
@@ -15279,7 +15279,7 @@ async function connectEgg() {
   const answering = c.up && Object.keys(c.seen).some(k => Date.now() - c.seen[k] < 4000);
   if (answering) { notify('That one is already connected. Pick the other one.'); return; }
   if (c.up) { logLink('picked a silent egg again: starting it fresh'); c.up = false; c.linking = null; c.q = null; c.busy = false; try { c.device.gatt.disconnect(); } catch {} await wait(800); }
-  for (let i = 0; i < 3 && !c.up; i++) {   // the first try often fails on Android
+  for (let i = 0; i < 3 && !c.up && !shutOn; i++) {   // the first try often fails on Android
     try { await linkUp(c); } catch (e) { logLink(`connect failed: ${e.message}`, 'egg_fail', { d: eggTag(c), err: String(e.message).slice(0, 80), at: 'first' }); await wait(1200); }
   }
   if (!c.up) { notify('Connecting… keep it switched on and close to the phone.'); keepTrying(c); render(); }
@@ -15297,7 +15297,7 @@ async function keepTrying(c) {   // for as long as Loveline is open: an egg swit
   if (c.trying) return;
   c.trying = true;
   for (let n = 0; !parked && !c.up && !shutOn; n++) {
-    if (n) { try { c.device.gatt.disconnect(); } catch {} if (c.downAt && Date.now() - c.downAt < 30000) await Promise.race([nearby(c.device), wait(1500)]); else await nearby(c.device); }   // Xed 1 Dec (24): quick tries right after a drop, each from a clean start
+    if (n) { try { c.device.gatt.disconnect(); } catch {} if (c.downAt && Date.now() - c.downAt < 30000) await Promise.race([nearby(c.device), wait(1500)]); else await nearby(c.device); if (shutOn) break; }   // Xed 1 Dec (24): quick tries right after a drop, each from a clean start
     try { await linkUp(c); logLink(`back after ${n + 1} tries`, 'egg_back', { d: eggTag(c), tries: n + 1 }); } catch (e) { if (n % 10 === 0) logLink(`rejoin try ${n + 1} failed: ${e.message}`, 'egg_fail', { d: eggTag(c), err: String(e.message).slice(0, 80), at: 'rejoin', n: n + 1 }); await wait(3000); }
   }
   c.trying = false;
@@ -15320,6 +15320,10 @@ function linkUp(c) {   // one attempt at a time per egg
   if (!c.linking) c.linking = linkOnce(c).finally(() => { c.linking = null; });
   return c.linking;
 }
+async function toyLet(c) {   // shut down: to 0, then let go (its Stop button is under that screen)
+  await Promise.race([write(c, command(0, 0)).then(() => wait(200)), wait(1000)]);
+  try { c.device.gatt.disconnect(); } catch {}
+}
 async function linkOnce(c) {
   c.q = null; c.busy = false; c.asked = 0; c.miss = {};
   let over = false;
@@ -15335,8 +15339,10 @@ async function linkOnce(c) {
   await Promise.race([steps, wait(12000).then(() => {
     if (over) return;
     try { c.device.gatt.disconnect(); } catch {}
+    steps.then(() => { if (shutOn && !c.up) toyLet(c); }, () => {});   // it still joined after this try was given up
     throw new Error('Bluetooth took too long');
   })]).finally(() => { over = true; });
+  if (shutOn) { await toyLet(c); throw new Error('shut down'); }   // shut down while this toy was still joining
   const gap = c.downAt ? Date.now() - c.downAt : null; c.up = true; c.sent = ''; c.upAt = Date.now(); c.ups = (c.ups || 0) + 1;
   write(c, [0x55, 0x04]);   // the answer says which eggs this connection reaches; never wait on it, a dying link can leave it hanging
   write(c, [0x55, 0x0b]);   // the official app sends this after connecting too
@@ -15495,10 +15501,11 @@ let nudge = store.get('nudge:' + room) || { id: '', at: 0 }, frontSince = Date.n
 // tick for 12 hours. Now a mark that cannot reach the other app live also goes the way a sleeping phone's mark goes: through the
 // alert helper (message ids only, 30 at most, each id once in 10 minutes), or is left in the mailbox when that phone has no alert address.
 const ackSaid = new Map(); let ackWait = [], ackT = 0;
+const swSaid = new Set(store.get('swSaid:' + room, []));   // confirmed by the background helper while this app was closed: a second alert would only repeat "Delivered", so these go quietly to the mailbox
 function ackAway(id) {
   if (!pairKey || !/^[\w-]{6,40}$/.test(id || '') || Date.now() - (ackSaid.get(id) || 0) < 600000) return;
   ackSaid.set(id, Date.now()); ackWait.push(id); clearTimeout(ackT);
-  ackT = setTimeout(() => { while (ackWait.length) { const ids = ackWait.splice(0, 30);
+  ackT = setTimeout(() => { while (ackWait.length) { const some = ackWait.splice(0, 30), ids = some.filter(i => !swSaid.has(i)); some.forEach(i => { if (swSaid.has(i)) boxNote({ t: 'ack', id: i }); }); if (!ids.length) continue;
     if (!(partnerPush && partnerKeys && partnerBox >= 2)) { ids.forEach(i => boxNote({ t: 'ack', id: i })); continue; }
     fetch(BUZZ, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: partnerPush, keys: partnerKeys, kind: 'd', ids }) }).then(r => r.ok ? r.json() : { status: 0 })
       .then(a => { logEv('ack_alert', { n: ids.length, status: a.status }); if (!(a.status >= 200 && a.status < 300)) ids.forEach(i => { ackSaid.delete(i); boxNote({ t: 'ack', id: i }); }); })
@@ -16072,10 +16079,12 @@ async function drainBox() {   // messages that came inside alerts while this app
     got = all.filter(o => o.mine);
     const tick = list.map((o, i) => ({ k: keys[i], d: o && o.d })).filter(o => typeof o.d === 'string' && chat.some(c => c.id === o.d && c.who === 'me'));   // Xed 15 Nov: her sleeping phone said these arrived
     tick.forEach(o => gotAck({ id: o.d, rcp: 1 }));
+    const said = list.map((o, i) => ({ k: keys[i], a: o && o.a })).filter(o => typeof o.a === 'string');
+    if (said.length) { said.forEach(o => swSaid.add(o.a)); store.set('swSaid:' + room, [...swSaid].slice(-500)); }
     const mcs = list.map((o, i) => ({ k: keys[i], mc: o && o.mc, at: o && +o.at })).filter(o => callOk(o.mc));   // calls missed while Loveline slept
     mcs.forEach(o => callRec({ id: o.mc, at: o.at || Date.now(), dir: 'in' }, 'miss', 0));
     if (got.length || tick.length) logLink(`background helper had ${got.length} messages and ${tick.length} delivered receipts waiting`, 'inbox', { msgs: got.length, receipts: tick.length, oldestAgeS: got.length ? Math.round((Date.now() - Math.min(...got.map(o => o.at || Date.now()))) / 1000) : null, reachedS: got.map(o => o.at && o.inAt ? Math.round((o.inAt - o.at) / 1000) : null) });   // Xed 16 Nov: how long after sending each one reached this phone while the app was closed
-    const drop = all.filter(o => o.mine || o.old).map(o => o.k).concat(tick.map(o => o.k), mcs.map(o => o.k));   // what this app cannot unlock stays for the app that can (a second tab, another pairing), up to a week
+    const drop = all.filter(o => o.mine || o.old).map(o => o.k).concat(tick.map(o => o.k), said.map(o => o.k), mcs.map(o => o.k));   // what this app cannot unlock stays for the app that can (a second tab, another pairing), up to a week
     if (drop.length) await new Promise(res => { const x = db.transaction('m', 'readwrite'); for (const k of drop) x.objectStore('m').delete(k); x.oncomplete = x.onerror = x.onabort = res; });
     db.close();
   } catch { return; }
@@ -18373,7 +18382,7 @@ steady(() => {   // every tick: animate orbs; on the egg phone also drive the eg
   const now = performance.now();
   const out = {};
   for (const kind in KINDS) {
-    out[kind] = !state[kind].connected ? 0 : output(state[kind], now);   // keeps running with her screen off: he can still play
+    out[kind] = !state[kind].connected || shutOn ? 0 : output(state[kind], now);   // keeps running with her screen off: he can still play
     cards[kind].querySelector('.orb').style.setProperty('--g', out[kind] / 100);
   }
   if (!isRemote) for (const c of ups()) {   // every connection gets both strengths; each egg takes its own
@@ -18521,7 +18530,8 @@ function shutNote() {
 const shutUnread = () => { if (ghostAt) return false; shutNote(); return chat.some(c => c.who === 'them' && !readIds.has(c.id) && (shutMedia(c) ? +c.at > shutBase && !shutSaw.has(c.id) : +c.at > readUpTo)); };
 const shutDraft = () => { const o = $('fake').querySelector('.compose input'); return $('text').value || (hiding && !fkDuress() && o ? o.value : ''); };   // a half-typed message waits through the shut-down
 if (shutOn) { const d = store.get('shutDraft:' + room, ''); if (d && !$('text').value) { $('text').value = d; $('text').dispatchEvent(new Event('input')); } }
-const shutReady = () => shutG.s === 'arm' && !shutOn && !document.hidden && $('lock').hidden && !fkDuress() && !!pairKey && !call && !toyBusy() && !vnBusy()
+const shutToy = () => !isRemote && (toyBusy() || ups().length > 0);   // a toy is joined here: Stop must stay in reach
+const shutReady = () => shutG.s === 'arm' && !shutOn && !document.hidden && $('lock').hidden && !fkDuress() && !!pairKey && !call && !toyBusy() && !shutToy() && !vnBusy()
   && clients.some(c => c.connected) && boxOkAt >= frontSince && !boxInBusy && !shutUnread() && (!isRemote || shutThem === shutG.id);
 async function shutLook() {
   if (document.hidden) return;
@@ -18536,8 +18546,9 @@ function shutEnd(at) {
 let shutCalm = 0, shutKey = '', shutStep = 0;   // shutStep: 0 not counting, then one a second
 steady(() => {
   if (!document.hidden) shutNote();
+  if (shutOn && !isRemote) for (const c of tries.values()) if (!c.up && !c.linking && c.device.gatt.connected) toyLet(c);   // a join that failed half way, or came in late, still holds the toy: let it go
   if (shutStep) {
-    if (shutG.s !== 'arm' || call || shutUnread()) {   // opened again, a call, or one more message to read first
+    if (shutG.s !== 'arm' || call || shutUnread() || shutToy()) {   // opened again, a call, one more message to read first, or a toy that just joined
       shutStep = 0; shutCalm = 0; $('shutView').hidden = true; return; }
     if (document.hidden) return;   // it goes on when the app is on screen again
     const n = 6 - shutStep++; if (n > 3) return;   // the notice alone for 3 s, then 3, 2, 1

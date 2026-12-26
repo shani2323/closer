@@ -155,7 +155,7 @@ self.addEventListener('push', e => e.waitUntil((async () => {   // Thinking of y
     await boxPut({ t: box }).catch(() => {});
     const told = nl < 0 ? null : (async () => {   // Xed 15 Nov: tell the sending phone it arrived, the way WhatsApp shows two ticks while this app sleeps
       const b = JSON.parse(kind.slice(nl + 1));
-      await fetch(BUZZ, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: b.e, keys: b.k, kind: 'd', ids: [b.i] }), signal: AbortSignal.timeout(15000) });
+      await fetch(BUZZ, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: b.e, keys: b.k, kind: 'd', ids: [b.i] }), signal: AbortSignal.timeout(15000) }).then(async r => { const s = r.ok ? +(await r.json()).status : 0; if (s >= 200 && s < 300) await boxPut({ a: b.i }); });   // a: this one is confirmed already, so the app does not send a second alert for it when it opens
     })().catch(() => {});   // no internet just now: the app sends the usual tick when it opens
     open.forEach(c => c.postMessage({ t: 'box' }));   // an app that is open (even asleep in the background) takes it in at once
     if (open.some(c => c.visibilityState === 'visible') && !/iPhone|iPad/.test(navigator.userAgent)) { await told; return; }   // on screen: the chat shows it
