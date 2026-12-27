@@ -1148,7 +1148,7 @@
   .closeChat, body.hiding .tabs [data-p=play], body.hiding .tabs [data-p=game] { display: none !important; }   /* Xed 26 Nov: no close button (a double tap makes the chat small); in disguise (fake passcode too) no Play, no Truth or Dare */   /* Xed 26 Nov: no Show button in disguise; a long press on the app name asks for the passcode */
   .lockSel { flex: none; appearance: none; -webkit-appearance: none; padding: 8px 30px 8px 12px; border: 0; border-radius: 10px; color: var(--label); font: inherit; font-size: 15px;
     background: var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 8px center / 16px; }
-  .compose:has(#text:not(:placeholder-shown)) #galBtn { display: none; }   /* typing: the gallery steps aside for the words, like WhatsApp */
+  .compose:is(.wr, :has(input:not(:placeholder-shown))) .phB { display: none; }   /* Xed 27 Dec (129): no gallery and no camera while typing, office chat too, and for 3 s after the last key (Send empties the box under a typing thumb) */
   /* Xed 26 Nov: a long press anywhere (the GIF button, labels, names) never selects words or opens the browser's menu; typing boxes still can */
   body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   input, textarea, [contenteditable=true] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
@@ -2418,7 +2418,7 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
   setInterval(() => {
     const h = window.lockHold ? window.lockHold() : false;   // true: never now; a number: wait that long instead of 15 s
     if (mode || document.hidden || h === true) { lastAct = lastOwn = performance.now(); return; }
-    if (performance.now() - lastAct >= (typeof h === 'number' ? h : IDLE())) { show(saved() ? 'enter' : 'set1'); dispatchEvent(new Event('lockidle')); }   // (93) the app below: Open in office chat
+    if (performance.now() - lastAct >= (typeof h === 'number' ? h : IDLE())) { show(saved() ? 'enter' : 'set1'); dispatchEvent(new CustomEvent('lockidle', { detail: performance.now() - lastAct })); }   // (93) the app below: Open in office chat
   }, 1000);
   document.addEventListener('DOMContentLoaded', () => { if (mode) behind(true); });   // the app below is only built after this runs
 })();
@@ -2625,7 +2625,7 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/></svg></button>
       <button type="button" class="icon gifBtn" id="gifBtn" aria-label="GIFs"><span>GIF</span></button>
       <input id="text" maxlength="4000" autocomplete="off" placeholder="Message" aria-label="Message" enterkeyhint="send"><button type="button" class="emoHint" id="emoHint" tabindex="-1" aria-label="Add this emoji" hidden></button>
-      <button type="button" class="icon" id="galBtn" aria-label="Photos from the gallery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.7"/><path d="m20.5 16-5-5-9 8.5"/></svg></button><button type="button" class="icon" id="imBtn" aria-label="Take a photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.7l1.3-2h5l1.3 2h1.7A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.5"/></svg></button>
+      <button type="button" class="icon phB" id="galBtn" aria-label="Photos from the gallery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.7"/><path d="m20.5 16-5-5-9 8.5"/></svg></button><button type="button" class="icon phB" id="imBtn" aria-label="Take a photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.7l1.3-2h5l1.3 2h1.7A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.5"/></svg></button>
       <button class="icon send" id="sendBtn" aria-label="Send" disabled>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
       <button type="button" class="icon send mic" id="micBtn" aria-label="Hold to record a voice message">
@@ -2868,7 +2868,7 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
     <button type="button" class="stBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg>Settings</button>
     <h2 class="stH">Disguise</h2>
     <div class="stGroup">
-      <label class="row"><span>Open in office chat<small>Every time the app opens, it starts in disguise. Show keeps the real app until it is closed or hidden again.</small></span><input type="checkbox" class="switch" id="fkStartOn"></label>
+      <label class="row"><span>Open in office chat<small>The app opens in disguise. If you used the real app in the last 5 minutes, the passcode opens the real app again.</small></span><input type="checkbox" class="switch" id="fkStartOn"></label>
       <label class="row" id="ghostRow"><span>Ghost mode<small>She sees you offline, your last seen stops, and her messages stay unread</small></span><input type="checkbox" class="switch" id="ghostOn"></label>
       <label class="row" id="ghostUlRow"><span>Ultra ghost<small>Also: her messages show one tick only, and her calls to you say Calling, not Ringing</small></span><input type="checkbox" class="switch" id="ghostUlOn"></label>
       <button type="button" class="row action" id="fakeChangeBtn" hidden>Change fake passcode</button>
@@ -14356,7 +14356,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261227-224920';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261227-232239';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -15800,7 +15800,7 @@ function callStop(why, quiet) {   // why: end (this phone hung up), no (declined
     else { const g = rpt.gap || RPT_GAP_MS; rpt.next = Date.now() + g; clearTimeout(rptT); rptT = setTimeout(rptNext, g); callRun(); }
   }
   callShow(); lockNote(true);
-  if (callHidePend) { callHidePend = false; if (document.hidden && !hiding && store.get('fkStart', false)) { store.set('fake', null); hideSet(true, panel !== 'chat' && !chatIsOpen()); } }   // audit 1 Dec: Open in office chat: the app hides now the call is over
+  if (callHidePend) { callHidePend = false; if (document.hidden && !hiding && store.get('fkStart', false)) fkAuto(Date.now()); }   // audit 1 Dec: Open in office chat: the app hides now the call is over
 }
 function gotCall(m) {
   if (!callOk(m.id)) return;
@@ -17167,6 +17167,7 @@ $('emojiBtn').onclick = () => { if (!$('gifPanel').hidden) gifOpen(false); const
   fitDock(); if (!open && quickSwap) { quickSwap = false; $('text').focus({ preventScroll: true }); return; } quickSwap = false; backToTyping(); };
 function typingPing(kind) { if (Date.now() - typingSent > 2000 || kind !== typingKind) { typingSent = Date.now(); typingKind = kind; send(kind ? { t: 'typing', [kind]: true } : { t: 'typing' }); } }   // a new kind (typing, erasing, editing) goes at once
 function typingStop() { clearTimeout(typedNow.t); if (typingSent && Date.now() - typingSent < 7000) send({ t: 'typing', stop: true }); typingSent = 0; typingKind = undefined; }   // the box emptied, left, or the recording ended: it goes at once on the other phone
+addEventListener('input', ev => { const f = ev.target.closest && ev.target.closest('.compose'); if (!f) return; f.classList.add('wr'); clearTimeout(f.wrT); f.wrT = setTimeout(() => f.classList.remove('wr'), 3000); });   // (129) see .phB
 function typedNow(ev, has) {   // Xed 29 Nov: Backspace or Delete shows "erasing" on the other phone; 1.3 s without erasing, back to "typing"
   clearTimeout(typedNow.t); if (!has) { typingStop(); return; }
   const el = ev && ev.target, old = el ? el._was : null; if (el) el._was = el.value;
@@ -17689,7 +17690,7 @@ function fkTopFill(dock) {   // the banner of the office chat: the colleague's n
 }
 function fkForm(dock) {   // the message box of the office chat: what is typed goes to the real chat
   for (const x of [...dock.querySelector('.msgs').children]) if (!x.classList.contains('e2e')) x.remove();   // nothing of the real chat comes along (call rows included)
-  const form = dock.querySelector('.compose'), input = form.querySelector('input');
+  const form = dock.querySelector('.compose'), input = form.querySelector('input'); form.classList.remove('wr');
   input.value = ''; input.oninput = ev => { form.classList.toggle('typed', !!input.value.trim()); if (!fkDuress()) typedNow(ev, !!input.value); }; input.addEventListener('blur', () => typingStop()); form.querySelectorAll('[disabled]').forEach(x => x.disabled = false);   // Xed 28 Nov: typing in the office chat shows on the other phone too
   form.querySelector('.mic').onclick = () => form.requestSubmit();
   for (const b of form.querySelectorAll('.send')) b.addEventListener('pointerdown', ev => ev.preventDefault());   // Xed 26 Nov: Send never takes the focus, so the keyboard stays exactly as it is (no down-and-up)
@@ -17814,7 +17815,12 @@ function fkReply(c) {   // answering a real message from the office chat: the ba
 swipeReply($('fake'), { sel: '.bubble[data-rid]', id: el => el.dataset.rid, skip: () => fkDuress(), start: () => { clearTimeout(fkHoldT); if (fkPeekId) { fkPeekId = null; fkPeekPaint(); } }, reply: c => fkReply(c), retype: () => { const i = $('fake').querySelector('.compose input'); if (i && document.activeElement !== i) i.focus({ preventScroll: true }); } });
 $('fake').addEventListener('scroll', ev => { const ms = ev.target; if (ms.classList && ms.classList.contains('msgs') && ms.scrollTop < Math.max(400, ms.clientHeight * 1.5)) fkMore(true); }, { capture: true, passive: true });   // Xed 6 Dec (72): older messages are drawn well before the top is reached, as in the real chat
 let fkMini = false, fkMiniT = 0;
+// Xed 27 Dec (129): "after lock screen it should be in normal mode if activity, if there is no activity in 5 minutes ... office mode". The app still hides
+// itself at once when it is left or locks (nothing real shows without the passcode), but notes when the normal chat was last used: the passcode within 5 minutes opens it again.
+const FK_BACK = 300000;
+function fkAuto(at) { store.set('fake', null); hideSet(true, panel !== 'chat' && !chatIsOpen()); store.set('fkBack', at); }
 function hideSet(on, mini) {
+  if (on && !hiding) store.set('fkBack', 0);   // hidden by hand: it stays hidden
   if (on && call && call.dir === 'in' && call.st === 'ring') callStop('no');
   if (on && call && call.cam) camSet(false);   // Xed 12 Dec (99): office mode shows no faces, and this phone stops sending its own   // review 28 Nov: a call ringing under the office chat is declined (its screen stayed on top, dead)
   if (on && call && !call.muted) { call.hidMute = true; callMuteSet(true); }
@@ -17892,7 +17898,7 @@ $('fake').addEventListener('click', ev => {
   if (rb) return;   // Xed 29 Nov: a tap never answers a message; only a swipe does
   if (!ev.target.closest('[data-fk=show]')) return; tap(); if (window.lockAsk && window.lockAsk()) hideAskAt = Date.now(); else hideSet(false); });   // the passcode first; with no passcode set, straight back
 const fkFrom = v => { try { if (v === undefined) return JSON.parse(sessionStorage.getItem('closer:fkFrom') || 'null'); v ? sessionStorage.setItem('closer:fkFrom', JSON.stringify(v)) : sessionStorage.removeItem('closer:fkFrom'); } catch { return null; } };   // Xed 27 Nov
-addEventListener('lockfake', () => { if (!fkDuress()) fkFrom({ h: hiding, m: !hiding ? '' : fkMini ? (fkOpen ? 'open' : 'mini') : 'full' }); hideAskAt = 0; fkDuress(true); hideSet(true); });   // the full office chat, sealed: nothing real can be reached from it
+addEventListener('lockfake', () => { if (!fkDuress()) fkFrom({ h: hiding, m: !hiding ? '' : fkMini ? (fkOpen ? 'open' : 'mini') : 'full' }); hideAskAt = 0; fkDuress(true); hideSet(true); store.set('fkBack', 0); });   // the full office chat, sealed: nothing real can be reached from it
 addEventListener('lockopen', () => fkDuress(false));
 addEventListener('lockopen', () => {   // Xed 27 Nov: back from the fake passcode's office chat: to the office chat if that is where it was typed, else the real chat
   const f = fkFrom(); if (!f) return; fkFrom(null); hideAskAt = 0;
@@ -17900,10 +17906,12 @@ addEventListener('lockopen', () => {   // Xed 27 Nov: back from the fake passcod
   if (f.m === 'mini') { if (chatIsOpen()) closeChat(); hideSet(true, true); } else if (f.m === 'open') hideSet(true, 'open'); else hideSet(true);
 });   // the real passcode: the tabs work again   // the fake passcode was typed: the office chat (stays if it was already showing)
 addEventListener('lockopen', () => { if (hiding && hideAskAt && Date.now() - hideAskAt < 600000) { hideAskAt = 0; hideSet(false); } });
-document.addEventListener('visibilitychange', () => { if (document.hidden && !hiding && store.get('fkStart', false)) { if (call) { callHidePend = true; return; } store.set('fake', null); hideSet(true, panel !== 'chat' && !chatIsOpen()); } });   // Xed 26 Nov: an accidental switch back never lands on the real chat   // audit 1 Dec: not during a call (hiding mutes it both ways): it hides when the call ends
-addEventListener('lockidle', () => { if (!hiding && store.get('fkStart', false) && !call) { store.set('fake', null); hideSet(true, panel !== 'chat' && !chatIsOpen()); } });   // Xed 7 Dec (93): the auto-lock too: with Open in office chat on, the passcode opens the office chat; off, the normal chat stays
+document.addEventListener('visibilitychange', () => { if (document.hidden && !hiding && store.get('fkStart', false)) { if (call) { callHidePend = true; return; } fkAuto(Date.now()); } });   // Xed 26 Nov: an accidental switch back never lands on the real chat   // audit 1 Dec: not during a call (hiding mutes it both ways): it hides when the call ends
+addEventListener('lockopen', () => { const ago = Date.now() - (+store.get('fkBack', 0) || 0); store.set('fkBack', 0); if (hiding && ago >= 0 && ago < FK_BACK && !fkDuress()) hideSet(false); });   // (129)
+$('fake').addEventListener('pointerdown', () => { if (store.get('fkBack', 0)) store.set('fkBack', 0); });   // (129) back without a lock and using the office chat: that is the choice now
+addEventListener('lockidle', ev => { if (!hiding && store.get('fkStart', false) && !call) fkAuto(Date.now() - (ev.detail || 0)); });   // Xed 7 Dec (93): the auto-lock too: with Open in office chat on, the passcode opens the office chat; off, the normal chat stays
 if (killed()) { fkDuress(true); hideSet(true); killSweep(); steady(() => { if (killed() && bondOk()) { try { localStorage.removeItem(KILL); } catch {} if (fkDuress()) { fkDuress(false); if (hiding) hideSet(false); } } }, 3000); }   // Xed 7 Dec (82): after the kill switch, only the sealed office chat, until the two are paired again
-else if ((store.get('fake') && (isRemote || fkDuress() || fkThisOpen())) || store.get('fkStart', false)) hideSet(true);   // it stays hidden after the app is closed and opened again; with Open in office chat on, every open starts hidden   // Xed 26 Nov: her phone opens in the real chat after the app is closed (she does not know how to unhide yet), unless she turns Open in office chat on herself; a refresh keeps the cover (review: the fake passcode must never refresh its way to the real chat)
+else if ((store.get('fake') && (isRemote || fkDuress() || fkThisOpen())) || store.get('fkStart', false)) { const at = store.get('fkBack', 0); hideSet(true); store.set('fkBack', at); }   // it stays hidden after the app is closed and opened again; with Open in office chat on, every open starts hidden   // Xed 26 Nov: her phone opens in the real chat after the app is closed (she does not know how to unhide yet), unless she turns Open in office chat on herself; a refresh keeps the cover (review: the fake passcode must never refresh its way to the real chat)
 new MutationObserver(() => { if (fkMini && !fkOpen && chatIsOpen()) hideSet(true, chatTab ? false : 'open'); }).observe($('dock'), { attributes: true, attributeFilter: ['class'] });   // the real chat opened (Chat tab): the big office chat instead
 // Xed 26 Nov: a tap gesture anywhere on the chat (27 Nov: messages too, small or full) or the call bar, buttons included, brings the office chat at once.
 // On the small chat (Watch, games) it becomes a small office chat in the same place.
