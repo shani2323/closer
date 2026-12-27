@@ -2399,10 +2399,11 @@ try { const o = JSON.parse(localStorage.getItem('closer:srvOff') || 'null'); if 
   else if (!(realNow() - +(ss('lockSeen') || 0) < Math.min(10000, lockMs()))) show('enter');   // a reload a moment ago (an update) stays open   // audit 1 Dec: the phone's own clock, never the corrected one, for every lock time here
   setInterval(() => { if (!document.hidden && !mode) ss('lockSeen', String(realNow())); }, 1000);
   const away = () => { if (!awayAt) awayAt = realNow(); if (!mode && !document.hidden) ss('lockSeen', String(realNow())); cover(true); };   // a page closed while already in the background is not "just used"; the cover goes up the same instant
-  const back = () => { const long = awayAt && realNow() - awayAt >= lockMs(); awayAt = 0; if (long && !mode) show(saved() ? 'enter' : 'set1'); else cover(false); };   // under the cover the pad is already there: no peek
+  const back = () => { const long = awayAt && realNow() - awayAt >= lockMs(); awayAt = 0; if (long && (!mode || changing)) { changing = false; show(saved() ? 'enter' : 'set1'); } else cover(false); };   // under the cover the pad is already there: no peek
   // Xed 26 Nov: the screen off, home, another app, the camera or the gallery: the cover goes up at once, the passcode after Lock after.
   window.lockPocket = () => { if (mode || !saved()) return false; ss('lockSeen', '0'); show('enter'); return true; };   // Xed 26 Nov: the pocket lock during a call
-  const lockNow = () => { if (mode || !saved()) return;   // Xed 26 Nov: the camera and the gallery follow Lock after too
+  const lockNow = () => { if ((mode && !changing) || !saved()) return; changing = false;   // (130) a change-passcode screen left open becomes the lock: its Cancel opened the app with no passcode
+      // Xed 26 Nov: the camera and the gallery follow Lock after too
     ss('lockSeen', '0'); show('enter'); };
   let awayT = 0;   // Xed 26 Nov: away (another app, home, screen off): the cover goes up at once; the passcode only after the chosen time
   document.addEventListener('visibilitychange', () => { clearTimeout(awayT); if (document.hidden) { away(); awayT = setTimeout(lockNow, lockMs()); } else back(); });
@@ -14356,7 +14357,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261227-232239';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261227-232955';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -17907,7 +17908,7 @@ addEventListener('lockopen', () => {   // Xed 27 Nov: back from the fake passcod
 });   // the real passcode: the tabs work again   // the fake passcode was typed: the office chat (stays if it was already showing)
 addEventListener('lockopen', () => { if (hiding && hideAskAt && Date.now() - hideAskAt < 600000) { hideAskAt = 0; hideSet(false); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden && !hiding && store.get('fkStart', false)) { if (call) { callHidePend = true; return; } fkAuto(Date.now()); } });   // Xed 26 Nov: an accidental switch back never lands on the real chat   // audit 1 Dec: not during a call (hiding mutes it both ways): it hides when the call ends
-addEventListener('lockopen', () => { const ago = Date.now() - (+store.get('fkBack', 0) || 0); store.set('fkBack', 0); if (hiding && ago >= 0 && ago < FK_BACK && !fkDuress()) hideSet(false); });   // (129)
+addEventListener('lockok', () => { const ago = Date.now() - (+store.get('fkBack', 0) || 0); store.set('fkBack', 0); if (hiding && ago >= 0 && ago < FK_BACK && !fkDuress()) hideSet(false); });   // (129) only after the real passcode: 'lockopen' also comes from Cancel on the change-passcode screen (130)
 $('fake').addEventListener('pointerdown', () => { if (store.get('fkBack', 0)) store.set('fkBack', 0); });   // (129) back without a lock and using the office chat: that is the choice now
 addEventListener('lockidle', ev => { if (!hiding && store.get('fkStart', false) && !call) fkAuto(Date.now() - (ev.detail || 0)); });   // Xed 7 Dec (93): the auto-lock too: with Open in office chat on, the passcode opens the office chat; off, the normal chat stays
 if (killed()) { fkDuress(true); hideSet(true); killSweep(); steady(() => { if (killed() && bondOk()) { try { localStorage.removeItem(KILL); } catch {} if (fkDuress()) { fkDuress(false); if (hiding) hideSet(false); } } }, 3000); }   // Xed 7 Dec (82): after the kill switch, only the sealed office chat, until the two are paired again
