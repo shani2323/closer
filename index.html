@@ -10523,7 +10523,7 @@ function openPanel(p, fromPartner, quiet) {
   if (p === 'draw') sizeBoard();
   if (p === 'tower') towerOpen();
   if (p === 'ludo') ludoOpen();
-  if (p === 'bludo') { blFreshOnce(); blRender(); }
+  if (p === 'bludo') { loadRapier(); blFreshOnce(); blRender(); }
   if (p === 'carrom') crOpen();
   if (changed && p === 'bludo') blOpenFx();   // Xed 16 Dec (110): the new opening (was a plain grow that left the die floating off the board)
   if (changed && p === 'ludo' && was === 'bludo') lGrowIn($('ludoBoard'), 'lshrink');
@@ -11670,6 +11670,12 @@ function blBlank(turn, wins) {
   for (let k = 0; k < 3; k++) s.ro[k] = blSpot(s);   // Xed 16 Dec (110): the 2x2 rockets, +3
   return s;
 }
+// Xed 28 Dec (131): "add double dice in big ludo, rest remain same", his option answers "Add them together" + "On any 6": two dice, one move of their total (s.dd the two, s.die the total); a 6 on
+// either counts as the 6 (out of the yard, roll again, three in a row). Two dice never make 1, so a piece the total is too big for may use one die alone: else the last step into the heart was shut for good.
+const blDDok = d => Array.isArray(d) && d.length === 2 && d.every(n => Number.isInteger(n) && n >= 1 && n <= 6);
+const blDD = s => s.dd || [s.die, 0], blSix = s => blDD(s).includes(6);   // no dd: a roll from before the two dice
+const blSay2 = d => d[1] ? `${d[0]} + ${d[1]} = ${d[0] + d[1]}` : `${d[0]}`;
+const BL_ALL = [1, 2, 3, 4, 5, 6].flatMap(a => [1, 2, 3, 4, 5, 6].map(b => [a, b]));
 function blClean(s) {
   if (!s || typeof s !== 'object' || s.L !== BL_L || !ROLES.includes(s.turn) || !s.pc) return null;   /* 109f: a game from a path of another length starts fresh */
   const pcs = r => Array.isArray(s.pc[r]) && s.pc[r].length === 4 && s.pc[r].every(p => Number.isInteger(p) && p >= -1 && p <= BL_END) ? s.pc[r].slice() : null;
@@ -11677,7 +11683,7 @@ function blClean(s) {
   const h = pcs('host'), m = pcs('remote');
   if (!h || !m || !Array.isArray(s.bomb) || s.bomb.length !== 3 || !s.bomb.every(sq) || !Array.isArray(s.rev) || s.rev.length !== 2 || !s.rev.every(sq) || !Array.isArray(s.ro) || s.ro.length !== 3 || !s.ro.every(sq)) return null;   /* 110: a game from before the rockets starts fresh */
   const pc = { host: h, remote: m }, ev = r => pc[r].map((p, i) => p >= 0 || !!(s.ev && Array.isArray(s.ev[r]) && s.ev[r][i] === true)), sk = r => s.sk && Number.isInteger(s.sk[r]) && s.sk[r] >= 0 && s.sk[r] <= 9 ? s.sk[r] : 0;
-  return { L: BL_L, turn: s.turn, die: Number.isInteger(s.die) && s.die >= 0 && s.die <= 6 ? s.die : 0, rolled: s.rolled === true, six: Number.isInteger(s.six) && s.six >= 0 && s.six < 3 ? s.six : 0,
+  return { L: BL_L, turn: s.turn, die: blDDok(s.dd) ? s.dd[0] + s.dd[1] : Number.isInteger(s.die) && s.die >= 0 && s.die <= 6 ? s.die : 0, ...(blDDok(s.dd) ? { dd: s.dd.slice() } : {}), rolled: s.rolled === true, six: Number.isInteger(s.six) && s.six >= 0 && s.six < 3 ? s.six : 0,
     tn: Number.isInteger(s.tn) && s.tn >= 0 ? s.tn : 0, pc, bomb: s.bomb.slice(), rev: s.rev.slice(), ro: s.ro.slice(), win: ROLES.includes(s.win) ? s.win : null, wins: winsOk(s.wins),
     ev: { host: ev('host'), remote: ev('remote') }, cap: { host: !!(s.cap && s.cap.host === true), remote: !!(s.cap && s.cap.remote === true) }, sk: { host: sk('host'), remote: sk('remote') }, lap: s.lap === true, g: Number.isInteger(s.g) && s.g >= 0 ? s.g : 0,
     ...(s.sx && s.six > 0 ? (x => x ? { sx: x } : {})(blCleanSx(s.sx)) : {}) };
@@ -11690,20 +11696,24 @@ function blCleanSx(x) {   // Xed 20 Dec: the board before a run of sixes, checke
 }
 const BL_AUTO_MS = 8000;   // Xed 16 Dec (110): a choice nobody taps plays itself after 8 s, as in 2x2
 const blMax = (s, r) => s.cap[r] ? BL_END : s.lap ? Infinity : BL_RL;   // Xed 16 Dec (110), the 2x2 rule: the heart path opens with your first catch (or a second skull); until then a piece waits on the last ring square
-function blStep(s, r, i) {   // where a piece lands; a rocket adds 3 while that stays on the ring, and a rocket landed on by a rocket fires too
-  let to = s.pc[r][i] + s.die;
+function blStep(s, r, i, n = blNum(s, r, i)) {   // where a piece lands; a rocket adds 3 while that stays on the ring, and a rocket landed on by a rocket fires too
+  let to = s.pc[r][i] + n;
   const wrap = !s.cap[r] && s.pc[r][i] <= BL_RL && to > BL_RL, bis = [];   // past a shut heart path: round again (only to catch, or on the extra lap)
   if (!wrap) for (let b; to < BL_L - 3 && (b = s.ro.indexOf(blAbs(r, to))) >= 0 && !bis.includes(b);) { bis.push(b); to += 3; }
   return { to, wrap, bis, land: wrap ? to % BL_L : to };
 }
-function blCatch(s, r, i) {   // would this move land on one of the other's pieces, off the safe squares and the specials?
+function blCatch(s, r, i, n) {   // would this move land on one of the other's pieces, off the safe squares and the specials?
   if (s.pc[r][i] < 0) return false;
-  const at = blStep(s, r, i).land; if (at > BL_RL) return false;
+  const at = blStep(s, r, i, n).land; if (at > BL_RL) return false;
   const a = blAbs(r, at), o = opp(r);
   return !BL_SAFE.has(a) && !s.bomb.includes(a) && !s.rev.includes(a) && s.pc[o].some(p => p >= 0 && p <= BL_RL && blAbs(o, p) === a);
 }
-const blMoves = (s, r) => !s.rolled || s.win || s.turn !== r ? [] : [0, 1, 2, 3].filter(i => s.pc[r][i] < 0 ? s.die === 6 || s.ev[r][i] : s.pc[r][i] < BL_END && (s.pc[r][i] + s.die <= blMax(s, r) || (!s.cap[r] && s.pc[r][i] <= BL_RL && blCatch(s, r, i))));   // in the yard: a 6 the first time, any number after it was out once
-const blStuck = (s, r) => [1, 2, 3, 4, 5, 6].every(d => !blMoves({ ...s, die: d, rolled: true, win: null, turn: r }, r).length);   // no number at all would move a piece
+function blNum(s, r, i) {   // the number this piece goes: the total, else the bigger die, else the smaller one; 0 when none fits
+  const [a, b] = blDD(s), p = s.pc[r][i];
+  return [a + b, Math.max(a, b), Math.min(a, b)].find(n => n > 0 && (p + n <= blMax(s, r) || (!s.cap[r] && p <= BL_RL && blCatch(s, r, i, n)))) || 0;
+}
+const blMoves = (s, r) => !s.rolled || s.win || s.turn !== r ? [] : [0, 1, 2, 3].filter(i => s.pc[r][i] < 0 ? blSix(s) || s.ev[r][i] : s.pc[r][i] < BL_END && blNum(s, r, i) > 0);   // in the yard: a 6 the first time, any number after it was out once
+const blStuck = (s, r) => BL_ALL.every(d => !blMoves({ ...s, die: d[0] + d[1], dd: d, rolled: true, win: null, turn: r }, r).length);   // no number at all would move a piece
 function blPass(s) {   // the turn goes over; every 3 turns the bombs and reverse squares jump to new places
   s.turn = opp(s.turn); s.rolled = false; s.six = 0; delete s.sx; s.tn++;
   if (s.tn % 3) return false;
@@ -11713,8 +11723,8 @@ function blPass(s) {   // the turn goes over; every 3 turns the bombs and revers
   for (let k = 0; k < 3; k++) s.ro[k] = blSpot(s);
   return true;
 }
-function blRollOn(s0, r, d) {   // the board after r rolls d
-  const s = JSON.parse(JSON.stringify(s0)); s.die = d; s.rolled = true; s.six = d === 6 ? s.six + 1 : 0;
+function blRollOn(s0, r, dd) {   // the board after r rolls the two dice dd
+  const s = JSON.parse(JSON.stringify(s0)), d = s.die = dd[0] + dd[1]; s.dd = dd.slice(); s.rolled = true; s.six = blSix(s) ? s.six + 1 : 0;
   if (s.six === 1) s.sx = { pc: JSON.parse(JSON.stringify(s0.pc)), ev: JSON.parse(JSON.stringify(s0.ev)), cap: { ...s0.cap }, sk: { ...s0.sk } }; else if (!s.six) delete s.sx;   // Xed 20 Dec: where everything stood before this run of sixes
   let three = false, sh = false, lap = false;
   if (s.six >= 3) { three = true; if (s.sx) Object.assign(s, s.sx); sh = blPass(s); }   // a third 6 in a row: "2 six already used must be refunded back": the first two sixes' moves (and a catch) are undone, and the turn is lost
@@ -11722,11 +11732,11 @@ function blRollOn(s0, r, d) {   // the board after r rolls d
     if (!s.lap && !s.cap.host && !s.cap.remote && blStuck(s, 'host') && blStuck(s, 'remote')) s.lap = lap = true;   // 2x2 rule: nobody could ever move again: both go round once more
     if (!blMoves(s, r).length) sh = blPass(s);
   }
-  return { s, act: { k: 'roll', r, d, three, sh, lap } };
+  return { s, act: { k: 'roll', r, d, dd: s.dd.slice(), three, sh, lap } };
 }
 function blMoveOn(s0, r, i) {   // the board after r moves piece i with the die on the table
-  const s = JSON.parse(JSON.stringify(s0)), o = opp(r), from = s.pc[r][i];
-  const st = from < 0 ? { to: 0, wrap: false, bis: [], land: 0 } : blStep(s, r, i), to = st.land;
+  const s = JSON.parse(JSON.stringify(s0)), o = opp(r), from = s.pc[r][i], n = from < 0 ? 0 : blNum(s, r, i);
+  const st = from < 0 ? { to: 0, wrap: false, bis: [], land: 0 } : blStep(s, r, i, n), to = st.land;
   const act = { k: 'move', r, i, from, to: st.to, cap: [], boom: -1, rv: null, home: to === BL_END, sh: false, wrap: st.wrap, nb: st.bis.length, ro: st.bis.map(b => s.ro[b]), unlock: false, lw: false, lap: false };
   s.pc[r][i] = to; s.ev[r][i] = true;
   for (const b of st.bis) s.ro[b] = -1;
@@ -11735,7 +11745,7 @@ function blMoveOn(s0, r, i) {   // the board after r moves piece i with the die 
     const a = blAbs(r, to), bi = s.bomb.indexOf(a), ri = s.rev.indexOf(a);
     if (bi >= 0) { s.pc[r][i] = -1; act.boom = a; s.bomb[bi] = -1; s.bomb[bi] = blSpotNot(s, a); s.sk[r]++; if (s.sk[r] >= 2 && !s.cap[r]) s.cap[r] = act.unlock = true; }   // a skull: this piece goes home; a second skull hit opens the heart path (2x2)
     else if (ri >= 0) {   // Xed 20 Dec, his option answers "Your own piece goes back" + "Back by the roll (move lost)": a reverse square walks your own piece back by the roll
-      act.rv = { back: true, at: a, to: st.wrap ? from : Math.max(0, to - s.die) }; s.pc[r][i] = act.rv.to;
+      act.rv = { back: true, at: a, to: st.wrap ? from : Math.max(0, to - n) }; s.pc[r][i] = act.rv.to;
       s.rev[ri] = -1; s.rev[ri] = blSpotNot(s, a);
     } else if (!BL_SAFE.has(a)) s.pc[o].forEach((p, k) => { if (p >= 0 && p <= BL_RL && blAbs(o, p) === a) { s.pc[o][k] = -1; act.cap.push(k); } });   // caught: back to their yard
     if (act.cap.length && !s.cap[r]) s.cap[r] = act.unlock = true;   // the first catch opens the heart path (2x2)
@@ -11745,8 +11755,8 @@ function blMoveOn(s0, r, i) {   // the board after r moves piece i with the die 
   for (const x of [o, r]) if (!s.win && !s.cap[x] && s.pc[opp(x)].every(p => p > BL_RL)) { s.win = opp(x); act.lw = true; }   // that side's path is shut and nothing is left on the ring to catch: the other side wins (2x2)
   if (s.win) s.wins = { ...s.wins, [s.win]: s.wins[s.win] + 1 };
   s.rolled = false;
-  const again = s.die === 6 || act.cap.length > 0 || act.home;   // a 6, a catch or a piece home: roll again
-  if (s.die !== 6) { s.six = 0; delete s.sx; }
+  const again = blSix(s) || act.cap.length > 0 || act.home;   // a 6, a catch or a piece home: roll again
+  if (!blSix(s)) { s.six = 0; delete s.sx; }
   if (!s.win && !again) act.sh = blPass(s);
   return { s, act };
 }
@@ -11754,7 +11764,7 @@ let blAnim = null, blAuto = 0, blRolling = 0;
 const blS = () => DUO.bludo.s;
 function blRoll(tv, at, held) {
   const s = blS(); if (panel !== 'bludo' || s.turn !== myRole || s.rolled || s.win || blAnim || blRolling || bdie || bdrag) return;
-  let d; do d = rand(1)[0]; while (d >= 252); d = d % 6 + 1;   // every number 1 in 6
+  let d = [0, 0].map(() => { let x; do x = rand(1)[0]; while (x >= 252); return x % 6 + 1; });   // every number 1 in 6, each die on its own
   if (myRole === 'host' && rand(1)[0] < 26) d = blHelp(s, 'host');   // Xed 16 Dec (110), as in 2x2: a little help for her, about 1 roll in 10
   const { s: n, act } = blRollOn(s, myRole, d); Object.assign(act, blThrowArgs(tv, at, held)); duoCommit('bludo', n, act);
   const ms = blMoves(n, myRole), tick = ++blAuto;
@@ -11764,8 +11774,8 @@ function blRoll(tv, at, held) {
   else if (ms.length) setTimeout(() => { if (tick !== blAuto || blS().turn !== myRole || !blS().rolled || blAim) return; blMove(blBest(blS(), myRole)); }, BL_AUTO_MS);   // no tap for 8 s: the best move plays itself
 }
 function blHelp(s, r) {   // the number that does her the most good: a catch, then home, then out of the yard
-  const good = n => { const t = { ...s, die: n, rolled: true, turn: r }, ms = blMoves(t, r); if (!ms.length) return 0; return Math.max(...ms.map(i => { const a = blMoveOn(t, r, i).act; return (a.cap.length ? 1000 : 0) + (a.home ? 500 : 0) + (a.from < 0 ? 200 : 0) - (a.boom >= 0 ? 800 : 0) - (a.rv ? 400 : 0); })) + (n === 6 ? 100 : 0) + n; };
-  return [1, 2, 3, 4, 5, 6].reduce((a, b) => good(b) > good(a) ? b : a);
+  const good = d => { const n = d[0] + d[1], t = { ...s, die: n, dd: d, rolled: true, turn: r }, ms = blMoves(t, r); if (!ms.length) return 0; return Math.max(...ms.map(i => { const a = blMoveOn(t, r, i).act; return (a.cap.length ? 1000 : 0) + (a.home ? 500 : 0) + (a.from < 0 ? 200 : 0) - (a.boom >= 0 ? 800 : 0) - (a.rv ? 400 : 0); })) + (d.includes(6) ? 100 : 0) + n; };
+  return BL_ALL.reduce((a, b) => good(b) > good(a) ? b : a);
 }
 function blBest(s, r) {   // a catch first, then home, then out of the yard, then the piece furthest along
   const score = i => { const t = blMoveOn(s, r, i).act; return t.cap.length * 1000 + (t.home ? 500 : 0) + (t.boom >= 0 ? -800 : 0) + (t.rv ? -400 : 0) + (t.from < 0 ? 200 : 0) + t.to; };
@@ -11802,11 +11812,11 @@ function blFlick(dx, dy) {   // the pull-back in board squares: the piece goes t
   if (vx * ux + vy * uy > 0 && Math.abs(vx * uy - vy * ux) < .54) { duoCommit('bludo', a.n, a.act); blWon(a.n); return; }
   const m = JSON.parse(JSON.stringify(a.pre)); m.pc[me][a.act.i] = a.missTo; m.ro = a.n.ro; m.lap = a.n.lap; m.rolled = false;   // missed: nothing caught, the piece stays on the square before theirs
   const act = { ...a.act, cap: [], unlock: false, lw: false, home: false, miss: true, to: a.missTo, wrap: false, sh: false };
-  if (m.die !== 6) act.sh = blPass(m);
+  if (!blSix(m)) act.sh = blPass(m);
   duoCommit('bludo', m, act);
 }
 function blShow(was, act) {
-  if (act && act.k === 'roll') { if (Number.isInteger(act.d) && act.d >= 1 && act.d <= 6) blThrow(act); else { blRolling = 0; blRender(); }   /* review 16 Dec: a bad number from the other phone froze the die */ if (act.three) blSay('🎲 Three 6s: turn lost!', null, 1.6); else blSay(act.d === 6 ? 'Six! 🎉' : `🎲 ${act.d}`, null, 1.3); if (act.lap) blSay('🔁 Both stuck: go round again!', null, 1.6); }   /* Xed 22 Dec (124) "should be like 2x2 notifications": the 2x2's small words, not banners */
+  if (act && act.k === 'roll') { const dd = blDDok(act.dd) ? act.dd : [act.d, 0]; if (blDDok(act.dd) || (Number.isInteger(act.d) && act.d >= 1 && act.d <= 6)) blThrow({ ...act, dd }); else { blRolling = 0; blRender(); }   /* review 16 Dec: a bad number from the other phone froze the die */ if (act.three) blSay('🎲 Three 6s: turn lost!', null, 1.6); else blSay((dd.includes(6) ? 'Six! 🎉 ' : '🎲 ') + blSay2(dd), null, 1.3); if (act.lap) blSay('🔁 Both stuck: go round again!', null, 1.6); }   /* Xed 22 Dec (124) "should be like 2x2 notifications": the 2x2's small words, not banners */
   if (act && act.k === 'move') blPeerAim = null;   // the flick landed
   if (act && act.k === 'move' && was && panel === 'bludo' && !document.hidden) {   // the piece hops square by square, then the catch, skull, rocket or reverse plays out
     const disp = p => act.wrap && p > BL_RL ? p - BL_L : p, fl = !!(act.fl || act.miss) && Array.isArray(act.fl), end = act.fl && !act.miss ? act.to - 1 : act.to;   // a catch: the hop stops on the square before, then the flick
@@ -12091,13 +12101,13 @@ function blRender() {
     if (can) { el.setAttribute('role', 'button'); el.setAttribute('aria-label', `Move piece ${i + 1}`); } else { el.removeAttribute('role'); el.removeAttribute('aria-label'); }
   }
   const turnTxt = s.win ? (s.win === myRole ? `You won! ${name} gets a dare.` : `${name} won. You get a dare.`) : blAim ? 'Pull back from the gold ring and let go to hit!' : blRolling ? (mine ? 'Rolling…' : `${name} is rolling…`)
-    : mine ? (s.rolled ? `You rolled ${s.die}. Tap a glowing piece.` : 'Your turn. Tap Roll.') : s.rolled ? `${name} rolled ${s.die}…` : `${name}'s turn.`;
+    : mine ? (s.rolled ? `You rolled ${blSay2(blDD(s))}. Tap a glowing piece.` : 'Your turn. Tap Roll.') : s.rolled ? `${name} rolled ${blSay2(blDD(s))}…` : `${name}'s turn.`;
   if ($('blTurn').textContent !== turnTxt) $('blTurn').textContent = turnTxt;
   { const w = `🏆 Wins: You ${s.wins[myRole]} · ${name} ${s.wins[opp(myRole)]}`; if ($('blWins').textContent !== w) $('blWins').textContent = w; }
   const die = $('blDie');
   const dg = $('blDieG'); blDieRun(); die.disabled = !mine || s.rolled || !!s.win || !!blRolling || !!blAnim;
   dg.classList.toggle('rolling', !!blRolling); dg.classList.toggle('mine', mine && !s.rolled && !s.win);
-  const hint = s.win ? '' : '🚀 jumps 3 · 💀 sends a piece home · ⏪ walks your piece back (that move is lost) · ⭐ is safe · 🔒 your heart path opens with your first catch'; if ($('blHint').textContent !== hint) $('blHint').textContent = hint;
+  const hint = s.win ? '' : '🎲 total too big: one die counts · 🚀 jumps 3 · 💀 sends a piece home · ⏪ walks your piece back (that move is lost) · ⭐ is safe · 🔒 your heart path opens with your first catch'; if ($('blHint').textContent !== hint) $('blHint').textContent = hint;
   if (blRolling) requestAnimationFrame(() => { if (blRolling) blRender(); });
   blFxRun();   // 123: the effects layer (landing previews after a roll)
 }
@@ -12108,24 +12118,26 @@ const bFlip = v => myRole === 'remote' ? BL_N - v : v;   // board squares <-> wh
 const bClamp = v => Math.max(BD_LO, Math.min(BD_HI, v));
 const blDiePx = () => ($('blBoard').getBoundingClientRect().width || 300) / BL_N * BD_S;
 const blCanThrow = () => { const s = blS(); return panel === 'bludo' && !!s && s.turn === myRole && !s.rolled && !s.win && !bdie && !blAnim && !blRolling; };
-const bdHome = () => bRest ? [bRest.x, bRest.y] : [bFlip((BL_M + .5 + BL_E) / 2), bFlip((BL_M + .5 + BL_E) / 2)];   // it waits in the middle of the empty corner on your right (123: it sat half a square off)
+// (131) the two dice: the same die twice, in one hand, one throw, one box; they knock into each other
+const BD_OFF = .82, bdCx = v => Math.max(BD_LO + BD_OFF, Math.min(BD_HI - BD_OFF, v)), bdPair = (x, y) => [[x - BD_OFF, y], [x + BD_OFF, y]];
+const bdHand = d => { const e = Math.min(1, (performance.now() - d.t0) / 160); return bdPair(d.x, d.y).map((q, j) => q.map((v, k) => d.from[j][k] + (v - d.from[j][k]) * e)); };   // from where they lie into the hand
+const bdHome = () => bRest && bRest.length === 2 ? bRest.map(q => [q.x, q.y]) : bdPair(bFlip((BL_M + .5 + BL_E) / 2), bFlip((BL_M + .5 + BL_E) / 2));   // it waits in the middle of the empty corner on your right (123: it sat half a square off)
 function bdPt(ev) { const b = $('blBoard').getBoundingClientRect(), k = BL_N / (b.width || 1); return [bFlip((ev.clientX - b.left) * k), bFlip((ev.clientY - b.top) * k)]; }
 function blThrowArgs(tv, at, held) {
-  const r3 = v => Math.round(v * 1000) / 1000, [hx, hy] = at || bdHome();
+  const r3 = v => Math.round(v * 1000) / 1000, h = (at || bdHome()).map(q => q.map(r3));
   if (!tv) { const a = Math.random() * Math.PI * 2, sp = 14 + Math.random() * 10; tv = [Math.cos(a) * sp, Math.sin(a) * sp]; }   // a tap or Roll: a random throw from where it lies
-  return { tv: tv.map(r3), p: [r3(hx), r3(hy)], hd: held ? held.map(r3) : null, sd: Math.floor(Math.random() * 1e6) };
+  return { tv: tv.map(r3), p: h[0], p2: h[1], hd: held ? held.map(r3) : null, sd: Math.floor(Math.random() * 1e6) };
 }
 $('blWrap').addEventListener('pointerdown', ev => {
   if (!blCanThrow() || ev.target.closest('.blPc.can')) return;
   const [x, y] = bdPt(ev); if (x < 1 || x > BL_E || y < 1 || y > BL_E) return;   // a touch on the path is not a throw
-  const [hx, hy] = bdHome(), near = Math.hypot(x - hx, y - hy) < BD_S;
   $('blWrap').setPointerCapture(ev.pointerId);
-  bdrag = { id: ev.pointerId, ox: near ? x - hx : 0, oy: near ? y - hy : 0, x: near ? hx : bClamp(x), y: near ? hy : bClamp(y), px: 0, py: 0, hist: [[x, y, performance.now()]], moved: 0, buzz: 0 };
+  bdrag = { id: ev.pointerId, from: bdHome(), t0: performance.now(), x: bdCx(x), y: bClamp(y), px: 0, py: 0, hist: [[x, y, performance.now()]], moved: 0, buzz: 0 };
   tap(); blDieRun();
 });
 $('blWrap').addEventListener('pointermove', ev => {
   if (!bdrag || ev.pointerId !== bdrag.id) return;
-  const [x, y] = bdPt(ev), last = bdrag.hist[bdrag.hist.length - 1], nx = bClamp(x - bdrag.ox), ny = bClamp(y - bdrag.oy);
+  const [x, y] = bdPt(ev), last = bdrag.hist[bdrag.hist.length - 1], nx = bdCx(x), ny = bClamp(y);
   bdrag.py += (nx - bdrag.x) * 1.25; bdrag.px -= (ny - bdrag.y) * 1.25;   // it turns in your fingers as you move it
   bdrag.moved += Math.hypot(x - last[0], y - last[1]); bdrag.x = nx; bdrag.y = ny;
   bdrag.hist.push([x, y, performance.now()]); if (bdrag.hist.length > 6) bdrag.hist.shift();
@@ -12137,7 +12149,7 @@ $('blWrap').addEventListener('pointerup', ev => {
   const d = bdrag, h = d.hist, a = h[0], z = h[h.length - 1], dt = Math.max(16, z[2] - a[2]); bdrag = null;
   if (!blCanThrow()) { send({ t: 'bldrag', end: true }); blDieRun(); return; }
   const still = performance.now() - z[2] > 120;
-  blRoll(d.moved < .4 ? null : still ? [0, 0] : [(z[0] - a[0]) / dt * 1000, (z[1] - a[1]) / dt * 1000], [d.x, d.y], [d.px, d.py]);   // held still: it just drops; moving: it flies at your finger's speed
+  blRoll(d.moved < .4 ? null : still ? [0, 0] : [(z[0] - a[0]) / dt * 1000, (z[1] - a[1]) / dt * 1000], bdHand(d), [d.px, d.py]);   // held still: it just drops; moving: it flies at your finger's speed
 });
 $('blWrap').addEventListener('pointercancel', ev => { if (bdrag && ev.pointerId === bdrag.id) { bdrag = null; send({ t: 'bldrag', end: true }); blDieRun(); } });
 function gotBlDrag(m) {   // their die in their hand: follows smoothly, gone once thrown or put down
@@ -12147,19 +12159,24 @@ function gotBlDrag(m) {   // their die in their hand: follows smoothly, gone onc
   const t = { x: Math.max(0, Math.min(BL_N, m.x)), y: Math.max(0, Math.min(BL_N, m.y)), px: m.px, py: m.py };
   bfar = bfar ? { ...bfar, t, at: performance.now() } : { ...t, t, at: performance.now() }; blDieRun();
 }
-function blThrow(act) {   // the same throw on both phones: the physics moves it, the turns end on the rolled number
-  bfar = null; const ok = v => Array.isArray(v) && v.length === 2 && v.every(Number.isFinite), S = BD_PX, sz = BD_S * S;
-  const p = ok(act.p) ? act.p : bdHome(), tv = ok(act.tv) ? act.tv : [16, 8], sp = Math.hypot(tv[0], tv[1]) || 1, sd = Number.isInteger(act.sd) ? act.sd : 0;
+function blThrow(act) {   // the same throw on both phones: the physics moves them, the turns end on the rolled numbers
+  bfar = null; const ok = v => Array.isArray(v) && v.length === 2 && v.every(Number.isFinite), S = BD_PX, sz = BD_S * S, home = bdHome();
+  const tv = ok(act.tv) ? act.tv : [16, 8], sp = Math.hypot(tv[0], tv[1]) || 1, sd = Number.isInteger(act.sd) ? act.sd : 0, dd = act.dd.filter(d => d > 0);
+  const at = [act.p, act.p2].map((p, j) => (ok(p) ? p : home[j]).map(bClamp));
   if (bdie && bdie.w) bdie.w.free();
-  if (panel !== 'bludo' || document.hidden) { bdie = null; bRest = { x: bClamp(p[0]), y: bClamp(p[1]), a: 0, d: act.d }; blRolling = 0; blRender(); return; }
+  if (panel !== 'bludo' || document.hidden) { bdie = null; bRest = dd.map((d, j) => ({ x: at[j][0], y: at[j][1], a: 0, d })); blRolling = 0; blRender(); return; }
   blRolling = Date.now();
-  bdie = { d: act.d, r: act.r, t0: performance.now() / 1000, x0: bClamp(p[0]), y0: bClamp(p[1]), ux: -tv[1] / sp, uy: tv[0] / sp, roll: (2 + sd % 3) * Math.PI * 2 * Math.min(1.5, .4 + sp / BL_N / 2.5), held: ok(act.hd) ? act.hd : null };
+  const turn = [0, (sd & 2 ? 1 : -1) * (.14 + (sd >> 2) % 5 * .05)], vs = turn.map((t, j) => { const c = Math.cos(t), n = Math.sin(t), k = j ? .92 : 1; return [(tv[0] * c - tv[1] * n) * k, (tv[0] * n + tv[1] * c) * k]; });   // the second one leaves the hand a little to the side
+  bdie = { r: act.r, t0: performance.now() / 1000, held: ok(act.hd) ? act.hd : null,
+    q: dd.map((d, j) => ({ d, x0: at[j][0], y0: at[j][1], ux: -vs[j][1] / sp, uy: vs[j][0] / sp, roll: (2 + (sd + j) % 3) * Math.PI * 2 * Math.min(1.5, .4 + sp / BL_N / 2.5) })) };
   if (RAP) {
     const w = new RAP.World({ x: 0, y: 0 }), W = BL_N * S, lo = BD_LO * S, hi = BD_HI * S, m = sz * .62 - sz / 2;   // seen from above: no gravity, the felt slows it down
     for (const [hx, hy, cx, cy] of [[W, 10, W / 2, lo - m - 10 - sz / 2], [W, 10, W / 2, hi + m + 10 + sz / 2], [10, W, lo - m - 10 - sz / 2, W / 2], [10, W, hi + m + 10 + sz / 2, W / 2]]) w.createCollider(RAP.ColliderDesc.cuboid(hx, hy).setTranslation(cx, cy).setRestitution(.55).setFriction(.3));
-    const body = w.createRigidBody(RAP.RigidBodyDesc.dynamic().setTranslation(bdie.x0 * S, bdie.y0 * S).setLinvel(tv[0] * S, tv[1] * S).setAngvel((sd & 1 ? 1 : -1) * (3 + sp / BL_N * 3)).setLinearDamping(1.6).setAngularDamping(1.8).setCcdEnabled(true));
-    w.createCollider(RAP.ColliderDesc.roundCuboid(sz / 2 - 3, sz / 2 - 3, 3).setRestitution(.5).setFriction(.3).setDensity(1), body);
-    bdie.w = w; bdie.b = body;
+    bdie.q.forEach((q, j) => {
+      q.b = w.createRigidBody(RAP.RigidBodyDesc.dynamic().setTranslation(q.x0 * S, q.y0 * S).setLinvel(vs[j][0] * S, vs[j][1] * S).setAngvel((sd + j & 1 ? 1 : -1) * (3 + sp / BL_N * 3)).setLinearDamping(1.6).setAngularDamping(1.8).setCcdEnabled(true));
+      w.createCollider(RAP.ColliderDesc.roundCuboid(sz / 2 - 3, sz / 2 - 3, 3).setRestitution(.5).setFriction(.3).setDensity(1), q.b);
+    });
+    bdie.w = w;
   }
   if (navigator.vibrate) navigator.vibrate(15);
   blRender(); blDieRun();
@@ -12173,31 +12190,33 @@ function blDieFrame() {
   if (cv.width !== px) { cv.width = px; cv.height = px; }
   const c = cv.getContext('2d'), k = W / BL_N, now = performance.now() / 1000, s = BD_S * k, st = blS(), f = myRole === 'remote' ? -1 : 1;
   c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, W);
-  let [x, y] = bdHome(), a = bRest ? bRest.a : 0, M = null, lift = 0, glow = null, more = false, tv = 0;
-  const face = bdie ? bdie.d : (bRest && bRest.d) || (st && st.die) || 5, who = bdie ? bdie.r : st ? st.turn : 'host';
+  let glow = null, more = false, tv = 0, lift = 0; const who = bdie ? bdie.r : st ? st.turn : 'host', dd = st && st.die ? blDD(st) : [5, 5];
+  let Q = (bRest || bdHome().map(([x, y], j) => ({ x, y, a: 0, d: dd[j] })).filter(q => q.d)).map(q => ({ ...q, M: null }));   // where each lies and its number
+  const inHand = (at, px, py) => { more = true; tv = 1; lift = .45; if (Q.length < 2) Q = [Q[0], { ...Q[0] }]; Q.forEach((q, j) => { [q.x, q.y] = at[j]; q.M = mmul(rotX(px), mmul(rotY(py), DUP[q.d])); }); };
   if (bdie) {
-    more = true; const age = now - bdie.t0, kk = Math.pow(Math.max(0, 1 - age / 1.3), 2); let done; tv = kk;
-    if (bdie.w) {
-      bdie.w.timestep = 1 / 60; bdie.w.step();
-      const t = bdie.b.translation(), v = bdie.b.linvel(); x = t.x / BD_PX; y = t.y / BD_PX; a = bdie.b.rotation();
-      if (bdie.v && Math.hypot(v.x - bdie.v.x, v.y - bdie.v.y) > BL_N * BD_PX * .5 && now - (bdie.hit || 0) > .07) { bdie.hit = now; if (navigator.vibrate) navigator.vibrate(8); }   // a tick each time it hits the edge
-      bdie.v = { x: v.x, y: v.y };
-      done = age > 1.3 && (bdie.b.isSleeping() || (Math.hypot(v.x, v.y) < BL_N * BD_PX * .02 && Math.abs(bdie.b.angvel()) < .4)) || age > 2.6;
-    } else { const e = 1 - kk; x = bdie.x0 + (BL_M - bdie.x0) * e * .5; y = bdie.y0 + (BL_M - bdie.y0) * e * .5; done = age > 1.3; }
-    lift = Math.max(0, 1 - age / .35) * .5;   // it lands from the hand
+    more = true; const age = now - bdie.t0, kk = Math.pow(Math.max(0, 1 - age / 1.3), 2); let done = age > 1.3; tv = kk;
+    if (bdie.w) { bdie.w.timestep = 1 / 60; bdie.w.step(); }
     const held = bdie.held && kk > 0 ? mmul(rotX(bdie.held[0] * kk), rotY(bdie.held[1] * kk)) : rotX(0);
-    M = mmul(rotAxis(bdie.ux * f, bdie.uy * f, bdie.roll * kk), mmul(held, mmul(rotZ(a), DUP[face])));   // rolls the way it was thrown and ends on the rolled number
-    if (done) { bRest = { x, y, a, d: bdie.d }; if (bdie.w) bdie.w.free(); bdie = null; blRolling = 0; blRender(); if (navigator.vibrate) navigator.vibrate(25); }
-  } else if (bdrag) { more = true; tv = 1; x = bdrag.x; y = bdrag.y; lift = .45; M = mmul(rotX(bdrag.px), mmul(rotY(bdrag.py), DUP[face])); }
+    Q = bdie.q.map((q, j) => { let x, y, a = 0;
+      if (q.b) {
+        const t = q.b.translation(), v = q.b.linvel(); x = t.x / BD_PX; y = t.y / BD_PX; a = q.b.rotation();
+        if (q.v && Math.hypot(v.x - q.v.x, v.y - q.v.y) > BL_N * BD_PX * .5 && now - (bdie.hit || 0) > .07) { bdie.hit = now; if (navigator.vibrate) navigator.vibrate(8); }   // a tick each time it hits the edge or the other die
+        q.v = { x: v.x, y: v.y };
+        if (!q.b.isSleeping() && !(Math.hypot(v.x, v.y) < BL_N * BD_PX * .02 && Math.abs(q.b.angvel()) < .4)) done = false;
+      } else { const e = 1 - kk; x = q.x0 + (BL_M + (j ? BD_OFF : -BD_OFF) - q.x0) * e * .5; y = q.y0 + (BL_M - q.y0) * e * .5; }
+      return { x, y, a, d: q.d, M: mmul(rotAxis(q.ux * f, q.uy * f, q.roll * kk), mmul(held, mmul(rotZ(a), DUP[q.d]))) }; });   // rolls the way it was thrown and ends on the rolled number
+    lift = Math.max(0, 1 - age / .35) * .5;   // they land from the hand
+    if (done || age > 2.6) { bRest = Q.map(({ x, y, a, d }) => ({ x, y, a, d })); if (bdie.w) bdie.w.free(); bdie = null; blRolling = 0; blRender(); if (navigator.vibrate) navigator.vibrate(25); }
+  } else if (bdrag) inHand(bdHand(bdrag), bdrag.px, bdrag.py);
   else if (bfar && performance.now() - bfar.at < 1500 && st && !st.rolled) {
-    more = true; tv = 1; for (const q of ['x', 'y', 'px', 'py']) bfar[q] += (bfar.t[q] - bfar[q]) * .35;
-    x = bfar.x; y = bfar.y; lift = .45; M = mmul(rotX(bfar.px), mmul(rotY(bfar.py), DUP[face]));   // their die in their hand, live
-  } else if (blCanThrow()) { more = true; lift = Math.abs(Math.sin(now * 3)) * .14; glow = LCOL[myRole][0]; }   // it hops, asking to be thrown
-  if (!M) M = mmul(rotZ(a), DUP[face]);
-  const X = bFlip(x) * k, Y = bFlip(y) * k, sc = 1 + lift * .35;   // higher = bigger, shadow further away
-  { const sx = X + s * (.05 + lift * .5), sy = Y + s * (.08 + lift * .6), sg = c.createRadialGradient(sx, sy, s * .3, sx, sy, s * .78); sg.addColorStop(0, `rgba(0,0,0,${.42 - lift * .3})`); sg.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = sg; c.beginPath(); c.arc(sx, sy, s * .78, 0, 7); c.fill(); }   // Xed 20 Dec (123): a soft shadow right under the die (it was a hard dark blob off to one side)
-  if (glow) { const gg = c.createRadialGradient(X, Y, s * .3, X, Y, s * 1.25); gg.addColorStop(0, glow + 'aa'); gg.addColorStop(1, glow + '00'); c.fillStyle = gg; c.beginPath(); c.arc(X, Y, s * 1.25, 0, 7); c.fill(); }
-  drawCube(c, X, Y - s * .1 * sc, s * sc, mmul(mmul(rotX(-.4 * tv), rotY(-.36 * tv)), M), LCOL[who] ? LCOL[who][1] : '#1c1c1e');   // seen from the side while it moves; flat from above once it stops
+    for (const q of ['x', 'y', 'px', 'py']) bfar[q] += (bfar.t[q] - bfar[q]) * .35;
+    inHand(bdPair(bfar.x, bfar.y), bfar.px, bfar.py);   // their dice in their hand, live
+  } else if (blCanThrow()) { more = true; lift = Math.abs(Math.sin(now * 3)) * .14; glow = LCOL[myRole][0]; }   // they hop, asking to be thrown
+  const sc = 1 + lift * .35; for (const q of Q) { q.X = bFlip(q.x) * k; q.Y = bFlip(q.y) * k; }   // higher = bigger, shadow further away
+  Q.sort((p, q) => p.Y - q.Y);
+  for (const { X, Y } of Q) { const sx = X + s * (.05 + lift * .5), sy = Y + s * (.08 + lift * .6), sg = c.createRadialGradient(sx, sy, s * .3, sx, sy, s * .78); sg.addColorStop(0, `rgba(0,0,0,${.42 - lift * .3})`); sg.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = sg; c.beginPath(); c.arc(sx, sy, s * .78, 0, 7); c.fill(); }   // Xed 20 Dec (123): a soft shadow right under the die (it was a hard dark blob off to one side)
+  if (glow) for (const { X, Y } of Q) { const gg = c.createRadialGradient(X, Y, s * .3, X, Y, s * 1.25); gg.addColorStop(0, glow + 'aa'); gg.addColorStop(1, glow + '00'); c.fillStyle = gg; c.beginPath(); c.arc(X, Y, s * 1.25, 0, 7); c.fill(); }
+  for (const { X, Y, a, d, M } of Q) drawCube(c, X, Y - s * .1 * sc, s * sc, mmul(mmul(rotX(-.4 * tv), rotY(-.36 * tv)), M || mmul(rotZ(a), DUP[d])), LCOL[who] ? LCOL[who][1] : '#1c1c1e');   // seen from the side while it moves; flat from above once it stops
   if (more) blDieRun();
 }
 $('blDie').onclick = () => { tap(); blRoll(); };
@@ -14357,7 +14376,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261227-232955';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261228-002356';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
