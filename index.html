@@ -14480,7 +14480,7 @@ function playVid() {
 }
 const CANT_PLAY = "This phone can't play this video's format. On iPhone, turn off HDR Video in Settings, Camera, Formats, and film it again.";
 const canStream = () => !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-const APP_V = 'v-20261229-224230';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
+const APP_V = 'v-20261230-003549';   // set on every publish; a phone that finds a newer copy reloads itself so both phones always play the same game
 try { for (const k of Object.keys(localStorage)) if (/^closer:press(Wins|Best)?:/.test(k)) localStorage.removeItem(k); } catch {}   // the Pressure game was removed (Xed 23 Nov): its saved scores go too
 let avAt = 0, avOffAt = 0, avWarnAt = 0;
 function avWarn(av) {   // Xed 26 Nov: still on different versions 30 s after noticing (a normal update takes a few seconds): tell both what to do
@@ -15620,6 +15620,7 @@ function callShow() {
 function cbFit() { if (!hiding || $('callBar').hidden) return; const r = document.createRange(); r.selectNodeContents($('topbar').querySelector('h1')); $('callBar').style.setProperty('--cbMax', Math.max(120, Math.round(innerWidth - r.getBoundingClientRect().right - 20)) + 'px'); }   // Xed 8 Dec (97): the office pill never reaches the office name
 addEventListener('resize', cbFit);
 function callMin(on) { callMini = on; if (call && on) call.askPocket = call.askPocket && call.st === 'on'; callShow(); }
+function callMinBoth() { const own = !hiding && $('lock').hidden; callMin(true); if (own && call && call.st === 'on' && (call.camGo || call.cam || call.rcam)) callSend('mini'); }   // Xed 29 Dec (134): "on video call any one of us go to minimize ... other party will go to that mode automatically too": only by the button or Back; office mode and the pocket lock tell the other phone nothing
 function callTick() {
   const c = call;
   if (!c && !(rpt && rpt.next)) { clearInterval(callT); callT = 0; return; }
@@ -15704,7 +15705,7 @@ function callPc(c) {
     const s = pc.connectionState;
     if (s === 'connected') {
       if (c.st !== 'on') {
-        c.st = 'on'; c.onAt = Date.now(); c.askPocket = true; callMini = !c.camGo; /* a video call opens big, a voice call small */ tap(); callTune(pc); callNote(true);
+        c.st = 'on'; c.onAt = Date.now(); c.askPocket = true; callMini = !c.camGo || hiding || callPocketOn; /* a video call opens big, a voice call small; (134) never over the office chat or the pocket lock */ tap(); callTune(pc); callNote(true);
         setTimeout(() => { if (call === c && c.askPocket) { c.askPocket = false; callShow(); } }, 12000);   // the pocket-lock question goes by itself
         logLink('call: connected', 'call', {});
         if (c.camGo) setTimeout(() => { if (call === c && c.vid && !c.cam) camSet(true); }, 400);   // a video call: both cameras come on by themselves
@@ -15947,6 +15948,7 @@ function gotCall(m) {
   if (!mine) return;
   if (m.k === 'rang' && c.dir === 'out' && !c.heard) { c.heard = true; callShow(); }
   if (m.k === 'ok' && c.dir === 'out' && c.st === 'ring') { c.vid = !!m.v; callConnect(); }   // v: that phone can show video (an older version says nothing, and its call stays voice only)
+  if (m.k === 'mini' && c.st === 'on' && !callMini && !hiding) { c.askPocket = false; c.miniAt = Date.now(); callMin(true); }
   if (m.k === 'cam' && c.rcam !== !!m.on) { c.rcam = !!m.on; callShow(); }
   if (m.k === 'sdp') callSdp(m);
   if (m.k === 'ice' && m.ice) { if (c.pc && c.pc.remoteDescription) c.pc.addIceCandidate(m.ice).catch(() => {}); else c.ice.push(m.ice); }
@@ -16038,7 +16040,7 @@ $('cbLock').onclick = ev => { ev.stopPropagation(); if (!call) return; tap(); ca
 $('callLoud').onclick = () => { if (!call) return; tap(); callLoudSet(!call.loud); };
 $('cbLoud').onclick = ev => { ev.stopPropagation(); if (!call) return; tap(); callLoudSet(!call.loud); };
 $('callLock').onclick = () => { tap(); callPocket(); };
-$('callMin').onclick = () => { tap(); callMin(true); };
+$('callMin').onclick = () => { tap(); callMinBoth(); };
 $('cbOpen').onclick = () => { tap(); if (call) callMin(false); };
 $('cbHide').innerHTML = $('hideBtn').innerHTML;
 $('callBar').addEventListener('pointerdown', () => { if (ENT.full) entWake(); });   // (97) over a full-screen video the pill stays while it is being used
@@ -18303,7 +18305,8 @@ const holdBack = () => {
 holdBack();
 addEventListener('popstate', () => {
   if (location.hash !== startHash) return;
-  if (call && !callMini && !$('callView').hidden) { callMin(true); history.pushState(null, ''); return; }   // Xed 15 Dec (109d): Back on the call screen: the chat, the call small
+  if (call && callMini && Date.now() - (call.miniAt || 0) < 1000) { history.pushState(null, ''); return; }   // (134) both pressed Back together: the other phone's sign was first, this Back is used up
+  if (call && !callMini && !$('callView').hidden) { callMinBoth(); history.pushState(null, ''); return; }   // Xed 15 Dec (109d): Back on the call screen: the chat, the call small
   if (!$('delSheet').hidden) { $('delSheet').hidden = true; delFor = null; history.pushState(null, ''); return; }
   if (sel) { selEnd(); history.pushState(null, ''); return; }   // Back leaves select mode first
   { const s = ['phonesSheet', 'forgetSheet', 'clearSheet', 'nameSheet', 'codeInSheet', 'rmSheet'].map(id => $(id)).find(e => !e.hidden); if (s && $('dpCrop').hidden && (s.id !== 'nameSheet' || myName)) { s.hidden = true; history.pushState(null, ''); return; } }   // audit 5 Dec: Back closes an open settings sheet first (it did nothing, and the next Back left the app); a new phone still has to give a name; review 5 Dec: Move and Scale (opened from the sheet) closes first, on the next line
